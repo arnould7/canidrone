@@ -43,7 +43,9 @@
       ready = FL.userReady(certs, drones);
       if (!ready.size) { bar.innerHTML = `${t("personalAddCerts")} ${acc}`; return; }
       // two-position switch: general view (same as everyone) or view adapted to the user's certificates; the choice is remembered
-      let pref = null; try { pref = localStorage.getItem("cid_map_mode"); } catch (e) {}
+      // the choice is saved in the account (same on every device); this browser's copy is only a fallback
+      let pref = null; try { const prof = await st.getProfile(); pref = prof && prof.map_view; } catch (e) {}
+      if (!pref) { try { pref = localStorage.getItem("cid_map_mode"); } catch (e) {} }
       personal = pref !== "general"; recolor();
       el.parentNode.insertBefore(bar, el); bar.classList.add("top"); // the switch sits right above the map
       const draw = () => {
@@ -53,7 +55,9 @@
           <small>${personal ? t("viewMineHelp") : t("viewGeneralHelp")}</small>`;
         bar.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
           personal = b.dataset.mode === "personal"; recolor(); draw();
-          try { localStorage.setItem("cid_map_mode", personal ? "personal" : "general"); } catch (e) {}
+          const v = personal ? "personal" : "general";
+          try { localStorage.setItem("cid_map_mode", v); } catch (e) {}
+          st.saveProfile({ map_view: v }).catch(() => {});
         });
       };
       draw();

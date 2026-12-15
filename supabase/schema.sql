@@ -6,8 +6,11 @@ create table if not exists profiles (
   id uuid primary key references auth.users on delete cascade,
   display_name text check (char_length(display_name) <= 60),
   residence text check (char_length(residence) <= 2),
+  map_view text check (map_view in ('general', 'personal')),
   created_at timestamptz default now()
 );
+-- for databases created before this column existed
+alter table profiles add column if not exists map_view text check (map_view in ('general', 'personal'));
 create table if not exists drones (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users on delete cascade,
