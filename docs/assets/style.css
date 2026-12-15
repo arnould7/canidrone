@@ -225,3 +225,4 @@ b.warn { color: var(--warn); } b.bad { color: var(--todo); }
   nav a { padding: 7px 7px; font-size: 14px; }
   .nav-l { display: none; } .nav-s { display: inline; }
 }
+[hidden] { display: none !important; }
