@@ -1525,6 +1525,1619 @@
           "url": "https://www.casa.gov.au/knowyourdrone/drone-rules"
         }
       ]
+    },
+    {
+      "slug": "austria",
+      "iso2": "AT",
+      "name": {
+        "en": "Austria",
+        "fr": "Autriche"
+      },
+      "regime": "eu",
+      "verdict": "paperwork",
+      "summary": {
+        "en": "European rules, plus mandatory insurance for every drone.",
+        "fr": "Règles européennes, plus une assurance obligatoire pour tout drone."
+      },
+      "authority": "Austro Control",
+      "register_portal": {
+        "name": "Austro Control – Dronespace",
+        "url": "https://www.dronespace.at/registrierung"
+      },
+      "map": {
+        "name": "Dronespace map (Austro Control)",
+        "url": "https://map.dronespace.at/"
+      },
+      "insurance": {
+        "rule": "all",
+        "text": {
+          "en": "Insurance is mandatory for every drone flight in Austria (minimum cover 750,000 SDR, about €900,000).",
+          "fr": "L'assurance est obligatoire pour tout vol de drone en Autriche (couverture minimale de 750 000 DTS, environ 900 000 €)."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "oesterreich.gv.at – Drone operator registration",
+          "url": "https://www.oesterreich.gv.at/themen/reisen_und_freizeit/Drohnen/Registrierung_Drohnenbetreiber.html"
+        },
+        {
+          "title": "oesterreich.gv.at – Drone licence",
+          "url": "https://www.oesterreich.gv.at/themen/reisen_und_freizeit/Drohnen/Drohnenfuehrerschein.html"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://www.dronespace.at/registrierung",
+          "name": "Austro Control – Dronespace",
+          "cost": {
+            "en": "€46.80",
+            "fr": "46,80 €"
+          },
+          "valid": {
+            "en": "Valid 3 years",
+            "fr": "Valable 3 ans"
+          },
+          "note": {
+            "en": "Operator must be 18 or over and live in Austria. Proof of insurance needed.",
+            "fr": "Il faut avoir 18 ans ou plus et habiter en Autriche. Une attestation d'assurance est demandée."
+          }
+        },
+        "a1a3": {
+          "url": "https://online-kurs.dronespace.at/",
+          "name": "Austro Control – online course",
+          "cost": {
+            "en": "Free",
+            "fr": "Gratuit"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Online course and 40-question exam, 75 % to pass. In German.",
+            "fr": "Formation et examen en ligne de 40 questions, 75 % pour réussir. En allemand."
+          },
+          "time": {
+            "en": "1–2 h",
+            "fr": "1 à 2 h"
+          }
+        }
+      }
+    },
+    {
+      "slug": "belgium",
+      "iso2": "BE",
+      "name": {
+        "en": "Belgium",
+        "fr": "Belgique"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "SPF Mobilité / FOD Mobiliteit (DGLV)",
+      "register_portal": {
+        "name": "FPS Mobility – drone portal",
+        "url": "https://drones.mobilit.fgov.be/login"
+      },
+      "map": {
+        "name": "Droneguide map (skeyes)",
+        "url": "https://map.droneguide.be/"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "EASA – Belgium drone pages",
+          "url": "https://www.easa.europa.eu/drones/naa/belgium/fly"
+        },
+        {
+          "title": "droneruleseurope.com – registration cost per country",
+          "url": "https://droneruleseurope.com/drone-registration-europe/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://drones.mobilit.fgov.be/login",
+          "name": "FPS Mobility – drone portal",
+          "cost": {
+            "en": "Price not published",
+            "fr": "Prix non publié"
+          },
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "https://mobilit.lmsdokeos.com/fr/users/sign_in",
+          "name": "FPS Mobility – online training",
+          "cost": {
+            "en": "Free",
+            "fr": "Gratuit"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Online course and 40-question exam, 75 % to pass. In French, Dutch or German.",
+            "fr": "Formation et examen en ligne de 40 questions, 75 % pour réussir. En français, néerlandais ou allemand."
+          },
+          "src": "guide",
+          "time": {
+            "en": "1–2 h",
+            "fr": "1 à 2 h"
+          }
+        }
+      }
+    },
+    {
+      "slug": "bulgaria",
+      "iso2": "BG",
+      "name": {
+        "en": "Bulgaria",
+        "fr": "Bulgarie"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Directorate General Civil Aviation Administration",
+      "register_portal": {
+        "name": "DG CAA – drone registration",
+        "url": "https://www.easa.europa.eu/drones/naa/bulgaria/register"
+      },
+      "map": {
+        "name": "DG CAA – where you can fly",
+        "url": "https://www.easa.europa.eu/drones/naa/bulgaria/fly"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "EASA – Bulgaria drone pages",
+          "url": "https://www.easa.europa.eu/drones/naa/bulgaria/fly"
+        },
+        {
+          "title": "droneruleseurope.com – registration cost per country",
+          "url": "https://droneruleseurope.com/drone-registration-europe/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://www.easa.europa.eu/drones/naa/bulgaria/register",
+          "name": "DG CAA – drone registration",
+          "cost": {
+            "en": "Free",
+            "fr": "Gratuit"
+          },
+          "valid": {
+            "en": "Register once",
+            "fr": "Inscription unique"
+          },
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "https://x-tesla.caa.bg/",
+          "name": "DG CAA – training platform",
+          "cost": {
+            "en": "Free",
+            "fr": "Gratuit"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Online course and 40-question exam, 75 % to pass. In Bulgarian.",
+            "fr": "Formation et examen en ligne de 40 questions, 75 % pour réussir. En bulgare."
+          },
+          "src": "guide",
+          "time": {
+            "en": "1–2 h",
+            "fr": "1 à 2 h"
+          }
+        }
+      }
+    },
+    {
+      "slug": "cyprus",
+      "iso2": "CY",
+      "name": {
+        "en": "Cyprus",
+        "fr": "Chypre"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Department of Civil Aviation",
+      "register_portal": {
+        "name": "DCA Cyprus – UAS portal",
+        "url": "https://uas.drones.gov.cy/index.php/sessions/login"
+      },
+      "map": {
+        "name": "DCA Cyprus – drone zones map",
+        "url": "https://www.google.com/maps/d/viewer?mid=1ad8tWU60h-QEz0ZSerTdxdItJhF-Ruqe&ll=35.0397,33.1325&z=8"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "EASA – Cyprus drone pages",
+          "url": "https://www.easa.europa.eu/drones/naa/cyprus/fly"
+        },
+        {
+          "title": "droneruleseurope.com – registration cost per country",
+          "url": "https://droneruleseurope.com/drone-registration-europe/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://uas.drones.gov.cy/index.php/sessions/login",
+          "name": "DCA Cyprus – UAS portal",
+          "cost": {
+            "en": "€15",
+            "fr": "15 €"
+          },
+          "valid": {
+            "en": "Valid 3 years",
+            "fr": "Valable 3 ans"
+          },
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "https://drones.gov.cy/",
+          "name": "DCA Cyprus – training and exam",
+          "cost": {
+            "en": "€15",
+            "fr": "15 €"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Online course and 40-question exam, 75 % to pass. In English or Greek.",
+            "fr": "Formation et examen en ligne de 40 questions, 75 % pour réussir. En anglais ou grec."
+          },
+          "src": "guide",
+          "time": {
+            "en": "1–2 h",
+            "fr": "1 à 2 h"
+          }
+        }
+      }
+    },
+    {
+      "slug": "czech-republic",
+      "iso2": "CZ",
+      "name": {
+        "en": "Czech Republic",
+        "fr": "République Tchèque"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Úřad pro civilní letectví (ÚCL)",
+      "register_portal": {
+        "name": "ÚCL – drone portal",
+        "url": "https://dron.caa.cz/"
+      },
+      "map": {
+        "name": "Dronview (ŘLP ČR)",
+        "url": "https://dronview.rlp.cz/"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "EASA – Czechia drone pages",
+          "url": "https://www.easa.europa.eu/drones/naa/czechia/fly"
+        },
+        {
+          "title": "droneruleseurope.com – registration cost per country",
+          "url": "https://droneruleseurope.com/drone-registration-europe/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://dron.caa.cz/",
+          "name": "ÚCL – drone portal",
+          "cost": {
+            "en": "Free (unconfirmed)",
+            "fr": "Gratuit (non confirmé)"
+          },
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "https://www.caa.cz/provoz/bezpilotni-letadla/online-skoleni-a-informace-k-vyuziti/",
+          "name": "ÚCL – online training",
+          "cost": {
+            "en": "Free",
+            "fr": "Gratuit"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Online course and 40-question exam, 75 % to pass. In Czech.",
+            "fr": "Formation et examen en ligne de 40 questions, 75 % pour réussir. En tchèque."
+          },
+          "src": "guide",
+          "time": {
+            "en": "1–2 h",
+            "fr": "1 à 2 h"
+          }
+        }
+      }
+    },
+    {
+      "slug": "denmark",
+      "iso2": "DK",
+      "name": {
+        "en": "Denmark",
+        "fr": "Danemark"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Trafikstyrelsen",
+      "register_portal": {
+        "name": "Trafikstyrelsen – operator registration",
+        "url": "https://www.easa.europa.eu/drones/naa/denmark/register"
+      },
+      "map": {
+        "name": "Droneluftrum (official zones)",
+        "url": "https://www.en.droneregler.dk/uas-geographical-zones"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "Trafikstyrelsen – fees and charges",
+          "url": "https://www.en.droneregler.dk/fees-and-charges"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://www.easa.europa.eu/drones/naa/denmark/register",
+          "name": "Trafikstyrelsen – operator registration",
+          "cost": {
+            "en": "65 DKK",
+            "fr": "65 DKK"
+          },
+          "valid": {
+            "en": "Valid 3 years",
+            "fr": "Valable 3 ans"
+          },
+          "time": {
+            "en": "About 10 min",
+            "fr": "Environ 10 min"
+          }
+        },
+        "a1a3": {
+          "url": "https://www.en.droneregler.dk/drone-certificate/overview-of-drone-certificates",
+          "name": "Trafikstyrelsen – drone certificates",
+          "cost": {
+            "en": "130 DKK (3 attempts)",
+            "fr": "130 DKK (3 tentatives)"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Log in with MitID, pay the fee, then take the 40-question exam online.",
+            "fr": "Connexion avec MitID, paiement des frais, puis examen en ligne de 40 questions."
+          }
+        }
+      }
+    },
+    {
+      "slug": "estonia",
+      "iso2": "EE",
+      "name": {
+        "en": "Estonia",
+        "fr": "Estonie"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Transpordiamet",
+      "register_portal": {
+        "name": "Transpordiamet – operator registration",
+        "url": "https://transpordiamet.ee/lennundus-ja-lennuohutus/droonidmehitamata-ohusoidukid/kaitajaks-registreerimine"
+      },
+      "map": {
+        "name": "Transpordiamet – geographical zones",
+        "url": "https://transpordiamet.ee/lennundus-ja-lennuohutus/droonidmehitamata-ohusoidukid/geograafilised-alad"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "EASA – Estonia drone pages",
+          "url": "https://www.easa.europa.eu/drones/naa/estonia/fly"
+        },
+        {
+          "title": "droneruleseurope.com – registration cost per country",
+          "url": "https://droneruleseurope.com/drone-registration-europe/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://transpordiamet.ee/lennundus-ja-lennuohutus/droonidmehitamata-ohusoidukid/kaitajaks-registreerimine",
+          "name": "Transpordiamet – operator registration",
+          "cost": {
+            "en": "€10 per year",
+            "fr": "10 € par an"
+          },
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "https://lois.transpordiamet.ee/",
+          "name": "Transpordiamet – LOIS platform",
+          "cost": {
+            "en": "Free",
+            "fr": "Gratuit"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Online course and 40-question exam, 75 % to pass. In Estonian.",
+            "fr": "Formation et examen en ligne de 40 questions, 75 % pour réussir. En estonien."
+          },
+          "src": "guide",
+          "time": {
+            "en": "1–2 h",
+            "fr": "1 à 2 h"
+          }
+        }
+      }
+    },
+    {
+      "slug": "finland",
+      "iso2": "FI",
+      "name": {
+        "en": "Finland",
+        "fr": "Finlande"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Traficom",
+      "register_portal": {
+        "name": "Traficom – registration",
+        "url": "https://www.droneinfo.fi/en/registration-and-theoretical-examination"
+      },
+      "map": {
+        "name": "Droneinfo – where to fly",
+        "url": "https://www.easa.europa.eu/drones/naa/finland/fly"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "Traficom – registration and theoretical examination",
+          "url": "https://www.traficom.fi/en/registration-and-theoretical-examination"
+        },
+        {
+          "title": "droneruleseurope.com – registration cost per country",
+          "url": "https://droneruleseurope.com/drone-registration-europe/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://www.droneinfo.fi/en/registration-and-theoretical-examination",
+          "name": "Traficom – registration",
+          "cost": {
+            "en": "€40/year, €95/3 years or €125/5 years",
+            "fr": "40 €/an, 95 €/3 ans ou 125 €/5 ans"
+          },
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "https://www.traficom.fi/en/registration-and-theoretical-examination",
+          "name": "Traficom – A1/A3 exam",
+          "cost": {
+            "en": "€35, free with online registration",
+            "fr": "35 €, gratuit avec l'inscription en ligne"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Private persons get the online exam free of charge when they register as operators online. In Finnish, Swedish or English.",
+            "fr": "Les particuliers passent l'examen en ligne gratuitement s'ils s'inscrivent comme exploitant en ligne. En finnois, suédois ou anglais."
+          }
+        }
+      }
+    },
+    {
+      "slug": "hungary",
+      "iso2": "HU",
+      "name": {
+        "en": "Hungary",
+        "fr": "Hongrie"
+      },
+      "regime": "eu",
+      "verdict": "paperwork",
+      "summary": {
+        "en": "European rules. Hungary also seems to register each drone, not only the operator (to confirm).",
+        "fr": "Règles européennes. La Hongrie semble aussi enregistrer chaque drone, pas seulement l'exploitant (à confirmer)."
+      },
+      "authority": "Közlekedési Hatóság (aviation authority)",
+      "register_portal": {
+        "name": "Aviation authority – operator registration",
+        "url": "https://www.kozlekedesihatosag.kormany.hu/hu/web/legugyi-felugyeleti-hatosagi-foosztaly/pil%C3%B3ta-n%C3%A9lk%C3%BCli-l%C3%A9gij%C3%A1rm%C5%B1-rendszer-%C3%BCzembentart%C3%B3-nyilv%C3%A1ntart%C3%A1sba-v%C3%A9tele"
+      },
+      "map": {
+        "name": "MyDroneSpace (HungaroControl)",
+        "url": "https://mydronespace.hu/tudastar/legter"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "EASA – Hungary drone pages",
+          "url": "https://www.easa.europa.eu/drones/naa/hungary/fly"
+        },
+        {
+          "title": "droneruleseurope.com – registration cost per country",
+          "url": "https://droneruleseurope.com/drone-registration-europe/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://www.kozlekedesihatosag.kormany.hu/hu/web/legugyi-felugyeleti-hatosagi-foosztaly/pil%C3%B3ta-n%C3%A9lk%C3%BCli-l%C3%A9gij%C3%A1rm%C5%B1-rendszer-%C3%BCzembentart%C3%B3-nyilv%C3%A1ntart%C3%A1sba-v%C3%A9tele",
+          "name": "Aviation authority – operator registration",
+          "cost": {
+            "en": "≈ HUF 2,000 + HUF 2,000 per drone (unconfirmed)",
+            "fr": "≈ 2 000 HUF + 2 000 HUF par drone (non confirmé)"
+          },
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "https://www.kti.hu/dron-tajekoztato/jelentkezes-kepzesre-vizsgaztatas/",
+          "name": "KTI – training and exam",
+          "cost": {
+            "en": "Free",
+            "fr": "Gratuit"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Online course and 40-question exam, 75 % to pass. In Hungarian.",
+            "fr": "Formation et examen en ligne de 40 questions, 75 % pour réussir. En hongrois."
+          },
+          "src": "guide",
+          "time": {
+            "en": "1–2 h",
+            "fr": "1 à 2 h"
+          }
+        }
+      }
+    },
+    {
+      "slug": "iceland",
+      "iso2": "IS",
+      "name": {
+        "en": "Iceland",
+        "fr": "Islande"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Samgöngustofa (Icelandic Transport Authority)",
+      "register_portal": {
+        "name": "Samgöngustofa – registration",
+        "url": "https://www.easa.europa.eu/drones/naa/iceland/register"
+      },
+      "map": {
+        "name": "Samgöngustofa – where you can fly",
+        "url": "https://www.easa.europa.eu/drones/naa/iceland/fly"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "Icetra – drones FAQ",
+          "url": "https://www.icetra.is/aviation/drones/frequently-asked-questions-faq/"
+        },
+        {
+          "title": "droneruleseurope.com – registration cost per country",
+          "url": "https://droneruleseurope.com/drone-registration-europe/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://www.easa.europa.eu/drones/naa/iceland/register",
+          "name": "Samgöngustofa – registration",
+          "cost": {
+            "en": "ISK 5,863",
+            "fr": "5 863 ISK"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "https://www.easa.europa.eu/drones/naa/iceland/register",
+          "name": "Samgöngustofa – A1/A3 (flydrone.is)",
+          "cost": {
+            "en": "Free",
+            "fr": "Gratuit"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "In Icelandic or English.",
+            "fr": "En islandais ou en anglais."
+          },
+          "src": "guide"
+        }
+      }
+    },
+    {
+      "slug": "ireland",
+      "iso2": "IE",
+      "name": {
+        "en": "Ireland",
+        "fr": "Irlande"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Irish Aviation Authority (IAA)",
+      "register_portal": {
+        "name": "IAA – MySRS registration",
+        "url": "https://www.iaa.ie/general-aviation/drones/drone-register"
+      },
+      "map": {
+        "name": "IAA – UAS geographical zones",
+        "url": "https://www.iaa.ie/general-aviation/drones/docs-list/docs/default-source/publications/aeronautical-notices/u---unmanned-aircraft/uas-geographical-zones"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "IAA – Drone operator registration",
+          "url": "https://www.iaa.ie/general-aviation/drones/drone-register"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://www.iaa.ie/general-aviation/drones/drone-register",
+          "name": "IAA – MySRS registration",
+          "cost": {
+            "en": "€41",
+            "fr": "41 €"
+          },
+          "valid": {
+            "en": "Valid 2 years",
+            "fr": "Valable 2 ans"
+          },
+          "note": {
+            "en": "Operator must be 16 or over. Everything is done on the MySRS platform.",
+            "fr": "Il faut avoir 16 ans ou plus. Tout se fait sur la plateforme MySRS."
+          },
+          "src": "guide",
+          "time": {
+            "en": "About 10 min",
+            "fr": "Environ 10 min"
+          }
+        },
+        "a1a3": {
+          "url": "https://www.iaa.ie/general-aviation/drones/drone-training---remote-pilot-competency",
+          "name": "IAA – online training (MySRS)",
+          "cost": {
+            "en": "Training free; certificate fee to check",
+            "fr": "Formation gratuite ; frais de certificat à vérifier"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "A 15-minute video then 40 simple questions on MySRS.",
+            "fr": "Une vidéo de 15 minutes puis 40 questions simples sur MySRS."
+          },
+          "src": "guide",
+          "time": {
+            "en": "About 30 min",
+            "fr": "Environ 30 min"
+          }
+        }
+      }
+    },
+    {
+      "slug": "latvia",
+      "iso2": "LV",
+      "name": {
+        "en": "Latvia",
+        "fr": "Lettonie"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Civil Aviation Agency of Latvia",
+      "register_portal": {
+        "name": "CAA Latvia – registration",
+        "url": "https://droni.caa.gov.lv/registracija/"
+      },
+      "map": {
+        "name": "airspace.lv – drone map (LGS)",
+        "url": "https://www.airspace.lv/drones"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "EASA – Latvia drone pages",
+          "url": "https://www.easa.europa.eu/drones/naa/latvia/fly"
+        },
+        {
+          "title": "droneruleseurope.com – registration cost per country",
+          "url": "https://droneruleseurope.com/drone-registration-europe/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://droni.caa.gov.lv/registracija/",
+          "name": "CAA Latvia – registration",
+          "cost": {
+            "en": "€5 per year",
+            "fr": "5 € par an"
+          },
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "https://droni.caa.gov.lv/talvadibas-pilotu-kvalifikacija/",
+          "name": "CAA Latvia – pilot qualification",
+          "cost": {
+            "en": "Free",
+            "fr": "Gratuit"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Online course and exam. In Latvian.",
+            "fr": "Formation et examen en ligne. En letton."
+          },
+          "src": "guide"
+        }
+      }
+    },
+    {
+      "slug": "liechtenstein",
+      "iso2": "LI",
+      "name": {
+        "en": "Liechtenstein",
+        "fr": "Liechtenstein"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Liechtenstein authorities (Swiss FOCA system)",
+      "register_portal": {
+        "name": "EASA – Liechtenstein page",
+        "url": "https://www.easa.europa.eu/drones/naa/liechtenstein/fly"
+      },
+      "map": {
+        "name": "Swiss drone map (also covers Liechtenstein)",
+        "url": "https://map.geo.admin.ch/?layers=ch.bazl.einschraenkungen-drohnen"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "EASA – Liechtenstein drone pages",
+          "url": "https://www.easa.europa.eu/drones/naa/liechtenstein/fly"
+        },
+        {
+          "title": "droneruleseurope.com – registration cost per country",
+          "url": "https://droneruleseurope.com/drone-registration-europe/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://www.easa.europa.eu/drones/naa/liechtenstein/fly",
+          "name": "EASA – Liechtenstein page",
+          "cost": {
+            "en": "CHF 10 via the Swiss dLIS portal (unconfirmed)",
+            "fr": "10 CHF via le portail suisse dLIS (non confirmé)"
+          },
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "https://www.bazl.admin.ch/en/remote-pilots",
+          "name": "FOCA – A1/A3 certificate (dLIS)",
+          "cost": {
+            "en": "CHF 20",
+            "fr": "20 CHF"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Liechtenstein uses the Swiss platform (to confirm).",
+            "fr": "Le Liechtenstein utilise la plateforme suisse (à confirmer)."
+          },
+          "src": "guide"
+        }
+      }
+    },
+    {
+      "slug": "lithuania",
+      "iso2": "LT",
+      "name": {
+        "en": "Lithuania",
+        "fr": "Lituanie"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Transport Competence Agency (TKA)",
+      "register_portal": {
+        "name": "TKA – operator registration",
+        "url": "https://www.easa.europa.eu/drones/naa/lithuania/register"
+      },
+      "map": {
+        "name": "No-fly zones map (LTSA)",
+        "url": "https://ltsa.lrv.lt/lt/veiklos-sritys/oro-transportas-1/bepilociai-orlaiviai/neskraidymo-zonu-zemelapis"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "EASA – Lithuania drone pages",
+          "url": "https://www.easa.europa.eu/drones/naa/lithuania/fly"
+        },
+        {
+          "title": "droneruleseurope.com – registration cost per country",
+          "url": "https://droneruleseurope.com/drone-registration-europe/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://www.easa.europa.eu/drones/naa/lithuania/register",
+          "name": "TKA – operator registration",
+          "cost": {
+            "en": "€10",
+            "fr": "10 €"
+          },
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "https://sertifikatai.tka.lt/en/login-foreign",
+          "name": "TKA – certificates platform",
+          "cost": {
+            "en": "€34",
+            "fr": "34 €"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Online course and 40-question exam, 75 % to pass. In Lithuanian or English.",
+            "fr": "Formation et examen en ligne de 40 questions, 75 % pour réussir. En lituanien ou anglais."
+          },
+          "src": "guide",
+          "time": {
+            "en": "1–2 h",
+            "fr": "1 à 2 h"
+          }
+        }
+      }
+    },
+    {
+      "slug": "luxembourg",
+      "iso2": "LU",
+      "name": {
+        "en": "Luxembourg",
+        "fr": "Luxembourg"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Direction de l'aviation civile (DAC)",
+      "register_portal": {
+        "name": "DAC – where and when to register",
+        "url": "https://dac.gouvernement.lu/en/drones/where-when-register.html"
+      },
+      "map": {
+        "name": "DAC – geographical zones",
+        "url": "https://dac.gouvernement.lu/en/drones/geozones.html"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "DAC – drones",
+          "url": "https://dac.gouvernement.lu/en/drones/where-when-register.html"
+        },
+        {
+          "title": "droneruleseurope.com – registration cost per country",
+          "url": "https://droneruleseurope.com/drone-registration-europe/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://dac.gouvernement.lu/en/drones/where-when-register.html",
+          "name": "DAC – where and when to register",
+          "cost": {
+            "en": "€10 per year",
+            "fr": "10 € par an"
+          },
+          "valid": {
+            "en": "Renew every year",
+            "fr": "À renouveler chaque année"
+          },
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "https://dac.gouvernement.lu/en/drones/train-where-how.html",
+          "name": "DAC – training (Eurocontrol LearningZone)",
+          "cost": {
+            "en": "Free",
+            "fr": "Gratuit"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Online course and 40-question exam, 75 % to pass. In French, English, German or Luxembourgish.",
+            "fr": "Formation et examen en ligne de 40 questions, 75 % pour réussir. En français, anglais, allemand ou luxembourgeois."
+          },
+          "src": "guide",
+          "time": {
+            "en": "1–2 h",
+            "fr": "1 à 2 h"
+          }
+        }
+      }
+    },
+    {
+      "slug": "malta",
+      "iso2": "MT",
+      "name": {
+        "en": "Malta",
+        "fr": "Malte"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Transport Malta",
+      "register_portal": {
+        "name": "Transport Malta – registration",
+        "url": "https://www.transport.gov.mt/Aviation/Drones/Registration-4448"
+      },
+      "map": {
+        "name": "Transport Malta – geographical zones",
+        "url": "https://www.transport.gov.mt/aviation/drones/geographical-zones-5487"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "EASA – Malta drone pages",
+          "url": "https://www.easa.europa.eu/drones/naa/malta/fly"
+        },
+        {
+          "title": "droneruleseurope.com – registration cost per country",
+          "url": "https://droneruleseurope.com/drone-registration-europe/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://www.transport.gov.mt/Aviation/Drones/Registration-4448",
+          "name": "Transport Malta – registration",
+          "cost": {
+            "en": "≈ €25 per year (unconfirmed)",
+            "fr": "≈ 25 € par an (non confirmé)"
+          },
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "https://www.transport.gov.mt/Aviation/Drones/Training-4446",
+          "name": "Transport Malta – training",
+          "cost": {
+            "en": "€10",
+            "fr": "10 €"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Online course and 40-question exam, 75 % to pass. In English or Maltese.",
+            "fr": "Formation et examen en ligne de 40 questions, 75 % pour réussir. En anglais ou maltais."
+          },
+          "src": "guide",
+          "time": {
+            "en": "1–2 h",
+            "fr": "1 à 2 h"
+          }
+        }
+      }
+    },
+    {
+      "slug": "norway",
+      "iso2": "NO",
+      "name": {
+        "en": "Norway",
+        "fr": "Norvège"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Luftfartstilsynet (Civil Aviation Authority Norway)",
+      "register_portal": {
+        "name": "Luftfartstilsynet – flydrone.no",
+        "url": "https://flydrone.no/register"
+      },
+      "map": {
+        "name": "Luftfartstilsynet – where you can fly",
+        "url": "https://www.easa.europa.eu/drones/naa/norway"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "EASA – Norway drone pages",
+          "url": "https://www.easa.europa.eu/drones/naa/norway"
+        },
+        {
+          "title": "droneruleseurope.com – registration cost per country",
+          "url": "https://droneruleseurope.com/drone-registration-europe/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://flydrone.no/register",
+          "name": "Luftfartstilsynet – flydrone.no",
+          "cost": {
+            "en": "NOK 230 per year",
+            "fr": "230 NOK par an"
+          },
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "https://flydrone.no/register",
+          "name": "Luftfartstilsynet – flydrone.no",
+          "cost": {
+            "en": "Free",
+            "fr": "Gratuit"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Online course and 40-question exam, 75 % to pass. In Norwegian or English.",
+            "fr": "Formation et examen en ligne de 40 questions, 75 % pour réussir. En norvégien ou anglais."
+          },
+          "src": "guide",
+          "time": {
+            "en": "1–2 h",
+            "fr": "1 à 2 h"
+          }
+        }
+      }
+    },
+    {
+      "slug": "poland",
+      "iso2": "PL",
+      "name": {
+        "en": "Poland",
+        "fr": "Pologne"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Urząd Lotnictwa Cywilnego (ULC)",
+      "register_portal": {
+        "name": "ULC – drone registration",
+        "url": "https://www.easa.europa.eu/drones/naa/poland/register"
+      },
+      "map": {
+        "name": "PANSA – UAS geozones",
+        "url": "https://www.pansa.pl/uas_geozones/"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "EASA – Poland drone pages",
+          "url": "https://www.easa.europa.eu/drones/naa/poland/fly"
+        },
+        {
+          "title": "droneruleseurope.com – registration cost per country",
+          "url": "https://droneruleseurope.com/drone-registration-europe/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://www.easa.europa.eu/drones/naa/poland/register",
+          "name": "ULC – drone registration",
+          "cost": {
+            "en": "Free",
+            "fr": "Gratuit"
+          },
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "https://ulc.gov.pl/pl/drony/prowadzenie-szkolen",
+          "name": "ULC – training and exam",
+          "cost": {
+            "en": "Free",
+            "fr": "Gratuit"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Online course and 40-question exam, 75 % to pass. In Polish.",
+            "fr": "Formation et examen en ligne de 40 questions, 75 % pour réussir. En polonais."
+          },
+          "src": "guide",
+          "time": {
+            "en": "1–2 h",
+            "fr": "1 à 2 h"
+          }
+        }
+      }
+    },
+    {
+      "slug": "romania",
+      "iso2": "RO",
+      "name": {
+        "en": "Romania",
+        "fr": "Roumanie"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Autoritatea Aeronautică Civilă Română (AACR)",
+      "register_portal": {
+        "name": "AACR – UAS portal",
+        "url": "https://uas.caa.ro"
+      },
+      "map": {
+        "name": "ROMATSA – drone flight map",
+        "url": "https://flightplan.romatsa.ro/init/drones"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "EASA – Romania drone pages",
+          "url": "https://www.easa.europa.eu/drones/naa/romania/fly"
+        },
+        {
+          "title": "droneruleseurope.com – registration cost per country",
+          "url": "https://droneruleseurope.com/drone-registration-europe/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://uas.caa.ro",
+          "name": "AACR – UAS portal",
+          "cost": {
+            "en": "Price not published",
+            "fr": "Prix non publié"
+          },
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "https://uas.caa.ro",
+          "name": "AACR – UAS portal",
+          "cost": {
+            "en": "€10",
+            "fr": "10 €"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Online course and 40-question exam, 75 % to pass. In Romanian.",
+            "fr": "Formation et examen en ligne de 40 questions, 75 % pour réussir. En roumain."
+          },
+          "src": "guide",
+          "time": {
+            "en": "1–2 h",
+            "fr": "1 à 2 h"
+          }
+        }
+      }
+    },
+    {
+      "slug": "slovakia",
+      "iso2": "SK",
+      "name": {
+        "en": "Slovakia",
+        "fr": "Slovaquie"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Dopravný úrad (Transport Authority)",
+      "register_portal": {
+        "name": "Transport Authority – drones",
+        "url": "https://www.easa.europa.eu/drones/naa/slovakia/fly"
+      },
+      "map": {
+        "name": "LPS SR – VFR / drone map",
+        "url": "https://gis.lps.sk/vfrm/index.html"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "EASA – Slovakia drone pages",
+          "url": "https://www.easa.europa.eu/drones/naa/slovakia/fly"
+        },
+        {
+          "title": "droneruleseurope.com – registration cost per country",
+          "url": "https://droneruleseurope.com/drone-registration-europe/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://www.easa.europa.eu/drones/naa/slovakia/fly",
+          "name": "Transport Authority – drones",
+          "cost": {
+            "en": "€35 (e-kolok fee stamp)",
+            "fr": "35 € (timbre électronique e-kolok)"
+          },
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "http://letectvo.nsat.sk/letova-prevadzka/lietadla-sposobile-lietat-bez-pilota/",
+          "name": "Transport Authority – training",
+          "cost": {
+            "en": "Free",
+            "fr": "Gratuit"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Online course and 40-question exam, 75 % to pass. In Slovak or English.",
+            "fr": "Formation et examen en ligne de 40 questions, 75 % pour réussir. En slovaque ou anglais."
+          },
+          "src": "guide",
+          "time": {
+            "en": "1–2 h",
+            "fr": "1 à 2 h"
+          }
+        }
+      }
+    },
+    {
+      "slug": "slovenia",
+      "iso2": "SI",
+      "name": {
+        "en": "Slovenia",
+        "fr": "Slovénie"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. If you live in another European country, your own registration and A1/A3 certificate are valid here.",
+        "fr": "Règles européennes. Si vous habitez dans un autre pays européen, votre inscription et votre certificat A1/A3 sont valables ici."
+      },
+      "authority": "Civil Aviation Agency of Slovenia (CAA)",
+      "register_portal": {
+        "name": "CAA Slovenia – UAS repository",
+        "url": "https://www.caa.si/en/operator-registration-and-traning-with-exam-a1a3.html"
+      },
+      "map": {
+        "name": "CAA Slovenia – UAS geozones",
+        "url": "https://uas-geo.caa.si/"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "CAA Slovenia – registration and A1/A3",
+          "url": "https://www.caa.si/registracija-in-usposabljanje-a1a3.html"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://www.caa.si/en/operator-registration-and-traning-with-exam-a1a3.html",
+          "name": "CAA Slovenia – UAS repository",
+          "cost": {
+            "en": "€50 online (€70 otherwise)",
+            "fr": "50 € en ligne (sinon 70 €)"
+          },
+          "note": {
+            "en": "The A1/A3 course and exam are free.",
+            "fr": "La formation et l'examen A1/A3 sont gratuits."
+          }
+        },
+        "a1a3": {
+          "url": "https://www.caa.si/en/operator-registration-and-traning-with-exam-a1a3.html",
+          "name": "CAA Slovenia – A1/A3 training",
+          "cost": {
+            "en": "Free",
+            "fr": "Gratuit"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Online course and 40-question exam, 75 % to pass. In Slovenian.",
+            "fr": "Formation et examen en ligne de 40 questions, 75 % pour réussir. En slovène."
+          },
+          "time": {
+            "en": "1–2 h",
+            "fr": "1 à 2 h"
+          }
+        }
+      }
+    },
+    {
+      "slug": "sweden",
+      "iso2": "SE",
+      "name": {
+        "en": "Sweden",
+        "fr": "Suède"
+      },
+      "regime": "eu",
+      "verdict": "easy",
+      "summary": {
+        "en": "European rules. Since 2026, flying without the drone certificate is punishable.",
+        "fr": "Règles européennes. Depuis 2026, voler sans le certificat drone est puni."
+      },
+      "authority": "Transportstyrelsen",
+      "register_portal": {
+        "name": "Transportstyrelsen – operator ID",
+        "url": "https://www.transportstyrelsen.se/en/aviation/aircraft/drones-unmanned-aircraft/registration-of-uas-operator/"
+      },
+      "map": {
+        "name": "Dronechart (LFV)",
+        "url": "https://daim.lfv.se/echarts/dronechart/"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous restez responsable des dégâts : vérifiez que votre responsabilité civile couvre les drones."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "Transportstyrelsen – fees for drone operators",
+          "url": "https://www.transportstyrelsen.se/sv/om-oss/avgifter/avgifter-inom-luftfart/obemannade-luftfartygssystem---dronare/dronaroperatorer/"
+        },
+        {
+          "title": "Transportstyrelsen – stricter rules (Dec 2025)",
+          "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2025/nu-skarps-reglerna-for-dronare/"
+        }
+      ],
+      "steps": {
+        "register": {
+          "url": "https://www.transportstyrelsen.se/en/aviation/aircraft/drones-unmanned-aircraft/registration-of-uas-operator/",
+          "name": "Transportstyrelsen – operator ID",
+          "cost": {
+            "en": "SEK 190, then SEK 250 per year",
+            "fr": "190 SEK, puis 250 SEK par an"
+          },
+          "note": {
+            "en": "Paid by invoice (bank transfer).",
+            "fr": "Payé par facture (virement)."
+          }
+        },
+        "a1a3": {
+          "url": "https://www.transportstyrelsen.se/sv/luftfart/luftfartyg-och-luftvardighet/dronare/dronarkort-och-utbildning/",
+          "name": "Transportstyrelsen – drone card (drönarkort)",
+          "cost": {
+            "en": "Paid – see the official site",
+            "fr": "Payant – voir le site officiel"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Free study material in PDF, then the online theory test. Since 1 January 2026, flying a drone of 250 g or more without it is a criminal offence.",
+            "fr": "Supports gratuits en PDF, puis test théorique en ligne. Depuis le 1er janvier 2026, voler sans ce certificat avec un drone de 250 g ou plus est un délit."
+          }
+        }
+      }
     }
   ],
   "glossary": [

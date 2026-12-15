@@ -80,7 +80,8 @@ window.FL = window.FL || {};
       if (c.generic) add("warn", T("Country details not checked yet", "Détails du pays pas encore vérifiés"), T("The European rules apply. Check insurance and no-fly zones with the country's aviation authority.", "Les règles européennes s'appliquent. Vérifiez l'assurance et les zones interdites auprès de l'aviation civile du pays."), { url: EUA.url, name: EUA.name });
       add("info", T("The basic rules in flight", "Les règles de base en vol"), T("Max 120 m high, always keep the drone in sight, never fly over crowds, stay away from airports.", "120 m de hauteur maximum, gardez toujours le drone en vue, jamais au-dessus d'une foule, loin des aéroports."));
     } else {
-      add("warn", T("We have not verified this country yet", "Nous n'avons pas encore vérifié ce pays"), T("Before travelling, check with the national civil aviation authority and the embassy: registration, permits, insurance and whether drones may be imported at all.", "Avant de partir, renseignez-vous auprès de l'aviation civile du pays et de l'ambassade : enregistrement, permis, assurance, et si l'importation de drones est même autorisée."));
+      add("warn", T("We have not verified this country yet", "Nous n'avons pas encore vérifié ce pays"), T("Before travelling, check with the national civil aviation authority and the embassy: registration, permits, insurance and whether drones may be imported at all. Meanwhile, DJI's map shows known no-fly zones (unofficial).", "Avant de partir, renseignez-vous auprès de l'aviation civile du pays et de l'ambassade : enregistrement, permis, assurance, et si l'importation de drones est même autorisée. En attendant, la carte DJI montre les zones interdites connues (non officielle)."),
+        { url: "https://www.dji.com/flysafe/geo-map", name: T("DJI FlySafe map (unofficial)", "Carte DJI FlySafe (non officielle)"), cost: T("Free", "Gratuit"), unofficial: true });
     }
     const ins = insurance(c, w, cam);
     if (ins) add({ required: "todo", recommended: "info", depends: "warn", check: "warn" }[ins.s], t("ins_" + ins.s), esc(ins.text));
@@ -109,7 +110,8 @@ window.FL = window.FL || {};
     if (sp.time) b.push(`<b class="tag">⏱ ${esc(L(sp.time))}</b>`);
     if (sp.valid) b.push(`<b class="tag">📅 ${esc(L(sp.valid))}</b>`);
     if (sp.ease) b.push(`<b class="tag tag-free">👍 ${esc(L(sp.ease))}</b>`);
-    return `<div class="step">${b.length ? `<div class="tags">${b.join("")}</div>` : ""}${sp.note ? `<p class="step-note">${esc(L(sp.note))}</p>` : ""}<a class="btn sm go" href="${esc(sp.url)}" target="_blank" rel="noopener">${T("Go to the official site", "Aller sur le site officiel")} – ${esc(sp.name)} ↗</a></div>`;
+    const srcNote = sp.src === "guide" ? `<p class="step-src">${T("Price taken from a specialised guide: confirm it on the official site.", "Prix relevé sur un guide spécialisé : à confirmer sur le site officiel.")}</p>` : "";
+    return `<div class="step">${b.length ? `<div class="tags">${b.join("")}</div>` : ""}${sp.note ? `<p class="step-note">${esc(L(sp.note))}</p>` : ""}${srcNote}<a class="btn sm go" href="${esc(sp.url)}" target="_blank" rel="noopener">${sp.unofficial ? T("Open", "Ouvrir") : T("Go to the official site", "Aller sur le site officiel")} – ${esc(sp.name)} ↗</a></div>`;
   }
 
   async function render(root) {

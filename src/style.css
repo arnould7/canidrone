@@ -212,3 +212,5 @@ b.warn { color: var(--warn); } b.bad { color: var(--todo); }
 .leaflet-control-layers { border-radius: 10px !important; font: inherit; }
 .leaflet-control-layers-expanded { padding: 8px 12px; }
 .leaflet-control-layers label { margin: 4px 0; }
+
+.step-src { font-size: 12px; color: #8a6d1f; margin: 0 0 8px; }

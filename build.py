@@ -164,6 +164,9 @@ def step_card(k, sp, lang, eu_resident_note=False):
         who = ('<p class="step-who">Seulement si vous habitez dans ce pays (ou si vous vivez hors d\'Europe et y volez en premier). Sinon, faites-le dans votre propre pays.</p>' if lang == "fr"
                else '<p class="step-who">Only if you live in this country (or live outside Europe and fly here first). Otherwise, do it in your own country.</p>')
     note = f'<p class="step-note">{e(L(sp["note"], lang))}</p>' if sp.get("note") else ""
+    if sp.get("src") == "guide":
+        note += ('<p class="step-src">Prix relevé sur un guide spécialisé : à confirmer sur le site officiel.</p>' if lang == "fr"
+                 else '<p class="step-src">Price taken from a specialised guide: confirm it on the official site.</p>')
     go = "Aller sur le site officiel" if lang == "fr" else "Go to the official site"
     return (f'<div class="step-card"><h3>{e(STEP_LABEL[k][i])}</h3>{who}<div class="tags">{"".join(tags)}</div>{note}'
             f'<a class="btn sm go" href="{e(sp["url"])}" target="_blank" rel="noopener">{go} – {e(sp["name"])} ↗</a></div>')
@@ -182,6 +185,16 @@ def steps_block(c, lang):
     sub = ("Prix, durée et lien direct vers le site officiel pour chaque démarche." if fr
            else "Price, time and a direct link to the official site for each step.")
     return f'<h2>{head}</h2><p class="muted">{sub}</p><div class="steps">{cards}</div>'
+
+
+DJI = {"name": "DJI FlySafe GEO zone map", "url": "https://www.dji.com/flysafe/geo-map"}
+
+
+def dji_block(lang):
+    fr = lang == "fr"
+    return (f'<h2>{"Carte des zones (non officielle)" if fr else "Zone map (unofficial)"}</h2>'
+            f'<p>{"Nous n’avons pas encore la carte officielle de ce pays. En attendant, la carte DJI FlySafe montre les zones connues (aéroports, sites sensibles). Elle est indicative et ne remplace pas les données officielles." if fr else "We don’t have this country’s official map yet. Meanwhile, the DJI FlySafe map shows known zones (airports, sensitive sites). It is indicative only and does not replace official data."}</p>'
+            f'<p><a class="btn sm go" href="{DJI["url"]}" target="_blank" rel="noopener">{"Ouvrir la carte DJI FlySafe (non officielle)" if fr else "Open the DJI FlySafe map (unofficial)"} ↗</a></p>')
 
 
 def country_page(ci, lang):
@@ -237,6 +250,7 @@ def country_page(ci, lang):
 <p><span class="verdict"><i style="background:var(--m-none)"></i>{"Règles pas encore vérifiées" if fr else "Rules not verified yet"}</span></p></section>
 {checker}
 <p>{"Nous n'avons pas encore vérifié les règles de ce pays sur les sources officielles. Avant de partir, contactez l'aviation civile du pays et son ambassade : certains pays interdisent même l'importation de drones." if fr else "We have not verified this country's rules against official sources yet. Before you travel, contact the country's civil aviation authority and its embassy: some countries ban importing drones altogether."}</p>
+{dji_block(lang)}
 {gloss}"""
     return page(lang, f"countries/{ci['slug']}.html", title, desc, body)
 
