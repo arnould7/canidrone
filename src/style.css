@@ -38,6 +38,12 @@ label { display: flex; flex-direction: column; font-size: 14px; font-weight: 600
 .err { color: var(--todo); font-weight: 600; }
 .banner { background: var(--info-bg); color: #1e3a8a; padding: 10px 14px; border-radius: 10px; font-size: 14px; }
 .banner.warn { background: var(--warn-bg); color: var(--warn); }
+.banner.ok, .ok-msg { background: var(--brand-2); color: var(--brand); }
+.ok-msg { padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; margin: 6px 0; }
+.sec-msg.err { padding: 6px 0; }
+.linkish { background: none; border: 0; padding: 6px 0; color: var(--brand); text-decoration: underline; font: inherit; font-size: 14px; cursor: pointer; align-self: flex-start; }
+.mail-addr { font-size: 17px; word-break: break-all; }
+.auth .row-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 
 /* world map */
 .map-wrap { position: relative; background: var(--sea); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-top: 18px; }

@@ -11,9 +11,14 @@
   const certLabel = x => (fr && CERT_FR[x]) || x;
   const daysTo = d => d ? Math.round((new Date(d + "T12:00:00") - new Date()) / 864e5) : null;
 
-  function loginView(err) {
+  const ERR = { exists: "errExists", login: "errLogin", unconfirmed: "errUnconfirmed", weak: "errWeak", rate: "errRate", bademail: "errBadEmail", same: "errSame", demo: "errDemo", match: "errMatch" };
+  const errText = er => { const m = (er && er.message) || String(er || ""); if (!ERR[m]) console.warn("account:", m); return ERR[m] ? t(ERR[m]) : t("errGeneric"); };
+  const params = new URLSearchParams(location.search);
+
+  function loginView(err, info, mode) {
     root.innerHTML = `
       <div class="auth card">
+        ${info ? `<p class="ok-msg" role="status">${esc(info)}</p>` : ""}
         <div class="tabs"><button type="button" class="on" data-tab="in">${t("signIn")}</button><button type="button" data-tab="up">${t("signUp")}</button></div>
         <button class="btn google" type="button" data-act="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-3.9-13.5-9.5l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>${t("google")}</button>
         <div class="or"><span>${fr ? "ou" : "or"}</span></div>
@@ -22,8 +27,10 @@
           <label>${t("email")}<input name="email" type="email" required autocomplete="email"></label>
           <label>${t("password")}<input name="pw" type="password" required minlength="8" autocomplete="current-password"></label>
           <p class="hint up-only" hidden>${fr ? "8 caractères minimum." : "At least 8 characters."}</p>
-          ${err ? `<p class="err">${esc(err)}</p>` : ""}
+          ${err ? `<p class="err" role="alert">${esc(err)}</p>` : ""}
+          ${err === t("errUnconfirmed") ? `<button class="btn ghost sm" type="button" data-act="resend">${t("resend")}</button>` : ""}
           <button class="btn wide" type="submit">${t("signIn")}</button>
+          <button class="linkish in-only" type="button" data-act="forgot">${t("forgot")}</button>
         </form>
         ${st.live ? "" : `<p class="note">${t("demoBanner")}</p>`}
       </div>`;
@@ -32,18 +39,74 @@
     root.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
       root.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
       const up = b.dataset.tab === "up"; form.dataset.mode = up ? "up" : "in";
-      form.querySelectorAll(".up-only").forEach(x => x.hidden = !up); form.querySelector("[type=submit]").textContent = up ? t("signUp") : t("signIn");
+      form.querySelectorAll(".up-only").forEach(x => x.hidden = !up); form.querySelectorAll(".in-only").forEach(x => x.hidden = up);
+      form.querySelector("[type=submit]").textContent = up ? t("signUp") : t("signIn");
       form.pw.autocomplete = up ? "new-password" : "current-password";
     });
-    root.querySelector("[data-act=google]").onclick = async () => { try { await st.signInGoogle(); } catch (e) { loginView(t("googleDemo")); } };
+    if (mode === "up") root.querySelector("[data-tab=up]").click();
+    root.querySelector("[data-act=google]").onclick = async () => { try { await st.signInGoogle(); } catch (e) { loginView(st.live ? errText(e) : t("googleDemo")); } };
+    root.querySelector("[data-act=forgot]").onclick = () => forgotView(form.email.value);
+    const rs = root.querySelector("[data-act=resend]");
+    if (rs) rs.onclick = async () => { rs.disabled = true; try { await st.resendConfirm(form.email.value); loginView("", t("resent")); } catch (er) { loginView(errText(er)); } };
     form.onsubmit = async e => {
       e.preventDefault();
+      const sub = form.querySelector("[type=submit]"); sub.disabled = true;
+      const email = form.email.value.trim(), up = form.dataset.mode === "up";
       try {
-        if (form.dataset.mode === "up") await st.signUp(form.email.value, form.pw.value, form.name.value);
-        else await st.signIn(form.email.value, form.pw.value);
+        if (up) { const r = await st.signUp(email, form.pw.value, form.name.value.trim()); if (r && r.confirm) return checkMailView(email); }
+        else await st.signIn(email, form.pw.value);
         afterLogin();
-      } catch (er) { loginView(er.message === "exists" ? t("errExists") : er.message === "login" ? t("errLogin") : er.message); }
+      } catch (er) { loginView(errText(er), "", up ? "up" : "in"); const f2 = root.querySelector("form"); if (f2) { f2.email.value = email; if (up) f2.name.value = form.name.value; } }
     };
+  }
+
+  // After sign-up: the account only works once the link in the email is clicked
+  function checkMailView(email, note) {
+    root.innerHTML = `<div class="auth card">
+      <h2><span aria-hidden="true">📧</span> <span>${t("checkMail")}</span></h2>
+      <p>${t("checkMailTxt")}</p><p class="mail-addr"><strong>${esc(email)}</strong></p>
+      <p class="muted">${t("spamTip")}</p>
+      ${note ? `<p class="ok-msg" role="status">${esc(note)}</p>` : ""}
+      <div class="row-actions"><button class="btn ghost" type="button" data-act="resend2">${t("resend")}</button><button class="btn" type="button" data-act="tologin">${t("signIn")}</button></div>
+    </div>`;
+    root.querySelector("[data-act=tologin]").onclick = () => loginView();
+    const b = root.querySelector("[data-act=resend2]");
+    b.onclick = async () => { b.disabled = true; try { await st.resendConfirm(email); checkMailView(email, t("resent")); } catch (er) { checkMailView(email, errText(er)); } };
+  }
+
+  function forgotView(email, info, err) {
+    root.innerHTML = `<div class="auth card">
+      <h2>${t("forgotTitle")}</h2><p>${t("forgotHelp")}</p>
+      <form class="auth-form" data-mode="forgot">
+        <label>${t("email")}<input name="email" type="email" required autocomplete="email" value="${esc(email || "")}"></label>
+        ${info ? `<p class="ok-msg" role="status">${esc(info)}</p>` : ""}${err ? `<p class="err" role="alert">${esc(err)}</p>` : ""}
+        <button class="btn wide" type="submit">${t("sendLink")}</button>
+        <button class="linkish" type="button" data-act="tologin"><span aria-hidden="true">←</span> <span>${t("back")}</span></button>
+      </form></div>`;
+    FL.markFields(root);
+    const f = root.querySelector("form");
+    root.querySelector("[data-act=tologin]").onclick = () => loginView();
+    f.onsubmit = async e => { e.preventDefault(); f.querySelector("[type=submit]").disabled = true;
+      try { await st.resetPassword(f.email.value.trim()); forgotView(f.email.value, t("linkSent")); } catch (er) { forgotView(f.email.value, "", errText(er)); } };
+  }
+
+  // Opened from the "reset password" email: the visitor is signed in for this one step
+  function newPasswordView(err) {
+    root.innerHTML = `<div class="auth card">
+      <h2>${t("forgotTitle")}</h2>
+      <form class="auth-form" data-mode="newpw">
+        <label>${t("newPw")}<input name="pw" type="password" required minlength="8" autocomplete="new-password"></label>
+        <label>${t("newPw2")}<input name="pw2" type="password" required minlength="8" autocomplete="new-password"></label>
+        <p class="hint">${fr ? "8 caractères minimum." : "At least 8 characters."}</p>
+        ${err ? `<p class="err" role="alert">${esc(err)}</p>` : ""}
+        <button class="btn wide" type="submit">${t("save")}</button>
+      </form></div>`;
+    FL.markFields(root);
+    const f = root.querySelector("form");
+    f.onsubmit = async e => { e.preventDefault();
+      if (f.pw.value !== f.pw2.value) return newPasswordView(t("errMatch"));
+      f.querySelector("[type=submit]").disabled = true;
+      try { await st.updatePassword(f.pw.value); history.replaceState(null, "", location.pathname); render(t("pwChanged")); } catch (er) { newPasswordView(errText(er)); } };
   }
   function afterLogin() {
     const next = new URLSearchParams(location.search).get("next");
@@ -72,14 +135,20 @@
     a.download = "canidrone-mes-donnees.json"; document.body.appendChild(a); a.click(); a.remove();
   }
 
-  async function render() {
-    await st.ready; const u = st.user(); if (!u) return loginView();
+  async function render(info) {
+    await st.ready; const u = st.user();
+    if (!u) return loginView("", params.get("confirmed") ? t("confirmedOk") : "");
+    if (st.recovery || params.get("reset")) return newPasswordView();
+    if (!info && params.get("confirmed")) info = t("confirmedOk");
+    if (!info && params.get("email")) info = u.newEmail ? t("emailSentNew") : t("emailChanged");
+    if (params.get("confirmed") || params.get("email")) history.replaceState(null, "", location.pathname);
     const [p, drones, certs, trips, favIds, spots] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), st.listTrips(), st.listFavs(), st.listSpots()]);
     const favSpots = spots.filter(s => favIds.includes(s.id));
     const soon = certs.filter(c => { const d = daysTo(c.expires); return d !== null && d <= 60; });
     const brands = [...new Set(FL.drones.map(d => d.brand))];
     root.innerHTML = `
       ${st.live ? "" : `<p class="banner">${t("demoBanner")}</p>`}
+      ${info ? `<p class="banner ok" role="status">${esc(info)}</p>` : ""}
       ${soon.length ? `<p class="banner warn">⚠ ${soon.map(c => `${esc(certLabel(c.type))} – ${daysTo(c.expires) < 0 ? t("expired") : t("expSoon")} (${c.expires})`).join(" · ")}</p>` : ""}
       <div class="acc-head"><h1>${esc(p.display_name || u.name)}</h1><button class="btn ghost" type="button" data-act="out">${t("signOut")}</button></div>
       <section class="card"><h2>${t("profile")}</h2>
@@ -120,6 +189,20 @@
         <ul class="items">${favSpots.map(s => `<li><span><strong>${esc(s.title)}</strong><small>${esc(s.place_name || "")}</small></span><a class="btn ghost sm" href="${FL.langRoot}spots.html#spot-${s.id}">→</a></li>`).join("") || `<li class="muted">${t("none")}</li>`}</ul></section>
       <section class="card"><h2>${fr ? "Mes badges" : "My badges"}</h2>
         <ul class="badges">${badges(u, spots, certs).map(b => `<li class="${b.done ? "got" : ""}"><span class="b-ic" aria-hidden="true">${b.ic}</span><span><strong>${b.name}</strong><small>${b.how}${b.done ? "" : ` · ${Math.min(b.n, b.goal)}/${b.goal}`}</small></span>${b.done ? `<b class="b-ok">✓</b>` : ""}</li>`).join("")}</ul></section>
+      <section class="card"><h2>${t("security")}</h2>
+        <p><span>${t("email")}</span> : <strong>${esc(u.email)}</strong></p>
+        ${u.newEmail ? `<p class="note"><span>${t("emailPending")}</span> <strong>${esc(u.newEmail)}</strong></p>` : ""}
+        <form class="inline" data-form="email">
+          <label>${t("newEmail")}<input name="email" type="email" required autocomplete="email"></label>
+          <button class="btn ghost" type="submit">${t("changeEmail")}</button>
+        </form>
+        ${(u.providers || []).includes("google") && !(u.providers || []).includes("email") ? `<p class="note">${t("googleUser")}</p>` : ""}
+        <form class="inline" data-form="password">
+          <label>${t("newPw")}<input name="pw" type="password" required minlength="8" autocomplete="new-password"></label>
+          <label>${t("newPw2")}<input name="pw2" type="password" required minlength="8" autocomplete="new-password"></label>
+          <button class="btn ghost" type="submit">${(u.providers || []).includes("google") && !(u.providers || []).includes("email") ? t("setPw") : t("changePw")}</button>
+        </form>
+        <p class="sec-msg" role="status" hidden></p></section>
       <section class="card"><h2>${fr ? "Mes données" : "My data"}</h2>
         <p class="muted">${fr ? "Télécharge tout ce que ton compte contient (profil, drones, certificats, voyages, spots, commentaires) dans un fichier." : "Download everything your account holds (profile, drones, certificates, trips, spots, comments) as one file."}</p>
         <button class="btn ghost" type="button" data-act="export">⤓ ${fr ? "Télécharger mes données" : "Download my data"}</button></section>
@@ -132,6 +215,14 @@
 
   root.addEventListener("submit", async e => {
     const f = e.target; const k = f.dataset.form; if (!k) return; e.preventDefault();
+    if (k === "email" || k === "password") {
+      const msg = root.querySelector(".sec-msg"), show = (txt, bad) => { msg.hidden = false; msg.textContent = txt; msg.className = "sec-msg " + (bad ? "err" : "ok-msg"); };
+      try {
+        if (k === "email") { const r = await st.updateEmail(f.email.value.trim()); if (r && r.pending) { f.reset(); return show(t("emailSentNew")); } return render(t("emailChanged")); }
+        if (f.pw.value !== f.pw2.value) return show(t("errMatch"), true);
+        await st.updatePassword(f.pw.value); f.reset(); return show(t("pwChanged"));
+      } catch (er) { return show(errText(er), true); }
+    }
     if (k === "profile") { await st.saveProfile({ display_name: f.display_name.value, residence: f.residence.value }); }
     if (k === "drone") {
       if (f.model.value === "manual") { if (!f.name.value || !f.w.value) return; await st.addDrone({ name: f.name.value, model_id: null, weight_g: +f.w.value, cls: null, camera: f.cam.value === "1" }); }

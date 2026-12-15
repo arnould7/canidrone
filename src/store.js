@@ -62,6 +62,10 @@ window.FL = window.FL || {};
       async signIn(email, pw) { email = email.toLowerCase(); const u = db.users[email]; if (!u || u.pw !== pw) throw new Error("login"); db.session = email; persist(); emit(me()); },
       async signInGoogle() { throw new Error("google-demo"); },
       async signOut() { db.session = null; persist(); emit(null); },
+      async resetPassword() { throw new Error("demo"); },
+      async resendConfirm() { throw new Error("demo"); },
+      async updatePassword(pw) { const u = need(); db.users[db.session].pw = pw; persist(); },
+      async updateEmail(email) { need(); email = email.toLowerCase(); if (db.users[email]) throw new Error("exists"); db.users[email] = db.users[db.session]; delete db.users[db.session]; db.session = email; persist(); emit(me()); return { pending: false }; },
       async getProfile() { const u = need(); return db.profiles[u.id] || { display_name: u.name, residence: "" }; },
       async saveProfile(p) { const u = need(); db.profiles[u.id] = { ...(db.profiles[u.id] || {}), ...p }; persist(); },
       async listDrones() { const u = me(); return u ? db.drones.filter(d => d.user_id === u.id) : []; },
@@ -104,33 +108,60 @@ window.FL = window.FL || {};
 
   // ---------- SUPABASE back-end ----------
   function supa() {
-    const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-    let current = null;
-    const toUser = s => s && s.user ? { id: s.user.id, email: s.user.email, name: (s.user.user_metadata && (s.user.user_metadata.full_name || s.user.user_metadata.name)) || s.user.email.split("@")[0] } : null;
-    sb.auth.onAuthStateChange((_e, s) => { current = toUser(s); emit(current); });
+    const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { detectSessionInUrl: true, persistSession: true } });
+    let current = null; const state = { recovery: false };
+    const toUser = s => s && s.user ? { id: s.user.id, email: s.user.email, newEmail: s.user.new_email || "", name: (s.user.user_metadata && (s.user.user_metadata.full_name || s.user.user_metadata.name)) || s.user.email.split("@")[0],
+      providers: (s.user.app_metadata && s.user.app_metadata.providers) || [] } : null;
+    // Links in emails (confirm account, reset password, confirm new email) come back to the account page of the visitor's language
+    const back = q => new URL(FL.langRoot + "account.html" + (q || ""), location.href).href;
+    sb.auth.onAuthStateChange((e, s) => { current = toUser(s); if (e === "PASSWORD_RECOVERY") state.recovery = true; emit(current); });
     const need = () => { if (!current) throw new Error("login"); return current; };
     const ok = ({ data, error }) => { if (error) throw error; return data; };
+    // Turns Supabase errors into short codes the pages translate
+    const code = er => { const c = (er && (er.code || er.error_code)) || "", m = (er && er.message) || "";
+      if (c === "email_not_confirmed" || /not confirmed/i.test(m)) return "unconfirmed";
+      if (c === "invalid_credentials" || /invalid login/i.test(m)) return "login";
+      if (c === "user_already_exists" || c === "email_exists" || /already registered/i.test(m)) return "exists";
+      if (c === "weak_password" || /password should/i.test(m)) return "weak";
+      if (c === "same_password") return "same";
+      if (/rate limit|too many/i.test(m) || c.startsWith("over_")) return "rate";
+      if (c === "email_address_invalid" || c === "email_address_not_authorized" || /invalid.*email|email.*invalid/i.test(m)) return "bademail";
+      return m || "error"; };
+    const fail = er => { throw new Error(code(er)); };
     const pub = p => sb.storage.from("spot-photos").getPublicUrl(p).data.publicUrl;
     const api = {
       mode: "supabase",
       ready: sb.auth.getSession().then(({ data }) => { current = toUser(data.session); emit(current); }),
       user: () => current,
-      async signUp(email, password, name) { ok(await sb.auth.signUp({ email, password, options: { data: { full_name: name } } })); },
-      async signIn(email, password) { const r = await sb.auth.signInWithPassword({ email, password }); if (r.error) throw new Error("login"); },
-      async signInGoogle() { ok(await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href } })); },
+      get recovery() { return state.recovery; },
+      // Returns { confirm: true } when the visitor must click the link in the email before signing in
+      async signUp(email, password, name) {
+        const r = await sb.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: back("?confirmed=1") } });
+        if (r.error) fail(r.error);
+        // An existing address comes back with no identity (Supabase hides it on purpose): say so instead of waiting for an email that never comes
+        if (r.data.user && Array.isArray(r.data.user.identities) && r.data.user.identities.length === 0) throw new Error("exists");
+        return { confirm: !r.data.session };
+      },
+      async signIn(email, password) { const r = await sb.auth.signInWithPassword({ email, password }); if (r.error) fail(r.error); },
+      async signInGoogle() { const r = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back() } }); if (r.error) fail(r.error); },
       async signOut() { await sb.auth.signOut(); },
+      async resetPassword(email) { const r = await sb.auth.resetPasswordForEmail(email, { redirectTo: back("?reset=1") }); if (r.error) fail(r.error); },
+      async resendConfirm(email) { const r = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: back("?confirmed=1") } }); if (r.error) fail(r.error); },
+      async updatePassword(password) { need(); const r = await sb.auth.updateUser({ password }); if (r.error) fail(r.error); state.recovery = false; },
+      // The change only happens after the visitor clicks the link sent to the new address
+      async updateEmail(email) { need(); const r = await sb.auth.updateUser({ email }, { emailRedirectTo: back("?email=1") }); if (r.error) fail(r.error); return { pending: true }; },
       async getProfile() { const u = need(); const d = ok(await sb.from("profiles").select("*").eq("id", u.id).maybeSingle()); return d || { display_name: u.name, residence: "" }; },
       async saveProfile(p) { const u = need(); ok(await sb.from("profiles").upsert({ id: u.id, ...p })); },
-      async listDrones() { if (!current) return []; return ok(await sb.from("drones").select("*").order("created_at")); },
+      async listDrones() { if (!current) return []; return ok(await sb.from("drones").select("*").eq("user_id", current.id).order("created_at")); },
       async addDrone(d) { const u = need(); ok(await sb.from("drones").insert({ ...d, user_id: u.id })); },
       async delDrone(id) { ok(await sb.from("drones").delete().eq("id", id)); },
-      async listCerts() { if (!current) return []; return ok(await sb.from("certs").select("*").order("expires")); },
+      async listCerts() { if (!current) return []; return ok(await sb.from("certs").select("*").eq("user_id", current.id).order("expires")); },
       async addCert(c) { const u = need(); ok(await sb.from("certs").insert({ ...c, expires: c.expires || null, user_id: u.id })); },
       async delCert(id) { ok(await sb.from("certs").delete().eq("id", id)); },
-      async listTrips() { if (!current) return []; return ok(await sb.from("trips").select("*").order("start_date")); },
+      async listTrips() { if (!current) return []; return ok(await sb.from("trips").select("*").eq("user_id", current.id).order("start_date")); },
       async addTrip(t) { const u = need(); ok(await sb.from("trips").insert({ ...t, start_date: t.start_date || null, end_date: t.end_date || null, drone_id: t.drone_id || null, user_id: u.id })); },
       async delTrip(id) { ok(await sb.from("trips").delete().eq("id", id)); },
-      async listFavs() { if (!current) return []; return ok(await sb.from("favorites").select("spot_id")).map(r => r.spot_id); },
+      async listFavs() { if (!current) return []; return ok(await sb.from("favorites").select("spot_id").eq("user_id", current.id)).map(r => r.spot_id); },
       async toggleFav(sid) { const u = need(); const has = ok(await sb.from("favorites").select("spot_id").eq("spot_id", sid).eq("user_id", u.id)).length;
         if (has) ok(await sb.from("favorites").delete().eq("spot_id", sid).eq("user_id", u.id)); else ok(await sb.from("favorites").insert({ spot_id: sid, user_id: u.id })); return !has; },
       async listSpots() { return ok(await sb.from("spot_list").select("*").limit(2000)).map(s => ({ ...s, photo_urls: (s.photo_paths || []).map(pub) })); },
@@ -154,7 +185,13 @@ window.FL = window.FL || {};
       async listComments(sid) { return ok(await sb.from("comments").select("*").eq("spot_id", sid).eq("hidden", false).order("created_at")); },
       async comment(sid, body) { const u = need(); checkText(body); ok(await sb.from("comments").insert({ spot_id: sid, user_id: u.id, author_name: u.name, body: clean(body).slice(0, 500) })); },
       async report(sid, reason) { const u = need(); await sb.from("reports").upsert({ spot_id: sid, user_id: u.id, reason }, { onConflict: "spot_id,user_id" }); },
-      async deleteAccount() { ok(await sb.rpc("delete_my_account")); await sb.auth.signOut(); }
+      async deleteAccount() {
+        const u = need();
+        // Photo files first (the database cannot remove files from storage), then the account and every row linked to it
+        const paths = ok(await sb.from("spot_photos").select("path").eq("user_id", u.id)).map(r => r.path);
+        for (let i = 0; i < paths.length; i += 900) await sb.storage.from("spot-photos").remove(paths.slice(i, i + 900));
+        ok(await sb.rpc("delete_my_account")); await sb.auth.signOut();
+      }
     };
     return api;
   }
