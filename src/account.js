@@ -50,6 +50,28 @@
     if (next && /^[\w\-.]+\.html(#[\w-]*)?$/.test(next)) location.href = next; else render();
   }
 
+  // Badges, computed from the user's own spots and certificates
+  function badges(u, spots, certs) {
+    const mine = spots.filter(x => x.user_id === u.id), photos = mine.reduce((n, x) => n + (x.photo_urls || []).length, 0);
+    const likes = mine.reduce((n, x) => n + (x.like_count || 0), 0), countries = new Set(mine.map(x => x.country_iso2).filter(Boolean)).size;
+    const own = FL.ownCerts ? FL.ownCerts(certs) : {}, legal = (own.eu_op && own.eu_a13) || (own.uk_flyer && own.uk_op) || (own.us_trust && own.us_faa) ? 1 : 0;
+    const B = (ic, en, frn, howEn, howFr, n, goal) => ({ ic, name: fr ? frn : en, how: fr ? howFr : howEn, n, goal, done: n >= goal });
+    return [B("🛫", "First spot", "Premier spot", "Share your first spot", "Partage ton premier spot", mine.length, 1),
+      B("🧭", "Explorer", "Explorateur", "Share 5 spots", "Partage 5 spots", mine.length, 5),
+      B("🌍", "Globetrotter", "Globe-trotter", "Spots in 3 countries", "Des spots dans 3 pays", countries, 3),
+      B("📸", "Aerial photographer", "Photographe aérien", "Publish 10 photos", "Publie 10 photos", photos, 10),
+      B("❤️", "Popular spot", "Spot populaire", "Receive 10 likes", "Reçois 10 j'aime", likes, 10),
+      B("✅", "Legal pilot", "Pilote en règle", "Save your valid registration and certificate", "Enregistre ton numéro et ton certificat valides", legal, 1)];
+  }
+  async function exportData(u) {
+    const [profile, drones, certs, trips, favs, spots] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), st.listTrips(), st.listFavs(), st.listSpots()]);
+    const mySpots = spots.filter(x => x.user_id === u.id), comments = [];
+    for (const x of spots.slice(0, 500)) { try { (await st.listComments(x.id)).filter(c => c.user_id === u.id).forEach(c => comments.push({ ...c, spot_title: x.title })); } catch (e) {} }
+    const data = { exported_at: new Date().toISOString(), site: "CanIDrone", account: { email: u.email, name: u.name }, profile, drones, certificates: certs, trips, saved_spots: favs, my_spots: mySpots, my_comments: comments };
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    a.download = "canidrone-mes-donnees.json"; document.body.appendChild(a); a.click(); a.remove();
+  }
+
   async function render() {
     await st.ready; const u = st.user(); if (!u) return loginView();
     const [p, drones, certs, trips, favIds, spots] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), st.listTrips(), st.listFavs(), st.listSpots()]);
@@ -96,6 +118,11 @@
         </form></section>
       <section class="card"><h2>${t("favs")}</h2>
         <ul class="items">${favSpots.map(s => `<li><span><strong>${esc(s.title)}</strong><small>${esc(s.place_name || "")}</small></span><a class="btn ghost sm" href="${FL.langRoot}spots.html#spot-${s.id}">→</a></li>`).join("") || `<li class="muted">${t("none")}</li>`}</ul></section>
+      <section class="card"><h2>${fr ? "Mes badges" : "My badges"}</h2>
+        <ul class="badges">${badges(u, spots, certs).map(b => `<li class="${b.done ? "got" : ""}"><span class="b-ic" aria-hidden="true">${b.ic}</span><span><strong>${b.name}</strong><small>${b.how}${b.done ? "" : ` · ${Math.min(b.n, b.goal)}/${b.goal}`}</small></span>${b.done ? `<b class="b-ok">✓</b>` : ""}</li>`).join("")}</ul></section>
+      <section class="card"><h2>${fr ? "Mes données" : "My data"}</h2>
+        <p class="muted">${fr ? "Télécharge tout ce que ton compte contient (profil, drones, certificats, voyages, spots, commentaires) dans un fichier." : "Download everything your account holds (profile, drones, certificates, trips, spots, comments) as one file."}</p>
+        <button class="btn ghost" type="button" data-act="export">⤓ ${fr ? "Télécharger mes données" : "Download my data"}</button></section>
       <div class="del-zone"><button class="btn danger" type="button" data-act="delete">${t("deleteAccount")}</button></div>`;
 
     FL.markFields(root);
@@ -118,6 +145,7 @@
   root.addEventListener("click", async e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.act === "out") { await st.signOut(); loginView(); }
+    if (b.dataset.act === "export") { b.disabled = true; try { await exportData(st.user()); } finally { b.disabled = false; } }
     const zone = root.querySelector(".del-zone");
     if (b.dataset.act === "delete") {
       zone.innerHTML = `<div class="del-confirm" role="alertdialog" aria-labelledby="del-t">

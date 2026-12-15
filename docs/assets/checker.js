@@ -189,7 +189,10 @@ window.FL = window.FL || {};
       out.innerHTML = `<h3>${t("checklistFor")} ${esc(L(c.name))}${d.name ? ` · ${esc(d.name)}` : ""}</h3><ul class="checklist">` +
         items.map(i => `<li class="st-${i.state}"><strong>${esc(i.title)}</strong><span>${i.body}</span>${stepHtml(i.step)}</li>`).join("") + `</ul>` +
         `<p class="legend-mini"><span class="st-todo">${T("to do", "à faire")}</span> <span class="st-warn">${T("be careful", "attention")}</span> <span class="st-ok">${T("nothing to do", "rien à faire")}</span> <span class="st-info">${T("good to know", "bon à savoir")}</span></p>` +
-        (!fixed && href ? `<p class="more"><a class="btn" href="${href}">${t("fullDetails")} – ${esc(L(c.name))} →</a></p>` : "");
+        (!fixed && href ? `<p class="more"><a class="btn" href="${href}">${t("fullDetails")} – ${esc(L(c.name))} →</a></p>` : "") +
+        `<p><button class="btn ghost sm print" type="button" data-print>🖨 ${T("Print / save as PDF", "Imprimer / enregistrer en PDF")}</button></p>`;
+      out.insertAdjacentHTML("afterbegin", `<p class="print-head"><strong>CanIDrone</strong> · ${esc(L(c.name))}${d.name ? " · " + esc(d.name) : ""} · ${new Date().toLocaleDateString(FL.lang)}</p>`);
+      out.querySelector("[data-print]").onclick = () => window.print();
     }
     f.addEventListener("change", update); update();
     root.flSet = iso => { if (f.country) { f.country.value = iso; update(); } };

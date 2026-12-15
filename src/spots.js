@@ -189,7 +189,8 @@
       ${s.access ? `<p><strong>${t("access")} :</strong> ${esc(s.access)}</p>` : ""}
       ${s.best_time ? `<p><strong>${t("bestTime")} :</strong> ${esc(s.best_time)}</p>` : ""}
       ${yt ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${yt}" title="Video" allowfullscreen loading="lazy"></iframe></div>` : s.video_url ? `<p><a class="btn ghost" href="${esc(s.video_url)}" target="_blank" rel="noopener">▶ Video</a></p>` : ""}
-      <div class="row-actions">${gmaps(s.lat, s.lng)}</div>
+      <div class="row-actions">${gmaps(s.lat, s.lng)}<button class="btn ghost sm" type="button" data-act="share">↗ ${T("Share", "Partager")}</button></div>
+      <div class="share-box" hidden></div>
       <h3>${T("Weather for flying", "Météo pour voler")}</h3><div class="pt-wx"><p class="muted">${T("Loading…", "Chargement…")}</p></div>
       ${c && c.slug ? `<div class="rules-box"><a href="${FL.langRoot}countries/${c.slug}.html">${t("countryRules")} ${esc(tr(c.name))} →</a>${c.map ? `<a href="${esc(c.map.url)}" target="_blank" rel="noopener">${t("officialMap")} ↗</a>` : ""}</div>` : ""}
       <h3>${t("comments")} (${comments.length})</h3>
@@ -210,6 +211,21 @@
     if (rep && current) { if (loginFirst()) return; await st.report(current.id, rep.dataset.report); rep.closest("details").innerHTML = `<p class="muted">${t("reported")}</p>`; return; }
     if (a && a.dataset.act === "clearnear") { nearAt = null; if (meDot) { meDot.remove(); meDot = null; } return listView(); }
     if (a && a.dataset.act === "resetfilters") return resetFilters();
+    if (a && a.dataset.act === "share" && current) {
+      const url = location.origin + location.pathname + "#spot-" + current.id, title = current.title + " – CanIDrone";
+      const text = T(`Drone spot: ${current.title} (${current.place_name || ""})`, `Spot drone : ${current.title} (${current.place_name || ""})`);
+      if (navigator.share) { navigator.share({ title, text, url }).catch(() => {}); return; }
+      const box = side.querySelector(".share-box"); box.hidden = false;
+      box.innerHTML = `<a class="btn ghost sm" href="https://wa.me/?text=${encodeURIComponent(text + " " + url)}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn ghost sm" href="mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(text + "\n" + url)}">E-mail</a>
+        <button class="btn ghost sm" type="button" data-act="copylink">${T("Copy link", "Copier le lien")}</button>`;
+      box.dataset.url = url; return;
+    }
+    if (a && a.dataset.act === "copylink") {
+      const box = side.querySelector(".share-box");
+      try { await navigator.clipboard.writeText(box.dataset.url); a.textContent = T("Link copied ✓", "Lien copié ✓"); } catch (er) { prompt("", box.dataset.url); }
+      return;
+    }
     if (a && a.dataset.act === "addhere") { if (loginFirst()) return; placing = true; host.classList.add("placing"); if (ptMarker) { ptMarker.remove(); ptMarker = null; } map.fire("click", { latlng: L.latLng(+side.dataset.lat, +side.dataset.lng) }); return; }
     if (!a || !current && a.dataset.act !== "list") return;
     if (a.dataset.act === "list") { if (ptMarker) { ptMarker.remove(); ptMarker = null; } return listView(); }
@@ -354,9 +370,9 @@
       <label>${t("description")}<textarea name="description" rows="3" maxlength="1000"></textarea></label>
       <div class="two"><label>${t("access")}<input name="access" maxlength="200"></label><label>${t("bestTime")}<input name="best_time" maxlength="80"></label></div>
       <label>${t("video")}<input name="video_url" type="url" placeholder="https://youtube.com/…"></label>
-      <label>${t("photos")}<input name="photos" type="file" accept="image/*" multiple></label>
+      <label>${t("photos")}<input name="photos" type="file" accept="image/*" multiple required></label>
       <p class="note">${t("zoneWarn")}</p>
-      <div class="dlg-actions"><button class="btn ghost" value="cancel" type="submit">${t("cancel")}</button><button class="btn" value="ok" type="submit">${t("publish")}</button></div>
+      <div class="dlg-actions"><button class="btn ghost" value="cancel" type="submit" formnovalidate>${t("cancel")}</button><button class="btn" value="ok" type="submit">${t("publish")}</button></div>
     </form>`;
     FL.markFields(dlg);
     dlg.showModal();

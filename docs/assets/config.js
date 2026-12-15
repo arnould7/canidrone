@@ -3,5 +3,8 @@
    The anon key is public by design: security comes from the row-level policies in supabase/schema.sql. */
 window.FLYLEGAL_CONFIG = {
   supabaseUrl: "",
-  supabaseAnonKey: ""
+  supabaseAnonKey: "",
+  // Switch to true when ads or cookie-based statistics are added: the cookie banner then appears automatically.
+  ads: false,
+  cookieAnalytics: false
 };

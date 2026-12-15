@@ -49,10 +49,10 @@ for c in INDEX:
         c["bb"] = BBOX[c["iso2"]]
 
 TX = {
-    "en": {"map": "Rules map", "spots": "Spots", "account": "Account", "about": "About", "privacy": "Privacy", "terms": "Terms",
+    "en": {"map": "Rules map", "spots": "Spots", "account": "Account", "about": "About", "privacy": "Privacy", "terms": "Terms", "legal": "Legal notice", "contact": "Contact", "skip": "Skip to content",
            "foot": f"Rules last checked on {CHECKED} against official sources. Drone rules change: always confirm with the national authority before you fly. CanIDrone is an independent guide, not a government website, and not legal advice.",
            "other": "FR"},
-    "fr": {"map": "Carte des règles", "spots": "Spots", "account": "Compte", "about": "À propos", "privacy": "Confidentialité", "terms": "Conditions",
+    "fr": {"map": "Carte des règles", "spots": "Spots", "account": "Compte", "about": "À propos", "privacy": "Confidentialité", "terms": "Conditions", "legal": "Mentions légales", "contact": "Contact", "skip": "Aller au contenu",
            "foot": f"Règles vérifiées le {CHECKED} sur les sources officielles. Les règles changent : confirmez toujours auprès de l'autorité nationale avant de voler. CanIDrone est un guide indépendant, pas un site gouvernemental, et ne donne pas de conseil juridique.",
            "other": "EN"},
 }
@@ -101,18 +101,25 @@ def page(lang, rel, title, desc, body, scripts=(), active=""):
 <link rel="canonical" href="{e(canon)}">
 <link rel="alternate" hreflang="en" href="{e(alt_en)}"><link rel="alternate" hreflang="fr" href="{e(alt_fr)}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="CanIDrone"><meta property="og:url" content="{e(canon)}">
+<meta property="og:image" content="{SITE["base_url"]}assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{root}assets/icon.svg" type="image/svg+xml"><link rel="icon" href="{root}assets/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png"><link rel="manifest" href="{root}manifest.webmanifest">
+<meta name="theme-color" content="#0b6e4f" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f1726" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="{root}assets/style.css">{extra_css}
 </head>
 <body>
+<a class="skip" href="#main">{t["skip"]}</a>
 <header class="top"><div class="wrap">
   <a class="logo" href="{langroot}index.html">CanI<span>Drone</span></a>
   <nav>{nav}<a class="lang" href="{other_href}" hreflang="{other}">{t["other"]}</a></nav>
 </div></header>
-<main class="wrap">
+<main class="wrap" id="main">
 {body}
 </main>
 <footer><div class="wrap"><p>{e(t["foot"])}</p>
-<p><a href="{langroot}about.html">{t["about"]}</a> · <a href="{langroot}privacy.html">{t["privacy"]}</a> · <a href="{langroot}terms.html">{t["terms"]}</a></p></div></footer>
+<p><a href="{langroot}about.html">{t["about"]}</a> · <a href="{langroot}contact.html">{t["contact"]}</a> · <a href="{langroot}legal.html">{t["legal"]}</a> · <a href="{langroot}privacy.html">{t["privacy"]}</a> · <a href="{langroot}terms.html">{t["terms"]}</a></p></div></footer>
 {chr(10).join(x.format(r=root) for x in tags)}
 </body>
 </html>
@@ -231,7 +238,8 @@ def country_page(ci, lang):
 {eu_block if c["regime"] == "eu" else ""}
 {gloss}
 <h2>{"Sources officielles" if fr else "Official sources"}</h2><ul class="sources">{"".join(f"<li>{link(s)}</li>" for s in srcs)}</ul>
-<p class="note">{"Vérifié le" if fr else "Checked on"} {CHECKED}.</p>"""
+<p class="note">{"Vérifié le" if fr else "Checked on"} {CHECKED}.</p>
+<p><a class="btn ghost sm" href="{e(mailto(("[CanIDrone] Erreur – " if fr else "[CanIDrone] Error – ") + name, (("Page : " if fr else "Page: ") + SITE["base_url"] + ("fr/" if fr else "") + "countries/" + ci["slug"] + ".html\n" + ("Ce qui est faux :\nSource officielle (si tu l'as) :\n" if fr else "What is wrong:\nOfficial source (if you have it):\n"))))}">⚑ {"Signaler une info fausse ou périmée" if fr else "Report wrong or outdated info"}</a></p>"""
     elif ci["tier"] == "eu":
         body = f"""{crumbs}
 <section class="hero"><h1>{"Voler en drone" if fr else "Flying a drone in"} {"– " if fr else ""}{e(name)}</h1>
@@ -311,13 +319,13 @@ PRIVACY = {
     "en": ["<strong>What we collect.</strong> If you create an account: your email, name, the drones, certificates, trips and saved spots you enter, and the spots, photos and comments you publish.",
            "<strong>Why.</strong> Only to provide the service: personalised checklists, reminders, and the community spot map. No sale of data, no advertising profile.",
            "<strong>Where.</strong> Data is stored with our database provider (Supabase). Photos you publish and your display name are public on the spot map.",
-           "<strong>Your rights (GDPR).</strong> You can see and edit your data in your account, and delete your account and all your data at any time with the button at the bottom of the account page.",
-           "<strong>Cookies.</strong> Only what is needed to keep you signed in. The spot map loads map tiles from OpenStreetMap and place search from Nominatim."],
+           "<strong>Your rights (GDPR).</strong> You can see and edit your data in your account, download all of it as one file (\"Download my data\"), and delete your account and all your data at any time with the button at the bottom of the account page. For any request: canidrone@gmail.com.",
+           "<strong>Cookies.</strong> Only what is needed to keep you signed in and remember your choices. If ads or cookie-based statistics are added, a banner will ask for your consent first. The maps load tiles from OpenStreetMap, Esri and OpenTopoMap, official drone zones from the authorities' map services, and weather from Open-Meteo."],
     "fr": ["<strong>Ce que nous collectons.</strong> Si vous créez un compte : votre e-mail, votre nom, les drones, certificats, voyages et spots enregistrés que vous saisissez, et les spots, photos et commentaires que vous publiez.",
            "<strong>Pourquoi.</strong> Uniquement pour fournir le service : checklists personnalisées, rappels et carte communautaire des spots. Aucune revente de données, aucun profil publicitaire.",
            "<strong>Où.</strong> Les données sont stockées chez notre hébergeur de base de données (Supabase). Les photos publiées et votre nom affiché sont publics sur la carte des spots.",
-           "<strong>Vos droits (RGPD).</strong> Vous pouvez consulter et modifier vos données dans votre compte, et supprimer votre compte et toutes vos données à tout moment avec le bouton en bas de la page compte.",
-           "<strong>Cookies.</strong> Seulement ce qui est nécessaire pour rester connecté. La carte des spots charge les fonds de carte d'OpenStreetMap et la recherche de lieux de Nominatim."]}
+           "<strong>Vos droits (RGPD).</strong> Vous pouvez consulter et modifier vos données dans votre compte, toutes les télécharger dans un fichier (« Télécharger mes données »), et supprimer votre compte et toutes vos données à tout moment avec le bouton en bas de la page compte. Pour toute demande : canidrone@gmail.com.",
+           "<strong>Cookies.</strong> Seulement ce qui est nécessaire pour rester connecté et retenir vos choix. Si de la publicité ou des statistiques avec cookies sont ajoutées, une bannière vous demandera d'abord votre accord. Les cartes chargent les fonds d'OpenStreetMap, Esri et OpenTopoMap, les zones drone officielles des services de cartes des autorités, et la météo d'Open-Meteo."]}
 TERMS = {
     "en": ["CanIDrone provides information, not legal advice. You remain responsible for every flight and for checking the official rules and zone maps.",
            "A spot shared on CanIDrone is not a flight permission. Do not publish spots in prohibited areas, photos showing identifiable people without consent, or illegal flights.",
@@ -327,6 +335,52 @@ TERMS = {
            "Un spot partagé sur CanIDrone n'est pas une autorisation de vol. Ne publiez pas de spots en zone interdite, de photos montrant des personnes identifiables sans leur accord, ni de vols illégaux.",
            "Les contenus qui enfreignent ces règles sont masqués automatiquement après plusieurs signalements et peuvent être supprimés. Les comptes récidivistes peuvent être fermés.",
            "En publiant des photos, vous confirmez en être l'auteur et autorisez CanIDrone à les afficher sur le site."]}
+
+
+CONTACT_EMAIL = "canidrone@gmail.com"
+LEGAL = {
+    "fr": ["<strong>Éditeur du site.</strong> Arnould Mesnard, entrepreneur individuel (EI), 28 allée des Épines, 78160 Marly-le-Roi, France. "
+           f'Contact : <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.',
+           "<strong>Directeur de la publication.</strong> Arnould Mesnard.",
+           "<strong>Hébergement du site.</strong> GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.",
+           "<strong>Données des comptes.</strong> Supabase, Inc. (base de données et authentification), supabase.com.",
+           "<strong>Informations.</strong> CanIDrone est un guide indépendant, sans lien avec les autorités de l'aviation civile. Les informations sont données à titre indicatif et ne constituent pas un conseil juridique.",
+           "<strong>Cartes et données.</strong> Fonds de carte © contributeurs OpenStreetMap (ODbL), imagerie © Esri, relief © OpenTopoMap (CC-BY-SA), frontières Natural Earth, villes GeoNames (CC BY 4.0), météo Open-Meteo (CC BY 4.0), zones drone © DGAC/IGN, © OFAC/swisstopo, © dipul/DFS."],
+    "en": ["<strong>Publisher.</strong> Arnould Mesnard, sole trader (EI), 28 allée des Épines, 78160 Marly-le-Roi, France. "
+           f'Contact: <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.',
+           "<strong>Publication director.</strong> Arnould Mesnard.",
+           "<strong>Hosting.</strong> GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States.",
+           "<strong>Account data.</strong> Supabase, Inc. (database and authentication), supabase.com.",
+           "<strong>Information.</strong> CanIDrone is an independent guide, not affiliated with any civil aviation authority. Information is indicative and is not legal advice.",
+           "<strong>Maps and data.</strong> Base maps © OpenStreetMap contributors (ODbL), imagery © Esri, relief © OpenTopoMap (CC-BY-SA), borders Natural Earth, cities GeoNames (CC BY 4.0), weather Open-Meteo (CC BY 4.0), drone zones © DGAC/IGN, © FOCA/swisstopo, © dipul/DFS."]}
+
+
+def mailto(subject, body=""):
+    from urllib.parse import quote
+    return f"mailto:{CONTACT_EMAIL}?subject={quote(subject)}" + (f"&body={quote(body)}" if body else "")
+
+
+def contact_page(lang):
+    fr = lang == "fr"
+    body = f"""<section class="hero"><h1>{"Contact" if fr else "Contact"}</h1>
+<p>{"Une question, une idée, ou une info fausse sur le site ? Écris-nous, on répond vite." if fr else "A question, an idea, or something wrong on the site? Write to us, we answer quickly."}</p></section>
+<div class="card contact-cards">
+  <a class="btn" href="{e(mailto("[CanIDrone] Question" if not fr else "[CanIDrone] Question"))}">✉ {"Écrire un message" if fr else "Write a message"}</a>
+  <a class="btn ghost" href="{e(mailto("[CanIDrone] Erreur sur le site" if fr else "[CanIDrone] Error on the site", ("Page concernée :\nCe qui est faux :\nSource officielle (si tu l'as) :\n" if fr else "Page:\nWhat is wrong:\nOfficial source (if you have it):\n")))}">⚑ {"Signaler une erreur" if fr else "Report an error"}</a>
+  <a class="btn ghost" href="{e(mailto("[CanIDrone] Partenariat" if fr else "[CanIDrone] Partnership"))}">🤝 {"Partenariat" if fr else "Partnership"}</a>
+  <p class="muted">{CONTACT_EMAIL}</p>
+</div>"""
+    return page(lang, "contact.html", ("Contact | CanIDrone"), "Contact CanIDrone", body)
+
+
+def not_found_page():
+    from urllib.parse import urlparse
+    base = urlparse(SITE["base_url"]).path  # absolute path: works whatever folder the 404 is shown for
+    body = f"""<section class="hero"><h1>Oups, cette page n'existe pas</h1>
+<p>This page doesn't exist. Le lien est peut-être cassé ou la page a changé de nom.</p></section>
+<div class="card"><p><a class="btn" href="{base}fr/index.html">Carte des règles (FR)</a> <a class="btn ghost" href="{base}index.html">Rules map (EN)</a> <a class="btn ghost" href="{base}fr/spots.html">Spots</a></p></div>"""
+    html = page("fr", "404.html", "Page introuvable | CanIDrone", "Page introuvable", body)
+    return html.replace('data-root="../"', f'data-root="{base}"').replace('data-langroot=""', f'data-langroot="{base}fr/"').replace('href="../assets', f'href="{base}assets').replace('src="../assets', f'src="{base}assets').replace('href="../manifest', f'href="{base}manifest').replace('href="index.html"', f'href="{base}fr/index.html"').replace('href="spots.html"', f'href="{base}fr/spots.html"').replace('href="account.html"', f'href="{base}fr/account.html"').replace('href="about.html"', f'href="{base}fr/about.html"').replace('href="contact.html"', f'href="{base}fr/contact.html"').replace('href="legal.html"', f'href="{base}fr/legal.html"').replace('href="privacy.html"', f'href="{base}fr/privacy.html"').replace('href="terms.html"', f'href="{base}fr/terms.html"').replace('href="../404.html"', f'href="{base}404.html"')
 
 
 def main():
@@ -350,7 +404,9 @@ def main():
         for rel, content in (("index.html", index_page(lang)), ("spots.html", spots_page(lang)), ("account.html", account_page(lang)),
                              ("about.html", text_page(lang, "about.html", "À propos de CanIDrone" if lang == "fr" else "About CanIDrone", ABOUT[lang])),
                              ("privacy.html", text_page(lang, "privacy.html", "Confidentialité" if lang == "fr" else "Privacy", PRIVACY[lang])),
-                             ("terms.html", text_page(lang, "terms.html", "Conditions d'utilisation" if lang == "fr" else "Terms of use", TERMS[lang]))):
+                             ("terms.html", text_page(lang, "terms.html", "Conditions d'utilisation" if lang == "fr" else "Terms of use", TERMS[lang])),
+                             ("legal.html", text_page(lang, "legal.html", "Mentions légales" if lang == "fr" else "Legal notice", LEGAL[lang])),
+                             ("contact.html", contact_page(lang))):
             (base / rel).write_text(content, encoding="utf-8")
             if rel not in ("account.html",):
                 urls.append(pre + rel.replace("index.html", ""))
@@ -359,6 +415,18 @@ def main():
             urls.append(f"{pre}countries/{ci['slug']}.html")
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                                      "".join(f"  <url><loc>{SITE['base_url']}{u}</loc><lastmod>{CHECKED}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
+    (OUT / "404.html").write_text(not_found_page(), encoding="utf-8")
+    from urllib.parse import urlparse
+    base = urlparse(SITE["base_url"]).path
+    (OUT / "manifest.webmanifest").write_text(json.dumps({
+        "name": "CanIDrone – drone rules worldwide", "short_name": "CanIDrone", "start_url": base + "fr/index.html", "scope": base,
+        "display": "standalone", "background_color": "#f6f8fb", "theme_color": "#0b6e4f", "lang": "fr",
+        "description": "Règles drone de chaque pays, checklist et spots.",
+        "icons": [{"src": base + "assets/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": base + "assets/icon-512.png", "sizes": "512x512", "type": "image/png"},
+                  {"src": base + "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, ensure_ascii=False), encoding="utf-8")
+    for f in (ROOT / "brand").iterdir():
+        shutil.copy(f, OUT / "assets" / f.name)
+    shutil.copy(ROOT / "src" / "sw.js", OUT / "sw.js")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE['base_url']}sitemap.xml\n", encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     print(f"Built {len(INDEX)} countries × {len(LANGS)} languages ({sum(c['tier'] == 'verified' for c in INDEX)} verified) into {OUT}")
