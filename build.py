@@ -201,7 +201,8 @@ def step_card(k, sp, lang, eu_resident_note=False):
         note += ('<p class="step-src">Prix relevé sur un guide spécialisé : à confirmer sur le site officiel.</p>' if lang == "fr"
                  else '<p class="step-src">Price taken from a specialised guide: confirm it on the official site.</p>')
     go = "Aller sur le site officiel" if lang == "fr" else "Go to the official site"
-    return (f'<div class="step-card"><h3>{e(STEP_LABEL[k][i])}</h3>{who}<div class="tags">{"".join(tags)}</div>{note}'
+    title = L(sp["label"], lang) if sp.get("label") else STEP_LABEL[k][i]
+    return (f'<div class="step-card"><h3>{e(title)}</h3>{who}<div class="tags">{"".join(tags)}</div>{note}'
             f'<a class="btn sm go" href="{e(sp["url"])}" target="_blank" rel="noopener">{go} – {e(sp["name"])} ↗</a></div>')
 
 
@@ -211,7 +212,7 @@ def steps_block(c, lang):
         return ""
     fr = lang == "fr"
     eu = c["regime"] == "eu"
-    cards = "".join(step_card(k, v, lang, eu) for k, v in st.items() if k in STEP_LABEL)
+    cards = "".join(step_card(k, v, lang, eu) for k, v in st.items() if k in STEP_LABEL or v.get("label"))
     if not cards:
         return ""
     head = "Les démarches, étape par étape" if fr else "What to do, step by step"

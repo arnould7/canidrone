@@ -1,0 +1,98 @@
+3	AirShare (Drohnenportal)
+4	Luftraumgenehmigung (SARPAS)
+5	ANAC (Luftfahrzeuge) / DECEA (Luftraum)
+6	Beantrage eine Luftraumgenehmigung auf SARPAS (DECEA)
+7	Bitte die IDAC vor der Reise um ein Genehmigungsschreiben
+8	Zivilluftfahrtbehörde von {C} (CAA)
+9	Zivilluftfahrtbehörde von {C} (CAASL)
+10	Zoll: Hol dir vor der Ankunft eine Genehmigung
+11	Dekret {N}/{N}/ND-CP (offizieller Text, Vietnamesisch)
+13	Flieg ohne Genehmigung der SACAA nicht höher als {N} Fuß (etwa {N} m).
+14	Drohnenregistrierung (SISANT)
+15	Registrierung der Drohne bei der Polizei
+16	Drohnen (offizielles Verfahren)
+17	Gib deine Nummer in der App der Drohne ein
+18	Fluggenehmigung des Verteidigungsministeriums
+19	Fliegen für bezahlte Aufträge ist etwas anderes.
+20	Das Überfliegen von Menschen, Städten oder Dörfern und Fliegen nahe Flughäfen ist verboten.
+21	Halte die Grundregeln ein: höchstens {N} m, in Sichtweite, fern von Flughäfen und Menschenmengen.
+22	Ausländische Betreiber sind nicht erlaubt
+23	Ausländer legen das Konto mit ihrer Reisepassnummer an.
+24	Hol dir die Genehmigungen vor der Reise
+26	Hinweise für SISANT-Nutzer (Ausländer: Reisepass)
+27	ICA {N}-{N} (Drohnen und Luftraumzugang)
+29	Die Regeln kennen (Part {N})
+30	Lokale Beschränkungen, die du kennen solltest
+31	Viele Nationalparks verbieten Drohnen: Frag vor dem Flug beim Park nach.
+32	Verteidigungsministerium
+33	Verteidigungsministerium (Fluggenehmigungen) / Ministerium für öffentliche Sicherheit (Registrierung)
+34	Nationalparks und Schutzgebiete können eigene Regeln haben: Frag vor dem Flug nach.
+35	Nationales Portal für öffentliche Dienste
+36	Weder Prüfung noch Registrierung
+37	Keine Lizenz für private Nutzung
+38	Keine Registrierung zum Fliegen zum Spaß
+39	Weder Registrierung noch Lizenz
+40	Weder Registrierung noch Lizenz in der Freizeit
+42	Bestehe den kurzen Online-Drohnentest („A{N}/A{N}“)
+43	Bestehe die kanadische Online-Drohnenprüfung
+44	Genehmigungsschreiben (IDAC)
+45	Registriere deine Drohne in {C}
+46	Registriere deine Drohne in {C} (DIPS {N})
+47	Registriere deine Drohne auf SISANT (ANAC)
+48	Registriere deine Drohne bei der FAA
+49	Registrierung auf SIDOPI-GO (für Ausländer praktisch geschlossen)
+50	Registrierung bei der AFAC über {N} g Pflicht
+51	Sicherheitsfreigabe für Drohnenflüge
+54	Halte mit dieser Drohne Abstand zu Menschen
+55	Laut DGAC ist für die Freizeitnutzung keine Registrierung nötig.
+56	Touristen dürfen derzeit nicht in der Freizeit fliegen
+57	Unter {N} g, aber die Sicherheitsregeln gelten.
+58	Unter {N} g: keine nationale Registrierung
+59	Unter {N} g: SISANT freiwillig
+60	Unbemannte Luftfahrzeuge
+61	Unbemannte Luftfahrzeuge (Drohnen)
+62	Unbemannte Luftfahrzeugsysteme (private Nutzung)
+63	Nah an Menschen fliegen? Dafür gibt es eine zusätzliche Prüfung
+64	Zum Überfliegen von Privatgrund brauchst du die Zustimmung des Eigentümers oder Nutzers.
+65	⏱ Etwa einen Monat einplanen
+66	Ein kurzer Online-Kurs mit Multiple-Choice-Test. Das Zertifikat gilt in ganz Europa: Hab es auf dem Handy dabei.
+67	Ein kurzer Online-Kurs mit Multiple-Choice-Test. Das Zertifikat gilt in ganz Europa: Hab es auf dem Handy dabei. Mach ihn in {C}.
+68	Frag immer, bevor du bei Tempeln, Zeremonien oder in Nationalparks fliegst: Manche verbieten Drohnen, andere verlangen eine Gebühr.
+69	Eine Online-Registrierung als „Drohnenbetreiber“. Du bekommst eine Nummer, die du auf einen Aufkleber an der Drohne schreibst, gültig in ganz Europa. Erledige das in deinem Wohnsitzland ({C}), nicht im Reiseland. Schon erledigt? Dann ist nichts mehr zu tun.
+70	Die ANAC verlangt es nicht, aber SARPAS zeigt nur in SISANT registrierte Drohnen: Die Registrierung ist der einfachste Weg zur Genehmigung.
+71	Beantrage sie mindestens {N} Werktage vor dem Flug. Ausländische Piloten brauchen eine schriftliche Garantie einer vietnamesischen Organisation oder Person. Drohnen unter {N} g im Freizeitflug außerhalb von Verbots- und Beschränkungsgebieten können von der Genehmigung befreit sein.
+72	Bali: Ratgeber berichten seit {N} von einer Vorregistrierung für jede Drohne und strengen Verboten rund um Tempel und den Flughafen Ngurah Rai. Prüfe das vor der Reise.
+73	Vor der Einfuhr einer Drohne brauchst du Freigaben vom Verteidigungsministerium, der CAASL, der Telekom-Regulierungsbehörde (TRCSL) und der Ein- und Ausfuhrkontrollbehörde.
+74	Vor der Einfuhr einer Drohne brauchst du Freigaben vom Verteidigungsministerium, der Zivilluftfahrtbehörde (CAASL), der Telekom-Regulierungsbehörde (TRCSL) und der Einfuhrkontrolle. Nie in der Nähe von Militärstützpunkten oder Regierungsgebäuden.
+75	Leg ein SISANT-Konto mit deiner Reisepassnummer an und wähle „Cadastrar Novo Drone“. Schreib die Nummer auf die Drohne.
+76	DECEA-Regel ICA {N}-{N}. Seit Juli {N} ist sie laut Ratgebern für jeden Flug nötig, auch unter {N} g: Prüfe das auf SARPAS. Es gibt eine Kontooption für Ausländer.
+77	Drohnen ab {N} g müssen auf SIDOPI-GO registriert werden, das praktisch indonesischen Staatsbürgern und Firmen vorbehalten ist. Viele Orte (Tempel auf Bali, Nationalparks) haben eigene Verbote oder Gebühren.
+78	Drohnen über {N} g brauchen eine Registrierungsnummer (Folio) der AFAC, ein Verfahren für Einwohner.
+79	Fliegen rein für private Zwecke braucht keine Lizenz, im Rahmen der Sicherheitsregeln: in Sichtweite, fern von Menschen, Eigentum und gesperrtem Luftraum.
+80	Halte die Part-{N}-Regeln ein: höchstens {N} m, bei Tageslicht, in Sichtweite, {N} km von Flugplätzen entfernt, und weiche allen bemannten Luftfahrzeugen aus.
+81	Viele Gebiete sind verboten oder beschränkt (Militärgelände, Grenzen, Städte, Flughäfen): Die Strafen sind hoch.
+82	Verteidigungsministerium (Fluggenehmigungen) / Ministerium für öffentliche Sicherheit (Registrierung) – <1>Nationales Portal für öffentliche Dienste</1>
+83	Nationalparks und Orte wie die Christusstatue oder Fernando de Noronha haben eigene Beschränkungen.
+84	Nie über archäologischen Stätten, Menschenmengen oder nahe Flughäfen; bleib unter {N} m und in Sichtweite.
+85	Für Freizeitflüge wurde keine Versicherungspflicht bestätigt. Du haftest für jeden Schaden: Prüfe, ob deine Versicherung Drohnen im Ausland abdeckt.
+86	Keine Registrierung zum Fliegen zum Spaß. Nie über Menschen, Städten oder Dörfern und nicht nahe Flughäfen.
+87	Weder Registrierung noch Lizenz für Freizeitflüge (Part {N}): höchstens {N} m, bei Tageslicht, in Sichtweite, {N} km von Flugplätzen entfernt und Zustimmung zum Überfliegen von Privatgrund.
+88	Nur für private Zwecke ohne kommerzielles Ziel. Jede andere Nutzung braucht Genehmigung und Registrierung der SACAA.
+89	Profi-Akkus haben oft über {N} Wh (steht drauf). {N} bis {N} Wh: Zustimmung der Airline nötig, höchstens {N} Ersatzakkus. Über {N} Wh: im Passagiergepäck verboten. Nie in den Frachtraum.
+90	Öffentliches Schutzgebiet (Nationalparks) braucht meist eine Genehmigung des Department of Conservation.
+91	Registriere Drohnen ab {N} g im SISANT der ANAC (Reisepass wird akzeptiert) und beantrage dann vor dem Flug beim DECEA eine Luftraumgenehmigung auf SARPAS.
+92	Auch für ausländische Piloten Pflicht, selbst mit Lizenz aus der Heimat. Wer besteht, erhält das Pilotenzertifikat „Basic“.
+93	Pflicht ab {N} g (Filter und Zubehör zählen zum Gewicht). Schreib die Nummer auf die Drohne.
+94	Pflicht ab {N} g, auch für Besucher. Zeig die Registrierungsnummer auf der Drohne und schalte ihre elektronische Kennung (Remote ID) ein.
+95	Pflicht ab {N} g. Reisende berichten, dass Anträge von Ausländern abgelehnt werden: Nimm wenn möglich eine Drohne unter {N} g mit.
+96	Pflicht ab {N} g. Schreib die Nummer außen auf die Drohne; sie muss eine elektronische Kennung senden.
+97	Abschnitt {N} der Norm NOM-{N}: Drohnen mit ausländischer Registrierung oder von ausländischen Betreibern dürfen in {C} nur mit einem bilateralen Abkommen der Luftfahrtbehörden fliegen. Viele Reisende fliegen Drohnen unter {N} g ohne Probleme, aber es bleibt eine Grauzone.
+98	Sicherheitsfreigabe des Verteidigungsministeriums, dann CAASL-Registrierung, TRCSL-Zulassung und Einfuhrgenehmigung. Ohne sie nimm deine Drohne nicht mit.
+99	Seit Dekret {N}/{N} müssen Drohnen registriert werden und die meisten Flüge brauchen eine Genehmigung des Verteidigungsministeriums; ausländische Piloten brauchen einen vietnamesischen Bürgen.
+100	Seit dem {N}. Juli {N} (Rundschreiben {N}/{N}) werden Drohnen bei der Polizei registriert und erhalten eine Nummer. Frag vor der Reise, wie das für Besucher geht.
+101	Die Norm verlangt eine Haftpflichtversicherung für private und kommerzielle Nutzung, nicht für reine Freizeitflüge. Prüfe, ob deine Versicherung Drohnen im Ausland abdeckt.
+102	Dieses Modell ist älter (vor den europäischen Klassen von {N} verkauft) oder ohne Kennzeichnung. Es darf nur weit weg von Menschen fliegen: mindestens {N} m von Häusern, Geschäften, Parks und belebten Stränden.
+103	Unter {N} kg ({N} lb) ist keine Genehmigung Pflicht, aber das Tourismusministerium rät dringend, vor der Ankunft ein Genehmigungsschreiben der IDAC zu beantragen: Der Zoll hält Drohnen oft zurück, um Steuern zu kassieren.
+104	Mit dieser Drohne braucht man zum Fliegen nah an Menschen (näher als etwa {N} m) ein zweites, schwierigeres Zertifikat („A{N}“, meist eine beaufsichtigte Prüfung und eine Gebühr). Ohne es halte Abstand: mindestens {N} m von Häusern, Geschäften und Parks.
+105	Deine Drohne sendet im Flug eine elektronische Kennung („Remote ID“). Gib deine Betreibernummer einmal in den Einstellungen der Drohnen-App ein. Kostenlos, {N} Minuten.
+106	Die Drohnennorm von {C} (NOM-{N}) erlaubt keine ausländischen Drohnenbetreiber ohne bilaterales Abkommen, und Drohnen über {N} g müssen bei der AFAC registriert werden.

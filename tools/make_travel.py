@@ -67,10 +67,10 @@ CUSTOMS = {
            "fr": "Interdit de photographier ou de faire voler un drone près de tout site militaire ou de sécurité (frontières, police). Vérifiez auprès de l'ambassade que votre modèle peut être importé.",
            "en": "It is illegal to take photos or fly drones near anything military or security-related (borders, police). Check with the embassy that your model may be imported.",
            "src": [uk("kyrgyzstan", "safety-and-security", "Kyrgyzstan")]},
-    "LK": {"lvl": "check",
-           "fr": "Enregistrement et règles auprès de l'aviation civile du Sri Lanka. Jamais près des bases militaires, des bâtiments officiels ou des convois officiels.",
-           "en": "Register and follow the rules of Sri Lanka's Civil Aviation Authority. Never near military bases, government buildings or VIP vehicles.",
-           "src": [uk("sri-lanka", "safety-and-security", "Sri Lanka")]},
+    "LK": {"lvl": "permit",
+           "fr": "Avant d'importer un drone, il faut l'accord du ministère de la Défense, de l'aviation civile (CAASL), du régulateur des télécoms (TRCSL) et du service des importations. Jamais près des bases militaires ni des bâtiments officiels.",
+           "en": "Before importing a drone you need clearances from the Ministry of Defence, the Civil Aviation Authority (CAASL), the telecom regulator (TRCSL) and the import control department. Never near military bases or government buildings.",
+           "src": [{"name": "CAASL – Drones", "url": "https://www.caa.lk/en/drones"}, uk("sri-lanka", "safety-and-security", "Sri Lanka")]},
 }
 
 TEMP = {

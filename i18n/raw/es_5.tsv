@@ -1,0 +1,98 @@
+3	AirShare (portal de drones)
+4	Autorización de espacio aéreo (SARPAS)
+5	ANAC (aeronaves) / DECEA (espacio aéreo)
+6	Pide una autorización de espacio aéreo en SARPAS (DECEA)
+7	Pide a la IDAC una carta de autorización antes de viajar
+8	Autoridad de Aviación Civil de {C} (CAA)
+9	Autoridad de Aviación Civil de {C} (CAASL)
+10	Aduana: consigue una autorización antes de llegar
+11	Decreto {N}/{N}/ND-CP (texto oficial, en vietnamita)
+13	No vueles a más de {N} pies (unos {N} m) sin aprobación de la SACAA.
+14	Registro del dron (SISANT)
+15	Registro del dron ante la policía
+16	Drones (procedimiento oficial)
+17	Introduce tu número en la app del dron
+18	Permiso de vuelo del Ministerio de Defensa Nacional
+19	Volar por trabajo remunerado es distinto.
+20	Está prohibido volar sobre personas, ciudades o pueblos y cerca de aeropuertos.
+21	Sigue las normas básicas: máximo {N} m, a la vista, lejos de aeropuertos y multitudes.
+22	Los operadores extranjeros no están autorizados
+23	Los extranjeros crean la cuenta con su número de pasaporte.
+24	Consigue las autorizaciones antes de viajar
+26	Guía para usuarios de SISANT (extranjeros: pasaporte)
+27	ICA {N}-{N} (drones y acceso al espacio aéreo)
+29	Conoce las normas (Part {N})
+30	Restricciones locales que debes conocer
+31	Muchos parques nacionales prohíben los drones: pregunta en el parque antes de volar.
+32	Ministerio de Defensa
+33	Ministerio de Defensa Nacional (permisos de vuelo) / Ministerio de Seguridad Pública (registro)
+34	Los parques nacionales y las zonas protegidas pueden tener sus propias normas: pregunta antes de volar.
+35	Portal Nacional de Servicios Públicos
+36	Ni examen ni registro
+37	Sin licencia para uso privado
+38	Sin registro para volar por diversión
+39	Ni registro ni licencia
+40	Ni registro ni licencia para el ocio
+42	Aprueba el breve test de dron en línea (llamado «A{N}/A{N}»)
+43	Aprueba el examen canadiense de dron en línea
+44	Carta de autorización (IDAC)
+45	Registra tu dron en {C}
+46	Registra tu dron en {C} (DIPS {N})
+47	Registra tu dron en SISANT (ANAC)
+48	Registra tu dron en la FAA
+49	Registro en SIDOPI-GO (cerrado a extranjeros en la práctica)
+50	Registro en la AFAC obligatorio por encima de {N} g
+51	Autorización de seguridad para operar drones
+54	Mantente lejos de las personas con este dron
+55	La DGAC indica que no hace falta registro para uso recreativo.
+56	Los turistas no pueden volar por ocio por ahora
+57	Menos de {N} g, pero se aplican las normas de seguridad.
+58	Menos de {N} g: sin registro nacional
+59	Menos de {N} g: SISANT opcional
+60	Aeronaves no tripuladas
+61	Aeronaves no tripuladas (drones)
+62	Sistemas de aeronaves no tripuladas (uso privado)
+63	¿Quieres volar cerca de la gente? Hace falta un examen más
+64	Necesitas el permiso del propietario u ocupante para sobrevolar un terreno privado.
+65	⏱ Cuenta un mes aproximadamente
+66	Un breve curso en línea con un test tipo test. El certificado es válido en toda Europa: guárdalo en el móvil.
+67	Un breve curso en línea con un test tipo test. El certificado es válido en toda Europa: guárdalo en el móvil. Hazlo en {C}.
+68	Pregunta siempre antes de volar cerca de templos, ceremonias y parques nacionales: algunos prohíben los drones, otros cobran.
+69	Un registro en línea como «operador de drones». Recibes un número que escribes en una pegatina en tu dron, válido en toda Europa. Hazlo en el país donde vives ({C}), no en el que visitas. ¿Ya está hecho? No tienes nada más que hacer.
+70	La ANAC no lo exige, pero SARPAS solo muestra los drones registrados en SISANT: registrarlo es lo más fácil para obtener una autorización.
+71	Solicítalo al menos {N} días hábiles antes del vuelo. Los pilotos extranjeros necesitan una garantía escrita de una organización o persona vietnamita. Los drones de menos de {N} g en vuelo recreativo, fuera de zonas prohibidas y restringidas, pueden quedar exentos del permiso.
+72	Bali: algunas guías hablan de un pre-registro obligatorio para todo dron desde {N} y de prohibiciones estrictas alrededor de templos y del aeropuerto Ngurah Rai. Compruébalo antes de ir.
+73	Antes de importar un dron necesitas autorizaciones del Ministerio de Defensa, la CAASL, el regulador de telecomunicaciones (TRCSL) y el Departamento de Control de Importaciones y Exportaciones.
+74	Antes de importar un dron necesitas autorizaciones del Ministerio de Defensa, la Autoridad de Aviación Civil (CAASL), el regulador de telecomunicaciones (TRCSL) y el servicio de control de importaciones. Nunca cerca de bases militares ni edificios oficiales.
+75	Crea una cuenta SISANT con tu número de pasaporte y elige «Cadastrar Novo Drone». Escribe el número en el dron.
+76	Norma ICA {N}-{N} del DECEA. Desde julio de {N}, según las guías, hace falta para cada vuelo, incluso por debajo de {N} g: compruébalo en SARPAS. Hay una opción de cuenta para extranjeros.
+77	Los drones de {N} g o más deben registrarse en SIDOPI-GO, reservado en la práctica a ciudadanos y empresas de Indonesia. Muchos lugares (templos de Bali, parques nacionales) tienen sus propias prohibiciones o tasas.
+78	Los drones de más de {N} g necesitan un número de registro (folio) de la AFAC, un trámite pensado para residentes.
+79	Volar para un uso puramente personal no requiere licencia, dentro de los límites de seguridad: a la vista, lejos de personas, bienes y espacios aéreos restringidos.
+80	Sigue las normas Part {N}: máximo {N} m, de día, a la vista, a {N} km de los aeródromos y cede el paso a todas las aeronaves tripuladas.
+81	Muchas zonas están prohibidas o restringidas (sitios militares, fronteras, ciudades, aeropuertos): las multas son altas.
+82	Ministerio de Defensa Nacional (permisos de vuelo) / Ministerio de Seguridad Pública (registro) – <1>Portal Nacional de Servicios Públicos</1>
+83	Los parques nacionales y lugares como el Cristo Redentor o Fernando de Noronha tienen sus propias restricciones.
+84	Nunca sobre sitios arqueológicos, multitudes o cerca de aeropuertos; quédate por debajo de {N} m y a la vista.
+85	No se ha confirmado ninguna obligación de seguro para vuelos de ocio. Eres responsable de cualquier daño: comprueba que tu seguro cubre drones en el extranjero.
+86	Sin registro para volar por diversión. Nunca sobre personas, ciudades o pueblos, ni cerca de aeropuertos.
+87	Ni registro ni licencia para volar por diversión (Part {N}): máximo {N} m, de día, a la vista, a {N} km de los aeródromos, y permiso para sobrevolar terrenos privados.
+88	Solo para uso personal sin fin comercial. Cualquier otro uso requiere aprobación y registro de la SACAA.
+89	Las baterías profesionales suelen superar los {N} Wh (viene indicado en ellas). De {N} a {N} Wh: aprobación de la aerolínea, máximo {N} de repuesto. Más de {N} Wh: prohibido en el equipaje de pasajeros. Nunca en bodega.
+90	Las tierras de conservación públicas (parques nacionales) suelen requerir un permiso del Department of Conservation.
+91	Registra los drones de {N} g o más en SISANT de la ANAC (se acepta el pasaporte) y luego pide al DECEA una autorización de espacio aéreo en SARPAS antes de volar.
+92	Obligatorio también para pilotos extranjeros, aunque tengan licencia en su país. Aprobarlo te da el certificado de piloto «Basic».
+93	Obligatorio desde {N} g (filtros y accesorios cuentan en el peso). Escribe el número en el dron.
+94	Obligatorio desde {N} g, visitantes incluidos. Muestra el número de registro en el dron y activa su identificador electrónico (Remote ID).
+95	Obligatorio desde {N} g. Hay viajeros que cuentan que se rechazan las solicitudes de extranjeros: lleva un dron de menos de {N} g si puedes.
+96	Obligatorio desde {N} g. Escribe el número en el exterior del dron; el dron debe emitir un identificador electrónico.
+97	Punto {N} de la norma NOM-{N}: los drones con matrícula extranjera o pilotados por operadores extranjeros no pueden volar en {C} sin un acuerdo bilateral entre las autoridades aéreas. Muchos viajeros vuelan drones de menos de {N} g sin problema, pero sigue siendo una zona gris.
+98	Autorización de seguridad del Ministerio de Defensa, luego registro en la CAASL, aprobación de la TRCSL y autorización de importación. Sin ellas, no lleves tu dron.
+99	Desde el Decreto {N}/{N}, los drones deben registrarse y la mayoría de vuelos necesitan un permiso del Ministerio de Defensa Nacional; los pilotos extranjeros necesitan un garante vietnamita.
+100	Desde el {N} de julio de {N} (Circular {N}/{N}), los drones se registran ante la policía y reciben un número. Infórmate antes de viajar de cómo puede hacerlo un visitante.
+101	La norma exige seguro de responsabilidad civil para uso privado y comercial, no para el ocio puro. Comprueba que tu seguro cubre drones en el extranjero.
+102	Este modelo es antiguo (vendido antes de las etiquetas europeas de {N}) o no tiene etiqueta. Solo puede volar lejos de la gente: al menos a {N} m de viviendas, comercios, parques y playas concurridas.
+103	Por debajo de {N} kg ({N} lb) no se exige permiso, pero el ministerio de Turismo aconseja encarecidamente pedir una carta de autorización a la IDAC antes de llegar: la aduana suele retener los drones para cobrar impuestos.
+104	Con este dron, volar cerca de la gente (a menos de unos {N} m) requiere un segundo certificado más difícil (llamado «A{N}», normalmente un examen supervisado y una tasa). Sin él, mantente lejos de la gente: al menos a {N} m de viviendas, comercios y parques.
+105	Tu dron emite un identificador electrónico en vuelo (llamado «Remote ID»). Escribe una vez tu número de operador en los ajustes de la app del dron. Gratis, {N} minutos.
+106	La norma de drones de {C} (NOM-{N}) no permite operadores de drones extranjeros sin un acuerdo bilateral, y los drones de más de {N} g deben registrarse en la AFAC.

@@ -89,6 +89,13 @@ window.FL = window.FL || {};
       if (cam || w >= 250) add("todo", T("Register yourself and the drone with the CAAT", "Vous enregistrer, vous et le drone, auprès de la CAAT"), T("Thai civil aviation. Then ask for approval on the same site before each flight.", "L'aviation civile thaïlandaise. Ensuite, demandez l'autorisation sur le même site avant chaque vol."), st(c, "caat"));
     } else if (R === "au") {
       add("ok", T("No registration or licence for fun", "Ni enregistrement ni licence en loisir"), T("Flying for paid work is different.", "Le travail rémunéré est différent."));
+    } else if (R === "gen") {
+      (c.todo || []).forEach(x => {
+        if (x.min_weight && w < x.min_weight) return;
+        if (x.max_weight && w > x.max_weight) return;
+        if (x.camera === true && !cam) return;
+        add(x.state || "todo", L(x.title), esc(L(x.body)), x.step ? st(c, x.step) : null);
+      });
     } else if (R === "eu") {
       const needsReg = w >= 250 || cam;
       const regWhat = T("An online sign-up as a 'drone operator'. You get a number that you write on a sticker on your drone, valid in all of Europe.", "Une inscription en ligne comme « exploitant de drone ». Vous recevez un numéro à coller sur votre drone, valable dans toute l'Europe.");

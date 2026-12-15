@@ -3142,6 +3142,648 @@
           }
         }
       }
+    },
+    {
+      "slug": "mexico",
+      "iso2": "MX",
+      "name": {
+        "en": "Mexico",
+        "fr": "Mexique"
+      },
+      "regime": "gen",
+      "verdict": "restricted",
+      "summary": {
+        "en": "Mexico's drone standard (NOM-107) does not allow foreign drone operators without a bilateral agreement, and drones over 250 g must be registered with AFAC.",
+        "fr": "La norme mexicaine (NOM-107) n'autorise pas les exploitants de drone étrangers sans accord bilatéral, et les drones de plus de 250 g doivent être enregistrés auprès de l'AFAC."
+      },
+      "authority": "AFAC (Agencia Federal de Aviación Civil)",
+      "register_portal": {
+        "name": "AFAC",
+        "url": "https://www.gob.mx/afac"
+      },
+      "map": {
+        "name": "DJI FlySafe (unofficial)",
+        "url": "https://www.dji.com/flysafe/geo-map"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "The standard requires liability insurance for private and commercial drones, not for purely recreational use. Check that your own insurance covers drones abroad.",
+          "fr": "La norme impose une assurance responsabilité civile pour l'usage privé et commercial, pas pour le pur loisir. Vérifiez que votre assurance couvre les drones à l'étranger."
+        }
+      },
+      "extras": [
+        {
+          "text": {
+            "en": "Never fly over archaeological sites, crowds or near airports; stay below 122 m and in sight.",
+            "fr": "Jamais au-dessus des sites archéologiques, de la foule ou près des aéroports ; restez sous 122 m et à vue."
+          }
+        }
+      ],
+      "sources": [
+        {
+          "title": "DOF – NOM-107-SCT3-2019 (official text)",
+          "url": "https://dof.gob.mx/normasOficiales/8006/sct11_C/sct11_C.html"
+        },
+        {
+          "title": "gob.mx – NOM-107-SCT3-2019 (PDF)",
+          "url": "https://www.gob.mx/cms/uploads/attachment/file/602732/nom-107-sct3-2019-201119.pdf"
+        }
+      ],
+      "todo": [
+        {
+          "state": "stop",
+          "title": {
+            "en": "Foreign operators are not allowed",
+            "fr": "Exploitants étrangers non autorisés"
+          },
+          "body": {
+            "en": "Section 4.10.16 of the NOM-107 standard: drones with a foreign registration or flown by foreign operators may not operate in Mexico unless the two aviation authorities have a bilateral agreement. Travellers often fly drones under 250 g without trouble, but it remains a grey area.",
+            "fr": "Point 4.10.16 de la norme NOM-107 : les drones immatriculés à l'étranger ou pilotés par des exploitants étrangers ne peuvent pas voler au Mexique sans accord bilatéral entre les autorités aériennes. Beaucoup de voyageurs volent avec un drone de moins de 250 g sans souci, mais cela reste une zone grise."
+          }
+        },
+        {
+          "min_weight": 251,
+          "state": "stop",
+          "title": {
+            "en": "Registration with AFAC required over 250 g",
+            "fr": "Enregistrement auprès de l'AFAC obligatoire au-dessus de 250 g"
+          },
+          "body": {
+            "en": "Drones over 250 g need a registration number (folio) from AFAC, a procedure designed for residents.",
+            "fr": "Les drones de plus de 250 g doivent avoir un numéro d'enregistrement (folio) de l'AFAC, une démarche prévue pour les résidents."
+          }
+        }
+      ],
+      "steps": {}
+    },
+    {
+      "slug": "vietnam",
+      "iso2": "VN",
+      "name": {
+        "en": "Vietnam",
+        "fr": "Vietnam"
+      },
+      "regime": "gen",
+      "verdict": "restricted",
+      "summary": {
+        "en": "Since Decree 288/2025, drones must be registered and most flights need a Ministry of National Defence permit; foreign pilots need a Vietnamese guarantor.",
+        "fr": "Depuis le décret 288/2025, les drones doivent être enregistrés et la plupart des vols demandent une autorisation du ministère de la Défense ; les pilotes étrangers ont besoin d'un garant vietnamien."
+      },
+      "authority": "Ministry of National Defence (flight permits) / Ministry of Public Security (registration)",
+      "register_portal": {
+        "name": "National Public Service Portal",
+        "url": "https://dichvucong.gov.vn"
+      },
+      "map": {
+        "name": "DJI FlySafe (unofficial)",
+        "url": "https://www.dji.com/flysafe/geo-map"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous êtes responsable des dégâts : vérifiez que votre assurance couvre les drones à l'étranger."
+        }
+      },
+      "extras": [
+        {
+          "text": {
+            "en": "Many areas are prohibited or restricted (military sites, borders, cities, airports): fines are heavy.",
+            "fr": "De nombreuses zones sont interdites ou réglementées (sites militaires, frontières, villes, aéroports) : les amendes sont lourdes."
+          }
+        }
+      ],
+      "sources": [
+        {
+          "title": "Decree 288/2025/ND-CP (official text, Vietnamese)",
+          "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=215810"
+        }
+      ],
+      "todo": [
+        {
+          "state": "stop",
+          "title": {
+            "en": "Flight permit from the Ministry of National Defence",
+            "fr": "Autorisation de vol du ministère de la Défense"
+          },
+          "body": {
+            "en": "Apply at least 7 working days before the flight. Foreign pilots need a written guarantee from a Vietnamese organisation or person. Drones under 250 g flown for fun outside prohibited and restricted zones may be exempt from the permit.",
+            "fr": "Demande au moins 7 jours ouvrés avant le vol. Les pilotes étrangers ont besoin d'une garantie écrite d'un organisme ou d'une personne vietnamienne. Les drones de moins de 250 g en loisir, hors zones interdites et réglementées, peuvent être dispensés d'autorisation."
+          }
+        },
+        {
+          "state": "warn",
+          "title": {
+            "en": "Drone registration with the police",
+            "fr": "Enregistrement du drone auprès de la police"
+          },
+          "body": {
+            "en": "Since 20 July 2026 (Circular 78/2026), drones are registered with the police and get an ID number. Ask before you travel how a visitor can do it.",
+            "fr": "Depuis le 20 juillet 2026 (circulaire 78/2026), les drones sont enregistrés auprès de la police et reçoivent un numéro. Renseignez-vous avant de partir sur la démarche pour un visiteur."
+          }
+        }
+      ],
+      "steps": {}
+    },
+    {
+      "slug": "indonesia",
+      "iso2": "ID",
+      "name": {
+        "en": "Indonesia",
+        "fr": "Indonésie"
+      },
+      "regime": "gen",
+      "verdict": "paperwork",
+      "summary": {
+        "en": "Drones of 250 g or more must be registered on SIDOPI-GO, which in practice is reserved for Indonesian citizens and companies. Many places (Bali temples, national parks) have their own bans or fees.",
+        "fr": "Les drones de 250 g ou plus doivent être enregistrés sur SIDOPI-GO, réservé en pratique aux Indonésiens et aux entreprises locales. Beaucoup de lieux (temples de Bali, parcs nationaux) ont leurs propres interdictions ou droits d'entrée."
+      },
+      "authority": "DGCA Indonesia (Ditjen Perhubungan Udara)",
+      "register_portal": {
+        "name": "SIDOPI-GO (DGCA)",
+        "url": "https://imsis-djpu.kemenhub.go.id/SidopiGO/Web/"
+      },
+      "map": {
+        "name": "DJI FlySafe (unofficial)",
+        "url": "https://www.dji.com/flysafe/geo-map"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous êtes responsable des dégâts : vérifiez que votre assurance couvre les drones à l'étranger."
+        }
+      },
+      "extras": [
+        {
+          "text": {
+            "en": "Bali: guides report a pre-registration rule for every drone since 2025 and strict bans around temples and Ngurah Rai airport. Check before you go.",
+            "fr": "Bali : des guides signalent une pré-inscription pour tout drone depuis 2025 et des interdictions strictes autour des temples et de l'aéroport Ngurah Rai. Vérifiez avant de partir."
+          }
+        },
+        {
+          "text": {
+            "en": "Always ask before flying at temples, ceremonies and national parks: some forbid drones, others charge a fee.",
+            "fr": "Demandez toujours avant de voler près des temples, des cérémonies et dans les parcs nationaux : certains interdisent les drones, d'autres font payer."
+          }
+        }
+      ],
+      "sources": [
+        {
+          "title": "DGCA – SIDOPI-GO (registration and operating approvals)",
+          "url": "https://imsis-djpu.kemenhub.go.id/SidopiGO/Web/"
+        }
+      ],
+      "todo": [
+        {
+          "min_weight": 250,
+          "state": "stop",
+          "title": {
+            "en": "Registration on SIDOPI-GO (closed to foreigners in practice)",
+            "fr": "Enregistrement sur SIDOPI-GO (fermé aux étrangers en pratique)"
+          },
+          "body": {
+            "en": "Required from 250 g. Travellers report that applications from foreigners are refused: bring a drone under 250 g if you can.",
+            "fr": "Obligatoire dès 250 g. Des voyageurs signalent que les demandes d'étrangers sont refusées : emportez un drone de moins de 250 g si possible."
+          }
+        },
+        {
+          "max_weight": 249,
+          "state": "ok",
+          "title": {
+            "en": "Under 250 g: no national registration",
+            "fr": "Moins de 250 g : pas d'enregistrement national"
+          },
+          "body": {
+            "en": "Follow the basic rules: max 120 m, in sight, away from airports and crowds.",
+            "fr": "Respectez les règles de base : 120 m maximum, à vue, loin des aéroports et de la foule."
+          }
+        }
+      ],
+      "steps": {}
+    },
+    {
+      "slug": "sri-lanka",
+      "iso2": "LK",
+      "name": {
+        "en": "Sri Lanka",
+        "fr": "Sri Lanka"
+      },
+      "regime": "gen",
+      "verdict": "restricted",
+      "summary": {
+        "en": "Before importing a drone you need clearances from the Ministry of Defence, the CAASL, the telecom regulator (TRCSL) and the Import & Export Control Department.",
+        "fr": "Avant d'importer un drone, il faut l'accord du ministère de la Défense, de la CAASL, du régulateur des télécoms (TRCSL) et du service de contrôle des importations."
+      },
+      "authority": "Civil Aviation Authority of Sri Lanka (CAASL)",
+      "register_portal": {
+        "name": "CAASL – Drones",
+        "url": "https://www.caa.lk/en/drones"
+      },
+      "map": {
+        "name": "DJI FlySafe (unofficial)",
+        "url": "https://www.dji.com/flysafe/geo-map"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous êtes responsable des dégâts : vérifiez que votre assurance couvre les drones à l'étranger."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "CAASL – Drones (official procedure)",
+          "url": "https://www.caa.lk/en/drones"
+        },
+        {
+          "title": "Ministry of Defence – Security clearance for drone operations",
+          "url": "https://www.defence.lk/Services/uva_drone_operation"
+        }
+      ],
+      "todo": [
+        {
+          "state": "stop",
+          "title": {
+            "en": "Get the clearances before you travel",
+            "fr": "Obtenez les autorisations avant de partir"
+          },
+          "body": {
+            "en": "Security clearance from the Ministry of Defence, then CAASL registration, TRCSL approval and an import authorisation. Without them, do not bring your drone.",
+            "fr": "Autorisation de sécurité du ministère de la Défense, puis enregistrement CAASL, accord de la TRCSL et autorisation d'importation. Sans elles, n'emportez pas votre drone."
+          }
+        }
+      ],
+      "steps": {}
+    },
+    {
+      "slug": "brazil",
+      "iso2": "BR",
+      "name": {
+        "en": "Brazil",
+        "fr": "Brésil"
+      },
+      "regime": "gen",
+      "verdict": "paperwork",
+      "summary": {
+        "en": "Register drones of 250 g or more on ANAC's SISANT (a passport is accepted), then ask DECEA for an airspace authorisation on SARPAS before flying.",
+        "fr": "Enregistrez les drones de 250 g ou plus sur SISANT (ANAC), le passeport est accepté, puis demandez une autorisation d'accès à l'espace aérien sur SARPAS (DECEA) avant de voler."
+      },
+      "authority": "ANAC (aircraft) / DECEA (airspace)",
+      "register_portal": {
+        "name": "ANAC – SISANT",
+        "url": "https://www.gov.br/anac/pt-br/assuntos/drones/orientacoes-aos-usuarios-do-sisant"
+      },
+      "map": {
+        "name": "SARPAS NG (DECEA)",
+        "url": "https://servicos.decea.mil.br/sarpas/"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous êtes responsable des dégâts : vérifiez que votre assurance couvre les drones à l'étranger."
+        }
+      },
+      "extras": [
+        {
+          "text": {
+            "en": "National parks and sites like Christ the Redeemer or Fernando de Noronha have their own restrictions.",
+            "fr": "Les parcs nationaux et des sites comme le Christ Rédempteur ou Fernando de Noronha ont leurs propres restrictions."
+          }
+        }
+      ],
+      "sources": [
+        {
+          "title": "ANAC – Guidance for SISANT users (foreigners: passport)",
+          "url": "https://www.gov.br/anac/pt-br/assuntos/drones/orientacoes-aos-usuarios-do-sisant"
+        },
+        {
+          "title": "DECEA – ICA 100-40 (drones and airspace access)",
+          "url": "https://publicacoes.decea.mil.br/publicacao/ICA-100-40"
+        }
+      ],
+      "todo": [
+        {
+          "min_weight": 250,
+          "state": "todo",
+          "title": {
+            "en": "Register your drone on SISANT (ANAC)",
+            "fr": "Enregistrer votre drone sur SISANT (ANAC)"
+          },
+          "body": {
+            "en": "Create a SISANT account with your passport number, then choose 'Cadastrar Novo Drone'. Write the number on the drone.",
+            "fr": "Créez un compte SISANT avec votre numéro de passeport, puis « Cadastrar Novo Drone ». Notez le numéro sur le drone."
+          },
+          "step": "sisant"
+        },
+        {
+          "max_weight": 249,
+          "state": "info",
+          "title": {
+            "en": "Under 250 g: SISANT optional",
+            "fr": "Moins de 250 g : SISANT facultatif"
+          },
+          "body": {
+            "en": "ANAC does not require it, but SARPAS only lists drones registered in SISANT: registering is the easiest way to get an authorisation.",
+            "fr": "L'ANAC ne l'exige pas, mais SARPAS n'affiche que les drones enregistrés sur SISANT : l'enregistrer est le plus simple pour obtenir une autorisation."
+          },
+          "step": "sisant"
+        },
+        {
+          "state": "todo",
+          "title": {
+            "en": "Ask for an airspace authorisation on SARPAS (DECEA)",
+            "fr": "Demander une autorisation d'espace aérien sur SARPAS (DECEA)"
+          },
+          "body": {
+            "en": "DECEA rule ICA 100-40. Since July 2026, guides say it is needed for every flight, even under 250 g: check on SARPAS. There is an account option for foreigners.",
+            "fr": "Règle ICA 100-40 du DECEA. Depuis juillet 2026, d'après les guides, elle est demandée pour tout vol, même sous 250 g : vérifiez sur SARPAS. Il existe une option de compte pour les étrangers."
+          },
+          "step": "sarpas"
+        }
+      ],
+      "steps": {
+        "sisant": {
+          "url": "https://www.gov.br/anac/pt-br/assuntos/drones/orientacoes-aos-usuarios-do-sisant",
+          "name": "ANAC – SISANT",
+          "label": {
+            "en": "Drone registration (SISANT)",
+            "fr": "Enregistrement du drone (SISANT)"
+          },
+          "note": {
+            "en": "Foreigners create the account with their passport number.",
+            "fr": "Les étrangers créent le compte avec leur numéro de passeport."
+          }
+        },
+        "sarpas": {
+          "url": "https://servicos.decea.mil.br/sarpas/",
+          "name": "DECEA – SARPAS NG",
+          "label": {
+            "en": "Airspace authorisation (SARPAS)",
+            "fr": "Autorisation d'espace aérien (SARPAS)"
+          }
+        }
+      }
+    },
+    {
+      "slug": "dominican-republic",
+      "iso2": "DO",
+      "name": {
+        "en": "Dominican Republic",
+        "fr": "République Dominicaine"
+      },
+      "regime": "gen",
+      "verdict": "paperwork",
+      "summary": {
+        "en": "Under 2 kg (4.4 lb) no permit is required, but the tourism ministry strongly advises asking IDAC for a permit letter before arriving: customs often hold drones to charge taxes.",
+        "fr": "Sous 2 kg, pas de permis obligatoire, mais le ministère du Tourisme conseille fortement de demander une lettre d'autorisation à l'IDAC avant d'arriver : la douane retient souvent les drones pour faire payer des taxes."
+      },
+      "authority": "IDAC (Instituto Dominicano de Aviación Civil)",
+      "register_portal": {
+        "name": "IDAC",
+        "url": "https://www.idac.gob.do"
+      },
+      "map": {
+        "name": "DJI FlySafe (unofficial)",
+        "url": "https://www.dji.com/flysafe/geo-map"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous êtes responsable des dégâts : vérifiez que votre assurance couvre les drones à l'étranger."
+        }
+      },
+      "extras": [],
+      "sources": [
+        {
+          "title": "Go Dominican Republic (official tourism site) – FAQ",
+          "url": "https://es.godominicanrepublic.com/planea-tu-viaje/preguntas-frecuentes"
+        }
+      ],
+      "todo": [
+        {
+          "state": "todo",
+          "title": {
+            "en": "Ask IDAC for a permit letter before you travel",
+            "fr": "Demander une lettre d'autorisation à l'IDAC avant de partir"
+          },
+          "body": {
+            "en": "Write to DTAC@idac.gov.do about a month before. Mandatory for drones over 2 kg; strongly advised for smaller ones to avoid trouble at customs.",
+            "fr": "Écrivez à DTAC@idac.gov.do environ un mois avant. Obligatoire au-dessus de 2 kg ; fortement conseillé pour les plus petits pour éviter les soucis à la douane."
+          },
+          "step": "idac"
+        }
+      ],
+      "steps": {
+        "idac": {
+          "url": "mailto:DTAC@idac.gov.do",
+          "name": "IDAC – DTAC@idac.gov.do",
+          "label": {
+            "en": "Permit letter (IDAC)",
+            "fr": "Lettre d'autorisation (IDAC)"
+          },
+          "time": {
+            "en": "Allow about a month",
+            "fr": "Prévoir environ un mois"
+          }
+        }
+      }
+    },
+    {
+      "slug": "costa-rica",
+      "iso2": "CR",
+      "name": {
+        "en": "Costa Rica",
+        "fr": "Costa Rica"
+      },
+      "regime": "gen",
+      "verdict": "easy",
+      "summary": {
+        "en": "No registration for flying for fun. Never fly over people, cities or towns, or near airports.",
+        "fr": "Pas d'enregistrement pour le loisir. Jamais au-dessus des personnes, des villes ou des villages, ni près des aéroports."
+      },
+      "authority": "DGAC Costa Rica",
+      "register_portal": {
+        "name": "DGAC – Drones",
+        "url": "https://sub.dgac.go.cr/servicio/aeronaves-no-tripuladas/"
+      },
+      "map": {
+        "name": "DJI FlySafe (unofficial)",
+        "url": "https://www.dji.com/flysafe/geo-map"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous êtes responsable des dégâts : vérifiez que votre assurance couvre les drones à l'étranger."
+        }
+      },
+      "extras": [
+        {
+          "text": {
+            "en": "Flying over people, cities or towns and near airports is prohibited.",
+            "fr": "Il est interdit de survoler des personnes, des villes ou des villages et de voler près des aéroports."
+          }
+        },
+        {
+          "text": {
+            "en": "National parks and protected areas may have their own rules: ask before flying.",
+            "fr": "Les parcs nationaux et zones protégées peuvent avoir leurs propres règles : demandez avant de voler."
+          }
+        }
+      ],
+      "sources": [
+        {
+          "title": "DGAC Costa Rica – Unmanned aircraft (drones)",
+          "url": "https://sub.dgac.go.cr/servicio/aeronaves-no-tripuladas/"
+        }
+      ],
+      "todo": [
+        {
+          "state": "ok",
+          "title": {
+            "en": "No registration for flying for fun",
+            "fr": "Pas d'enregistrement pour le loisir"
+          },
+          "body": {
+            "en": "The DGAC says registration is not needed for recreational use.",
+            "fr": "La DGAC indique que l'enregistrement n'est pas nécessaire pour un usage de loisir."
+          }
+        }
+      ],
+      "steps": {}
+    },
+    {
+      "slug": "new-zealand",
+      "iso2": "NZ",
+      "name": {
+        "en": "New Zealand",
+        "fr": "Nouvelle-Zélande"
+      },
+      "regime": "gen",
+      "verdict": "easy",
+      "summary": {
+        "en": "No registration or licence for flying for fun (Part 101): max 120 m, daylight, in sight, 4 km from aerodromes, and consent to fly over private land.",
+        "fr": "Ni enregistrement ni licence pour le loisir (règles Part 101) : 120 m maximum, de jour, à vue, à 4 km des aérodromes, et accord pour survoler un terrain privé."
+      },
+      "authority": "Civil Aviation Authority of New Zealand (CAA)",
+      "register_portal": {
+        "name": "AirShare (drone hub)",
+        "url": "https://airshare.co.nz/"
+      },
+      "map": {
+        "name": "AirShare",
+        "url": "https://airshare.co.nz/"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous êtes responsable des dégâts : vérifiez que votre assurance couvre les drones à l'étranger."
+        }
+      },
+      "extras": [
+        {
+          "text": {
+            "en": "You need the consent of the owner or occupier to fly over private land.",
+            "fr": "Il faut l'accord du propriétaire ou de l'occupant pour survoler un terrain privé."
+          }
+        },
+        {
+          "text": {
+            "en": "Public conservation land (national parks) usually needs a permit from the Department of Conservation.",
+            "fr": "Les terres protégées (parcs nationaux) demandent en général une autorisation du Department of Conservation."
+          }
+        }
+      ],
+      "sources": [
+        {
+          "title": "AirShare – Know the rules (Part 101)",
+          "url": "https://airshare.co.nz/know-the-rules/"
+        }
+      ],
+      "todo": [
+        {
+          "state": "ok",
+          "title": {
+            "en": "No registration or licence",
+            "fr": "Ni enregistrement ni licence"
+          },
+          "body": {
+            "en": "Follow the Part 101 rules: max 120 m, daylight, in sight, 4 km from aerodromes, and give way to all crewed aircraft.",
+            "fr": "Respectez les règles Part 101 : 120 m maximum, de jour, à vue, à 4 km des aérodromes, et priorité à tous les aéronefs avec pilote."
+          }
+        }
+      ],
+      "steps": {}
+    },
+    {
+      "slug": "south-africa",
+      "iso2": "ZA",
+      "name": {
+        "en": "South Africa",
+        "fr": "Afrique du Sud"
+      },
+      "regime": "gen",
+      "verdict": "easy",
+      "summary": {
+        "en": "Flying for purely personal purposes needs no licence, within the safety limits: in sight, away from people, property and restricted airspace.",
+        "fr": "Voler pour un usage purement personnel ne demande pas de licence, dans les limites de sécurité : à vue, loin des personnes, des biens et des espaces réglementés."
+      },
+      "authority": "South African Civil Aviation Authority (SACAA)",
+      "register_portal": {
+        "name": "SACAA – Unmanned aircraft",
+        "url": "https://www.caa.co.za/industry-information/uas/"
+      },
+      "map": {
+        "name": "DJI FlySafe (unofficial)",
+        "url": "https://www.dji.com/flysafe/geo-map"
+      },
+      "insurance": {
+        "rule": "check",
+        "text": {
+          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Vous êtes responsable des dégâts : vérifiez que votre assurance couvre les drones à l'étranger."
+        }
+      },
+      "extras": [
+        {
+          "text": {
+            "en": "Do not fly higher than 150 ft (about 45 m) without SACAA approval.",
+            "fr": "Ne volez pas au-dessus de 150 pieds (environ 45 m) sans autorisation de la SACAA."
+          }
+        },
+        {
+          "text": {
+            "en": "Many national parks forbid drones: check with the park before you fly.",
+            "fr": "Beaucoup de parcs nationaux interdisent les drones : renseignez-vous auprès du parc avant de voler."
+          }
+        }
+      ],
+      "sources": [
+        {
+          "title": "SACAA – Unmanned Aircraft Systems (private use)",
+          "url": "https://www.caa.co.za/industry-information/uas/"
+        }
+      ],
+      "todo": [
+        {
+          "state": "ok",
+          "title": {
+            "en": "No licence for private use",
+            "fr": "Pas de licence pour un usage privé"
+          },
+          "body": {
+            "en": "Only for personal purposes with no commercial outcome. Any other use needs SACAA approval and registration.",
+            "fr": "Uniquement pour un usage personnel, sans but commercial. Tout autre usage demande une autorisation et un enregistrement auprès de la SACAA."
+          }
+        }
+      ],
+      "steps": {}
     }
   ],
   "glossary": [
