@@ -19,6 +19,8 @@ WORLD = json.loads((ROOT / "data" / "world.json").read_text(encoding="utf-8"))
 SITE, EU, VERIFIED = DATA["site"], DATA["eu_common"], DATA["countries"]
 EUA = DATA["eu_authorities"]
 TRAVEL = json.loads((ROOT / "data" / "travel.json").read_text(encoding="utf-8"))
+import hashlib
+BUILD = hashlib.sha1(b"".join(f.read_bytes() for f in sorted([*(ROOT / "src").glob("*"), *(ROOT / "data").glob("*.json")]) if f.is_file())).hexdigest()[:8]
 CUSTOMS = TRAVEL["customs"]
 POPULAR = ["dji-mini-4-pro", "dji-mini-5-pro", "dji-mini-3", "dji-mini-4k", "dji-neo", "dji-flip", "dji-air-3s", "dji-avata-2", "dji-mavic-4-pro", "dji-mavic-3-pro"]
 GLOSS = DATA.get("glossary", [])
@@ -88,12 +90,12 @@ def page(lang, rel, title, desc, body, scripts=(), active="", head=""):
     t = TX[lang]
     nav = "".join(f'<a href="{langroot}{h}"{" class=on" if active == k else ""}{" data-nav-account" if k == "account" else ""}>{('<span class="nav-l">' + t[k] + '</span><span class="nav-s">' + ("Règles" if lang == "fr" else "Rules") + '</span>') if k == "map" else t[k]}</a>'
                   for k, h in (("map", "index.html"), ("spots", "spots.html"), ("account", "account.html")))
-    tags = ['<script src="{r}assets/config.js"></script>',
+    tags = ['<script src="{r}assets/config.js?v={BUILD}"></script>',
             '<script>if(window.FLYLEGAL_CONFIG&&FLYLEGAL_CONFIG.supabaseUrl)document.write(\'<script src="{r}assets/vendor/supabase.js"><\\/script>\')</script>',
-            '<script src="{r}assets/i18n.js"></script>', '<script src="{r}assets/data.js"></script>',
-            '<script src="{r}assets/store.js"></script>', '<script src="{r}assets/checker.js"></script>']
-    tags += [f'<script src="{{r}}assets/{s}"></script>' for s in scripts]
-    tags.append('<script src="{r}assets/app.js"></script>')
+            '<script src="{r}assets/i18n.js?v={BUILD}"></script>', '<script src="{r}assets/data.js?v={BUILD}"></script>',
+            '<script src="{r}assets/store.js?v={BUILD}"></script>', '<script src="{r}assets/checker.js?v={BUILD}"></script>']
+    tags += [f'<script src="{{r}}assets/{s}?v={BUILD}"></script>' for s in scripts]
+    tags.append('<script src="{r}assets/app.js?v={BUILD}"></script>')
     extra_css = '<link rel="stylesheet" href="{r}assets/vendor/leaflet.css">'.format(r=root) if "vendor/leaflet.js" in scripts else ""
     return f"""<!DOCTYPE html>
 <html lang="{lang}" data-root="{root}" data-langroot="{langroot}">
@@ -112,7 +114,7 @@ def page(lang, rel, title, desc, body, scripts=(), active="", head=""):
 <link rel="icon" href="{root}assets/icon.svg" type="image/svg+xml"><link rel="icon" href="{root}assets/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png"><link rel="manifest" href="{root}manifest.webmanifest">
 <meta name="theme-color" content="#0b6e4f" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f1726" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="{root}assets/style.css">{extra_css}{head}
+<link rel="stylesheet" href="{root}assets/style.css?v={BUILD}">{extra_css}{head}
 </head>
 <body>
 <a class="skip" href="#main">{t["skip"]}</a>
@@ -125,7 +127,7 @@ def page(lang, rel, title, desc, body, scripts=(), active="", head=""):
 </main>
 <footer><div class="wrap"><p>{e(t["foot"])}</p>
 <p><a href="{langroot}about.html">{t["about"]}</a> · <a href="{langroot}contact.html">{t["contact"]}</a> · <a href="{langroot}legal.html">{t["legal"]}</a> · <a href="{langroot}privacy.html">{t["privacy"]}</a> · <a href="{langroot}terms.html">{t["terms"]}</a></p></div></footer>
-{chr(10).join(x.format(r=root) for x in tags)}
+{chr(10).join(x.format(r=root, BUILD=BUILD) for x in tags)}
 </body>
 </html>
 """
