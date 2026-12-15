@@ -233,3 +233,5 @@ b.warn { color: var(--warn); } b.bad { color: var(--todo); }
 .req-legend { font-size: 13px; color: var(--muted); margin: 0 0 4px; }
 .card > .req-legend { margin: 10px 0 -4px; }
 .hint { font-size: 13px; color: var(--muted); margin: -4px 0 0; }
+
+.legend-note { font-size: 13px; color: var(--muted); margin: 6px 14px 12px; }

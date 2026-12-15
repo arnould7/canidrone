@@ -26,9 +26,9 @@
         <li><i style="background:var(--m-easy)"></i>${t("verdict_easy")}</li>
         <li><i style="background:var(--m-paperwork)"></i>${t("verdict_paperwork")}</li>
         <li><i style="background:var(--m-restricted)"></i>${t("verdict_restricted")}</li>
-        <li><i style="background:var(--m-eu)"></i>${t("tier_eu")}</li>
         <li><i style="background:var(--m-none)"></i>${t("tier_basic")}</li>
-      </ul>`;
+      </ul>
+      <p class="legend-note">${t("legendNote")}</p>`;
     const svg = el.querySelector("svg"), tip = el.querySelector(".map-tip"), panel = el.querySelector(".map-panel");
     const R = el.clientWidth < 700 ? 0.9 : W.h / W.w; // taller view on phones
     let vb = [0, 0, W.w, W.w * R > W.h ? W.h : W.w * R];

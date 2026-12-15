@@ -57,9 +57,9 @@ TX = {
            "other": "EN"},
 }
 VERDICT_COLOR = {"easy": "var(--m-easy)", "paperwork": "var(--m-paperwork)", "restricted": "var(--m-restricted)"}
-VERDICT_TXT = {"easy": {"en": "Allowed – standard rules", "fr": "Autorisé – règles standard"},
-               "paperwork": {"en": "Allowed – paperwork needed", "fr": "Autorisé – démarches à faire"},
-               "restricted": {"en": "Restricted / banned for tourists", "fr": "Restreint / interdit aux touristes"}}
+VERDICT_TXT = {"easy": {"en": "Allowed – everything can be done online before you go", "fr": "Autorisé – tout se fait en ligne avant de partir"},
+               "paperwork": {"en": "Allowed – with extra steps (insurance, filming permit or local approval)", "fr": "Autorisé – avec démarches en plus (assurance, permis de filmer ou autorisation sur place)"},
+               "restricted": {"en": "Restricted or banned for tourists", "fr": "Restreint ou interdit aux touristes"}}
 
 
 def L(o, lang):
