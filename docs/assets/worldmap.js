@@ -3,10 +3,12 @@
   const el = document.getElementById("worldmap"); if (!el) return;
   const { t, L, esc } = FL;
   const idx = {}; FL.countryIndex.forEach(c => idx[c.iso2] = c);
-  let ready = new Set(), personal = false; // personalised map for logged-in users, from the certificates in their account
-  const isReady = c => personal && c && c.tier === "verified" && ready.has(c.iso2);
-  const color = c => !c ? "var(--m-none)" : isReady(c) ? "var(--m-ready)" : c.tier === "verified" ? `var(--m-${c.verdict})` : c.cust === "ban" ? "var(--m-restricted)" : c.tier === "eu" ? "var(--m-eu)" : "var(--m-none)";
-  const status = c => isReady(c) ? t("ready") : c.tier === "verified" ? t("verdict_" + c.verdict) : c.cust === "ban" ? t("verdict_restricted") : c.tier === "eu" ? t("tier_eu") : t("tier_basic");
+  // "My situation" view: each country coloured from the user's own checklist (their drone, certificates and country of residence)
+  let pmode = false, P = {};
+  const PCOL = { ready: "var(--m-ready)", few: "var(--m-easy)", steps: "var(--m-paperwork)", stop: "var(--m-restricted)" };
+  const pstatus = p => p.st === "ready" ? t("pReady") : p.st === "stop" ? t("pStop") : p.n === 1 ? t("pTodo1") : t("pTodoN").replace("{n}", p.n);
+  const color = c => !c ? "var(--m-none)" : pmode && P[c.iso2] ? PCOL[P[c.iso2].st] : c.tier === "verified" ? `var(--m-${c.verdict})` : c.cust === "ban" ? "var(--m-restricted)" : c.tier === "eu" ? "var(--m-eu)" : "var(--m-none)";
+  const status = c => pmode && c && P[c.iso2] ? pstatus(P[c.iso2]) : c.tier === "verified" ? t("verdict_" + c.verdict) : c.cust === "ban" ? t("verdict_restricted") : c.tier === "eu" ? t("tier_eu") : t("tier_basic");
 
   fetch(FL.root + "assets/world.json").then(r => r.json()).then(W => {
     const shapes = W.countries.map(c => {
@@ -18,49 +20,81 @@
     el.innerHTML = `
       <div class="map-tools">
         <div class="ms-field"><input type="search" placeholder="${t("searchCountry")}" aria-label="${t("searchCountry")}" autocomplete="off" aria-autocomplete="list" aria-controls="ms-sugg" enterkeyhint="search"><ul class="sb-sugg" id="ms-sugg" role="listbox" hidden></ul></div>
+        <div class="seg view-seg" role="group" aria-label="${t("mapView")}"><button type="button" data-view="general" aria-pressed="true">${t("viewGeneral")}</button><button type="button" data-view="mine" aria-pressed="false">${t("viewMine")}</button></div>
         <div class="zoom"><button type="button" class="mode" aria-pressed="false"></button><button type="button" data-z="1.5" aria-label="Zoom in">+</button><button type="button" data-z="0.667" aria-label="Zoom out">−</button></div>
       </div>
       <svg viewBox="0 0 ${W.w} ${W.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World map of drone rules">${shapes}</svg>
       <canvas class="globe" hidden role="img" aria-label="3D globe of drone rules"></canvas>
       <div class="map-tip" hidden></div>
       <div class="map-panel" hidden></div>
-      <ul class="legend">
-        <li class="lg-ready" hidden><i style="background:var(--m-ready)"></i>${t("ready")}</li>
-        <li><i style="background:var(--m-easy)"></i>${t("verdict_easy")}</li>
-        <li><i style="background:var(--m-paperwork)"></i>${t("verdict_paperwork")}</li>
-        <li><i style="background:var(--m-restricted)"></i>${t("verdict_restricted")}</li>
-      </ul>
+      <ul class="legend"></ul>
       <div class="map-personal"></div>`;
     const svg = el.querySelector("svg"), tip = el.querySelector(".map-tip"), panel = el.querySelector(".map-panel");
-    const bar = el.querySelector(".map-personal"), lgReady = el.querySelector(".lg-ready");
-    const recolor = () => { svg.querySelectorAll("[data-iso]").forEach(n => n.setAttribute("fill", color(idx[n.dataset.iso]))); lgReady.hidden = !personal; if (G) G.draw(); };
-    (async () => {
-      const st = FL.store; if (!st) return; await st.ready; const u = st.user();
-      const acc = `<a href="${FL.langRoot}account.html">${t("account")} →</a>`;
-      if (!u) { bar.innerHTML = `${t("personalLogin")} ${acc}`; return; }
-      let certs = [], drones = [];
-      try { [certs, drones] = await Promise.all([st.listCerts(), st.listDrones()]); } catch (e) { return; }
-      ready = FL.userReady(certs, drones);
-      if (!ready.size) { bar.innerHTML = `${t("personalAddCerts")} ${acc}`; return; }
-      // two-position switch: general view (same as everyone) or view adapted to the user's certificates; the choice is remembered
-      // the choice is saved in the account (same on every device); this browser's copy is only a fallback
-      let pref = null; try { const prof = await st.getProfile(); pref = prof && prof.map_view; } catch (e) {}
-      if (!pref) { try { pref = localStorage.getItem("cid_map_mode"); } catch (e) {} }
-      personal = pref !== "general"; recolor();
-      el.parentNode.insertBefore(bar, el); bar.classList.add("top"); // the switch sits right above the map
-      const draw = () => {
-        bar.innerHTML = `<div class="seg" role="group" aria-label="${t("mapView")}">
-          <button type="button" data-mode="general" aria-pressed="${!personal}">${t("viewGeneral")}</button>
-          <button type="button" data-mode="personal" aria-pressed="${personal}">${t("viewMine")}</button></div>
-          <small>${personal ? t("viewMineHelp") : t("viewGeneralHelp")}</small>`;
-        bar.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
-          personal = b.dataset.mode === "personal"; recolor(); draw();
-          const v = personal ? "personal" : "general";
-          try { localStorage.setItem("cid_map_mode", v); } catch (e) {}
-          st.saveProfile({ map_view: v }).catch(() => {});
-        });
-      };
-      draw();
+    const bar = el.querySelector(".map-personal"), legend = el.querySelector(".legend"), seg = el.querySelector(".view-seg");
+    const drawLegend = () => {
+      const items = pmode ? [["--m-ready", t("pLegReady")], ["--m-easy", t("pLegFew")], ["--m-paperwork", t("pLegSteps")], ["--m-restricted", t("pLegStop")]]
+        : [["--m-easy", t("verdict_easy")], ["--m-paperwork", t("verdict_paperwork")], ["--m-restricted", t("verdict_restricted")]];
+      legend.innerHTML = items.map(([v, s]) => `<li><i style="background:var(${v})"></i>${esc(s)}</li>`).join("");
+    };
+    const recolor = () => { svg.querySelectorAll("[data-iso]").forEach(n => n.setAttribute("fill", color(idx[n.dataset.iso]))); drawLegend(); if (G) G.draw(); };
+    drawLegend();
+    let user = null, myDrones = [], own = {}, resIso = null, certCount = 0, loaded = null;
+    const acc = () => `<a href="${FL.langRoot}account.html">${t("account")} →</a>`;
+    async function loadMine() {
+      const st = FL.store; if (!st) return false; await st.ready; user = st.user(); if (!user) return false;
+      let certs = [], prof = null;
+      try { [certs, myDrones, prof] = await Promise.all([st.listCerts(), st.listDrones(), st.getProfile().catch(() => null)]); } catch (e) {}
+      own = FL.ownCerts(certs); certCount = Object.keys(own).length;
+      resIso = (prof && prof.residence) || (document.documentElement.lang === "pt-BR" ? "BR" : { fr: "FR", es: "ES", de: "DE", it: "IT", pt: "PT" }[FL.lang] || "GB");
+      return prof;
+    }
+    function droneOf(v) {
+      if (v && v.startsWith("u:")) { const d = myDrones.find(x => x.id === v.slice(2)); if (d) return { name: d.name, w: d.weight_g, cls: d.cls, cam: d.camera !== false }; }
+      const m = FL.drones.find(x => "m:" + x.id === v) || FL.drones.find(x => x.id === "dji-mini-4-pro") || FL.drones[0];
+      return { name: `${m.brand} ${m.model}`, w: m.w, cls: m.cls, cam: true };
+    }
+    let droneVal = null;
+    function compute() {
+      const d = droneOf(droneVal); P = {};
+      FL.countryIndex.forEach(ci => {
+        let items = []; try { items = FL.check(FL.countryFor(ci.iso2), d, resIso, own) || []; } catch (e) { return; }
+        const stop = items.some(x => x.state === "stop"), n = items.filter(x => x.state === "todo").length;
+        P[ci.iso2] = { n, st: stop || ci.verdict === "restricted" ? "stop" : n === 0 ? "ready" : ci.verdict === "easy" ? "few" : "steps" };
+      });
+    }
+    function drawBar() {
+      if (!pmode) { bar.innerHTML = ""; bar.hidden = true; return; }
+      const opts = myDrones.map(d => `<option value="u:${esc(d.id)}">${esc(d.name)} (${+d.weight_g} g)</option>`).join("");
+      const models = FL.drones.map(m => `<option value="m:${esc(m.id)}">${esc(m.brand + " " + m.model)}</option>`).join("");
+      const hint = !certCount ? t("pHintCerts") : !myDrones.length ? t("pHintDrones") : t("pHint");
+      bar.hidden = false;
+      bar.innerHTML = `<label class="p-drone">${t("pDrone")} <select>${opts ? `<optgroup label="${esc(t("myDrones"))}">${opts}</optgroup>` : ""}<optgroup label="${esc(t("models"))}">${models}</optgroup></select></label>
+        <small>${esc(hint)} ${acc()}</small>`;
+      const sel = bar.querySelector("select"); sel.value = droneVal; if (sel.value !== droneVal) { sel.selectedIndex = 0; droneVal = sel.value; }
+      sel.onchange = () => { droneVal = sel.value; try { localStorage.setItem("cid_map_drone", droneVal); } catch (e) {} compute(); recolor(); };
+    }
+    async function setView(mine, save) {
+      seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.view === "mine") === mine)));
+      if (mine) {
+        if (!loaded) loaded = loadMine();
+        const prof = await loaded;
+        if (!user) { pmode = false; seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === "general"))); bar.hidden = false; bar.innerHTML = `${t("personalLogin")} ${acc()}`; return; }
+        if (!droneVal) { try { droneVal = localStorage.getItem("cid_map_drone"); } catch (e) {} if (!droneVal || (droneVal.startsWith("u:") && !myDrones.some(x => "u:" + x.id === droneVal))) droneVal = myDrones.length ? "u:" + myDrones[0].id : "m:dji-mini-4-pro"; }
+        pmode = true; compute();
+      } else pmode = false;
+      drawBar(); recolor(); panel.hidden = true; if (G) G.select(null);
+      if (save) {
+        const v = mine ? "personal" : "general";
+        try { localStorage.setItem("cid_map_mode", v); } catch (e) {}
+        if (user && FL.store) FL.store.saveProfile({ map_view: v }).catch(() => {});
+      }
+    }
+    seg.querySelectorAll("button").forEach(b => b.onclick = () => setView(b.dataset.view === "mine", true));
+    (async () => { // logged-in users get back the view they chose last time
+      let pref = null; try { pref = localStorage.getItem("cid_map_mode"); } catch (e) {}
+      loaded = loadMine(); const prof = await loaded;
+      if (prof && prof.map_view) pref = prof.map_view;
+      if (user && pref === "personal") setView(true, false);
     })();
     const R = el.clientWidth < 700 ? 0.9 : W.h / W.w; // taller view on phones
     let vb = [0, 0, W.w, W.w * R > W.h ? W.h : W.w * R];
@@ -135,7 +169,7 @@
     }
     function setMode(on, save) {
       globeOn = on; svg.style.display = on ? "none" : ""; canvas.hidden = !on; el.classList.toggle("globe-mode", on);
-      modeBtn.innerHTML = on ? `<span aria-hidden="true">🗺</span> <span>${t("flatMap")}</span>` : `<span aria-hidden="true">🌍</span> <span>${t("globe")}</span>`; modeBtn.setAttribute("aria-pressed", String(!on));
+      modeBtn.innerHTML = on ? `<span aria-hidden="true">🗺</span> <span>${t("flatMap")}</span>` : `<span aria-hidden="true">🌍</span> <span>${t("globe")}</span>`; modeBtn.setAttribute("aria-pressed", String(!on)); modeBtn.setAttribute("aria-label", on ? t("flatMap") : t("globe")); modeBtn.title = on ? t("flatMap") : t("globe");
       if (save) try { localStorage.setItem("cid_map_globe", on ? "globe" : "flat"); } catch (e) {}
       if (on) loadGlobe().then(g => g.resize()).catch(() => setMode(false));
     }
@@ -152,14 +186,14 @@
       const css = v => v.startsWith("var(") ? CV[v.slice(4, -1)] : v;
       readColors(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); draw(); });
       function resize() {
-        w = canvas.clientWidth || el.clientWidth; h = Math.round(Math.min(w, Math.max(330, Math.min(620, w * (w < 700 ? 1 : 0.62)))));
+        w = canvas.clientWidth || el.clientWidth; const ph = w < 700; h = Math.round(ph ? Math.min(620, w + 96) : Math.max(330, Math.min(620, w * 0.62)));
         canvas.style.height = h + "px"; const dpr = Math.min(2, window.devicePixelRatio || 1);
         canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        base = Math.min(w, h) / 2 - (w < 700 ? 34 : 22); draw();
+        base = ph ? Math.min(w, h - 100) / 2 - 8 : Math.min(w, h) / 2 - 22; draw();
       }
       function outline(x, width, style) { ctx.beginPath(); if (x.f) path(x.f); else { const q = proj(x.p); if (!q || d3.geoDistance(x.p, [-rot[0], -rot[1]]) > Math.PI / 2) return; ctx.arc(q[0], q[1], 4.5, 0, 2 * Math.PI); } ctx.lineWidth = width; ctx.strokeStyle = style; ctx.stroke(); }
       function draw() {
-        const r = base * k, cx = w / 2, cy = h / 2 + (w < 700 ? 14 : 8);
+        const r = base * k, cx = w / 2, cy = h / 2 + (w < 700 ? 46 : 8);
         proj.translate([cx, cy]).scale(r).rotate(rot);
         ctx.clearRect(0, 0, w, h);
         const halo = ctx.createRadialGradient(cx, cy, r * 0.96, cx, cy, r * 1.16);

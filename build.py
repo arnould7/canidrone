@@ -566,9 +566,9 @@ def index_page(lang):
 <h2 id="check-title">{"Votre checklist" if fr else "Your checklist"}</h2>
 <div class="card" id="check" data-checker data-default="ES"></div>
 <p class="trip-cta">🧳 {"Plusieurs pays dans le même voyage ?" if fr else "Several countries on the same trip?"} <a href="trip.html">{"Faire une seule checklist" if fr else "Make one checklist"} →</a></p>
-<h2 id="countries">{"Pays vérifiés en détail" if fr else "Countries verified in detail"}</h2>
+<details class="all-countries" id="countries"><summary>{"Voir tous les pays" if fr else "See all countries"} ({len(ver)})</summary>
 <div class="grid">{links}</div>
-<p class="note">{"Tous les autres pays sont cliquables sur la carte. Les fiches sont complétées et revérifiées chaque semaine." if fr else "Every other country is clickable on the map. Country pages are added and re-checked every week."}</p>"""
+<p class="note">{"Chaque fiche est revérifiée régulièrement à partir des sources officielles." if fr else "Each country page is re-checked regularly against official sources."}</p></details>"""
     return page(lang, "index.html", "CanIDrone – " + ("Règles drone dans le monde pour les voyageurs" if fr else "Drone rules worldwide for travellers"),
                 "Carte interactive des règles drone par pays, checklist par drone et carte des spots." if fr else
                 "Interactive map of drone rules by country, a checklist for your drone, and a community map of drone spots.",

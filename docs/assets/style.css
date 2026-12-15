@@ -247,7 +247,13 @@ b.warn { color: var(--warn); } b.bad { color: var(--todo); }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; background: var(--bg); }
 .seg button { all: unset; cursor: pointer; padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 14px; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
-.map-personal:empty { display: none; }
+.map-personal:empty, .map-personal[hidden] { display: none; }
+.map-tools .view-seg { background: var(--card); align-self: flex-start; }
+.map-tools .view-seg button { padding: 9px 12px; }
+.map-personal .p-drone { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.map-personal .p-drone select { width: auto; max-width: 240px; flex: 0 1 auto; }
+.map-personal .p-drone { flex-wrap: nowrap; white-space: nowrap; }
+@media (max-width: 700px) { .map-tools { flex-wrap: wrap; } .map-tools .ms-field { flex: 1 1 100%; order: 0; } .map-tools .view-seg { order: 1; } .map-tools .zoom { order: 2; } .map-tools .view-seg button { padding: 8px 10px; font-size: 13px; } .zoom .mode span + span { display: none; } .zoom .mode { padding: 0 11px; font-size: 18px; } .zoom { gap: 5px; } .zoom button { width: 40px; height: 40px; } }
 .linkbtn { all: unset; cursor: pointer; color: var(--brand); font-weight: 600; text-decoration: underline; }
 
 .del-zone { margin: 18px 0; }
@@ -344,3 +350,11 @@ b.warn { color: var(--warn); } b.bad { color: var(--todo); }
 
 /* long words (German) never push the page sideways */
 td, th, h1, h2, h3, .verdict, .step-card, .alert, .faq summary { overflow-wrap: anywhere; hyphens: auto; }
+
+/* all-countries list, folded by default on the home page */
+.all-countries { margin: 28px 0 8px; }
+.all-countries > summary { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-weight: 600; list-style: none; }
+.all-countries > summary::-webkit-details-marker { display: none; }
+.all-countries > summary::before { content: "▸"; transition: transform .15s; }
+.all-countries[open] > summary::before { transform: rotate(90deg); }
+.all-countries .grid { margin-top: 14px; }
