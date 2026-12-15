@@ -17,3 +17,5 @@ map of drone spots with photos and videos.
 | `SETUP.md` | Step-by-step setup (French) |
 
 Hosting: GitHub Pages, branch `main`, folder `/docs`. Without Supabase config the site runs in demo mode.
+
+- `tools/make_travel.py` → `data/travel.json`: customs warnings and temporary restrictions (hand-checked against France Diplomatie and GOV.UK), emergency numbers (libphonenumber), UK travel-advice links and main cities for the flying weather.

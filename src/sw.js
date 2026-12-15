@@ -1,6 +1,6 @@
 /* CanIDrone offline support: the site's own pages and files are kept on the phone after a first visit,
    so checklists and country pages still open without network abroad. Online maps and weather stay online-only. */
-const V = "cid-v1";
+const V = "cid-v2";
 const CORE = ["fr/index.html", "index.html", "fr/spots.html", "spots.html", "fr/account.html", "account.html", "404.html",
   "assets/style.css", "assets/i18n.js", "assets/config.js", "assets/data.js", "assets/store.js", "assets/checker.js",
   "assets/worldmap.js", "assets/spots.js", "assets/account.js", "assets/app.js", "assets/world.json",

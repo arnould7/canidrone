@@ -5,8 +5,8 @@
   const idx = {}; FL.countryIndex.forEach(c => idx[c.iso2] = c);
   let ready = new Set(), personal = false; // personalised map for logged-in users, from the certificates in their account
   const isReady = c => personal && c && c.tier === "verified" && ready.has(c.iso2);
-  const color = c => !c ? "var(--m-none)" : isReady(c) ? "var(--m-ready)" : c.tier === "verified" ? `var(--m-${c.verdict})` : c.tier === "eu" ? "var(--m-eu)" : "var(--m-none)";
-  const status = c => isReady(c) ? t("ready") : c.tier === "verified" ? t("verdict_" + c.verdict) : c.tier === "eu" ? t("tier_eu") : t("tier_basic");
+  const color = c => !c ? "var(--m-none)" : isReady(c) ? "var(--m-ready)" : c.tier === "verified" ? `var(--m-${c.verdict})` : c.cust === "ban" ? "var(--m-restricted)" : c.tier === "eu" ? "var(--m-eu)" : "var(--m-none)";
+  const status = c => isReady(c) ? t("ready") : c.tier === "verified" ? t("verdict_" + c.verdict) : c.cust === "ban" ? t("verdict_restricted") : c.tier === "eu" ? t("tier_eu") : t("tier_basic");
 
   fetch(FL.root + "assets/world.json").then(r => r.json()).then(W => {
     const shapes = W.countries.map(c => {
@@ -73,7 +73,8 @@
     function card(iso, pinned) {
       const c = idx[iso]; const w = W.countries.find(x => x.iso2 === iso);
       const name = c ? L(c.name) : (FL.lang === "fr" ? w.fr : w.en);
-      const sum = c && c.summary ? `<p>${esc(L(c.summary))}</p>` : "";
+      const cu = c && window.FLYLEGAL.customs && window.FLYLEGAL.customs[c.iso2];
+      const sum = c && c.summary ? `<p>${esc(L(c.summary))}</p>` : cu && cu.lvl === "ban" ? `<p>${esc(FL.lang === "fr" ? cu.fr : cu.en)}</p>` : "";
       const st = c ? status(c) : t("tier_basic");
       const dotc = color(c);
       return `<div class="pc-head"><i style="background:${dotc}"></i><strong>${esc(name)}</strong>${pinned ? `<button class="x" type="button" aria-label="Close">×</button>` : ""}</div>

@@ -18,6 +18,9 @@ DRONES = json.loads((ROOT / "data" / "drones.json").read_text(encoding="utf-8"))
 WORLD = json.loads((ROOT / "data" / "world.json").read_text(encoding="utf-8"))
 SITE, EU, VERIFIED = DATA["site"], DATA["eu_common"], DATA["countries"]
 EUA = DATA["eu_authorities"]
+TRAVEL = json.loads((ROOT / "data" / "travel.json").read_text(encoding="utf-8"))
+CUSTOMS = TRAVEL["customs"]
+POPULAR = ["dji-mini-4-pro", "dji-mini-5-pro", "dji-mini-3", "dji-mini-4k", "dji-neo", "dji-flip", "dji-air-3s", "dji-avata-2", "dji-mavic-4-pro", "dji-mavic-3-pro"]
 GLOSS = DATA.get("glossary", [])
 EU_MEMBERS = set(DATA["eu_members"])
 CHECKED = SITE["checked"]
@@ -47,6 +50,8 @@ BBOX = json.loads((ROOT / "data" / "country_bbox.json").read_text(encoding="utf-
 for c in INDEX:
     if c["iso2"] in BBOX:
         c["bb"] = BBOX[c["iso2"]]
+    if c["iso2"] in CUSTOMS:
+        c["cust"] = CUSTOMS[c["iso2"]]["lvl"]
 
 TX = {
     "en": {"map": "Rules map", "spots": "Spots", "account": "Account", "about": "About", "privacy": "Privacy", "terms": "Terms", "legal": "Legal notice", "contact": "Contact", "skip": "Skip to content",
@@ -70,7 +75,7 @@ def link(o):
     return f'<a href="{e(o["url"])}" target="_blank" rel="noopener">{e(o.get("name") or o.get("title"))}</a>'
 
 
-def page(lang, rel, title, desc, body, scripts=(), active=""):
+def page(lang, rel, title, desc, body, scripts=(), active="", head=""):
     """rel = path of the page inside the language root, e.g. 'countries/spain.html'."""
     depth = rel.count("/")
     langroot = "../" * depth
@@ -107,7 +112,7 @@ def page(lang, rel, title, desc, body, scripts=(), active=""):
 <link rel="icon" href="{root}assets/icon.svg" type="image/svg+xml"><link rel="icon" href="{root}assets/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png"><link rel="manifest" href="{root}manifest.webmanifest">
 <meta name="theme-color" content="#0b6e4f" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f1726" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="{root}assets/style.css">{extra_css}
+<link rel="stylesheet" href="{root}assets/style.css">{extra_css}{head}
 </head>
 <body>
 <a class="skip" href="#main">{t["skip"]}</a>
@@ -204,27 +209,233 @@ def dji_block(lang):
             f'<p><a class="btn sm go" href="{DJI["url"]}" target="_blank" rel="noopener">{"Ouvrir la carte DJI FlySafe (non officielle)" if fr else "Open the DJI FlySafe map (unofficial)"} ↗</a></p>')
 
 
+
+# ---------- French "en / au / aux / à" before a country name ----------
+FR_A = {"Chypre", "Cuba", "Madagascar", "Singapour", "Monaco", "Malte", "Maurice", "Taïwan", "Hong Kong", "Macao", "Bahreïn", "Porto Rico", "Mayotte", "Gibraltar",
+        "Jersey", "Guernesey", "Guam", "Aruba", "Curaçao", "Nauru", "Kiribati", "Sainte-Lucie", "Saint-Marin", "Sao Tomé-et-Principe", "Saint-Martin", "Saint-Barthélemy", "Anguilla", "Montserrat", "Niue", "Tokelau", "Pitcairn"}
+FR_ALA = {"Grenade": "à la Grenade", "Dominique": "à la Dominique", "Barbade": "à la Barbade", "La Réunion": "à La Réunion", "Réunion": "à La Réunion", "Martinique": "en Martinique",
+          "Fidji": "aux Fidji", "Tonga": "aux Tonga", "Samoa": "aux Samoa", "El Salvador": "au Salvador", "Saint-Siège (Vatican)": "au Vatican", "Åland": "aux Îles Åland",
+          "Île de Man": "sur l'Île de Man", "Île Norfolk": "sur l'Île Norfolk", "Océan Indien Britannique": "dans le Territoire britannique de l'océan Indien"}
+FR_A |= {"Djibouti", "Niué", "Wallis-et-Futuna", "Antigua-et-Barbuda", "São Tomé-et-Principe", "Trinité-et-Tobago"}
+FR_MASC_E = {"Mexique", "Cambodge", "Mozambique", "Zimbabwe", "Belize", "Suriname", "Groenland", "Royaume"}
+
+
+def fr_in(name):
+    n = name.strip()
+    if n in FR_ALA:
+        return FR_ALA[n]
+    if n in FR_A or n.startswith(("Saint-", "Sainte-")):
+        return "à " + n
+    if n.startswith(("Îles", "Iles", "États", "Émirats", "Pays-Bas")) or n.endswith(("s", "x")) and n not in ("Laos", "Belarus", "Bélarus", "Honduras", "Salvador", "Pays de Galles", "Vanuatu"):
+        return "aux " + n
+    if n[0] in "AEIOUÉÈÊÎÏÔÖÛÜaeiouéèê" or n.startswith("H") and n in ("Haïti", "Hongrie"):
+        return "en " + n
+    first = re.split(r"[ -]", n)[0]
+    if (n.endswith("e") and n not in FR_MASC_E) or (first != n and first.endswith("e") and first not in FR_MASC_E):
+        return "en " + n
+    return "au " + n
+
+
+# ---------- batch 2: customs, plane, temporary restrictions, weather, contacts, FAQ ----------
+CUST_TITLE = {"ban": {"fr": "Douane : n'emportez pas votre drone", "en": "Customs: don't bring your drone"},
+              "permit": {"fr": "Douane : autorisation à obtenir avant d'arriver", "en": "Customs: get an authorisation before you arrive"},
+              "check": {"fr": "Restrictions locales à connaître", "en": "Local restrictions to know"}}
+
+
+def customs_block(iso, lang):
+    x = CUSTOMS.get(iso)
+    if not x:
+        return ""
+    src = " · ".join(link(s) for s in x["src"])
+    return (f'<div class="alert alert-{x["lvl"]}" role="note"><strong>{"⛔" if x["lvl"] == "ban" else "⚠️"} {e(L(CUST_TITLE[x["lvl"]], lang))}</strong>'
+            f'<p>{e(x[lang])}</p><p class="alert-src">{"Source officielle" if lang == "fr" else "Official source"} : {src}</p></div>')
+
+
+def plane_block(lang):
+    fr = lang == "fr"
+    rows = ([("Jusqu'à 100 Wh", "En cabine. Pas besoin d'accord de la compagnie.", "Presque tous les drones de loisir (DJI Mini, Air, Mavic, Avata, Neo…)"),
+             ("De 100 à 160 Wh", "En cabine, avec l'accord de la compagnie. 2 batteries de rechange maximum.", "Certains drones pros"),
+             ("Plus de 160 Wh", "Interdit dans les bagages des passagers (fret spécial uniquement).", "Gros drones professionnels")] if fr else
+            [("Up to 100 Wh", "In the cabin. No airline approval needed.", "Almost all hobby drones (DJI Mini, Air, Mavic, Avata, Neo…)"),
+             ("100 to 160 Wh", "In the cabin, with the airline's approval. Max 2 spare batteries.", "Some professional drones"),
+             ("Over 160 Wh", "Not allowed in passenger baggage (special cargo only).", "Large professional drones")])
+    head = ("Batterie (Wh écrits dessus)", "Ce qui est permis", "Exemples") if fr else ("Battery (Wh printed on it)", "What is allowed", "Examples")
+    tips = (["Les batteries vont <strong>toujours en cabine</strong>, jamais en soute. Le drone peut aller en soute si vous retirez ses batteries.",
+             "Protégez les bornes de chaque batterie (sac à batteries ignifugé, boîte ou scotch) pour éviter un court-circuit.",
+             "Chaque compagnie peut être plus stricte : regardez sa page « bagages / batteries » avant de partir."] if fr else
+            ["Batteries always go <strong>in the cabin</strong>, never in the hold. The drone itself may go in the hold if you take its batteries out.",
+             "Protect each battery's terminals (fire-safe battery bag, case or tape) to avoid a short circuit.",
+             "Each airline may be stricter: check its 'baggage / batteries' page before you go."])
+    return (f'<h2 id="plane">{"En avion avec votre drone" if fr else "Flying there with your drone"}</h2>'
+            f'<table class="t-plane"><tr>{"".join(f"<th>{h}</th>" for h in head)}</tr>' +
+            "".join(f"<tr><td><strong>{a}</strong></td><td>{b}</td><td>{c}</td></tr>" for a, b, c in rows) + "</table>"
+            f'<ul>{"".join(f"<li>{t}</li>" for t in tips)}</ul>'
+            f'<p class="note">{"Règles de l’IATA (association des compagnies aériennes) pour les passagers" if fr else "IATA (airline association) rules for passengers"} : {link(TRAVEL["battery_src"][0])}</p>')
+
+
+def temp_block(iso, lang):
+    fr = lang == "fr"
+    x = TRAVEL["temp"].get(iso)
+    base = ("La carte des zones ne montre pas tout : des interdictions temporaires s'ajoutent lors d'événements (concerts, sport, visites officielles), d'incendies ou d'opérations de secours. Elles sont publiées dans les NOTAM (avis aux pilotes). Vérifiez la veille et le jour du vol, et respectez toujours les panneaux et consignes sur place."
+            if fr else "The zones map doesn't show everything: temporary bans are added for events (concerts, sport, official visits), fires or rescue operations. They are published in NOTAMs (notices to pilots). Check the day before and on the day, and always follow signs and instructions on site.")
+    extra = f'<p>{e(x[lang])}</p><p><a class="btn sm go" href="{e(x["link"]["url"])}" target="_blank" rel="noopener">{"Aller sur le site officiel" if fr else "Go to the official site"} – {e(x["link"]["name"])} ↗</a></p>' if x else ""
+    return f'<h2 id="temp">{"Restrictions temporaires" if fr else "Temporary restrictions"}</h2><p>{base}</p>{extra}'
+
+
+def weather_block(iso, lang):
+    cities = TRAVEL["cities"].get(iso)
+    if not cities:
+        return ""
+    fr = lang == "fr"
+    return (f'<h2 id="weather">{"Météo de vol" if fr else "Flying weather"}</h2>'
+            f'<div class="card wx-card" data-wx=\'{e(json.dumps(cities, ensure_ascii=False))}\'><p class="muted">…</p></div>')
+
+
+def contacts_block(ci, lang):
+    fr = lang == "fr"
+    iso = ci["iso2"]
+    rows = []
+    em = TRAVEL["emergency"].get(iso)
+    if em:
+        rows.append((("Urgences" if fr else "Emergency"), " · ".join(f'<a href="tel:{n}">{n}</a>' for n in em)))
+    c = by_iso.get(iso)
+    if c:
+        rows.append((("Aviation civile" if fr else "Civil aviation authority"), f'{e(c["authority"])} – {link(c["register_portal"])}'))
+    elif ci["tier"] == "eu":
+        rows.append((("Aviation civile" if fr else "Civil aviation authority"), link(EUA)))
+    adv = []
+    if fr:
+        adv.append(link({"name": "France Diplomatie – Conseils aux voyageurs (choisir le pays)", "url": "https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs"}))
+    slug = TRAVEL["fcdo"].get(iso)
+    if slug:
+        adv.append(link({"name": ("GOV.UK – Travel advice (en anglais)" if fr else "GOV.UK – Foreign travel advice"), "url": f"https://www.gov.uk/foreign-travel-advice/{slug}"}))
+    if adv:
+        rows.append((("Conseils aux voyageurs" if fr else "Travel advice"), "<br>".join(adv)))
+    rows.append((("Drone saisi ou problème" if fr else "Drone seized or in trouble"),
+                 "Contactez l'ambassade ou le consulat de votre pays sur place." if fr else "Contact your country's embassy or consulate there."))
+    return (f'<h2 id="contacts">{"Contacts utiles" if fr else "Useful contacts"}</h2><table>' +
+            "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in rows) + "</table>")
+
+
+def faq_items(ci, lang, drone=None):
+    """Questions and answers built from the checked data (also given to Google as FAQPage)."""
+    fr = lang == "fr"
+    name = L(ci["name"], lang)
+    iso = ci["iso2"]
+    c = by_iso.get(iso)
+    cust = CUSTOMS.get(iso)
+    q = []
+    dn = f'{drone["brand"]} {drone["model"]}' if drone else (("mon drone" if fr else "my drone"))
+    if c:
+        ans = f'{L(VERDICT_TXT[c["verdict"]], lang)}. {L(c["summary"], lang)}'
+        if drone:
+            ans += " " + weight_note(c, drone, lang)
+    elif cust and cust["lvl"] == "ban":
+        ans = cust[lang]
+    else:
+        ans = ("Nous n'avons pas encore vérifié les règles de ce pays sur les sources officielles. Renseignez-vous auprès de l'aviation civile du pays et de son ambassade avant de partir." if fr
+               else "We have not verified this country's rules against official sources yet. Check with its civil aviation authority and embassy before you go.")
+    q.append(((f"Peut-on faire voler un {dn} {fr_in(name)} ?" if drone else f"Peut-on voler en drone {fr_in(name)} quand on est touriste ?") if fr else
+              (f"Can I fly a {dn} in {name}?" if drone else f"Can tourists fly a drone in {name}?"), ans))
+    if c:
+        reg = (c.get("steps") or {}).get("register")
+        if reg:
+            bits = [L(reg.get("cost"), lang), L(reg.get("time"), lang), L(reg.get("valid"), lang)]
+            q.append(("Faut-il s'enregistrer, et combien ça coûte ?" if fr else "Do I need to register, and how much does it cost?",
+                      (f"Oui, sur {L(reg['name'], lang)}. " if fr else f"Yes, on {L(reg['name'], lang)}. ") + " · ".join(b for b in bits if b) +
+                      (" Les résidents européens le font dans leur pays de résidence, une seule fois pour toute l'Europe." if fr and c["regime"] == "eu" else
+                       " European residents do it once in their home country, valid in all of Europe." if c["regime"] == "eu" else "")))
+        q.append(("L'assurance est-elle obligatoire ?" if fr else "Is insurance mandatory?", L(c["insurance"]["text"], lang)))
+        q.append(("Où voir les zones interdites ?" if fr else "Where can I see the no-fly zones?",
+                  (f"Sur la carte officielle : {L(c['map']['name'], lang)} ({c['map']['url']}). Regardez-la le jour du vol." if fr else
+                   f"On the official map: {L(c['map']['name'], lang)} ({c['map']['url']}). Check it on the day of the flight.")))
+    q.append(("Puis-je prendre mon drone dans l'avion ?" if fr else "Can I take my drone on the plane?",
+              "Oui. Les batteries vont en cabine, jamais en soute, bornes protégées. Jusqu'à 100 Wh (presque tous les drones de loisir) : pas besoin d'accord ; de 100 à 160 Wh : accord de la compagnie et 2 batteries de rechange maximum ; au-delà : interdit." if fr else
+              "Yes. Batteries go in the cabin, never in the hold, with terminals protected. Up to 100 Wh (almost all hobby drones): no approval needed; 100 to 160 Wh: airline approval and max 2 spares; above that: not allowed."))
+    if cust:
+        q.append(("Que risque-t-on à la douane ?" if fr else "What happens at customs?", cust[lang]))
+    return q
+
+
+def faq_html(items, lang):
+    fr = lang == "fr"
+    blocks = "".join(f"<details><summary>{e(a)}</summary><p>{e(b)}</p></details>" for a, b in items)
+    ld = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": a, "acceptedAnswer": {"@type": "Answer", "text": b}} for a, b in items]}, ensure_ascii=False)
+    return f'<h2 id="faq">{"Questions fréquentes" if fr else "Frequently asked questions"}</h2><div class="faq">{blocks}</div>', f'<script type="application/ld+json">{ld}</script>'
+
+
+def weight_note(c, d, lang):
+    fr = lang == "fr"
+    w = d["w"]
+    if c["regime"] == "eu":
+        if w < 250:
+            return (f"Avec {w:g} g, pas d'examen ; inscription comme exploitant obligatoire car il a une caméra." if fr else
+                    f"At {w:g} g, no exam; operator sign-up is required because it has a camera.")
+        return (f"Avec {w:g} g, il faut l'inscription comme exploitant et le petit examen en ligne A1/A3." if fr else
+                f"At {w:g} g, you need the operator sign-up and the short A1/A3 online test.")
+    if c["regime"] == "uk":
+        return ("Il faut le Flyer ID (test gratuit) et l'Operator ID." if fr else "You need the Flyer ID (free test) and the Operator ID.") if w >= 100 else ""
+    if c["regime"] in ("us", "ca"):
+        return ((f"Avec {w:g} g, enregistrement obligatoire." if fr else f"At {w:g} g, registration is required.") if w >= 250 else
+                (f"Avec {w:g} g, pas d'enregistrement." if fr else f"At {w:g} g, no registration needed."))
+    return ""
+
+
+def report_btn(ci, lang, rel):
+    fr = lang == "fr"
+    name = L(ci["name"], lang)
+    return (f'<p><a class="btn ghost sm" href="{e(mailto(("[CanIDrone] Erreur / info – " if fr else "[CanIDrone] Error / info – ") + name, (("Page : " if fr else "Page: ") + SITE["base_url"] + ("fr/" if fr else "") + rel + "\n" + ("Ce qui est faux ou manque :\nSource officielle (si tu l'as) :\n" if fr else "What is wrong or missing:\nOfficial source (if you have it):\n"))))}">'
+            f'⚑ {"Signaler une erreur ou proposer une info" if fr else "Report an error or suggest info"}</a></p>')
+
+
+def drone_links(ci, lang):
+    if ci["tier"] != "verified":
+        return ""
+    fr = lang == "fr"
+    ds = [d for d in DRONES if d["id"] in POPULAR]
+    return (f'<h2 id="by-drone">{"Par drone" if fr else "By drone"}</h2><div class="grid">' +
+            "".join(f'<a class="country-link" href="{ci["slug"]}/{d["id"]}.html">{e(d["brand"] + " " + d["model"])}</a>' for d in ds) + "</div>")
+
+
+def travel_sections(ci, lang):
+    return plane_block(lang) + temp_block(ci["iso2"], lang) + weather_block(ci["iso2"], lang) + contacts_block(ci, lang)
+
+
+def trip_link(ci, lang):
+    fr = lang == "fr"
+    return (f'<p class="trip-cta">🧳 {"Plusieurs pays dans le même voyage ?" if fr else "Several countries on the same trip?"} '
+            f'<a href="../trip.html?c={ci["iso2"]}">{"Faire une seule checklist" if fr else "Make one checklist"} →</a></p>')
+
+
 def country_page(ci, lang):
     fr = lang == "fr"
     name = L(ci["name"], lang)
-    title = (f"Drone en {name} : règles pour touristes ({YEAR}) | CanIDrone" if fr else f"Drone rules in {name} for travellers ({YEAR}) | CanIDrone")
-    desc = (f"Peut-on voler en drone en/au {name} ? Enregistrement, certificat, assurance et zones interdites pour les visiteurs." if fr
-            else f"Can you fly your drone in {name}? Registration, pilot certificate, insurance and no-fly zones for visitors.")
+    iso = ci["iso2"]
+    rel = f"countries/{ci['slug']}.html"
+    title = (f"Drone {fr_in(name)} : règles pour touristes ({YEAR}) | CanIDrone" if fr else f"Drone rules in {name} for travellers ({YEAR}) | CanIDrone")
+    desc = (f"Peut-on voler en drone {fr_in(name)} ? Enregistrement, certificat, assurance, douane, batteries en avion et zones interdites pour les visiteurs." if fr
+            else f"Can you fly your drone in {name}? Registration, pilot certificate, insurance, customs, batteries on the plane and no-fly zones for visitors.")
     gloss = (f'<h2>{"Les mots expliqués" if fr else "Words explained"}</h2><dl class="gloss">' +
              "".join(f"<dt>{e(L(g['term'], lang))}</dt><dd>{e(L(g['def'], lang))}</dd>" for g in GLOSS) + "</dl>")
     crumbs = f'<p class="crumbs"><a href="../index.html">{TX[lang]["map"]}</a> › {e(name)}</p>'
-    checker = f'<div class="card" id="check" data-checker data-country="{ci["iso2"]}"></div>'
+    checker = f'<div class="card" id="check" data-checker data-country="{iso}"></div>' + trip_link(ci, lang)
     eu_block = (f'<h2>{"Les règles européennes de base" if fr else "The basic European rules"}</h2><p>{e(L(EU["summary"], lang))}</p><ul>' +
                 "".join(f"<li>{e(L(r, lang))}</li>" for r in EU["rules"]) + "</ul>")
+    faq, ld = faq_html(faq_items(ci, lang), lang)
+    cust = CUSTOMS.get(iso)
+    extra_src = (cust["src"] if cust else []) + [TRAVEL["battery_src"][0]]
+    h1 = f'<h1>{"Voler en drone" if fr else "Flying a drone in"} {"– " if fr else ""}{e(name)}</h1>'
     if ci["tier"] == "verified":
-        c = by_iso[ci["iso2"]]
+        c = by_iso[iso]
         v = c["verdict"]
         extras = "".join(f"<li>{e(L(x['text'], lang))}</li>" for x in c.get("extras", []))
-        srcs = c["sources"] + (EU["sources"] if c["regime"] == "eu" else [])
+        srcs = c["sources"] + (EU["sources"] if c["regime"] == "eu" else []) + extra_src
         body = f"""{crumbs}
-<section class="hero"><h1>{"Voler en drone" if fr else "Flying a drone in"} {e(name) if not fr else "– " + e(name)}</h1>
+<section class="hero">{h1}
 <p><span class="verdict"><i style="background:{VERDICT_COLOR[v]}"></i>{e(L(VERDICT_TXT[v], lang))}</span></p>
 <p style="margin-top:10px">{e(L(c["summary"], lang))}</p></section>
+{customs_block(iso, lang)}
 {checker}
 {steps_block(c, lang)}
 <h2>{"L'essentiel" if fr else "At a glance"}</h2>
@@ -235,32 +446,89 @@ def country_page(ci, lang):
 <h2>{"Faut-il une assurance ? (selon le poids du drone)" if fr else "Do I need insurance? (by drone weight)"}</h2>
 <table><tr><th>{"Poids du drone" if fr else "Drone weight"}</th><th>{"Assurance RC" if fr else "Liability insurance"}</th></tr>{ins_rows(c, lang)}</table>
 <h2>{"Ce qui est spécial dans ce pays" if fr else "What's special in this country"}</h2><ul>{extras}</ul>
+{travel_sections(ci, lang)}
+{drone_links(ci, lang)}
 {eu_block if c["regime"] == "eu" else ""}
+{faq}
 {gloss}
 <h2>{"Sources officielles" if fr else "Official sources"}</h2><ul class="sources">{"".join(f"<li>{link(s)}</li>" for s in srcs)}</ul>
 <p class="note">{"Vérifié le" if fr else "Checked on"} {CHECKED}.</p>
-<p><a class="btn ghost sm" href="{e(mailto(("[CanIDrone] Erreur – " if fr else "[CanIDrone] Error – ") + name, (("Page : " if fr else "Page: ") + SITE["base_url"] + ("fr/" if fr else "") + "countries/" + ci["slug"] + ".html\n" + ("Ce qui est faux :\nSource officielle (si tu l'as) :\n" if fr else "What is wrong:\nOfficial source (if you have it):\n"))))}">⚑ {"Signaler une info fausse ou périmée" if fr else "Report wrong or outdated info"}</a></p>"""
+{report_btn(ci, lang, rel)}"""
     elif ci["tier"] == "eu":
         body = f"""{crumbs}
-<section class="hero"><h1>{"Voler en drone" if fr else "Flying a drone in"} {"– " if fr else ""}{e(name)}</h1>
+<section class="hero">{h1}
 <p><span class="verdict"><i style="background:var(--m-eu)"></i>{"Règles UE – détails nationaux pas encore vérifiés" if fr else "EU rules apply – national details not verified yet"}</span></p></section>
+{customs_block(iso, lang)}
 {checker}
 <h2>{"Où faire les démarches" if fr else "Where to do the paperwork"}</h2>
 <p>{"L'inscription comme exploitant et l'examen A1/A3 se font dans votre pays de résidence. Si vous habitez ici, retrouvez le site officiel de ce pays dans la liste de l'EASA (l'agence européenne de la sécurité aérienne)." if fr else "The operator sign-up and the A1/A3 test are done in the country where you live. If you live here, find this country's official site in the EASA list (the European aviation safety agency)."}</p>
 <p><a class="btn sm go" href="{EUA["url"]}" target="_blank" rel="noopener">{"Aller sur le site officiel" if fr else "Go to the official site"} – {e(EUA["name"])} ↗</a></p>
 {eu_block}
 <p class="note">{"Les règles nationales (assurance, zones, âge minimum) n'ont pas encore été vérifiées pour ce pays. Consultez l'autorité nationale de l'aviation civile avant de voler." if fr else "National rules (insurance, zones, minimum age) have not been verified for this country yet. Check with the national civil aviation authority before flying."}</p>
+{travel_sections(ci, lang)}
+{faq}
 {gloss}
-<h2>{"Sources" if fr else "Sources"}</h2><ul class="sources">{"".join(f"<li>{link(s)}</li>" for s in EU["sources"])}</ul>"""
+<h2>{"Sources" if fr else "Sources"}</h2><ul class="sources">{"".join(f"<li>{link(s)}</li>" for s in EU["sources"] + extra_src)}</ul>
+{report_btn(ci, lang, rel)}"""
     else:
+        if cust and cust["lvl"] == "ban":
+            verdict = f'<span class="verdict"><i style="background:var(--m-restricted)"></i>{e(L(VERDICT_TXT["restricted"], lang))}</span>'
+            intro = ("Les conseils officiels aux voyageurs déconseillent clairement d'emporter un drone dans ce pays (voir ci-dessus). Les autres règles (enregistrement, zones) n'ont pas encore été vérifiées." if fr
+                     else "Official travel advice clearly warns against bringing a drone into this country (see above). Other rules (registration, zones) have not been verified yet.")
+        else:
+            verdict = f'<span class="verdict"><i style="background:var(--m-none)"></i>{"Règles pas encore vérifiées" if fr else "Rules not verified yet"}</span>'
+            intro = ("Nous n'avons pas encore vérifié les règles de ce pays sur les sources officielles. Avant de partir, contactez l'aviation civile du pays et son ambassade : certains pays interdisent même l'importation de drones." if fr
+                     else "We have not verified this country's rules against official sources yet. Before you travel, contact the country's civil aviation authority and its embassy: some countries ban importing drones altogether.")
         body = f"""{crumbs}
-<section class="hero"><h1>{"Voler en drone" if fr else "Flying a drone in"} {"– " if fr else ""}{e(name)}</h1>
-<p><span class="verdict"><i style="background:var(--m-none)"></i>{"Règles pas encore vérifiées" if fr else "Rules not verified yet"}</span></p></section>
+<section class="hero">{h1}
+<p>{verdict}</p></section>
+{customs_block(iso, lang)}
 {checker}
-<p>{"Nous n'avons pas encore vérifié les règles de ce pays sur les sources officielles. Avant de partir, contactez l'aviation civile du pays et son ambassade : certains pays interdisent même l'importation de drones." if fr else "We have not verified this country's rules against official sources yet. Before you travel, contact the country's civil aviation authority and its embassy: some countries ban importing drones altogether."}</p>
+<p>{intro}</p>
 {dji_block(lang)}
-{gloss}"""
-    return page(lang, f"countries/{ci['slug']}.html", title, desc, body)
+{travel_sections(ci, lang)}
+{faq}
+{gloss}
+<h2>{"Sources" if fr else "Sources"}</h2><ul class="sources">{"".join(f"<li>{link(s)}</li>" for s in extra_src)}</ul>
+{report_btn(ci, lang, rel)}"""
+    return page(lang, rel, title, desc, body, head=ld)
+
+
+def drone_page(ci, d, lang):
+    """SEO page: one popular drone in one verified country, with the checklist preselected."""
+    fr = lang == "fr"
+    c = by_iso[ci["iso2"]]
+    name = L(ci["name"], lang)
+    dn = f'{d["brand"]} {d["model"]}'
+    rel = f"countries/{ci['slug']}/{d['id']}.html"
+    title = (f"{dn} {fr_in(name)} : peut-on voler ? ({YEAR}) | CanIDrone" if fr else f"{dn} in {name}: can you fly it? ({YEAR}) | CanIDrone")
+    desc = (f"Ce qu'il faut faire pour voler avec un {dn} ({d['w']:g} g) {fr_in(name)} : inscription, examen, assurance, zones et batteries en avion." if fr else
+            f"What you need to fly a {dn} ({d['w']:g} g) in {name}: sign-up, test, insurance, zones and batteries on the plane.")
+    faq, ld = faq_html(faq_items(ci, lang, d), lang)
+    v = c["verdict"]
+    others = "".join(f'<a class="country-link" href="{x["id"]}.html">{e(x["brand"] + " " + x["model"])}</a>' for x in DRONES if x["id"] in POPULAR and x["id"] != d["id"])
+    body = f"""<p class="crumbs"><a href="../../index.html">{TX[lang]["map"]}</a> › <a href="../{ci['slug']}.html">{e(name)}</a> › {e(dn)}</p>
+<section class="hero"><h1>{e(dn)} {e(fr_in(name)) if fr else "in " + e(name)}</h1>
+<p><span class="verdict"><i style="background:{VERDICT_COLOR[v]}"></i>{e(L(VERDICT_TXT[v], lang))}</span></p>
+<p style="margin-top:10px">{e(weight_note(c, d, lang))} {e(L(c["summary"], lang))}</p></section>
+{customs_block(ci["iso2"], lang)}
+<div class="card" id="check" data-checker data-country="{ci['iso2']}" data-drone="{d['id']}"></div>
+{steps_block(c, lang)}
+<p><a class="btn" href="../{ci['slug']}.html">{"Toutes les règles drone –" if fr else "All drone rules –"} {e(name)} →</a></p>
+{faq}
+<h2>{"Autres drones" if fr else "Other drones"}</h2><div class="grid">{others}</div>
+<p class="note">{"Vérifié le" if fr else "Checked on"} {CHECKED}.</p>"""
+    return page(lang, rel, title, desc, body, head=ld)
+
+
+def trip_page(lang):
+    fr = lang == "fr"
+    body = f"""<section class="hero"><h1>{"Checklist pour plusieurs pays" if fr else "Checklist for several countries"}</h1>
+<p>{"Ajoutez tous les pays de votre voyage : on regroupe ce qui se fait une seule fois (par exemple l'inscription européenne) et on vous montre ce qui est propre à chaque pays." if fr else "Add every country on your trip: we group what you only do once (for example the European sign-up) and show what is specific to each country."}</p></section>
+<div class="card" id="trip" data-trip></div>"""
+    return page(lang, "trip.html", ("Checklist drone multi-pays | CanIDrone" if fr else "Multi-country drone checklist | CanIDrone"),
+                ("Une seule checklist drone pour un voyage dans plusieurs pays : démarches communes et règles de chaque pays." if fr else
+                 "One drone checklist for a trip through several countries: shared paperwork and each country's rules."), body, active="map")
 
 
 def index_page(lang):
@@ -277,6 +545,7 @@ def index_page(lang):
 <div class="map-wrap" id="worldmap"></div>
 <h2 id="check-title">{"Votre checklist" if fr else "Your checklist"}</h2>
 <div class="card" id="check" data-checker data-default="ES"></div>
+<p class="trip-cta">🧳 {"Plusieurs pays dans le même voyage ?" if fr else "Several countries on the same trip?"} <a href="trip.html">{"Faire une seule checklist" if fr else "Make one checklist"} →</a></p>
 <h2 id="countries">{"Pays vérifiés en détail" if fr else "Countries verified in detail"}</h2>
 <div class="grid">{links}</div>
 <p class="note">{"Tous les autres pays sont cliquables sur la carte. Les fiches sont complétées et revérifiées chaque semaine." if fr else "Every other country is clickable on the map. Country pages are added and re-checked every week."}</p>"""
@@ -339,14 +608,14 @@ TERMS = {
 
 CONTACT_EMAIL = "canidrone@gmail.com"
 LEGAL = {
-    "fr": ["<strong>Éditeur du site.</strong> Arnould Mesnard, entrepreneur individuel (EI), 28 allée des Épines, 78160 Marly-le-Roi, France. "
+    "fr": ["<strong>Éditeur du site.</strong> Arnould Mesnard, entrepreneur individuel (EI), 28 allée des Épines, 78160 Marly-le-Roi, France. SIREN 989 211 487. "
            f'Contact : <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.',
            "<strong>Directeur de la publication.</strong> Arnould Mesnard.",
            "<strong>Hébergement du site.</strong> GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.",
            "<strong>Données des comptes.</strong> Supabase, Inc. (base de données et authentification), supabase.com.",
            "<strong>Informations.</strong> CanIDrone est un guide indépendant, sans lien avec les autorités de l'aviation civile. Les informations sont données à titre indicatif et ne constituent pas un conseil juridique.",
            "<strong>Cartes et données.</strong> Fonds de carte © contributeurs OpenStreetMap (ODbL), imagerie © Esri, relief © OpenTopoMap (CC-BY-SA), frontières Natural Earth, villes GeoNames (CC BY 4.0), météo Open-Meteo (CC BY 4.0), zones drone © DGAC/IGN, © OFAC/swisstopo, © dipul/DFS."],
-    "en": ["<strong>Publisher.</strong> Arnould Mesnard, sole trader (EI), 28 allée des Épines, 78160 Marly-le-Roi, France. "
+    "en": ["<strong>Publisher.</strong> Arnould Mesnard, sole trader (EI), 28 allée des Épines, 78160 Marly-le-Roi, France. SIREN 989 211 487. "
            f'Contact: <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.',
            "<strong>Publication director.</strong> Arnould Mesnard.",
            "<strong>Hosting.</strong> GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States.",
@@ -395,7 +664,7 @@ def main():
     shutil.copy(ROOT / "data" / "countries-50m.json", OUT / "assets" / "countries-50m.json")
     shutil.copy(ROOT / "data" / "cities.txt", OUT / "assets" / "cities.txt")
     (OUT / "assets" / "data.js").write_text("window.FLYLEGAL = " + json.dumps(
-        {"countries": VERIFIED, "index": INDEX, "drones": DRONES, "eu": sorted(EU_MEMBERS), "euAuthorities": EUA}, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+        {"countries": VERIFIED, "index": INDEX, "drones": DRONES, "eu": sorted(EU_MEMBERS), "euAuthorities": EUA, "customs": CUSTOMS, "batterySrc": TRAVEL["battery_src"][0]}, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     urls = []
     for lang in LANGS:
         base = OUT / ("fr" if lang == "fr" else "")
@@ -406,13 +675,19 @@ def main():
                              ("privacy.html", text_page(lang, "privacy.html", "Confidentialité" if lang == "fr" else "Privacy", PRIVACY[lang])),
                              ("terms.html", text_page(lang, "terms.html", "Conditions d'utilisation" if lang == "fr" else "Terms of use", TERMS[lang])),
                              ("legal.html", text_page(lang, "legal.html", "Mentions légales" if lang == "fr" else "Legal notice", LEGAL[lang])),
-                             ("contact.html", contact_page(lang))):
+                             ("contact.html", contact_page(lang)), ("trip.html", trip_page(lang))):
             (base / rel).write_text(content, encoding="utf-8")
             if rel not in ("account.html",):
                 urls.append(pre + rel.replace("index.html", ""))
         for ci in INDEX:
             (base / "countries" / f"{ci['slug']}.html").write_text(country_page(ci, lang), encoding="utf-8")
             urls.append(f"{pre}countries/{ci['slug']}.html")
+            if ci["tier"] == "verified":
+                (base / "countries" / ci["slug"]).mkdir(exist_ok=True)
+                for d in DRONES:
+                    if d["id"] in POPULAR:
+                        (base / "countries" / ci["slug"] / f"{d['id']}.html").write_text(drone_page(ci, d, lang), encoding="utf-8")
+                        urls.append(f"{pre}countries/{ci['slug']}/{d['id']}.html")
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                                      "".join(f"  <url><loc>{SITE['base_url']}{u}</loc><lastmod>{CHECKED}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
     (OUT / "404.html").write_text(not_found_page(), encoding="utf-8")

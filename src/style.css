@@ -310,3 +310,28 @@ b.warn { color: var(--warn); } b.bad { color: var(--todo); }
 .share-box { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
 .contact-cards { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .contact-cards .muted { flex-basis: 100%; margin: 4px 0 0; }
+
+/* batch 2: customs alerts, plane table, weather, FAQ, trip planner */
+.alert { border-radius: 12px; padding: 12px 16px; margin: 14px 0; border: 1px solid; }
+.alert p { margin: 6px 0 0; }
+.alert-ban { background: #fdecec; border-color: #f2b8b5; color: #7a1f1f; }
+.alert-permit, .alert-check { background: #fff6e5; border-color: #f3d28f; color: #6b4a00; }
+.alert-src { font-size: 13px; opacity: .9; }
+.alert a { color: inherit; text-decoration: underline; }
+.t-plane td, .t-plane th { vertical-align: top; }
+.wx-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.wx-days div { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.wx-days span { font-size: 22px; }
+.small { font-size: 13px; }
+.faq details { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 8px 0; background: var(--card); }
+.faq summary { font-weight: 600; cursor: pointer; }
+.faq p { margin: 8px 0 0; }
+.trip-cta { margin: 10px 0 0; font-size: 15px; }
+.trip-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.chip { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.checklist .where { display: block; font-style: normal; font-size: 13px; color: var(--muted); margin: 2px 0; }
+@media (prefers-color-scheme: dark) {
+  .alert-ban { background: #3a1717; border-color: #6b2b2b; color: #ffc9c4; }
+  .alert-permit, .alert-check { background: #3a2c10; border-color: #6b5216; color: #ffe3a8; }
+}
+@media print { .wx-card, .faq, .trip-cta, #weather, #contacts { display: none !important; } }

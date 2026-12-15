@@ -59,6 +59,11 @@ window.FL = window.FL || {};
     const home = full[resIso];
     const st = (cc, k) => cc && cc.steps && cc.steps[k];
     const homeName = home ? L(home.name) : ((byIso[resIso] && L(byIso[resIso].name)) || "");
+    const cu = D.customs && D.customs[c.iso2];
+    if (cu && R !== "ma") {
+      const ttl = { ban: T("Customs: don't bring your drone", "Douane : n'emportez pas votre drone"), permit: T("Customs: get an authorisation before you arrive", "Douane : autorisation à obtenir avant d'arriver"), check: T("Local restrictions to know", "Restrictions locales à connaître") }[cu.lvl];
+      add(cu.lvl === "ban" ? "stop" : "warn", ttl, esc(fr ? cu.fr : cu.en), { url: cu.src[0].url, name: cu.src[0].name });
+    }
     if (R === "ma") {
       add("stop", T("Do not bring your drone without an authorisation", "N'emportez pas votre drone sans autorisation"), L(c.extras[0].text));
     } else if (R === "ae") {
@@ -117,6 +122,11 @@ window.FL = window.FL || {};
       if (k.camera === true && !cam) return;
       add("warn", t("localRule"), esc(L(x.text)));
     });
+    const heavyBat = w >= 1500;
+    add("info", T("On the plane: batteries in the cabin", "Dans l'avion : batteries en cabine"),
+      heavyBat ? T("Professional batteries are often over 100 Wh (it's printed on them). 100 to 160 Wh: airline approval needed, max 2 spares. Over 160 Wh: not allowed in passenger baggage. Never in the hold.", "Les batteries pros dépassent souvent 100 Wh (c'est écrit dessus). De 100 à 160 Wh : accord de la compagnie obligatoire, 2 de rechange maximum. Plus de 160 Wh : interdit en bagage passager. Jamais en soute.")
+        : T("This kind of drone normally has batteries under 100 Wh (check the label): no airline approval needed. Batteries always go in the cabin with their terminals protected; the drone may go in the hold without its batteries.", "Ce type de drone a normalement des batteries de moins de 100 Wh (regardez l'étiquette) : pas besoin d'accord de la compagnie. Les batteries vont toujours en cabine, bornes protégées ; le drone peut aller en soute sans ses batteries."),
+      D.batterySrc ? { url: D.batterySrc.url, name: D.batterySrc.name } : null);
     if (c.map) add("info", t("checkMap"), T("Airports, military sites, national parks and many city centres are off-limits. Check the official map on the day of the flight.", "Aéroports, sites militaires, parcs nationaux et beaucoup de centres-villes sont interdits. Regardez la carte officielle le jour du vol."), { url: c.map.url, name: c.map.name, cost: { en: "Free", fr: "Gratuit" }, time: { en: "2 min", fr: "2 min" } });
     return out;
   };
@@ -171,6 +181,8 @@ window.FL = window.FL || {};
     const qs = new URLSearchParams(location.search);
     if (!fixed && qs.get("c") && byIso[qs.get("c")]) f.country.value = qs.get("c");
     if (qs.get("d") && mine.some(d => d.id === qs.get("d"))) f.drone.value = "u:" + qs.get("d");
+    const pre = root.dataset.drone || qs.get("m");
+    if (pre && D.drones.some(d => d.id === pre)) f.drone.value = "m:" + pre;
     function current() {
       const v = f.drone.value;
       if (v.startsWith("u:")) { const d = mine.find(x => x.id === v.slice(2)); return { name: d.name, w: d.weight_g, cls: d.cls, cam: d.camera !== false }; }
@@ -197,5 +209,52 @@ window.FL = window.FL || {};
     f.addEventListener("change", update); update();
     root.flSet = iso => { if (f.country) { f.country.value = iso; update(); } };
   }
-  FL.renderCheckers = () => document.querySelectorAll("[data-checker]").forEach(render);
+  // ----- several countries on one trip: shared steps once, country-specific ones tagged -----
+  async function renderTrip(root) {
+    const st = FL.store; await st.ready;
+    const user = st.user(); const mine = user ? await st.listDrones() : [];
+    let prof = null, own = {}; if (user) { try { prof = await st.getProfile(); own = FL.ownCerts(await st.listCerts()); } catch (e) {} }
+    const sorted = D.index.slice().sort((a, b) => L(a.name).localeCompare(L(b.name), FL.lang));
+    const opts = sorted.map(c => `<option value="${c.iso2}">${esc(L(c.name))}</option>`).join("");
+    const brands = [...new Set(D.drones.map(d => d.brand))];
+    const models = brands.map(b => `<optgroup label="${esc(b)}">${D.drones.filter(d => d.brand === b).map(d => `<option value="m:${d.id}">${esc(label(d))}</option>`).join("")}</optgroup>`).join("");
+    root.innerHTML = `<form class="checker-form" onsubmit="return false">
+        <label>1. ${T("Add the countries of your trip", "Ajoutez les pays du voyage")}<span class="trip-add"><select name="pick"><option value="">${T("Choose a country…", "Choisir un pays…")}</option>${opts}</select></span></label>
+        <div class="trip-chips" aria-live="polite"></div>
+        <label>2. ${T("Which drone do you have?", "Quel drone avez-vous ?")}<select name="drone">
+          ${mine.length ? `<optgroup label="${T("My drones", "Mes drones")}">${mine.map(d => `<option value="u:${d.id}">${esc(d.name)}</option>`).join("")}</optgroup>` : ""}${models}</select></label>
+        <label>3. ${T("Which country do you live in?", "Dans quel pays habitez-vous ?")}<select name="res">${opts}</select></label>
+      </form><div class="checker-out" aria-live="polite"></div>`;
+    const f = root.querySelector("form"), out = root.querySelector(".checker-out"), chips = root.querySelector(".trip-chips");
+    f.res.value = (prof && prof.residence) || (fr ? "FR" : "GB");
+    f.drone.value = mine.length ? "u:" + mine[0].id : "m:dji-mini-4-pro";
+    const qs = new URLSearchParams(location.search);
+    let list = (qs.get("c") || "").split(",").filter(i => byIso[i]);
+    const drone = () => { const v = f.drone.value; if (v.startsWith("u:")) { const d = mine.find(x => x.id === v.slice(2)); return { name: d.name, w: d.weight_g, cls: d.cls, cam: d.camera !== false }; } const d = D.drones.find(x => x.id === v.slice(2)); return { name: label(d), w: d.w, cls: d.cls, cam: true }; };
+    const rank = { stop: 0, todo: 1, warn: 2, info: 3, ok: 4 };
+    function update() {
+      chips.innerHTML = list.map(i => `<button type="button" class="chip" data-rm="${i}">${esc(L(byIso[i].name))} ✕</button>`).join("") || `<p class="muted">${T("No country yet.", "Aucun pays pour l'instant.")}</p>`;
+      chips.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { list = list.filter(x => x !== b.dataset.rm); update(); });
+      if (!list.length) { out.innerHTML = ""; return; }
+      const d = drone(), merged = new Map();
+      list.forEach(iso => FL.check(FL.countryFor(iso), d, f.res.value, own).forEach(it => {
+        const k = it.title + "|" + it.body;
+        if (!merged.has(k)) merged.set(k, { ...it, where: [] });
+        merged.get(k).where.push(iso);
+      }));
+      const items = [...merged.values()].sort((a, b) => rank[a.state] - rank[b.state]);
+      const names = w => w.length === list.length && list.length > 1 ? T("All countries of the trip", "Tous les pays du voyage") : w.map(i => L(byIso[i].name)).join(", ");
+      out.innerHTML = `<h3>${T("Your trip", "Votre voyage")} · ${esc(d.name)}</h3><ul class="checklist">` +
+        items.map(i => `<li class="st-${i.state}"><strong>${esc(i.title)}</strong><em class="where">📍 ${esc(names(i.where))}</em><span>${i.body}</span>${stepHtml(i.step)}</li>`).join("") + `</ul>` +
+        `<p class="legend-mini"><span class="st-todo">${T("to do", "à faire")}</span> <span class="st-warn">${T("be careful", "attention")}</span> <span class="st-ok">${T("nothing to do", "rien à faire")}</span> <span class="st-info">${T("good to know", "bon à savoir")}</span></p>` +
+        `<p><button class="btn ghost sm print" type="button" data-print>🖨 ${T("Print / save as PDF", "Imprimer / enregistrer en PDF")}</button></p>`;
+      out.insertAdjacentHTML("afterbegin", `<p class="print-head"><strong>CanIDrone</strong> · ${esc(list.map(i => L(byIso[i].name)).join(", "))} · ${esc(d.name)} · ${new Date().toLocaleDateString(FL.lang)}</p>`);
+      out.querySelector("[data-print]").onclick = () => window.print();
+      const u = new URL(location.href); u.searchParams.set("c", list.join(",")); history.replaceState(null, "", u);
+    }
+    f.pick.onchange = () => { const v = f.pick.value; if (v && !list.includes(v)) list.push(v); f.pick.value = ""; update(); };
+    f.drone.onchange = update; f.res.onchange = update;
+    update();
+  }
+  FL.renderCheckers = () => { document.querySelectorAll("[data-checker]").forEach(render); document.querySelectorAll("[data-trip]").forEach(renderTrip); };
 })();
