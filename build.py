@@ -587,11 +587,22 @@ def spots_page(lang):
 
 def account_page(lang):
     return page(lang, "account.html", ("Mon compte | CanIDrone" if lang == "fr" else "My account | CanIDrone"),
-                "CanIDrone account", '<div id="account-app"></div>', scripts=("account.js",), active="account")
+                ("Votre compte CanIDrone : vos drones, certificats, voyages et spots enregistrés, avec une carte adaptée à votre situation." if lang == "fr" else
+                 "Your CanIDrone account: your drones, certificates, trips and saved spots, with a map that adapts to your situation."),
+                '<div id="account-app"></div>', scripts=("account.js",), active="account")
+
+
+DESCS = {
+    "about.html": ("Who makes CanIDrone, where the drone rules come from and how they are checked.", "Qui fait CanIDrone, d'où viennent les règles drone et comment elles sont vérifiées."),
+    "privacy.html": ("What CanIDrone collects, why, and how to download or delete your data.", "Ce que CanIDrone collecte, pourquoi, et comment télécharger ou supprimer vos données."),
+    "terms.html": ("Terms of use of CanIDrone: information only, your responsibility as a pilot, rules for shared spots.", "Conditions d'utilisation de CanIDrone : information uniquement, votre responsabilité de pilote, règles des spots partagés."),
+    "legal.html": ("Legal notice of CanIDrone: publisher, hosting and credits.", "Mentions légales de CanIDrone : éditeur, hébergement et crédits."),
+}
 
 
 def text_page(lang, rel, title, paras):
-    return page(lang, rel, title + " | CanIDrone", title, f'<section class="hero"><h1>{e(title)}</h1></section><div class="card">' +
+    d = DESCS.get(rel, (title, title))
+    return page(lang, rel, title + " | CanIDrone", d[1] if lang == "fr" else d[0], f'<section class="hero"><h1>{e(title)}</h1></section><div class="card">' +
                 "".join(f"<p>{p}</p>" for p in paras) + "</div>")
 
 
@@ -659,7 +670,8 @@ def contact_page(lang):
   <a class="btn ghost" href="{e(mailto("[CanIDrone] Partenariat" if fr else "[CanIDrone] Partnership"))}">🤝 {"Partenariat" if fr else "Partnership"}</a>
   <p class="muted">{CONTACT_EMAIL}</p>
 </div>"""
-    return page(lang, "contact.html", ("Contact | CanIDrone"), "Contact CanIDrone", body)
+    return page(lang, "contact.html", ("Contact | CanIDrone"), ("Une question, une erreur à signaler ou un partenariat ? Écrivez à l'équipe CanIDrone." if lang == "fr" else
+                "A question, an error to report or a partnership? Write to the CanIDrone team."), body)
 
 
 def not_found_page():
@@ -668,7 +680,8 @@ def not_found_page():
     body = f"""<section class="hero"><h1>Oups, cette page n'existe pas</h1>
 <p>This page doesn't exist. Le lien est peut-être cassé ou la page a changé de nom.</p></section>
 <div class="card"><p><a class="btn" href="{base}fr/index.html">Carte des règles (FR)</a> <a class="btn ghost" href="{base}index.html">Rules map (EN)</a> <a class="btn ghost" href="{base}fr/spots.html">Spots</a></p></div>"""
-    html = page("fr", "404.html", "Page introuvable | CanIDrone", "Page introuvable", body)
+    html = page("fr", "404.html", "Page introuvable | CanIDrone", "Page introuvable", body, head='<meta name="robots" content="noindex">')
+    html = re.sub(r'<link rel="alternate" hreflang="[^"]+" href="[^"]+">', "", html)
     return html.replace('data-root="../"', f'data-root="{base}"').replace('data-langroot=""', f'data-langroot="{base}fr/"').replace('href="../assets', f'href="{base}assets').replace('src="../assets', f'src="{base}assets').replace('href="../manifest', f'href="{base}manifest').replace('href="index.html"', f'href="{base}fr/index.html"').replace('href="spots.html"', f'href="{base}fr/spots.html"').replace('href="account.html"', f'href="{base}fr/account.html"').replace('href="about.html"', f'href="{base}fr/about.html"').replace('href="contact.html"', f'href="{base}fr/contact.html"').replace('href="legal.html"', f'href="{base}fr/legal.html"').replace('href="privacy.html"', f'href="{base}fr/privacy.html"').replace('href="terms.html"', f'href="{base}fr/terms.html"').replace('href="../404.html"', f'href="{base}404.html"')
 
 

@@ -142,6 +142,7 @@ window.FL = window.FL || {};
     };
     const lookup = t => {
       if (TRT[t] != null) return TRT[t];
+      if (t.includes("{C}") && !LET.test(t.replace(/\{C\}/g, ""))) return t;
       if (!SEP.test(t)) { if (COL) COL.add(t); return null; }
       let hit = false;
       const out = t.split(SEP).map((sg, i) => {
@@ -168,7 +169,9 @@ window.FL = window.FL || {};
         if (p[0] === "t") { const txt = unesc(p[1]); if (txt.includes("<") || txt.includes("{")) return raw(parts); pieces.push(tpl(txt, vals)); }
         else { pieces.push(p[1]); tags[p[1]] = p[2]; }
       }
-      const full = pieces.join(""), core = full.trim(), hasMk = /<\/?\d+\/?>/.test(core), tr = hasMk ? TRT[core] : lookup(core);
+      const full = pieces.join(""), core = full.trim(), hasMk = /<\/?\d+\/?>/.test(core);
+      let tr = hasMk ? TRT[core] : lookup(core);
+      if (tr == null && hasMk) { const m = core.match(/^([^<]+?)( – | : |: )(<\d+>.*)$/); if (m && TRT[m[1].trim()] != null) tr = TRT[m[1].trim()] + m[2] + m[3]; }
       if (tr == null) { if (COL && hasMk) COL.add(core); return raw(parts); }
       const mk = z => (z.match(MARK) || []).sort().join();
       if (mk(tr) !== mk(core)) return raw(parts);

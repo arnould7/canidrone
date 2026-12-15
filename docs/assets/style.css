@@ -336,3 +336,6 @@ b.warn { color: var(--warn); } b.bad { color: var(--todo); }
   .alert-permit, .alert-check { background: #3a2c10; border-color: #6b5216; color: #ffe3a8; }
 }
 @media print { .wx-card, .faq, .trip-cta, #weather, #contacts { display: none !important; } }
+
+/* long words (German) never push the page sideways */
+td, th, h1, h2, h3, .verdict, .step-card, .alert, .faq summary { overflow-wrap: anywhere; hyphens: auto; }

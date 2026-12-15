@@ -82,6 +82,8 @@ class Translator:
         tr = self.table.get(tpl)
         if tr is not None:
             return tr
+        if "{C}" in tpl and not LETTER.search(tpl.replace("{C}", "")):
+            return tpl
         if not SEP.search(tpl):
             if self.collect is not None:
                 self.collect.add(tpl)
@@ -146,6 +148,10 @@ class Translator:
         full = "".join(tpl)
         core = full.strip()
         tr = self._lookup(core) if not MARK.search(core) else self.table.get(core)
+        if tr is None and MARK.search(core):
+            m = re.match(r"^([^<]+?)( – | : |: )(<\d+>.*)$", core)
+            if m and self.table.get(m.group(1).strip()) is not None:
+                tr = self.table[m.group(1).strip()] + m.group(2) + m.group(3)
         if tr is None:
             if self.collect is not None and MARK.search(core):
                 self.collect.add(core)
