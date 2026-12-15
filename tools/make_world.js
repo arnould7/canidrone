@@ -16,6 +16,8 @@ const fc = feature(topo, topo.objects.countries);
 fc.features = fc.features.filter(f => f.properties.name !== 'Antarctica');
 const proj = d3.geoNaturalEarth1().fitExtent([[4, 4], [W - 4, H - 4]], fc);
 const gp = d3.geoPath(proj).digits(1);
+// shorter everyday names instead of the long official ones
+const NAME_FIX = {"TZ": {"en": "Tanzania"}, "RU": {"en": "Russia"}, "FK": {"en": "Falkland Islands"}, "PS": {"en": "Palestine"}, "GM": {"en": "The Gambia"}, "LA": {"en": "Laos"}, "IR": {"en": "Iran"}, "SY": {"en": "Syria"}, "MD": {"en": "Moldova"}, "CN": {"en": "China"}, "TW": {"en": "Taiwan"}, "MK": {"en": "North Macedonia"}, "VA": {"en": "Vatican City", "fr": "Vatican"}, "FM": {"en": "Micronesia"}, "VI": {"en": "US Virgin Islands", "fr": "Îles Vierges américaines"}, "VG": {"en": "British Virgin Islands", "fr": "Îles Vierges britanniques"}, "BN": {"en": "Brunei"}, "CI": {"en": "Côte d'Ivoire"}, "CD": {"en": "DR Congo"}};
 const out = [];
 const seen = new Set();
 for (const f of fc.features) {
@@ -38,5 +40,6 @@ for (const f of feature(topo50, topo50.objects.countries).features) {
   out.push({ iso2: a2, en: iso.getName(a2, 'en'), fr: iso.getName(a2, 'fr'), dot: true, cx: Math.round(c[0]*10)/10, cy: Math.round(c[1]*10)/10 });
   seen.add(a2);
 }
+out.forEach(c => Object.assign(c, NAME_FIX[c.iso2] || {}));
 fs.writeFileSync(path.join(__dirname, '..', 'data', 'world.json'), JSON.stringify({ w: W, h: H, countries: out }));
 console.log(out.length, 'countries,', (fs.statSync(path.join(__dirname, '..', 'data', 'world.json')).size / 1024).toFixed(0), 'KB');

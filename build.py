@@ -704,6 +704,7 @@ def main():
     for f in (ROOT / "vendor").iterdir():
         shutil.copy(f, OUT / "assets" / "vendor" / f.name)
     shutil.copy(ROOT / "data" / "world.json", OUT / "assets" / "world.json")
+    shutil.copy(ROOT / "data" / "globe.json", OUT / "assets" / "globe.json")
     shutil.copy(ROOT / "data" / "countries-50m.json", OUT / "assets" / "countries-50m.json")
     shutil.copy(ROOT / "data" / "cities.txt", OUT / "assets" / "cities.txt")
     (OUT / "assets" / "data.js").write_text("window.FLYLEGAL = " + json.dumps(
@@ -734,7 +735,8 @@ def main():
                         urls.append(f"{pre}countries/{ci['slug']}/{d['id']}.html")
     for l in NEW_LANGS:
         dyn = json.loads((I18N_DIR / "dynamic.json").read_text(encoding="utf-8")) if (I18N_DIR / "dynamic.json").exists() else []
-        pack = {k: v for k, v in TR[l].table.items() if k in set(dyn) or k == "{C}"}
+        dyn = set(dyn) | {TR[l]._tpl(c["summary"]["en"], []) for c in (VERIFIED.values() if isinstance(VERIFIED, dict) else VERIFIED) if c.get("summary")}  # map cards show the summaries
+        pack = {k: v for k, v in TR[l].table.items() if k in dyn or k == "{C}"}
         (OUT / "assets" / "lang" / f"{l}.js").write_text("window.FL_TR = " + json.dumps(pack, ensure_ascii=False, separators=(",", ":")) + ";\nwindow.FL_PREP = " +
                                                       json.dumps(PREPS_I18N.get(l, {}), ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     if COLLECT:

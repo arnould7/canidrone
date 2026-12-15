@@ -5,7 +5,7 @@
   --brand: #0b6e4f; --brand-2: #e6f4ee; --warn: #9a5b00; --warn-bg: #fff5e0;
   --todo: #b42318; --todo-bg: #fdecea; --info: #1d4ed8; --info-bg: #eaf1ff;
   --m-ready: #2563eb; --m-easy: #2f9e6e; --m-paperwork: #e6a23c; --m-restricted: #d64545; --m-eu: #8fc9ae; --m-none: #d7dce4;
-  --radius: 14px; --sea: #eef3f8;
+  --radius: 14px; --sea: #eef3f8; --ocean: #bcd6ee;
 }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 70px; }
@@ -48,7 +48,12 @@ label { display: flex; flex-direction: column; font-size: 14px; font-weight: 600
 .map-tools { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 8px; z-index: 5; }
 .map-tools input { max-width: 260px; background: #fffffff0; }
 .zoom { margin-left: auto; display: flex; gap: 6px; }
-.zoom button { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-size: 22px; cursor: pointer; }
+.zoom button { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 22px; cursor: pointer; }
+.zoom .mode { width: auto; padding: 0 12px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+#worldmap canvas.globe { display: block; width: 100%; touch-action: none; cursor: grab; }
+#worldmap canvas.globe[hidden] { display: none; }
+.map-wrap.globe-mode { background: radial-gradient(circle at 50% 48%, var(--sea) 0%, var(--bg) 75%); }
+@media (max-width: 520px) { .zoom .mode { padding: 0 9px; font-size: 13px; } }
 .map-tip, .map-panel { position: absolute; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; box-shadow: 0 8px 24px #14213d22; font-size: 14px; }
 .map-tip { top: 0; left: 0; width: 260px; pointer-events: none; z-index: 3; }
 .map-panel { left: 10px; bottom: 10px; width: min(360px, calc(100% - 20px)); z-index: 4; }
@@ -267,7 +272,7 @@ b.warn { color: var(--warn); } b.bad { color: var(--todo); }
 
 /* ---------- dark mode: follows the phone / computer setting ---------- */
 @media (prefers-color-scheme: dark) {
-  :root { color-scheme: dark; --ink: #e7ecf3; --muted: #9aa6b8; --line: #2a3446; --bg: #0f1726; --card: #162033; --sea: #13213a;
+  :root { color-scheme: dark; --ink: #e7ecf3; --muted: #9aa6b8; --line: #2a3446; --bg: #0f1726; --card: #162033; --sea: #13213a; --ocean: #1b3a63;
     --brand: #2f9e6e; --brand-2: #123a2d; --warn: #f0b65a; --warn-bg: #3a2c12; --todo: #ff8a80; --todo-bg: #3b1c1c; --info: #8ab4ff; --info-bg: #172a4a;
     --m-none: #3a4558; --m-eu: #4d7f69; }
   .logo span, a { color: #5fd3a5; } .btn { color: #fff; } .btn.ghost { background: transparent; color: #5fd3a5; border-color: #2f9e6e; }
