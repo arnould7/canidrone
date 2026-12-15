@@ -221,7 +221,7 @@ def steps_block(c, lang):
     return f'<h2>{head}</h2><p class="muted">{sub}</p><div class="steps">{cards}</div>'
 
 
-DJI = {"name": "DJI FlySafe GEO zone map", "url": "https://www.dji.com/flysafe/geo-map"}
+DJI = {"name": "DJI FlySafe GEO zone map", "url": "https://fly-safe.dji.com/nfz/nfz-query"}
 
 
 def dji_block(lang):

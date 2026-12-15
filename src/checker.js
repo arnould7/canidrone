@@ -118,7 +118,7 @@ window.FL = window.FL || {};
       add("info", T("The basic rules in flight", "Les règles de base en vol"), T("Max 120 m high, always keep the drone in sight, never fly over crowds, stay away from airports.", "120 m de hauteur maximum, gardez toujours le drone en vue, jamais au-dessus d'une foule, loin des aéroports."));
     } else {
       add("warn", T("We have not verified this country yet", "Nous n'avons pas encore vérifié ce pays"), T("Before travelling, check with the national civil aviation authority and the embassy: registration, permits, insurance and whether drones may be imported at all. Meanwhile, DJI's map shows known no-fly zones (unofficial).", "Avant de partir, renseignez-vous auprès de l'aviation civile du pays et de l'ambassade : enregistrement, permis, assurance, et si l'importation de drones est même autorisée. En attendant, la carte DJI montre les zones interdites connues (non officielle)."),
-        { url: "https://www.dji.com/flysafe/geo-map", name: T("DJI FlySafe map (unofficial)", "Carte DJI FlySafe (non officielle)"), cost: T("Free", "Gratuit"), unofficial: true });
+        { url: "https://fly-safe.dji.com/nfz/nfz-query", name: T("DJI FlySafe map (unofficial)", "Carte DJI FlySafe (non officielle)"), cost: T("Free", "Gratuit"), unofficial: true });
     }
     const ins = insurance(c, w, cam);
     if (ins) add({ required: "todo", recommended: "info", depends: "warn", check: "warn" }[ins.s], t("ins_" + ins.s), esc(ins.text), null, ins.s === "required" ? "ins" : null);

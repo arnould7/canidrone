@@ -85,7 +85,7 @@ TEMP = {
            "link": {"name": "OFAC – Restrictions géographiques de vol", "url": "https://www.bazl.admin.ch/fr/restrictions-geographiques-vol"}},
     "US": {"fr": "Les restrictions temporaires (TFR : stades, feux de forêt, déplacements du président…) sont listées par la FAA.",
            "en": "Temporary flight restrictions (TFRs: stadiums, wildfires, presidential movements…) are listed by the FAA.",
-           "link": {"name": "FAA – Temporary Flight Restrictions", "url": "https://tfr.faa.gov/"}},
+           "link": {"name": "FAA – Temporary Flight Restrictions", "url": "https://tfr.faa.gov/tfr3/?page=list"}},
 }
 
 # Battery rules (IATA guidance for passengers, 2025-2026)

@@ -139,7 +139,7 @@
         },
         {
           "title": "Ministère de la Transition écologique – Catégorie ouverte",
-          "url": "https://www.ecologie.gouv.fr/exploitation-drones-en-categorie-ouverte"
+          "url": "https://www.ecologie.gouv.fr/politiques-publiques/exploitation-drones-categorie-ouverte"
         }
       ],
       "steps": {
@@ -160,7 +160,7 @@
           }
         },
         "a1a3": {
-          "url": "https://www.ecologie.gouv.fr/formation-categorie-ouverte-uas",
+          "url": "https://www.ecologie.gouv.fr/politiques-publiques/formation-categorie-ouverte-uas",
           "name": "DGAC – Formation catégorie Ouverte",
           "cost": {
             "en": "Free",
@@ -336,7 +336,7 @@
       ],
       "steps": {
         "register": {
-          "url": "https://www.d-flight.it/portal/tariffe/",
+          "url": "https://www.d-flight.it/new_portal/tariffe/",
           "name": "d-flight",
           "cost": {
             "en": "€7 per year",
@@ -739,11 +739,11 @@
       "authority": "ILT / RDW",
       "register_portal": {
         "name": "RDW",
-        "url": "https://www.rdw.nl/en/drone/applying-for-an-operator-nummer"
+        "url": "https://www.rdw.nl/en/drone/applying-for-an-operator-number"
       },
       "map": {
         "name": "ILT – Drones for EU residents (GoDrone link)",
-        "url": "https://english.ilent.nl/topics/drones-and-model-aircraft/drones-eu-residents"
+        "url": "https://english.ilent.nl/topics/aviation/drones-and-model-aircraft/drones-eu-residents"
       },
       "insurance": {
         "rule": "min_weight",
@@ -768,7 +768,7 @@
         },
         {
           "title": "ILT – Drones for EU residents",
-          "url": "https://english.ilent.nl/topics/drones-and-model-aircraft/drones-eu-residents"
+          "url": "https://english.ilent.nl/topics/aviation/drones-and-model-aircraft/drones-eu-residents"
         }
       ],
       "steps": {
@@ -857,11 +857,11 @@
       "sources": [
         {
           "title": "FOCA – Flying in Switzerland as a tourist",
-          "url": "https://www.bazl.admin.ch/bazl/en/home/drohnen/tourist2.html"
+          "url": "https://www.bazl.admin.ch/en/drone"
         },
         {
           "title": "ch.ch – Drones",
-          "url": "https://ch.ch/en/safety-and-justice/drones"
+          "url": "https://www.ch.ch/en/safety-and-justice/drones/"
         }
       ],
       "steps": {
@@ -928,7 +928,7 @@
       },
       "map": {
         "name": "CAA Drone Code",
-        "url": "https://www.caa.co.uk/drones/getting-started-with-drones-and-model-aircraft/drone-code/getting-what-you-need-to-fly-legally/"
+        "url": "https://www.caa.co.uk/drones/open-category/drone-code/getting-what-you-need-to-fly-legally/"
       },
       "insurance": {
         "rule": "check",
@@ -954,7 +954,7 @@
       "sources": [
         {
           "title": "CAA – Getting what you need to fly legally",
-          "url": "https://www.caa.co.uk/drones/getting-started-with-drones-and-model-aircraft/drone-code/getting-what-you-need-to-fly-legally/"
+          "url": "https://www.caa.co.uk/drones/open-category/drone-code/getting-what-you-need-to-fly-legally/"
         },
         {
           "title": "CAA – Registering to fly drones",
@@ -1169,7 +1169,7 @@
       ],
       "steps": {
         "exam": {
-          "url": "https://tc.canada.ca/en/aviation/drone-safety/take-drone-pilot-online-exam-small-basic-exam",
+          "url": "https://tc.canada.ca/en/aviation/drone-safety/drone-pilot-licensing/take-drone-pilot-online-exam/small-basic",
           "name": "Transport Canada – Small Basic Exam",
           "cost": {
             "en": "C$10 per attempt",
@@ -1324,7 +1324,7 @@
       "sources": [
         {
           "title": "Tourism Authority of Thailand – Flying a drone (updated guide)",
-          "url": "https://www.tatnews.org/2026/02/flying-a-drone-in-thailand-updated-guide-for-tourists/"
+          "url": "https://www.tatnews.org/2026/06/flying-a-drone-in-thailand-updated-guide-for-tourists/"
         },
         {
           "title": "thailand.go.th – Guide for tourists",
@@ -1562,11 +1562,11 @@
       "sources": [
         {
           "title": "oesterreich.gv.at – Drone operator registration",
-          "url": "https://www.oesterreich.gv.at/themen/reisen_und_freizeit/Drohnen/Registrierung_Drohnenbetreiber.html"
+          "url": "https://www.oesterreich.gv.at/de/themen/reisen_und_freizeit/Drohnen/Registrierung_Drohnenbetreiber"
         },
         {
           "title": "oesterreich.gv.at – Drone licence",
-          "url": "https://www.oesterreich.gv.at/themen/reisen_und_freizeit/Drohnen/Drohnenfuehrerschein.html"
+          "url": "https://www.oesterreich.gv.at/de/themen/reisen_und_freizeit/Drohnen/Drohnenfuehrerschein"
         }
       ],
       "steps": {
@@ -1660,7 +1660,7 @@
           "src": "guide"
         },
         "a1a3": {
-          "url": "https://mobilit.lmsdokeos.com/fr/users/sign_in",
+          "url": "https://mobilit.belgium.be/fr/aviation/voler-en-piloter/drones-uas/formations-et-examens/categorie-open-a1a3",
           "name": "FPS Mobility – online training",
           "cost": {
             "en": "Free",
@@ -1852,11 +1852,11 @@
       "authority": "Úřad pro civilní letectví (ÚCL)",
       "register_portal": {
         "name": "ÚCL – drone portal",
-        "url": "https://dron.caa.cz/"
+        "url": "https://dron.caa.gov.cz/"
       },
       "map": {
         "name": "Dronview (ŘLP ČR)",
-        "url": "https://dronview.rlp.cz/"
+        "url": "https://dronemap.gov.cz/"
       },
       "insurance": {
         "rule": "check",
@@ -1878,7 +1878,7 @@
       ],
       "steps": {
         "register": {
-          "url": "https://dron.caa.cz/",
+          "url": "https://dron.caa.gov.cz/",
           "name": "ÚCL – drone portal",
           "cost": {
             "en": "Free (unconfirmed)",
@@ -1929,7 +1929,7 @@
       },
       "map": {
         "name": "Droneluftrum (official zones)",
-        "url": "https://www.en.droneregler.dk/uas-geographical-zones"
+        "url": "https://www.en.droneregler.dk/uas-geo-zones"
       },
       "insurance": {
         "rule": "check",
@@ -1996,11 +1996,11 @@
       "authority": "Transpordiamet",
       "register_portal": {
         "name": "Transpordiamet – operator registration",
-        "url": "https://transpordiamet.ee/lennundus-ja-lennuohutus/droonidmehitamata-ohusoidukid/kaitajaks-registreerimine"
+        "url": "https://transpordiamet.ee/lennundus-ja-lennuohutus/droonidmehitamata-ohusoidukid-mos/kaitajaks-registreerimine"
       },
       "map": {
         "name": "Transpordiamet – geographical zones",
-        "url": "https://transpordiamet.ee/lennundus-ja-lennuohutus/droonidmehitamata-ohusoidukid/geograafilised-alad"
+        "url": "https://transpordiamet.ee/lennundus-ja-lennuohutus/droonidmehitamata-ohusoidukid-mos/geograafilised-alad"
       },
       "insurance": {
         "rule": "check",
@@ -2022,7 +2022,7 @@
       ],
       "steps": {
         "register": {
-          "url": "https://transpordiamet.ee/lennundus-ja-lennuohutus/droonidmehitamata-ohusoidukid/kaitajaks-registreerimine",
+          "url": "https://transpordiamet.ee/lennundus-ja-lennuohutus/droonidmehitamata-ohusoidukid-mos/kaitajaks-registreerimine",
           "name": "Transpordiamet – operator registration",
           "cost": {
             "en": "€10 per year",
@@ -2069,7 +2069,7 @@
       "authority": "Traficom",
       "register_portal": {
         "name": "Traficom – registration",
-        "url": "https://www.droneinfo.fi/en/registration-and-theoretical-examination"
+        "url": "https://www.traficom.fi/en/unmanned-aviation/registration-and-theoretical-examination"
       },
       "map": {
         "name": "Droneinfo – where to fly",
@@ -2086,7 +2086,7 @@
       "sources": [
         {
           "title": "Traficom – registration and theoretical examination",
-          "url": "https://www.traficom.fi/en/registration-and-theoretical-examination"
+          "url": "https://www.traficom.fi/en/unmanned-aviation/registration-and-theoretical-examination"
         },
         {
           "title": "droneruleseurope.com – registration cost per country",
@@ -2095,7 +2095,7 @@
       ],
       "steps": {
         "register": {
-          "url": "https://www.droneinfo.fi/en/registration-and-theoretical-examination",
+          "url": "https://www.traficom.fi/en/unmanned-aviation/registration-and-theoretical-examination",
           "name": "Traficom – registration",
           "cost": {
             "en": "€40/year, €95/3 years or €125/5 years",
@@ -2104,7 +2104,7 @@
           "src": "guide"
         },
         "a1a3": {
-          "url": "https://www.traficom.fi/en/registration-and-theoretical-examination",
+          "url": "https://www.traficom.fi/en/unmanned-aviation/registration-and-theoretical-examination",
           "name": "Traficom – A1/A3 exam",
           "cost": {
             "en": "€35, free with online registration",
@@ -2172,7 +2172,7 @@
           "src": "guide"
         },
         "a1a3": {
-          "url": "https://www.kti.hu/dron-tajekoztato/jelentkezes-kepzesre-vizsgaztatas/",
+          "url": "https://www.kti.hu/dron/jelentkezes-kepzesre/",
           "name": "KTI – training and exam",
           "cost": {
             "en": "Free",
@@ -2227,7 +2227,7 @@
       "sources": [
         {
           "title": "Icetra – drones FAQ",
-          "url": "https://www.icetra.is/aviation/drones/frequently-asked-questions-faq/"
+          "url": "https://island.is/en/open-category"
         },
         {
           "title": "droneruleseurope.com – registration cost per country",
@@ -2287,7 +2287,7 @@
       },
       "map": {
         "name": "IAA – UAS geographical zones",
-        "url": "https://www.iaa.ie/general-aviation/drones/docs-list/docs/default-source/publications/aeronautical-notices/u---unmanned-aircraft/uas-geographical-zones"
+        "url": "https://www.iaa.ie/general-aviation/drones/uas-geographic-zones"
       },
       "insurance": {
         "rule": "check",
@@ -2326,7 +2326,7 @@
           }
         },
         "a1a3": {
-          "url": "https://www.iaa.ie/general-aviation/drones/drone-training---remote-pilot-competency",
+          "url": "https://www.iaa.ie/general-aviation/drones/rpas-training-facilities/drone-training---remote-pilot-competency",
           "name": "IAA – online training (MySRS)",
           "cost": {
             "en": "Training free; certificate fee to check",
@@ -2433,7 +2433,7 @@
       "authority": "Liechtenstein authorities (Swiss FOCA system)",
       "register_portal": {
         "name": "EASA – Liechtenstein page",
-        "url": "https://www.easa.europa.eu/drones/naa/liechtenstein/fly"
+        "url": "https://www.llv.li/de/landesverwaltung/amt-fuer-hochbau-und-raumplanung/zivilluftfahrt"
       },
       "map": {
         "name": "Swiss drone map (also covers Liechtenstein)",
@@ -2450,7 +2450,7 @@
       "sources": [
         {
           "title": "EASA – Liechtenstein drone pages",
-          "url": "https://www.easa.europa.eu/drones/naa/liechtenstein/fly"
+          "url": "https://www.llv.li/de/landesverwaltung/amt-fuer-hochbau-und-raumplanung/zivilluftfahrt"
         },
         {
           "title": "droneruleseurope.com – registration cost per country",
@@ -2459,7 +2459,7 @@
       ],
       "steps": {
         "register": {
-          "url": "https://www.easa.europa.eu/drones/naa/liechtenstein/fly",
+          "url": "https://www.llv.li/de/landesverwaltung/amt-fuer-hochbau-und-raumplanung/zivilluftfahrt",
           "name": "EASA – Liechtenstein page",
           "cost": {
             "en": "CHF 10 via the Swiss dLIS portal (unconfirmed)",
@@ -2802,7 +2802,7 @@
       },
       "map": {
         "name": "PANSA – UAS geozones",
-        "url": "https://www.pansa.pl/uas_geozones/"
+        "url": "https://dronemap.pansa.pl/"
       },
       "insurance": {
         "rule": "check",
@@ -2833,7 +2833,7 @@
           "src": "guide"
         },
         "a1a3": {
-          "url": "https://ulc.gov.pl/pl/drony/prowadzenie-szkolen",
+          "url": "https://ulc.gov.pl/drony/prowadzenie-szkolen",
           "name": "ULC – training and exam",
           "cost": {
             "en": "Free",
@@ -2979,7 +2979,7 @@
           "src": "guide"
         },
         "a1a3": {
-          "url": "http://letectvo.nsat.sk/letova-prevadzka/lietadla-sposobile-lietat-bez-pilota/",
+          "url": "https://letectvo.nsat.sk/bezpilotne-letectvo/",
           "name": "Transport Authority – training",
           "cost": {
             "en": "Free",
@@ -3163,7 +3163,7 @@
       },
       "map": {
         "name": "DJI FlySafe (unofficial)",
-        "url": "https://www.dji.com/flysafe/geo-map"
+        "url": "https://fly-safe.dji.com/nfz/nfz-query"
       },
       "insurance": {
         "rule": "check",
@@ -3237,7 +3237,7 @@
       },
       "map": {
         "name": "DJI FlySafe (unofficial)",
-        "url": "https://www.dji.com/flysafe/geo-map"
+        "url": "https://fly-safe.dji.com/nfz/nfz-query"
       },
       "insurance": {
         "rule": "check",
@@ -3306,7 +3306,7 @@
       },
       "map": {
         "name": "DJI FlySafe (unofficial)",
-        "url": "https://www.dji.com/flysafe/geo-map"
+        "url": "https://fly-safe.dji.com/nfz/nfz-query"
       },
       "insurance": {
         "rule": "check",
@@ -3383,7 +3383,7 @@
       },
       "map": {
         "name": "DJI FlySafe (unofficial)",
-        "url": "https://www.dji.com/flysafe/geo-map"
+        "url": "https://fly-safe.dji.com/nfz/nfz-query"
       },
       "insurance": {
         "rule": "check",
@@ -3434,11 +3434,11 @@
       "authority": "ANAC (aircraft) / DECEA (airspace)",
       "register_portal": {
         "name": "ANAC – SISANT",
-        "url": "https://www.gov.br/anac/pt-br/assuntos/drones/orientacoes-aos-usuarios-do-sisant"
+        "url": "https://www.gov.br/anac/pt-br/assuntos/regulados/aviacao-geral/drones/orientacoes-aos-usuarios-do-sisant"
       },
       "map": {
         "name": "SARPAS NG (DECEA)",
-        "url": "https://servicos.decea.mil.br/sarpas/"
+        "url": "https://sarpas.decea.mil.br/login"
       },
       "insurance": {
         "rule": "check",
@@ -3458,7 +3458,7 @@
       "sources": [
         {
           "title": "ANAC – Guidance for SISANT users (foreigners: passport)",
-          "url": "https://www.gov.br/anac/pt-br/assuntos/drones/orientacoes-aos-usuarios-do-sisant"
+          "url": "https://www.gov.br/anac/pt-br/assuntos/regulados/aviacao-geral/drones/orientacoes-aos-usuarios-do-sisant"
         },
         {
           "title": "DECEA – ICA 100-40 (drones and airspace access)",
@@ -3507,7 +3507,7 @@
       ],
       "steps": {
         "sisant": {
-          "url": "https://www.gov.br/anac/pt-br/assuntos/drones/orientacoes-aos-usuarios-do-sisant",
+          "url": "https://www.gov.br/anac/pt-br/assuntos/regulados/aviacao-geral/drones/orientacoes-aos-usuarios-do-sisant",
           "name": "ANAC – SISANT",
           "label": {
             "en": "Drone registration (SISANT)",
@@ -3519,7 +3519,7 @@
           }
         },
         "sarpas": {
-          "url": "https://servicos.decea.mil.br/sarpas/",
+          "url": "https://sarpas.decea.mil.br/login",
           "name": "DECEA – SARPAS NG",
           "label": {
             "en": "Airspace authorisation (SARPAS)",
@@ -3548,7 +3548,7 @@
       },
       "map": {
         "name": "DJI FlySafe (unofficial)",
-        "url": "https://www.dji.com/flysafe/geo-map"
+        "url": "https://fly-safe.dji.com/nfz/nfz-query"
       },
       "insurance": {
         "rule": "check",
@@ -3613,7 +3613,7 @@
       },
       "map": {
         "name": "DJI FlySafe (unofficial)",
-        "url": "https://www.dji.com/flysafe/geo-map"
+        "url": "https://fly-safe.dji.com/nfz/nfz-query"
       },
       "insurance": {
         "rule": "check",
@@ -3741,7 +3741,7 @@
       },
       "map": {
         "name": "DJI FlySafe (unofficial)",
-        "url": "https://www.dji.com/flysafe/geo-map"
+        "url": "https://fly-safe.dji.com/nfz/nfz-query"
       },
       "insurance": {
         "rule": "check",

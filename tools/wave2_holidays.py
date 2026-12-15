@@ -1,7 +1,7 @@
 """Wave 2 (Dec 2026): holiday destinations outside Europe. Merged into data/countries.json by merge_wave.py.
 Regime "gen": the checklist items come from the data ("todo", optional min_weight / max_weight / camera conditions).
 Checked 2026-12-15 against the official pages listed in each country's sources."""
-DJI = {"name": "DJI FlySafe (unofficial)", "url": "https://www.dji.com/flysafe/geo-map"}
+DJI = {"name": "DJI FlySafe (unofficial)", "url": "https://fly-safe.dji.com/nfz/nfz-query"}
 def T(en, fr): return {"en": en, "fr": fr}
 CHECK = lambda en, fr: {"rule": "check", "text": T(en, fr)}
 INS_CHECK = CHECK("No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
@@ -62,8 +62,8 @@ W = [
  C("BR", "paperwork", "ANAC (aircraft) / DECEA (airspace)",
    T("Register drones of 250 g or more on ANAC's SISANT (a passport is accepted), then ask DECEA for an airspace authorisation on SARPAS before flying.",
      "Enregistrez les drones de 250 g ou plus sur SISANT (ANAC), le passeport est accepté, puis demandez une autorisation d'accès à l'espace aérien sur SARPAS (DECEA) avant de voler."),
-   {"name": "ANAC – SISANT", "url": "https://www.gov.br/anac/pt-br/assuntos/drones/orientacoes-aos-usuarios-do-sisant"},
-   [{"title": "ANAC – Guidance for SISANT users (foreigners: passport)", "url": "https://www.gov.br/anac/pt-br/assuntos/drones/orientacoes-aos-usuarios-do-sisant"},
+   {"name": "ANAC – SISANT", "url": "https://www.gov.br/anac/pt-br/assuntos/regulados/aviacao-geral/drones/orientacoes-aos-usuarios-do-sisant"},
+   [{"title": "ANAC – Guidance for SISANT users (foreigners: passport)", "url": "https://www.gov.br/anac/pt-br/assuntos/regulados/aviacao-geral/drones/orientacoes-aos-usuarios-do-sisant"},
     {"title": "DECEA – ICA 100-40 (drones and airspace access)", "url": "https://publicacoes.decea.mil.br/publicacao/ICA-100-40"}],
    [{"min_weight": 250, "state": "todo", "title": T("Register your drone on SISANT (ANAC)", "Enregistrer votre drone sur SISANT (ANAC)"),
      "body": T("Create a SISANT account with your passport number, then choose 'Cadastrar Novo Drone'. Write the number on the drone.", "Créez un compte SISANT avec votre numéro de passeport, puis « Cadastrar Novo Drone ». Notez le numéro sur le drone."), "step": "sisant"},
@@ -72,10 +72,10 @@ W = [
     {"state": "todo", "title": T("Ask for an airspace authorisation on SARPAS (DECEA)", "Demander une autorisation d'espace aérien sur SARPAS (DECEA)"),
      "body": T("DECEA rule ICA 100-40. Since July 2026, guides say it is needed for every flight, even under 250 g: check on SARPAS. There is an account option for foreigners.",
                "Règle ICA 100-40 du DECEA. Depuis juillet 2026, d'après les guides, elle est demandée pour tout vol, même sous 250 g : vérifiez sur SARPAS. Il existe une option de compte pour les étrangers."), "step": "sarpas"}],
-   mp={"name": "SARPAS NG (DECEA)", "url": "https://servicos.decea.mil.br/sarpas/"},
-   steps={"sisant": {"url": "https://www.gov.br/anac/pt-br/assuntos/drones/orientacoes-aos-usuarios-do-sisant", "name": "ANAC – SISANT", "label": T("Drone registration (SISANT)", "Enregistrement du drone (SISANT)"),
+   mp={"name": "SARPAS NG (DECEA)", "url": "https://sarpas.decea.mil.br/login"},
+   steps={"sisant": {"url": "https://www.gov.br/anac/pt-br/assuntos/regulados/aviacao-geral/drones/orientacoes-aos-usuarios-do-sisant", "name": "ANAC – SISANT", "label": T("Drone registration (SISANT)", "Enregistrement du drone (SISANT)"),
                      "note": T("Foreigners create the account with their passport number.", "Les étrangers créent le compte avec leur numéro de passeport.")},
-          "sarpas": {"url": "https://servicos.decea.mil.br/sarpas/", "name": "DECEA – SARPAS NG", "label": T("Airspace authorisation (SARPAS)", "Autorisation d'espace aérien (SARPAS)")}},
+          "sarpas": {"url": "https://sarpas.decea.mil.br/login", "name": "DECEA – SARPAS NG", "label": T("Airspace authorisation (SARPAS)", "Autorisation d'espace aérien (SARPAS)")}},
    extras=[T("National parks and sites like Christ the Redeemer or Fernando de Noronha have their own restrictions.", "Les parcs nationaux et des sites comme le Christ Rédempteur ou Fernando de Noronha ont leurs propres restrictions.")]),
  C("DO", "paperwork", "IDAC (Instituto Dominicano de Aviación Civil)",
    T("Under 2 kg (4.4 lb) no permit is required, but the tourism ministry strongly advises asking IDAC for a permit letter before arriving: customs often hold drones to charge taxes.",
