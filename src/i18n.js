@@ -67,9 +67,10 @@ window.FL = window.FL || {};
       ins_required: "Assurance (couvre les dégâts que vous pourriez causer) : obligatoire", ins_recommended: "Assurance (couvre les dégâts que vous pourriez causer) : recommandée", ins_depends: "Assurance (couvre les dégâts que vous pourriez causer) : dépend de votre façon de voler", ins_check: "Assurance (couvre les dégâts que vous pourriez causer) : vérifiez votre contrat"
     }
   };
-  const lang = (document.documentElement.lang || "en").slice(0, 2) === "fr" ? "fr" : "en";
+  const lg = (document.documentElement.lang || "en").slice(0, 2);
+  const lang = ["fr", "es", "de", "it", "pt"].includes(lg) ? lg : "en";
   FL.lang = lang;
-  FL.t = k => (S[lang][k] ?? S.en[k] ?? k);
+  FL.t = k => ((S[lang] || {})[k] ?? S.en[k] ?? k);
   FL.L = o => (o == null ? "" : typeof o === "string" ? o : (o[lang] ?? o.en ?? ""));
   // Marks every field of a form: red * when required (or data-req), "(optional)" otherwise. Adds a "* required" legend.
   FL.markFields = (root) => {
@@ -98,4 +99,113 @@ window.FL = window.FL || {};
   FL.esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   FL.root = document.documentElement.dataset.root || "";      // relative path to site root
   FL.langRoot = document.documentElement.dataset.langroot || ""; // relative path to this language's root
+
+  // ----- es/de/it/pt: what scripts write on the page goes through the same sentence templates as the pages (tools/i18n_tr.py) -----
+  if (window.FL_TR || window.FL_COLLECT) {
+    const TRT = window.FL_TR || {}, COL = window.FL_COLLECT;
+    const INLINE = new Set(["strong", "b", "em", "i", "a", "br", "code", "small"]);
+    const NUM = /\d+(?:[.,]\d+)*/g, MARK = /<(\/?)(\d+)(\/?)>/g, LET = /[A-Za-z]/;
+    const ATTR = /\b(title|placeholder|aria-label|alt)="([^"]*)"/g;
+    const ent = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+    const unesc = x => x.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, c) => c[0] === "#" ? String.fromCodePoint(c[1].toLowerCase() === "x" ? parseInt(c.slice(2), 16) : +c.slice(1)) : (ent[c] ?? m));
+    const escT = x => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const escA = x => escT(x).replace(/"/g, "&quot;");
+    let cre = null, nameIso = null, dre = null;
+    const SEP = /( – | · | › | ↗$| →$|^📍 )/;
+    const init = () => {
+      if (cre) return true;
+      const D = window.FLYLEGAL; if (!D || !D.index) return false;
+      nameIso = {}; D.index.forEach(c => { nameIso[c.name.en] = c.iso2; });
+      const names = Object.keys(nameIso).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      cre = new RegExp("(?<![\\p{L}\\p{N}_-])(?<!Transport )(" + names.join("|") + ")(?![\\p{L}\\p{N}_-])(?! Diplomatie)", "gu");
+      const ds = [...new Set((D.drones || []).map(d => d.brand + " " + d.model))].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      if (ds.length) dre = new RegExp("(?<![\\p{L}\\p{N}_-])(" + ds.join("|") + ")(?![\\p{L}\\p{N}_-])", "gu");
+      return true;
+    };
+    const locName = iso => { const D = window.FLYLEGAL; return (D.names && D.names[iso] && D.names[iso][lang]) || (D.index.find(c => c.iso2 === iso) || { name: { en: "" } }).name.en; };
+    const tpl = (text, vals) => dre ? text.split(dre).map((p, i) => i % 2 ? (vals.push(["D", p]), "{D}") : tplC(p, vals)).join("") : tplC(text, vals);
+    const tplC = (text, vals) => text.split(cre).map((p, i) => {
+      if (i % 2) { vals.push(["C", nameIso[p]]); return "{C}"; }
+      return p.replace(NUM, m => { vals.push(["N", m]); return "{N}"; });
+    }).join("");
+    const fill = (tr, vals) => {
+      const pick = k => vals.filter(v => v[0] === k).map(v => v[1]), cnt = k => (tr.match(new RegExp("\\{" + k + "\\}", "g")) || []).length;
+      const cs = pick("C"), ns = pick("N"), ds = pick("D");
+      if (cnt("C") !== cs.length || cnt("N") !== ns.length || cnt("D") !== ds.length) return null;
+      let ci = 0, ni = 0, di = 0;
+      const PR = window.FL_PREP || {};
+      return tr.replace(/(\b(?:em|de|in|di|von|Em|De|In|Di|Von) )?\{C\}/g, (m, w) => {
+        const iso = cs[ci++], p = w && PR[iso] && PR[iso][w.trim().toLowerCase()];
+        return p ? (w[0] === w[0].toUpperCase() ? p[0].toUpperCase() + p.slice(1) : p) : (w || "") + locName(iso);
+      }).replace(/\{D\}/g, () => ds[di++]).replace(/\{N\}/g, () => ns[ni++]);
+    };
+    const lookup = t => {
+      if (TRT[t] != null) return TRT[t];
+      if (!SEP.test(t)) { if (COL) COL.add(t); return null; }
+      let hit = false;
+      const out = t.split(SEP).map((sg, i) => {
+        if (i % 2 || !LET.test(sg) || /<\/?\d+\/?>/.test(sg)) return sg;
+        const tr = TRT[sg.trim()];
+        if (tr == null) { if (COL) COL.add(sg.trim()); return sg; }
+        hit = true; return sg.slice(0, sg.length - sg.trimStart().length) + tr + sg.slice(sg.trimEnd().length);
+      }).join("");
+      return hit ? out : null;
+    };
+    const trPlain = x => {
+      const core = x.trim();
+      if (core.length < 2 || !LET.test(core) || !init()) return null;
+      const vals = [], t = tpl(core, vals), tr = lookup(t);
+      if (tr == null) return null;
+      const out = fill(tr, vals);
+      return out == null ? null : x.slice(0, x.length - x.trimStart().length) + out + x.slice(x.trimEnd().length);
+    };
+    const raw = parts => parts.map(p => p[0] === "t" ? p[1] : p[2]).join("");
+    const unit = parts => {
+      if (!parts.some(p => p[0] === "t" && LET.test(p[1]))) return raw(parts);
+      const vals = [], pieces = [], tags = {};
+      for (const p of parts) {
+        if (p[0] === "t") { const txt = unesc(p[1]); if (txt.includes("<") || txt.includes("{")) return raw(parts); pieces.push(tpl(txt, vals)); }
+        else { pieces.push(p[1]); tags[p[1]] = p[2]; }
+      }
+      const full = pieces.join(""), core = full.trim(), hasMk = /<\/?\d+\/?>/.test(core), tr = hasMk ? TRT[core] : lookup(core);
+      if (tr == null) { if (COL && hasMk) COL.add(core); return raw(parts); }
+      const mk = z => (z.match(MARK) || []).sort().join();
+      if (mk(tr) !== mk(core)) return raw(parts);
+      const filled = fill(tr, vals); if (filled == null) return raw(parts);
+      const out = filled.split(/(<\/?\d+\/?>)/).map((z, i) => i % 2 ? (tags[z] || "") : escT(z)).join("");
+      return escT(full.slice(0, full.length - full.trimStart().length)) + out + escT(full.slice(full.trimEnd().length));
+    };
+    const attrs = tag => tag.replace(ATTR, (m, k, v) => { const t = trPlain(unesc(v)); return t == null ? m : `${k}="${escA(t)}"`; });
+    FL.trHTML = src => {
+      if (typeof src !== "string" || !src || !init()) return src;
+      const toks = src.split(/(<[^>]+>)/), out = [];
+      let u = [], n = 0, stack = [], has = false, skip = false;
+      const flush = () => { if (u.length) out.push(unit(u)); u = []; n = 0; stack = []; has = false; };
+      for (let tok of toks) {
+        if (!tok) continue;
+        if (skip) { out.push(tok); if (/^<\/(script|style)/i.test(tok)) skip = false; continue; }
+        if (tok[0] === "<") {
+          const m = tok.match(/^<(\/?)([a-zA-Z0-9]+)/), name = m ? m[2].toLowerCase() : "", closing = !!(m && m[1]);
+          if (!closing) tok = attrs(tok);
+          if ((name === "script" || name === "style") && !closing) { flush(); out.push(tok); skip = true; continue; }
+          if (INLINE.has(name) && ((closing && stack.length && stack[stack.length - 1][0] === name) || (!closing && has))) {
+            if (name === "br") { n++; u.push(["m", `<${n}/>`, tok]); }
+            else if (closing) { const k = stack.pop()[1]; u.push(["m", `</${k}>`, tok]); }
+            else { n++; stack.push([name, n]); u.push(["m", `<${n}>`, tok]); }
+            continue;
+          }
+          flush(); out.push(tok);
+        } else { u.push(["t", tok]); if (tok.trim()) has = true; }
+      }
+      flush();
+      return out.join("");
+    };
+    FL.trPlain = x => trPlain(x) ?? x;
+    const ih = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+    Object.defineProperty(Element.prototype, "innerHTML", { configurable: true, get() { return ih.get.call(this); }, set(v) { ih.set.call(this, /^(SCRIPT|STYLE)$/.test(this.tagName) ? v : FL.trHTML(v)); } });
+    const iah = Element.prototype.insertAdjacentHTML;
+    Element.prototype.insertAdjacentHTML = function (p, v) { return iah.call(this, p, FL.trHTML(v)); };
+    const tc = Object.getOwnPropertyDescriptor(Node.prototype, "textContent");
+    Object.defineProperty(Node.prototype, "textContent", { configurable: true, get() { return tc.get.call(this); }, set(v) { tc.set.call(this, typeof v === "string" && this.nodeType === 1 && !/^(SCRIPT|STYLE)$/.test(this.tagName) ? FL.trPlain(v) : v); } });
+  }
 })();

@@ -1,0 +1,135 @@
+1	Con {N} g, sin examen; el registro como operador es obligatorio porque tiene cámara.
+2	Con {N} g, no hace falta registro.
+3	Con {N} g, el registro es obligatorio.
+4	Con {N} g, necesitas el registro como operador y el breve test en línea A{N}/A{N}.
+5	Necesitas el Flyer ID (test gratuito) y el Operator ID.
+6	&copy; <1>OpenStreetMap</1>, zonas de drones &copy; DGAC / IGN, zonas de drones &copy; OFAC / swisstopo
+7	&copy; <1>OpenStreetMap</1>, zonas de drones &copy; DGAC / IGN, zonas de drones &copy; OFAC / swisstopo, zonas de drones &copy; dipul / DFS
+8	Un lugar donde los drones están prohibidos o necesitan permiso: cerca de aeropuertos, zonas militares, cárceles, reservas naturales y muchos centros urbanos.
+9	Un breve test en línea de la autoridad de aviación británica (CAA). Obligatorio para cualquier dron de {N} g o más, también para visitantes.
+10	Un spot compartido en CanIDrone no es un permiso de vuelo. No publiques spots en zonas prohibidas, fotos con personas identificables sin su consentimiento ni vuelos ilegales.
+11	Unos {N} baht según las guías de viaje. En línea (unos días) o en una oficina de la NBTC. Lleva el pasaporte con el sello de entrada y la dirección del hotel.
+12	Los accesorios (filtros, protectores, pegatinas) cuentan en el peso: un dron de {N} g con un filtro puede pasar de {N} g.
+13	Añade todos los países de tu viaje: agrupamos lo que solo se hace una vez (por ejemplo el registro europeo) y te mostramos lo propio de cada país.
+14	Los adultos entran con SPID (identidad digital italiana). Curso gratuito en PDF y luego el examen en línea.
+15	Aeropuertos, zonas militares, parques nacionales y muchos centros urbanos están prohibidos. Mira el mapa oficial el día del vuelo.
+16	Todos los países de la UE, más {C}, {C}, {C} y {C}, aplican las mismas normas de drones. Para volar en vacaciones no necesitas ningún permiso de vuelo, siempre que cumplas estas normas básicas:
+17	Mira siempre el mapa oficial de zonas antes de volar: los spots compartidos por usuarios no son un permiso de vuelo.
+18	Un identificador electrónico que tu dron emite en vuelo, como una matrícula digital. Solo tienes que escribir tu número de operador en la app del dron.
+19	Un registro en línea como «operador de drones». Recibes un número que escribes en una pegatina en tu dron, válido en toda Europa. Si vives fuera de Europa: hazlo en el primer país europeo donde vueles (aquí, {C}).
+20	Mapas base © colaboradores de OpenStreetMap (ODbL), imágenes © Esri, relieve © OpenTopoMap (CC-BY-SA), fronteras Natural Earth, ciudades GeoNames (CC BY {N}), meteo Open-Meteo (CC BY {N}), zonas de drones © DGAC/IGN, © FOCA/swisstopo, © dipul/DFS.
+21	Las baterías van siempre <1>en cabina</1>, nunca en bodega. El dron puede ir en bodega si le quitas las baterías.
+22	Antes de cada vuelo, mira el mapa oficial de zonas prohibidas: aeropuertos, zonas militares, parques nacionales y muchos centros urbanos.
+23	Antes de cada vuelo, consulta también el DABS (boletín diario del espacio aéreo), que recoge las restricciones temporales.
+24	Antes de viajar, consulta con la autoridad nacional de aviación civil y con la embajada: registro, permisos, seguro y si se pueden importar drones. Mientras tanto, el mapa de DJI muestra las zonas prohibidas conocidas (no oficial).
+25	Entrar en {C} con un dron es ilegal sin autorización (igual que con prismáticos y telescopios). Si tienes dudas, contacta con la aduana argelina antes de viajar.
+26	Al publicar fotos confirmas que son tuyas y permites que CanIDrone las muestre en el sitio.
+27	¿Puedes volar tu dron en {C}? Registro, certificado de piloto, seguro, aduana, baterías en el avión y zonas prohibidas para visitantes.
+28	CanIDrone ayuda a los pilotos de drones que viajan a entender las normas de cada país antes de meter el dron en la maleta.
+29	CanIDrone es una guía independiente, sin relación con ninguna autoridad de aviación civil. La información es orientativa y no es asesoramiento jurídico.
+30	CanIDrone es una guía independiente. No es un sitio web oficial y no da asesoramiento jurídico. Las normas cambian y hay restricciones locales: confírmalo siempre con la autoridad del país que visitas.
+31	CanIDrone ofrece información, no asesoramiento jurídico. Sigues siendo responsable de cada vuelo y de comprobar las normas y los mapas de zonas oficiales.
+32	Lleva en cada vuelo el justificante de registro, el certificado de piloto y, cuando sea obligatorio, el seguro.
+33	En {C} los niños pueden volar más jóvenes que en otros sitios: desde los {N} años con un dron de menos de {N} g, desde los {N} con la mayoría de drones recientes.
+34	Elige «Exception for Limited Recreational Operations». Un solo registro cubre todos tus drones.
+35	El contenido que incumple estas normas se oculta automáticamente tras varias denuncias y puede eliminarse. Las cuentas que las incumplan repetidamente pueden cerrarse.
+36	Curso y examen en línea desde casa en dLIS; intentos ilimitados. Sitio en francés, alemán o italiano.
+37	Crea una cuenta en AlphaTango y luego «registrarse como operador UAS». Tu número aparece al momento.
+38	Los datos se guardan en nuestro proveedor de base de datos (Supabase). Las fotos que publicas y tu nombre visible son públicos en el mapa de spots.
+39	Modo demo: las cuentas y los spots se guardan solo en este navegador hasta que se conecte la base de datos.
+40	Descarga todo lo que contiene tu cuenta (perfil, drones, certificados, viajes, spots, comentarios) en un solo archivo.
+41	Está prohibido entrar con drones: se confiscan a la llegada y solo se devuelven al salir, a veces tras un trámite largo.
+42	Los drones de {N} g o más también deben registrarse en la web francesa AlphaTango y emitir una señal electrónica francesa en vuelo (a menudo un ajuste del dron, a veces una pequeña caja que se fija en él). Volar sin registro: multa de {N} €.
+43	Los drones de {N} g o más deben llevar su número de registro a la vista y emitir un identificador electrónico en vuelo (integrado en la mayoría de drones recientes o con un módulo adicional).
+44	Drones de {N} g o más: la aduana puede retenerlos y pedir un formulario de conformidad técnica (FR.{N}) de la aviación civil turca. Los más ligeros: uso recreativo libre en zonas abiertas.
+45	Los registros de la UE no valen en el Reino Unido. Los visitantes deben obtener los identificadores británicos de la CAA antes de volar.
+46	Normas europeas. Si vives en otro país europeo, tu propio registro y tu certificado A{N}/A{N} son válidos aquí.
+47	Normas europeas. Si tu dron pesa {N} g o más, también debes registrarlo en la web francesa AlphaTango y activar una baliza electrónica francesa.
+48	Normas europeas. Seguro necesario solo si vuelas cerca de personas con un dron que exige el certificado adicional «A{N}».
+49	Todos los drones deben registrarse en la NBTC (la agencia que gestiona las frecuencias de radio), sea cual sea su peso.
+50	Se puede hacer clic en todos los demás países del mapa. Cada semana se añaden y revisan páginas de países.
+51	Cada norma enlaza con su fuente oficial: la Agencia de la Unión Europea para la Seguridad Aérea (EASA) y las autoridades nacionales de aviación. Las páginas muestran la fecha de la última revisión, y un asistente automático las revisa con regularidad.
+52	Filmar o fotografiar sitios arqueológicos, museos, monumentos, instalaciones militares y portuarias requiere un permiso especial.
+53	No vueles a más de {N} m, de día, a la vista, al menos a {N} m de las personas y nunca sobre ellas. Consulta una app verificada por CASA antes de cada vuelo.
+54	Volar por trabajo remunerado requiere registro y una acreditación o licencia, sea cual sea el peso.
+55	Para vuelos privados, el seguro es obligatorio para drones de {N} kg o más. Muy recomendable por debajo.
+56	Los pilotos extranjeros pueden necesitar además un permiso especial de Transport Canada (un «Foreign SFOC»): revisa tu caso en su página mucho antes del viaje.
+57	Los extranjeros no pueden volar drones de ocio en {C}. El trabajo profesional debe pasar por una empresa india autorizada.
+58	Gratis y con material de consulta: {N} preguntas, {N} correctas para aprobar, puedes repetirlo las veces que quieras. Menores de {N} años: con un padre o madre.
+59	Curso gratuito y luego un test gratuito de {N} preguntas sin límite de tiempo e intentos ilimitados. En francés.
+60	Material de estudio gratuito en PDF y luego el test teórico en línea. Desde el {N} de enero de {N}, volar un dron de {N} g o más sin él es delito.
+61	Pasa el ratón por el mapa para ver lo esencial, haz clic para ver todas las normas y luego obtén la checklist exacta para tu dron.
+62	Normas de la IATA (asociación de aerolíneas) para pasajeros : <1>IATA – Passengers travelling with lithium batteries</1>
+63	Si creas una cuenta: tu correo, tu nombre, los drones, certificados, viajes y spots guardados que introduces, y los spots, fotos y comentarios que publicas.
+64	Si tu dron pesa {N} g o más, o graba: regístrate en línea como «operador de drones» en el país donde vives. Recibes un número para pegar en el dron, válido en toda Europa.
+65	Si tu dron pesa {N} g o más: haz un breve curso y test en línea (el certificado «A{N}/A{N}»).
+66	Importación y uso prohibidos sin autorización previa: los drones no declarados se retienen en la aduana.
+67	Importación prohibida sin autorización previa: un dron encontrado en tu equipaje lo confisca la aduana y puedes recibir una multa.
+68	Importar y usar un dron está prohibido sin autorización previa. Decláralo en la aduana al llegar o será confiscado; también te arriesgas a una multa.
+69	Importar y usar drones está prohibido en gran medida: necesitas una licencia de importación y permiso de vuelo antes de llegar. Si no: multas, posible cárcel y confiscación.
+70	Importar o usar un dron está prohibido sin permiso previo del Ministerio de Defensa. El equipo se confisca y nunca se devuelve; la ley prevé hasta {N} años de cárcel.
+71	En {C}, el curso y el examen en línea se hacen en una escuela de drones aprobada por la HCAA (unos {N} € según la prensa griega). Después envías los certificados a la HCAA con una tasa de {N} €.
+72	Orientativo: viento a {N} m, las rachas son más fuertes en altura. La mayoría de drones pequeños sufren por encima de {N}–{N} km/h. · <1>Open-Meteo</1>
+73	Por ley el seguro solo es obligatorio desde {N} kg, pero la RDW recomienda encarecidamente una cobertura de responsabilidad civil para todos los drones.
+74	El seguro es obligatorio cuando vuelas cerca de personas con un dron que exige el certificado adicional «A{N}» (por ejemplo un {D}). En otros vuelos de vacaciones con un dron de menos de {N} kg es opcional, pero recomendable. Puedes contratar cobertura para un solo vuelo.
+75	Un seguro que paga si tu dron hiere a alguien o daña algo. Puede que tu seguro de hogar ya lo cubra: pregunta a tu aseguradora.
+76	Mapa interactivo de las normas de drones por país, una checklist para tu dron y un mapa comunitario de spots para drones.
+77	Es ilegal hacer fotos o volar drones cerca de cualquier lugar militar o de seguridad (fronteras, policía). Confirma con la embajada que tu modelo se puede importar.
+78	Gran parte del país, incluida la mayor parte de Ámsterdam, está dentro de zonas de control de aeropuertos. Consulta siempre antes GoDrone.
+79	Un seguro de responsabilidad civil de al menos {N} millones de CHF es obligatorio para drones de {N} g o más. Las aseguradoras suizas rara vez cubren a turistas: asegúrate en tu país.
+80	Inicia sesión y añade tus certificados para ver los países donde ya lo tienes todo en regla. <1>Cuenta →</1>
+81	Entra con e-Građani si tienes un número OIB croata; si no, crea una cuenta con un nombre de usuario.
+82	Entra con TaxisNet (acceso fiscal griego). Paga en línea la tasa de {N} € (código {N}) y adjunta el recibo en PDF a tu solicitud. Los menores de {N}–{N} años necesitan consentimiento paterno.
+83	Entra con la Chave Móvel Digital (identidad digital portuguesa) y elige «{C}» como país.
+84	Muchos vuelos necesitan permiso previo del Gobierno japonés: por ejemplo sobre pueblos y ciudades, de noche, fuera de la vista o cerca de personas. Solicítalo en línea en DIPS {N} al menos {N} días hábiles antes ({N}–{N} semanas recomendadas).
+85	Muchos centros históricos (Roma, Venecia, Florencia) son zonas restringidas: consulta d-flight antes de cada vuelo.
+86	Máximo {N} m de altura, mantén siempre el dron a la vista, nunca vueles sobre multitudes y aléjate de los aeropuertos.
+87	Necesitas un número de teléfono tailandés (compra una SIM en el aeropuerto) y un seguro de al menos {N} baht. Solicitudes de vuelo al menos {N} días antes.
+88	Nunca vueles sobre multitudes. Los drones recientes de menos de {N} g pueden volar cerca de personas; los más antiguos o pesados deben mantenerse lejos ({N} m de viviendas, comercios y parques) salvo que tengas un certificado adicional.
+89	Los drones nuevos vendidos en el Reino Unido desde el {N} de enero de {N} llevan una etiqueta británica, y algunos deben emitir un identificador electrónico en vuelo.
+90	No se ha encontrado ninguna ley de seguro específica para drones de ocio de menos de {N} kg, pero eres responsable de cualquier daño. Comprueba que tu seguro de responsabilidad civil cubre drones.
+91	No se ha encontrado ninguna obligación federal de seguro para pilotos recreativos. Comprueba que una póliza te cubre en el extranjero.
+92	No hace falta seguro si solo vuelas por diversión con un dron de menos de {N} kg. Pero en cuanto grabas o haces fotos, las autoridades lo consideran «trabajo aéreo», pagado o no, y el seguro pasa a ser obligatorio.
+93	No se ha confirmado ninguna obligación de seguro para volar por diversión. Sigues siendo responsable de cualquier daño: comprueba que tu seguro de responsabilidad civil cubre drones.
+94	No forma parte del sistema europeo: necesitas un test británico gratuito en línea («Flyer ID») y, para la mayoría de drones con cámara, un número de dron británico («Operator ID»).
+95	Los consejos oficiales de viaje desaconsejan claramente llevar un dron a este país (ver arriba). Las demás normas (registro, zonas) aún no se han verificado.
+96	Zonas oficiales de {C}, {C} y {C} (botón de capas, arriba a la derecha). Toca cualquier punto del mapa para saber si puedes volar allí y ver el tiempo.
+97	Una sola checklist de dron para un viaje por varios países: trámites comunes y normas de cada país.
+98	Curso y examen en línea, {N} % para aprobar. El sitio está en croata: si vives en otro país europeo, haz el test en tu propio país.
+99	Curso en línea y examen de {N} preguntas, {N} % para aprobar. En francés, inglés, alemán o luxemburgués.
+100	Curso en línea y luego examen. El examen se abre cuando has leído todo el curso. {N} % para aprobar, desde los {N} años. En portugués.
+101	Solo si vives en este país (o vives fuera de Europa y vuelas aquí primero). Si no, hazlo en tu propio país.
+102	Solo para prestar el servicio: checklists personalizadas, recordatorios y el mapa comunitario de spots. Sin venta de datos ni perfil publicitario.
+103	Solo lo necesario para mantener tu sesión y recordar tus elecciones. Si se añaden anuncios o estadísticas con cookies, un aviso te pedirá antes tu consentimiento. Los mapas cargan teselas de OpenStreetMap, Esri y OpenTopoMap, las zonas oficiales de drones de los servicios cartográficos de las autoridades y la meteo de Open-Meteo.
+104	Tener o usar un dron está prohibido (la Ley {N} de diciembre de {N} obliga a entregar los drones a las autoridades). No lo lleves.
+105	Aprueba el examen en línea con una escuela de vuelo neerlandesa reconocida. La escuela te envía un enlace por correo: entra con DigiD, paga {N} € a la RDW y la licencia llega por correo.
+106	Los particulares hacen el examen en línea gratis al registrarse como operadores en línea. En finés, sueco o inglés.
+107	Protege los bornes de cada batería (bolsa ignífuga, estuche o cinta) para evitar un cortocircuito.
+108	Grabar imágenes aéreas ha requerido históricamente un permiso de la Administración Geodésica del Estado (DGU). Las fuentes no coinciden sobre la norma actual: confírmalo con la CCAA antes de grabar.
+109	Regístrate y sigue las normas de la Autoridad de Aviación Civil de {C}. Nunca cerca de bases militares, edificios oficiales o vehículos oficiales.
+110	Obligatorio para todos los que vuelan por diversión, visitantes incluidos. Guarda el certificado en el móvil.
+111	Obligatorio desde {N} g, o desde {N} g con cámara. Tu número europeo no vale en el Reino Unido.
+112	Normas revisadas por última vez el {N}-{N}-{N} con fuentes oficiales. Las normas de drones cambian: confírmalas siempre con la autoridad nacional antes de volar. CanIDrone es una guía independiente, no un sitio oficial, y no es asesoramiento jurídico.
+113	Entra con DigiD (debes estar en el padrón neerlandés). Paga con iDeal o Wero. Renuévalo antes de que caduque: un número caducado no se puede renovar y vuelve a costar {N} €.
+114	Desde el {N} de enero de {N}, solo los ciudadanos y residentes de los EAU con permiso oficial pueden volar por ocio; los turistas se incluirán más adelante.
+115	Algunos enlaces pueden ser de afiliado: si compras a través de ellos, CanIDrone puede recibir una pequeña comisión sin coste extra para ti.
+116	Uso estrictamente regulado y prohibido en los parques nacionales. Sin los permisos, el dron puede quedar retenido en el aeropuerto: pregunta en la embajada de Kenia antes de ir.
+117	Tomar fotos o vídeos desde el aire requiere una autorización aparte de la Autoridad Aeronáutica Nacional (AAN), incluso para imágenes de vacaciones. Es gratuita, pero hay que pedirla con antelación en e-AAN.
+118	Las restricciones temporales de vuelo (TFR: estadios, incendios forestales, desplazamientos presidenciales…) las publica la FAA.
+119	Se añaden zonas prohibidas temporales al mapa ({N} de julio, visitas oficiales, grandes eventos). Las publica el SIA (NOTAM y suplementos AIP), y las prefecturas también pueden prohibir los drones por orden local (incendios, eventos).
+120	La suscripción «Base» incluye tu registro de operador y el código QR para pegar en el dron.
+121	El número que recibes al registrarte en línea como propietario de un dron. Escríbelo en una pegatina en tu dron.
+122	La solicitud de permiso pregunta por tu seguro: es muy recomendable tener cobertura de responsabilidad civil.
+123	El mapa de zonas no lo muestra todo: se añaden prohibiciones temporales por eventos (conciertos, deporte, visitas oficiales), incendios u operaciones de rescate. Se publican en los NOTAM (avisos a los pilotos). Compruébalo la víspera y el mismo día, y respeta siempre las señales y las indicaciones in situ.
+124	Este tipo de dron suele tener baterías de menos de {N} Wh (mira la etiqueta): no hace falta aprobación de la aerolínea. Las baterías van siempre en cabina con los bornes protegidos; el dron puede ir en bodega sin sus baterías.
+125	Consejo: crea una cuenta gratuita y guarda tu dron, no tendrás que volver a responder. <1>Cuenta →</1>
+126	Usar un dron requiere autorización previa de las autoridades tunecinas. Sin ella: confiscación y posible retención por la policía.
+127	Los visitantes registrados en otro país de la UE usan su registro de origen, pero deben respetar las zonas y las normas de seguro italianas.
+128	Aún no tenemos el mapa oficial de este país. Mientras tanto, el mapa DJI FlySafe muestra las zonas conocidas (aeropuertos, sitios sensibles). Es solo orientativo y no sustituye los datos oficiales.
+129	Aún no hemos verificado las normas de este país con fuentes oficiales. Antes de viajar, contacta con la autoridad de aviación civil del país y con su embajada: algunos países prohíben incluso importar drones.
+130	Aún no hemos verificado las normas de este país con fuentes oficiales. Consulta con su autoridad de aviación civil y su embajada antes de ir.
+131	Lo que necesitas para volar un {D} ({N} g) en {C}: registro, test, seguro, zonas y baterías en el avión.
+132	Sí. Las baterías van en cabina, nunca en bodega, con los bornes protegidos. Hasta {N} Wh (casi todos los drones de ocio): sin aprobación; de {N} a {N} Wh: aprobación de la aerolínea y máximo {N} de repuesto; más: prohibido.
+133	También debes registrarte tú y registrar el dron en la CAAT (aviación civil tailandesa) y después pedir una autorización de vuelo en su web antes de volar.
+134	Necesitas permiso de las autoridades iraníes para importar o usar un dron. Sin él es ilegal y podrías ser detenido.
+135	Zonas de drones &copy; DGAC / IGN, zonas de drones &copy; OFAC / swisstopo, zonas de drones &copy; dipul / DFS

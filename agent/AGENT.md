@@ -53,3 +53,5 @@ Each run, with read access to the database (never the service key in the repo):
 
 The journal is your memory. Count which action kinds gave "worked" results and do more of
 them. Add a one-line lesson to `lessons` when you see a pattern.
+
+- When you add or change English text, the es/de/it/pt pages show it in English until it is translated: list new sentences with `I18N_COLLECT=1 python3 build.py` and translate them (see README, Languages).
