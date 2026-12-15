@@ -7,13 +7,13 @@ N = json.loads((ROOT / "data/names_i18n.json").read_text(encoding="utf-8"))
 
 # ---------- Portuguese ----------
 PT_NONE = {"Portugal", "Cuba", "Israel", "Angola", "Moçambique", "Cabo Verde", "Andorra", "Mônaco", "Malta", "Singapura", "Macau", "Hong Kong",
-           "Taiwan", "Timor-Leste", "São Tomé e Príncipe", "Madagascar", "Chipre", "Omã", "Gibraltar", "Jersey", "Guernsey", "Aruba", "Curaçao",
+           "Taiwan", "Timor-Leste", "São Tomé e Príncipe", "Madagáscar", "Madagascar", "Chipre", "Omã", "Mónaco", "Singapura", "Moçambique", "Gibraltar", "Jersey", "Guernsey", "Aruba", "Curaçao",
            "Porto Rico", "Santa Lúcia", "Granada", "Dominica", "Barbados", "Mianmar (Birmânia)", "Djibuti", "Samoa", "Tonga", "Nauru", "Tuvalu",
            "Kiribati", "Vanuatu", "Palau", "Fiji", "Bahrein", "Mayotte", "Guam", "Niue", "Montserrat", "Anguila", "Santa Helena", "São Marinho",
            "São Cristóvão e Névis", "São Vicente e Granadinas", "São Bartolomeu", "São Martinho", "São Pedro e Miquelão", "Ilha de Man", "Ilha Norfolk",
            "Cingapura", "Guiné-Bissau", "Belize", "El Salvador", "Liechtenstein", "Luxemburgo", "Kosovo", "Mônaco", "Montenegro"}
 PT_FEM_EXTRA = {"Guiné", "Guiné Equatorial", "Costa do Marfim", "Croácia"}
-PT_MASC_A = {"Canadá", "Panamá", "Botsuana", "Gana", "Quênia", "Burkina Faso"}
+PT_MASC_A = {"Canadá", "Panamá", "Botsuana", "Gana", "Quênia", "Quénia", "Burkina Faso"}
 
 
 def pt(name):
@@ -90,9 +90,10 @@ def de(name):
     return {"in": f"in {name}", "von": f"von {name}"}
 
 
-out = {"pt": {}, "it": {}, "de": {}}
+out = {"pt": {}, "br": {}, "it": {}, "de": {}}
 for iso, v in N.items():
     out["pt"][iso] = pt(v["pt"])
+    out["br"][iso] = pt(v["br"])
     out["it"][iso] = it(v["it"])
     out["de"][iso] = de(v["de"])
 (ROOT / "data/preps_i18n.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

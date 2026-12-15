@@ -8,7 +8,7 @@ dyn = set(json.loads((R / "dynamic.json").read_text(encoding="utf-8"))) if (R / 
 if (R / "dynamic_missing.json").exists():
     dyn |= set(json.loads((R / "dynamic_missing.json").read_text(encoding="utf-8")))
 (R / "dynamic.json").write_text(json.dumps(sorted(dyn), ensure_ascii=False, indent=0), encoding="utf-8")
-for lang in ("es", "de", "it", "pt"):
+for lang in ("es", "de", "it", "br"):
     f = R / f"{lang}.json"
     table = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     bad, n = [], 0
@@ -28,3 +28,6 @@ for lang in ("es", "de", "it", "pt"):
             n += 1
     f.write_text(json.dumps(table, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
     print(lang, "lines", n, "table", len(table), "rejected", bad)
+# Portugal Portuguese is made from the Brazilian table
+import runpy
+runpy.run_path(str(pathlib.Path(__file__).resolve().parent / "pt_from_br.py"))

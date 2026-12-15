@@ -154,7 +154,7 @@ window.FL = window.FL || {};
     const st = FL.store; await st.ready;
     const user = st.user(); const mine = user ? await st.listDrones() : [];
     let prof = null, own = {}; if (user) { try { prof = await st.getProfile(); own = FL.ownCerts(await st.listCerts()); } catch (e) {} }
-    const resDefault = (prof && prof.residence) || ({ fr: "FR", es: "ES", de: "DE", it: "IT", pt: "PT" }[FL.lang] || "GB");
+    const resDefault = (prof && prof.residence) || (document.documentElement.lang === "pt-BR" ? "BR" : { fr: "FR", es: "ES", de: "DE", it: "IT", pt: "PT" }[FL.lang] || "GB");
     const opts = D.index.slice().sort((a, b) => L(a.name).localeCompare(L(b.name), FL.lang)).map(c => `<option value="${c.iso2}">${esc(L(c.name))}</option>`).join("");
     const brands = [...new Set(D.drones.map(d => d.brand))];
     const models = brands.map(b => `<optgroup label="${esc(b)}">${D.drones.filter(d => d.brand === b).map(d => `<option value="m:${d.id}">${esc(label(d))}</option>`).join("")}</optgroup>`).join("");
@@ -226,7 +226,7 @@ window.FL = window.FL || {};
         <label>3. ${T("Which country do you live in?", "Dans quel pays habitez-vous ?")}<select name="res">${opts}</select></label>
       </form><div class="checker-out" aria-live="polite"></div>`;
     const f = root.querySelector("form"), out = root.querySelector(".checker-out"), chips = root.querySelector(".trip-chips");
-    f.res.value = (prof && prof.residence) || ({ fr: "FR", es: "ES", de: "DE", it: "IT", pt: "PT" }[FL.lang] || "GB");
+    f.res.value = (prof && prof.residence) || (document.documentElement.lang === "pt-BR" ? "BR" : { fr: "FR", es: "ES", de: "DE", it: "IT", pt: "PT" }[FL.lang] || "GB");
     f.drone.value = mine.length ? "u:" + mine[0].id : "m:dji-mini-4-pro";
     const qs = new URLSearchParams(location.search);
     let list = (qs.get("c") || "").split(",").filter(i => byIso[i]);

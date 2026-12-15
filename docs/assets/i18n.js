@@ -122,7 +122,8 @@ window.FL = window.FL || {};
       if (ds.length) dre = new RegExp("(?<![\\p{L}\\p{N}_-])(" + ds.join("|") + ")(?![\\p{L}\\p{N}_-])", "gu");
       return true;
     };
-    const locName = iso => { const D = window.FLYLEGAL; return (D.names && D.names[iso] && D.names[iso][lang]) || (D.index.find(c => c.iso2 === iso) || { name: { en: "" } }).name.en; };
+    const nk = document.documentElement.lang === "pt-BR" ? "br" : lang;
+    const locName = iso => { const D = window.FLYLEGAL; return (D.names && D.names[iso] && D.names[iso][nk]) || (D.index.find(c => c.iso2 === iso) || { name: { en: "" } }).name.en; };
     const tpl = (text, vals) => dre ? text.split(dre).map((p, i) => i % 2 ? (vals.push(["D", p]), "{D}") : tplC(p, vals)).join("") : tplC(text, vals);
     const tplC = (text, vals) => text.split(cre).map((p, i) => {
       if (i % 2) { vals.push(["C", nameIso[p]]); return "{C}"; }

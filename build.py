@@ -29,8 +29,9 @@ GLOSS = DATA.get("glossary", [])
 EU_MEMBERS = set(DATA["eu_members"])
 CHECKED = SITE["checked"]
 YEAR = CHECKED[:4]
-LANGS = ("en", "fr", "es", "de", "it", "pt")
-NEW_LANGS = ("es", "de", "it", "pt")
+LANGS = ("en", "fr", "es", "de", "it", "pt", "br")
+NEW_LANGS = ("es", "de", "it", "pt", "br")
+HTML_LANG = {"pt": "pt-PT", "br": "pt-BR"}  # folder -> language code
 e = html.escape
 
 
@@ -100,7 +101,7 @@ def page(lang, rel, title, desc, body, scripts=(), active="", head=""):
     root = langroot + ("" if lang == "en" else "../")
     P = lambda l: "" if l == "en" else l + "/"  # noqa: E731
     canon = SITE["base_url"] + P(lang) + rel.replace("index.html", "")
-    alts = "".join(f'<link rel="alternate" hreflang="{l}" href="{e(SITE["base_url"] + P(l) + rel.replace("index.html", ""))}">' for l in LANGS) + \
+    alts = "".join(f'<link rel="alternate" hreflang="{HTML_LANG.get(l, l)}" href="{e(SITE["base_url"] + P(l) + rel.replace("index.html", ""))}">' for l in LANGS) + \
         f'<link rel="alternate" hreflang="x-default" href="{e(SITE["base_url"] + rel.replace("index.html", ""))}">'
     switch = ('<select class="lang" aria-label="Language" onchange="location.href=this.value">' +
               "".join(f'<option value="{root}{P(l)}{rel}"{" selected" if l == lang else ""}>{l.upper()}</option>' for l in LANGS) + "</select>")
@@ -116,7 +117,7 @@ def page(lang, rel, title, desc, body, scripts=(), active="", head=""):
     tags.append('<script src="{r}assets/app.js?v={BUILD}"></script>')
     extra_css = '<link rel="stylesheet" href="{r}assets/vendor/leaflet.css">'.format(r=root) if "vendor/leaflet.js" in scripts else ""
     return f"""<!DOCTYPE html>
-<html lang="{lang}" data-root="{root}" data-langroot="{langroot}">
+<html lang="{HTML_LANG.get(lang, lang)}" data-root="{root}" data-langroot="{langroot}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
