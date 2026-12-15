@@ -1,0 +1,123 @@
+/* Account page: sign in / sign up, profile, drones, certificates, trips, saved spots. */
+(function () {
+  const root = document.getElementById("account-app"); if (!root) return;
+  const { t, L, esc } = FL; const st = FL.store; const fr = FL.lang === "fr";
+  const ctys = () => FL.countryIndex.slice().sort((a, b) => L(a.name).localeCompare(L(b.name), FL.lang));
+  const ctyOpts = sel => `<option value="">—</option>` + ctys().map(c => `<option value="${c.iso2}" ${c.iso2 === sel ? "selected" : ""}>${esc(L(c.name))}</option>`).join("");
+  const CERTS = ["EU A1/A3", "EU A2", "EU operator number", "UK Flyer ID", "UK Operator ID", "FAA TRUST", "FAA registration", "Canada pilot certificate", "Other"];
+  const daysTo = d => d ? Math.round((new Date(d + "T12:00:00") - new Date()) / 864e5) : null;
+
+  function loginView(err) {
+    root.innerHTML = `
+      <div class="auth card">
+        <div class="tabs"><button type="button" class="on" data-tab="in">${t("signIn")}</button><button type="button" data-tab="up">${t("signUp")}</button></div>
+        <button class="btn google" type="button" data-act="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-3.9-13.5-9.5l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>${t("google")}</button>
+        <div class="or"><span>${fr ? "ou" : "or"}</span></div>
+        <form class="auth-form" data-mode="in">
+          <label class="up-only" hidden>${t("name")}<input name="name" autocomplete="name"></label>
+          <label>${t("email")}<input name="email" type="email" required autocomplete="email"></label>
+          <label>${t("password")}<input name="pw" type="password" required minlength="8" autocomplete="current-password"></label>
+          ${err ? `<p class="err">${esc(err)}</p>` : ""}
+          <button class="btn wide" type="submit">${t("signIn")}</button>
+        </form>
+        ${st.live ? "" : `<p class="note">${t("demoBanner")}</p>`}
+      </div>`;
+    const form = root.querySelector("form");
+    root.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+      root.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
+      const up = b.dataset.tab === "up"; form.dataset.mode = up ? "up" : "in";
+      form.querySelector(".up-only").hidden = !up; form.querySelector("[type=submit]").textContent = up ? t("signUp") : t("signIn");
+      form.pw.autocomplete = up ? "new-password" : "current-password";
+    });
+    root.querySelector("[data-act=google]").onclick = async () => { try { await st.signInGoogle(); } catch (e) { loginView(t("googleDemo")); } };
+    form.onsubmit = async e => {
+      e.preventDefault();
+      try {
+        if (form.dataset.mode === "up") await st.signUp(form.email.value, form.pw.value, form.name.value);
+        else await st.signIn(form.email.value, form.pw.value);
+        afterLogin();
+      } catch (er) { loginView(er.message === "exists" ? t("errExists") : er.message === "login" ? t("errLogin") : er.message); }
+    };
+  }
+  function afterLogin() {
+    const next = new URLSearchParams(location.search).get("next");
+    if (next && /^[\w\-.]+\.html(#[\w-]*)?$/.test(next)) location.href = next; else render();
+  }
+
+  async function render() {
+    await st.ready; const u = st.user(); if (!u) return loginView();
+    const [p, drones, certs, trips, favIds, spots] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), st.listTrips(), st.listFavs(), st.listSpots()]);
+    const favSpots = spots.filter(s => favIds.includes(s.id));
+    const soon = certs.filter(c => { const d = daysTo(c.expires); return d !== null && d <= 60; });
+    const brands = [...new Set(FL.drones.map(d => d.brand))];
+    root.innerHTML = `
+      ${st.live ? "" : `<p class="banner">${t("demoBanner")}</p>`}
+      ${soon.length ? `<p class="banner warn">⚠ ${soon.map(c => `${esc(c.type)} – ${daysTo(c.expires) < 0 ? t("expired") : t("expSoon")} (${c.expires})`).join(" · ")}</p>` : ""}
+      <div class="acc-head"><h1>${esc(p.display_name || u.name)}</h1><button class="btn ghost" type="button" data-act="out">${t("signOut")}</button></div>
+      <section class="card"><h2>${t("profile")}</h2>
+        <form class="inline" data-form="profile">
+          <label>${t("name")}<input name="display_name" value="${esc(p.display_name || u.name)}" maxlength="60"></label>
+          <label>${t("residence")}<select name="residence">${ctyOpts(p.residence)}</select></label>
+          <button class="btn" type="submit">${t("save")}</button>
+        </form></section>
+      <section class="card"><h2>${t("myDrones")}</h2>
+        <ul class="items">${drones.map(d => `<li><span><strong>${esc(d.name)}</strong><small>${d.weight_g} g · ${d.camera === false ? (fr ? "sans caméra" : "no camera") : (fr ? "caméra" : "camera")}</small></span><a class="btn ghost sm" href="${FL.langRoot}index.html?d=${d.id}#check">${t("checklist")}</a><button class="x" type="button" data-del-drone="${d.id}" aria-label="${t("delete")}">×</button></li>`).join("") || `<li class="muted">${t("none")}</li>`}</ul>
+        <form class="inline" data-form="drone">
+          <label>${t("pickModel")}<select name="model"><option value="">${t("pickModel")}</option>${brands.map(b => `<optgroup label="${esc(b)}">${FL.drones.filter(d => d.brand === b).map(d => `<option value="${d.id}">${esc(d.brand + " " + d.model)}</option>`).join("")}</optgroup>`).join("")}<option value="manual">${t("manual")}</option></select></label>
+          <div class="manual" hidden>
+            <label>${t("droneName")}<input name="name" maxlength="60"></label>
+            <label>${fr ? "Poids (g)" : "Weight (g)"}<input name="w" type="number" min="1" max="25000"></label>
+            <label>${t("camera")}<select name="cam"><option value="1">${t("yes")}</option><option value="0">${t("no")}</option></select></label>
+          </div>
+          <button class="btn" type="submit">${t("addDrone")}</button>
+        </form>
+        <p class="note">${fr ? "Poids constructeur. Les filtres et accessoires s'ajoutent : pesez votre drone en cas de doute." : "Manufacturer weights. Filters and accessories add weight: weigh your drone if in doubt."}</p></section>
+      <section class="card"><h2>${t("certs")}</h2>
+        <ul class="items">${certs.map(c => { const d = daysTo(c.expires); return `<li><span><strong>${esc(c.type)}</strong><small>${esc(c.number || "")}${c.expires ? ` · ${t("expires")} ${c.expires}` : ""}${d !== null && d <= 60 ? ` · <b class="${d < 0 ? "bad" : "warn"}">${d < 0 ? t("expired") : t("expSoon")}</b>` : ""}</small></span><button class="x" type="button" data-del-cert="${c.id}" aria-label="${t("delete")}">×</button></li>`; }).join("") || `<li class="muted">${t("none")}</li>`}</ul>
+        <form class="inline" data-form="cert">
+          <label>${t("certType")}<select name="type">${CERTS.map(c => `<option>${c}</option>`).join("")}</select></label>
+          <label>${t("number")}<input name="number" maxlength="60"></label>
+          <label>${t("expires")}<input name="expires" type="date"></label>
+          <button class="btn" type="submit">${t("addCert")}</button>
+        </form></section>
+      <section class="card"><h2>${t("trips")}</h2>
+        <ul class="items">${trips.map(tp => { const c = FL.countryIndex.find(x => x.iso2 === tp.country_iso2); const d = drones.find(x => x.id === tp.drone_id); return `<li><span><strong>${esc(c ? L(c.name) : tp.country_iso2)}</strong><small>${tp.start_date || ""}${tp.end_date ? " → " + tp.end_date : ""}${d ? " · " + esc(d.name) : ""}</small></span><a class="btn ghost sm" href="${FL.langRoot}index.html?c=${tp.country_iso2}${d ? "&d=" + d.id : ""}#check">${t("checklist")}</a><button class="x" type="button" data-del-trip="${tp.id}" aria-label="${t("delete")}">×</button></li>`; }).join("") || `<li class="muted">${t("none")}</li>`}</ul>
+        <form class="inline" data-form="trip">
+          <label>${t("where")}<select name="country" required>${ctyOpts("")}</select></label>
+          <label>${t("from")}<input name="start" type="date"></label><label>${t("to")}<input name="end" type="date"></label>
+          <label>${t("drone")}<select name="drone"><option value="">—</option>${drones.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join("")}</select></label>
+          <button class="btn" type="submit">${t("addTrip")}</button>
+        </form></section>
+      <section class="card"><h2>${t("favs")}</h2>
+        <ul class="items">${favSpots.map(s => `<li><span><strong>${esc(s.title)}</strong><small>${esc(s.place_name || "")}</small></span><a class="btn ghost sm" href="${FL.langRoot}spots.html#spot-${s.id}">→</a></li>`).join("") || `<li class="muted">${t("none")}</li>`}</ul></section>
+      <p><button class="btn danger" type="button" data-act="delete">${t("deleteAccount")}</button></p>`;
+
+    const df = root.querySelector("[data-form=drone]");
+    df.model.onchange = () => df.querySelector(".manual").hidden = df.model.value !== "manual";
+  }
+
+  root.addEventListener("submit", async e => {
+    const f = e.target; const k = f.dataset.form; if (!k) return; e.preventDefault();
+    if (k === "profile") { await st.saveProfile({ display_name: f.display_name.value, residence: f.residence.value }); }
+    if (k === "drone") {
+      if (f.model.value === "manual") { if (!f.name.value || !f.w.value) return; await st.addDrone({ name: f.name.value, model_id: null, weight_g: +f.w.value, cls: null, camera: f.cam.value === "1" }); }
+      else if (f.model.value) { const m = FL.drones.find(d => d.id === f.model.value); await st.addDrone({ name: m.brand + " " + m.model, model_id: m.id, weight_g: m.w, cls: m.cls, camera: true }); }
+      else return;
+    }
+    if (k === "cert") await st.addCert({ type: f.type.value, number: f.number.value, expires: f.expires.value });
+    if (k === "trip") await st.addTrip({ country_iso2: f.country.value, start_date: f.start.value, end_date: f.end.value, drone_id: f.drone.value });
+    render();
+  });
+  root.addEventListener("click", async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.act === "out") { await st.signOut(); loginView(); }
+    if (b.dataset.act === "delete") {
+      if (b.dataset.armed) { await st.deleteAccount(); loginView(); }
+      else { b.dataset.armed = "1"; b.textContent = t("confirmDelete"); }
+    }
+    if (b.dataset.delDrone) { await st.delDrone(b.dataset.delDrone); render(); }
+    if (b.dataset.delCert) { await st.delCert(b.dataset.delCert); render(); }
+    if (b.dataset.delTrip) { await st.delTrip(b.dataset.delTrip); render(); }
+  });
+  render();
+})();

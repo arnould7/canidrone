@@ -1,0 +1,7 @@
+{
+  "name": "flylegal-tools",
+  "private": true,
+  "description": "Only needed to regenerate data/world.json",
+  "scripts": { "world": "node tools/make_world.js" },
+  "devDependencies": { "d3-array": "^3", "d3-geo": "^3", "i18n-iso-countries": "^7", "topojson-client": "^3", "world-atlas": "^2" }
+}
