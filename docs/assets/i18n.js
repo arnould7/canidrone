@@ -71,6 +71,30 @@ window.FL = window.FL || {};
   FL.lang = lang;
   FL.t = k => (S[lang][k] ?? S.en[k] ?? k);
   FL.L = o => (o == null ? "" : typeof o === "string" ? o : (o[lang] ?? o.en ?? ""));
+  // Marks every field of a form: red * when required (or data-req), "(optional)" otherwise. Adds a "* required" legend.
+  FL.markFields = (root) => {
+    root.querySelectorAll("form.auth-form, form.inline, form.spot-form").forEach(form => {
+      let anyReq = false;
+      form.querySelectorAll("label").forEach(label => {
+        if (label.querySelector(".req, .opt") || label.hasAttribute("data-nomark")) return;
+        const c = label.querySelector("input, select, textarea"); if (!c) return;
+        const req = c.required || c.hasAttribute("data-req");
+        const m = document.createElement("span");
+        if (req) { anyReq = true; m.className = "req"; m.textContent = " *"; m.setAttribute("aria-hidden", "true"); }
+        else { m.className = "opt"; m.textContent = lang === "fr" ? " (facultatif)" : " (optional)"; }
+        // keep the label text and its marker on one line: wrap everything before the field in one span
+        const head = document.createElement("span"); head.className = "lbl";
+        while (label.firstChild && label.firstChild !== c && !label.firstChild.contains?.(c)) head.appendChild(label.firstChild);
+        head.appendChild(m); label.insertBefore(head, label.firstChild);
+      });
+      if (anyReq && !form.querySelector(".req-legend") && !(form.previousElementSibling && form.previousElementSibling.classList.contains("req-legend"))) {
+        const p = document.createElement("p"); p.className = "req-legend";
+        p.innerHTML = `<span class="req">*</span> ${lang === "fr" ? "obligatoire" : "required"}`;
+        if (form.classList.contains("inline")) form.parentNode.insertBefore(p, form); // keep it out of the field grid
+        else form.insertBefore(p, form.firstChild);
+      }
+    });
+  };
   FL.esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   FL.root = document.documentElement.dataset.root || "";      // relative path to site root
   FL.langRoot = document.documentElement.dataset.langroot || ""; // relative path to this language's root

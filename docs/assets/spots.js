@@ -346,9 +346,9 @@
     dlg.innerHTML = `<form method="dialog" class="spot-form">
       <h2>${t("addSpot")}</h2>
       <label>${t("title")}<input name="title" required maxlength="80"></label>
-      <div class="two"><label>${t("type")}<select name="type">${TYPES.map(x => `<option value="${x}">${t("t_" + x)}</option>`).join("")}</select></label>
-      <label>${t("legal")}<select name="legal">${Object.keys(LEGAL).map(x => `<option value="${x}" ${x === "check" ? "selected" : ""}>${t("l_" + x)}</option>`).join("")}</select></label></div>
-      <div class="two"><label>${t("rating")}<select name="rating">${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${stars(n)}</option>`).join("")}</select></label>
+      <div class="two"><label>${t("type")}<select name="type" required>${TYPES.map(x => `<option value="${x}">${t("t_" + x)}</option>`).join("")}</select></label>
+      <label>${t("legal")}<select name="legal" required>${Object.keys(LEGAL).map(x => `<option value="${x}" ${x === "check" ? "selected" : ""}>${t("l_" + x)}</option>`).join("")}</select></label></div>
+      <div class="two"><label>${t("rating")}<select name="rating" required>${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${stars(n)}</option>`).join("")}</select></label>
       <label>Pays / Country<select name="country"><option value="">—</option>${ctys.map(c => `<option value="${c.iso2}" ${c.iso2 === iso ? "selected" : ""}>${esc(tr(c.name))}</option>`).join("")}</select></label></div>
       <label>${FL.lang === "fr" ? "Lieu" : "Place"}<input name="place" value="${esc(place)}" maxlength="120"></label>
       <label>${t("description")}<textarea name="description" rows="3" maxlength="1000"></textarea></label>
@@ -358,6 +358,7 @@
       <p class="note">${t("zoneWarn")}</p>
       <div class="dlg-actions"><button class="btn ghost" value="cancel" type="submit">${t("cancel")}</button><button class="btn" value="ok" type="submit">${t("publish")}</button></div>
     </form>`;
+    FL.markFields(dlg);
     dlg.showModal();
   });
   dlg.addEventListener("close", async () => {

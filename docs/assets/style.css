@@ -226,3 +226,10 @@ b.warn { color: var(--warn); } b.bad { color: var(--todo); }
   .nav-l { display: none; } .nav-s { display: inline; }
 }
 [hidden] { display: none !important; }
+
+/* required / optional field markers */
+.req { color: #c0362c; font-weight: 700; }
+.opt { color: var(--muted); font-weight: 400; font-size: 13px; }
+.req-legend { font-size: 13px; color: var(--muted); margin: 0 0 4px; }
+.card > .req-legend { margin: 10px 0 -4px; }
+.hint { font-size: 13px; color: var(--muted); margin: -4px 0 0; }
