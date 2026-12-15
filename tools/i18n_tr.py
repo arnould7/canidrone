@@ -150,8 +150,22 @@ class Translator:
         tr = self._lookup(core) if not MARK.search(core) else self.table.get(core)
         if tr is None and MARK.search(core):
             m = re.match(r"^([^<]+?)( – | : |: )(<\d+>.*)$", core)
-            if m and self.table.get(m.group(1).strip()) is not None:
-                tr = self.table[m.group(1).strip()] + m.group(2) + m.group(3)
+            if m:
+                # "Authority – <1>Site – page</1>": translate the text and the link label separately
+                head = self.table.get(m.group(1).strip())
+                tail, mm = m.group(3), re.match(r"^<(\d+)>([^<]+)</\1>$", m.group(3))
+                inner = self._lookup(mm.group(2)) if mm else None
+                if inner is not None and not MARK.search(inner):
+                    tail = f"<{mm.group(1)}>{inner}</{mm.group(1)}>"
+                if head is None and inner is not None and parts and parts[0][0] == "t":
+                    # untranslated official name: keep it exactly as written (country names included)
+                    raw, sep = html.unescape(parts[0][1]).strip(), m.group(2).strip()
+                    if raw.endswith(sep):
+                        raw = raw[: -len(sep)].strip()
+                    del vals[: len(re.findall(r"\{[CND]\}", m.group(1)))]
+                    head = raw.replace("{", "(").replace("}", ")")
+                if head is not None or inner is not None:
+                    tr = (head if head is not None else m.group(1).strip()) + m.group(2) + tail
         if tr is None:
             if self.collect is not None and MARK.search(core):
                 self.collect.add(core)
