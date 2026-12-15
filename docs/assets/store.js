@@ -50,7 +50,7 @@ window.FL = window.FL || {};
      ["Merzouga dunes", 31.0990, -4.0127, "desert", "MA", "Drâa-Tafilalet, Morocco", "restricted", 4], ["Black Forest – Titisee", 47.9000, 8.1500, "forest", "DE", "Baden-Württemberg, Germany", "check", 3]]
       .forEach(([title, lat, lng, type, iso, place, legal, rating], i) => {
         if (db.spots.some(s => s.id === "sample" + i)) return;
-        db.spots.push({ id: "sample" + i, sample: true, user_id: "demo", author_name: "FlyLegal", title, lat, lng, type, country_iso2: iso, place_name: place,
+        db.spots.push({ id: "sample" + i, sample: true, user_id: "demo", author_name: "CanIDrone", title, lat, lng, type, country_iso2: iso, place_name: place,
           legal, rating, description: "", access: "", best_time: "", video_url: "", hidden: false, created_at: "2026-12-15" });
       });
     persist();

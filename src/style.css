@@ -1,4 +1,4 @@
-/* FlyLegal – light, clean, mobile first.
+/* CanIDrone – light, clean, mobile first.
    Voice: calm travel utility. Idea: a pre-flight checklist card. Colour: white, deep ink, green brand, amber/red states. */
 :root {
   --ink: #14213d; --muted: #5b6475; --line: #e3e7ee; --bg: #f6f8fb; --card: #fff;
@@ -214,3 +214,14 @@ b.warn { color: var(--warn); } b.bad { color: var(--todo); }
 .leaflet-control-layers label { margin: 4px 0; }
 
 .step-src { font-size: 12px; color: #8a6d1f; margin: 0 0 8px; }
+
+.hero .tagline { color: var(--brand); font-weight: 600; margin-bottom: 6px; }
+
+.nav-s { display: none; }
+@media (max-width: 480px) {
+  header.top .wrap { gap: 6px; padding: 0 12px; }
+  .logo { font-size: 18px; }
+  nav { gap: 2px; }
+  nav a { padding: 7px 7px; font-size: 14px; }
+  .nav-l { display: none; } .nav-s { display: inline; }
+}

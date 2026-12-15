@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the FlyLegal static site (English at the root, French under /fr/) into docs/.
+"""Builds the CanIDrone static site (English at the root, French under /fr/) into docs/.
 
 Usage: python3 build.py      (GitHub Pages serves the docs/ folder of the main branch)
 Inputs: data/countries.json (verified rules), data/drones.json, data/world.json (map, made by tools/make_world.js)
@@ -50,10 +50,10 @@ for c in INDEX:
 
 TX = {
     "en": {"map": "Rules map", "spots": "Spots", "account": "Account", "about": "About", "privacy": "Privacy", "terms": "Terms",
-           "foot": f"Rules last checked on {CHECKED} against official sources. Drone rules change: always confirm with the national authority before you fly. FlyLegal is an independent guide, not a government website, and not legal advice.",
+           "foot": f"Rules last checked on {CHECKED} against official sources. Drone rules change: always confirm with the national authority before you fly. CanIDrone is an independent guide, not a government website, and not legal advice.",
            "other": "FR"},
     "fr": {"map": "Carte des règles", "spots": "Spots", "account": "Compte", "about": "À propos", "privacy": "Confidentialité", "terms": "Conditions",
-           "foot": f"Règles vérifiées le {CHECKED} sur les sources officielles. Les règles changent : confirmez toujours auprès de l'autorité nationale avant de voler. FlyLegal est un guide indépendant, pas un site gouvernemental, et ne donne pas de conseil juridique.",
+           "foot": f"Règles vérifiées le {CHECKED} sur les sources officielles. Les règles changent : confirmez toujours auprès de l'autorité nationale avant de voler. CanIDrone est un guide indépendant, pas un site gouvernemental, et ne donne pas de conseil juridique.",
            "other": "EN"},
 }
 VERDICT_COLOR = {"easy": "var(--m-easy)", "paperwork": "var(--m-paperwork)", "restricted": "var(--m-restricted)"}
@@ -81,7 +81,7 @@ def page(lang, rel, title, desc, body, scripts=(), active=""):
     alt_en = SITE["base_url"] + rel.replace("index.html", "")
     alt_fr = SITE["base_url"] + "fr/" + rel.replace("index.html", "")
     t = TX[lang]
-    nav = "".join(f'<a href="{langroot}{h}"{" class=on" if active == k else ""}{" data-nav-account" if k == "account" else ""}>{t[k]}</a>'
+    nav = "".join(f'<a href="{langroot}{h}"{" class=on" if active == k else ""}{" data-nav-account" if k == "account" else ""}>{('<span class="nav-l">' + t[k] + '</span><span class="nav-s">' + ("Règles" if lang == "fr" else "Rules") + '</span>') if k == "map" else t[k]}</a>'
                   for k, h in (("map", "index.html"), ("spots", "spots.html"), ("account", "account.html")))
     tags = ['<script src="{r}assets/config.js"></script>',
             '<script>if(window.FLYLEGAL_CONFIG&&FLYLEGAL_CONFIG.supabaseUrl)document.write(\'<script src="{r}assets/vendor/supabase.js"><\\/script>\')</script>',
@@ -96,7 +96,7 @@ def page(lang, rel, title, desc, body, scripts=(), active=""):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
-<meta name="claude:search" content="FlyLegal, a travel guide to drone rules worldwide with an interactive world map, a pre-flight checklist per country and drone, user accounts to save drones, certificates and trips, and a community map of drone spots with photos and videos. Light, clean pages with coloured checklist cards.">
+<meta name="claude:search" content="CanIDrone, a travel guide to drone rules worldwide with an interactive world map, a pre-flight checklist per country and drone, user accounts to save drones, certificates and trips, and a community map of drone spots with photos and videos. Light, clean pages with coloured checklist cards.">
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{e(canon)}">
 <link rel="alternate" hreflang="en" href="{e(alt_en)}"><link rel="alternate" hreflang="fr" href="{e(alt_fr)}">
@@ -105,7 +105,7 @@ def page(lang, rel, title, desc, body, scripts=(), active=""):
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="logo" href="{langroot}index.html">Fly<span>Legal</span></a>
+  <a class="logo" href="{langroot}index.html">CanI<span>Drone</span></a>
   <nav>{nav}<a class="lang" href="{other_href}" hreflang="{other}">{t["other"]}</a></nav>
 </div></header>
 <main class="wrap">
@@ -200,7 +200,7 @@ def dji_block(lang):
 def country_page(ci, lang):
     fr = lang == "fr"
     name = L(ci["name"], lang)
-    title = (f"Drone en {name} : règles pour touristes ({YEAR}) | FlyLegal" if fr else f"Drone rules in {name} for travellers ({YEAR}) | FlyLegal")
+    title = (f"Drone en {name} : règles pour touristes ({YEAR}) | CanIDrone" if fr else f"Drone rules in {name} for travellers ({YEAR}) | CanIDrone")
     desc = (f"Peut-on voler en drone en/au {name} ? Enregistrement, certificat, assurance et zones interdites pour les visiteurs." if fr
             else f"Can you fly your drone in {name}? Registration, pilot certificate, insurance and no-fly zones for visitors.")
     gloss = (f'<h2>{"Les mots expliqués" if fr else "Words explained"}</h2><dl class="gloss">' +
@@ -263,6 +263,7 @@ def index_page(lang):
     body = f"""
 <section class="hero">
   <h1>{"Puis-je voler avec mon drone là-bas ?" if fr else "Can I fly my drone there?"}</h1>
+  <p class="tagline">{"Vérifie avant de partir : les règles drone de chaque pays, expliquées simplement." if fr else "Check before you go: every country's drone rules, explained simply."}</p>
   <p>{"Survolez la carte pour l'essentiel, cliquez pour les règles complètes, puis obtenez la checklist exacte pour votre drone." if fr else "Hover the map for the essentials, click for the full rules, then get the exact checklist for your drone."}</p>
 </section>
 <div class="map-wrap" id="worldmap"></div>
@@ -271,7 +272,7 @@ def index_page(lang):
 <h2 id="countries">{"Pays vérifiés en détail" if fr else "Countries verified in detail"}</h2>
 <div class="grid">{links}</div>
 <p class="note">{"Tous les autres pays sont cliquables sur la carte. Les fiches sont complétées et revérifiées chaque semaine." if fr else "Every other country is clickable on the map. Country pages are added and re-checked every week."}</p>"""
-    return page(lang, "index.html", "FlyLegal – " + ("Règles drone dans le monde pour les voyageurs" if fr else "Drone rules worldwide for travellers"),
+    return page(lang, "index.html", "CanIDrone – " + ("Règles drone dans le monde pour les voyageurs" if fr else "Drone rules worldwide for travellers"),
                 "Carte interactive des règles drone par pays, checklist par drone et carte des spots." if fr else
                 "Interactive map of drone rules by country, a checklist for your drone, and a community map of drone spots.",
                 body, scripts=("worldmap.js",), active="map")
@@ -282,30 +283,30 @@ def spots_page(lang):
     body = f"""<section class="hero"><h1>{"Spots drone" if fr else "Drone spots"}</h1>
 <p>{"Les plus beaux lieux partagés par les pilotes : photos, vidéos, accès et statut légal." if fr else "The best places shared by pilots: photos, videos, access and legal status."}</p></section>
 <div id="spots-app"></div>"""
-    return page(lang, "spots.html", ("Carte des spots drone | FlyLegal" if fr else "Drone spots map | FlyLegal"),
+    return page(lang, "spots.html", ("Carte des spots drone | CanIDrone" if fr else "Drone spots map | CanIDrone"),
                 "Carte communautaire des spots drone avec photos et vidéos." if fr else "Community map of drone spots with photos and videos.",
                 body, scripts=("vendor/leaflet.js", "spots.js"), active="spots")
 
 
 def account_page(lang):
-    return page(lang, "account.html", ("Mon compte | FlyLegal" if lang == "fr" else "My account | FlyLegal"),
-                "FlyLegal account", '<div id="account-app"></div>', scripts=("account.js",), active="account")
+    return page(lang, "account.html", ("Mon compte | CanIDrone" if lang == "fr" else "My account | CanIDrone"),
+                "CanIDrone account", '<div id="account-app"></div>', scripts=("account.js",), active="account")
 
 
 def text_page(lang, rel, title, paras):
-    return page(lang, rel, title + " | FlyLegal", title, f'<section class="hero"><h1>{e(title)}</h1></section><div class="card">' +
+    return page(lang, rel, title + " | CanIDrone", title, f'<section class="hero"><h1>{e(title)}</h1></section><div class="card">' +
                 "".join(f"<p>{p}</p>" for p in paras) + "</div>")
 
 
 ABOUT = {
-    "en": ["FlyLegal helps travelling drone pilots understand the rules of each country before they pack their drone.",
+    "en": ["CanIDrone helps travelling drone pilots understand the rules of each country before they pack their drone.",
            "Every rule links to its official source: the EU Aviation Safety Agency (EASA) and national aviation authorities. Pages show the date they were last checked, and an automated assistant re-checks them regularly.",
-           "FlyLegal is an independent guide. It is not a government website and does not give legal advice. Rules change and local restrictions apply: always confirm with the authority of the country you visit.",
-           "Some links may be affiliate links: if you buy through them, FlyLegal may earn a small commission at no extra cost to you."],
-    "fr": ["FlyLegal aide les pilotes de drone qui voyagent à comprendre les règles de chaque pays avant de partir.",
+           "CanIDrone is an independent guide. It is not a government website and does not give legal advice. Rules change and local restrictions apply: always confirm with the authority of the country you visit.",
+           "Some links may be affiliate links: if you buy through them, CanIDrone may earn a small commission at no extra cost to you."],
+    "fr": ["CanIDrone aide les pilotes de drone qui voyagent à comprendre les règles de chaque pays avant de partir.",
            "Chaque règle renvoie à sa source officielle : l'Agence européenne de la sécurité aérienne (AESA) et les autorités nationales. Les pages indiquent leur date de vérification, et un assistant automatique les revérifie régulièrement.",
-           "FlyLegal est un guide indépendant. Ce n'est pas un site gouvernemental et il ne donne pas de conseil juridique. Les règles changent et des restrictions locales s'appliquent : confirmez toujours auprès de l'autorité du pays visité.",
-           "Certains liens peuvent être affiliés : si vous achetez via ces liens, FlyLegal peut toucher une petite commission, sans surcoût pour vous."]}
+           "CanIDrone est un guide indépendant. Ce n'est pas un site gouvernemental et il ne donne pas de conseil juridique. Les règles changent et des restrictions locales s'appliquent : confirmez toujours auprès de l'autorité du pays visité.",
+           "Certains liens peuvent être affiliés : si vous achetez via ces liens, CanIDrone peut toucher une petite commission, sans surcoût pour vous."]}
 PRIVACY = {
     "en": ["<strong>What we collect.</strong> If you create an account: your email, name, the drones, certificates, trips and saved spots you enter, and the spots, photos and comments you publish.",
            "<strong>Why.</strong> Only to provide the service: personalised checklists, reminders, and the community spot map. No sale of data, no advertising profile.",
@@ -318,14 +319,14 @@ PRIVACY = {
            "<strong>Vos droits (RGPD).</strong> Vous pouvez consulter et modifier vos données dans votre compte, et supprimer votre compte et toutes vos données à tout moment avec le bouton en bas de la page compte.",
            "<strong>Cookies.</strong> Seulement ce qui est nécessaire pour rester connecté. La carte des spots charge les fonds de carte d'OpenStreetMap et la recherche de lieux de Nominatim."]}
 TERMS = {
-    "en": ["FlyLegal provides information, not legal advice. You remain responsible for every flight and for checking the official rules and zone maps.",
-           "A spot shared on FlyLegal is not a flight permission. Do not publish spots in prohibited areas, photos showing identifiable people without consent, or illegal flights.",
+    "en": ["CanIDrone provides information, not legal advice. You remain responsible for every flight and for checking the official rules and zone maps.",
+           "A spot shared on CanIDrone is not a flight permission. Do not publish spots in prohibited areas, photos showing identifiable people without consent, or illegal flights.",
            "Content that breaks these rules is hidden automatically after several reports and may be removed. Accounts that repeatedly break them may be closed.",
-           "By publishing photos you confirm you own them and allow FlyLegal to display them on the site."],
-    "fr": ["FlyLegal fournit des informations, pas des conseils juridiques. Vous restez responsable de chaque vol et de la vérification des règles et cartes officielles.",
-           "Un spot partagé sur FlyLegal n'est pas une autorisation de vol. Ne publiez pas de spots en zone interdite, de photos montrant des personnes identifiables sans leur accord, ni de vols illégaux.",
+           "By publishing photos you confirm you own them and allow CanIDrone to display them on the site."],
+    "fr": ["CanIDrone fournit des informations, pas des conseils juridiques. Vous restez responsable de chaque vol et de la vérification des règles et cartes officielles.",
+           "Un spot partagé sur CanIDrone n'est pas une autorisation de vol. Ne publiez pas de spots en zone interdite, de photos montrant des personnes identifiables sans leur accord, ni de vols illégaux.",
            "Les contenus qui enfreignent ces règles sont masqués automatiquement après plusieurs signalements et peuvent être supprimés. Les comptes récidivistes peuvent être fermés.",
-           "En publiant des photos, vous confirmez en être l'auteur et autorisez FlyLegal à les afficher sur le site."]}
+           "En publiant des photos, vous confirmez en être l'auteur et autorisez CanIDrone à les afficher sur le site."]}
 
 
 def main():
@@ -347,7 +348,7 @@ def main():
         (base / "countries").mkdir(parents=True, exist_ok=True)
         pre = "fr/" if lang == "fr" else ""
         for rel, content in (("index.html", index_page(lang)), ("spots.html", spots_page(lang)), ("account.html", account_page(lang)),
-                             ("about.html", text_page(lang, "about.html", "À propos de FlyLegal" if lang == "fr" else "About FlyLegal", ABOUT[lang])),
+                             ("about.html", text_page(lang, "about.html", "À propos de CanIDrone" if lang == "fr" else "About CanIDrone", ABOUT[lang])),
                              ("privacy.html", text_page(lang, "privacy.html", "Confidentialité" if lang == "fr" else "Privacy", PRIVACY[lang])),
                              ("terms.html", text_page(lang, "terms.html", "Conditions d'utilisation" if lang == "fr" else "Terms of use", TERMS[lang]))):
             (base / rel).write_text(content, encoding="utf-8")

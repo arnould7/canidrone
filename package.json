@@ -1,5 +1,5 @@
 {
-  "name": "flylegal-tools",
+  "name": "canidrone-tools",
   "private": true,
   "description": "Only needed to regenerate data/world.json",
   "scripts": { "world": "node tools/make_world.js" },

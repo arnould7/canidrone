@@ -1,4 +1,4 @@
-# Mettre FlyLegal en ligne (environ 20 minutes)
+# Mettre CanIDrone en ligne (environ 20 minutes)
 
 ## 1. Le site sur GitHub Pages (gratuit)
 
@@ -11,7 +11,7 @@ Sans base de données, le site marche déjà en **mode démo** : comptes et spot
 ## 2. La base de données Supabase (gratuit au démarrage)
 
 1. Crée un compte sur **supabase.com** puis **New project** :
-   - Nom : `flylegal` ;
+   - Nom : `canidrone` ;
    - Région : **Europe (Paris ou Frankfurt)**, important pour le RGPD ;
    - Mot de passe de base : garde-le dans ton gestionnaire de mots de passe.
 2. Une fois le projet prêt : **SQL Editor → New query**. Colle tout le contenu de `supabase/schema.sql`, puis **Run**.
@@ -26,10 +26,10 @@ Sans base de données, le site marche déjà en **mode démo** : comptes et spot
 
 ## 3. La connexion avec Google
 
-1. Va sur **console.cloud.google.com** et crée un projet "FlyLegal".
+1. Va sur **console.cloud.google.com** et crée un projet "CanIDrone".
 2. **APIs & Services → OAuth consent screen** :
    - type *External* ;
-   - nom de l'app : FlyLegal ;
+   - nom de l'app : CanIDrone ;
    - ton e-mail en contact.
 3. **Credentials → Create credentials → OAuth client ID** :
    - type *Web application* ;

@@ -1,4 +1,4 @@
-# FlyLegal
+# CanIDrone
 
 Drone rules worldwide for travellers (English + French): an interactive world map, a checklist
 per country × drone, user accounts (drones, certificates, trips, saved spots) and a community

@@ -1,4 +1,4 @@
--- FlyLegal database schema for Supabase.
+-- CanIDrone database schema for Supabase.
 -- Paste the whole file into Supabase > SQL Editor > New query, then Run. Safe to run once on a new project.
 
 -- ---------- tables ----------
