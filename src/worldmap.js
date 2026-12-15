@@ -17,8 +17,7 @@
     }).join("");
     el.innerHTML = `
       <div class="map-tools">
-        <input type="search" list="ctylist" placeholder="${t("searchCountry")}" aria-label="${t("searchCountry")}">
-        <datalist id="ctylist">${FL.countryIndex.map(c => `<option value="${esc(L(c.name))}">`).join("")}</datalist>
+        <div class="ms-field"><input type="search" placeholder="${t("searchCountry")}" aria-label="${t("searchCountry")}" autocomplete="off" aria-autocomplete="list" aria-controls="ms-sugg" enterkeyhint="search"><ul class="sb-sugg" id="ms-sugg" role="listbox" hidden></ul></div>
         <div class="zoom"><button type="button" data-z="1.5" aria-label="Zoom in">+</button><button type="button" data-z="0.667" aria-label="Zoom out">−</button></div>
       </div>
       <svg viewBox="0 0 ${W.w} ${W.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World map of drone rules">${shapes}</svg>
@@ -31,8 +30,7 @@
         <li><i style="background:var(--m-restricted)"></i>${t("verdict_restricted")}</li>
         <li><i style="background:var(--m-none)"></i>${t("tier_basic")}</li>
       </ul>
-      <p class="legend-note">${t("legendNote")}</p>
-      <p class="map-personal"></p>`;
+      <div class="map-personal"></div>`;
     const svg = el.querySelector("svg"), tip = el.querySelector(".map-tip"), panel = el.querySelector(".map-panel");
     const bar = el.querySelector(".map-personal"), lgReady = el.querySelector(".lg-ready");
     const recolor = () => { svg.querySelectorAll("[data-iso]").forEach(n => n.setAttribute("fill", color(idx[n.dataset.iso]))); lgReady.hidden = !personal; };
@@ -44,10 +42,19 @@
       try { [certs, drones] = await Promise.all([st.listCerts(), st.listDrones()]); } catch (e) { return; }
       ready = FL.userReady(certs, drones);
       if (!ready.size) { bar.innerHTML = `${t("personalAddCerts")} ${acc}`; return; }
-      personal = true; recolor();
+      // two-position switch: general view (same as everyone) or view adapted to the user's certificates; the choice is remembered
+      let pref = null; try { pref = localStorage.getItem("cid_map_mode"); } catch (e) {}
+      personal = pref !== "general"; recolor();
+      el.parentNode.insertBefore(bar, el); bar.classList.add("top"); // the switch sits right above the map
       const draw = () => {
-        bar.innerHTML = personal ? `<b>${t("personalOn")}</b> <button type="button" class="linkbtn">${t("personalOff")}</button>` : `<button type="button" class="linkbtn">${t("personalShow")}</button>`;
-        bar.querySelector("button").onclick = () => { personal = !personal; recolor(); draw(); };
+        bar.innerHTML = `<div class="seg" role="group" aria-label="${t("mapView")}">
+          <button type="button" data-mode="general" aria-pressed="${!personal}">${t("viewGeneral")}</button>
+          <button type="button" data-mode="personal" aria-pressed="${personal}">${t("viewMine")}</button></div>
+          <small>${personal ? t("viewMineHelp") : t("viewGeneralHelp")}</small>`;
+        bar.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
+          personal = b.dataset.mode === "personal"; recolor(); draw();
+          try { localStorage.setItem("cid_map_mode", personal ? "personal" : "general"); } catch (e) {}
+        });
       };
       draw();
     })();
@@ -110,12 +117,57 @@
       const b = e.target.closest("[data-check]");
       if (b) { const ck = document.querySelector("[data-checker]"); if (ck && ck.flSet) { ck.flSet(b.dataset.check); ck.scrollIntoView({ behavior: "smooth", block: "start" }); } }
     });
-    el.querySelector("input").addEventListener("change", e => {
-      const v = e.target.value.trim().toLowerCase();
-      const c = FL.countryIndex.find(x => L(x.name).toLowerCase() === v) || FL.countryIndex.find(x => L(x.name).toLowerCase().startsWith(v));
-      if (!c) return; const w = W.countries.find(x => x.iso2 === c.iso2);
+    // ----- country search: suggestions while typing, accents ignored, typos tolerated, common names understood -----
+    const norm = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const ALIAS = { US: "usa|us|etats unis|amerique|america|new york|hawaii|californie|california|floride|florida|las vegas", GB: "uk|angleterre|england|grande bretagne|great britain|ecosse|scotland|pays de galles|wales|londres|london",
+      NL: "hollande|holland|amsterdam", AE: "emirats|uae|eau|dubai|abu dhabi", KR: "coree|korea|seoul", CZ: "tchequie|czechia|prague", ID: "bali|indonesie|lombok|nusa penida",
+      ES: "canaries|tenerife|majorque|mallorca|ibiza|baleares|barcelone|barcelona|madrid|seville", FR: "corse|paris|bretagne|alpes", IT: "sicile|sicily|sardaigne|sardinia|rome|venise|venice|dolomites|toscane|tuscany",
+      GR: "crete|santorin|santorini|mykonos|athenes|athens|zakynthos", PT: "madere|madeira|acores|azores|lisbonne|lisbon|algarve", TH: "bangkok|phuket|koh samui", JP: "tokyo|kyoto|osaka",
+      MA: "marrakech|agadir", TR: "istanbul|cappadoce|cappadocia", HR: "dubrovnik|split", CH: "geneve|zurich", NO: "lofoten|oslo", IS: "reykjavik", MX: "cancun|tulum",
+      BR: "rio", AU: "sydney|melbourne", CA: "quebec|montreal|toronto|vancouver", ZA: "le cap|cape town", EG: "egypte|le caire|cairo", VN: "ha long|hanoi", PH: "palawan", MV: "maldive" };
+    const AL = []; Object.entries(ALIAS).forEach(([iso, v]) => v.split("|").forEach(a => AL.push([a, iso])));
+    // edit distance that also counts two swapped letters as one typo ("itlaie" -> "italie")
+    const lev = (a, b) => { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j;
+      for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      } return d[m][n]; };
+    const names = FL.countryIndex.map(c => ({ c, keys: [...new Set([norm(c.name.fr), norm(c.name.en)])] }));
+    function findCountries(q) {
+      const k = norm(q); if (!k) return [];
+      const best = {};
+      const put = (c, score, via) => { if (!best[c.iso2] || score < best[c.iso2].score) best[c.iso2] = { c, score, via }; };
+      names.forEach(({ c, keys }) => keys.forEach(n => {
+        if (n === k) put(c, 0); else if (n.startsWith(k)) put(c, 1); else if (n.split(" ").some(w => w.startsWith(k))) put(c, 2);
+        else if (k.length >= 4 && lev(k, n.slice(0, k.length)) <= (k.length >= 7 ? 2 : 1)) put(c, 4);
+        else if (k.length >= 3 && n.includes(k)) put(c, 5);
+      }));
+      AL.forEach(([a, iso]) => { if (a.startsWith(k) && (k.length >= 2 || a === k)) { const c = idx[iso]; if (c) put(c, a === k ? 0.5 : 3, a); } });
+      let out = Object.values(best);
+      if (out.some(r => r.score <= 3)) out = out.filter(r => r.score < 4); // typo guesses only when nothing matches properly
+      return out.sort((a, b) => a.score - b.score || (b.c.tier === "verified") - (a.c.tier === "verified") || L(a.c.name).localeCompare(L(b.c.name), FL.lang)).slice(0, 7);
+    }
+    const qIn = el.querySelector(".ms-field input"), sugg = el.querySelector("#ms-sugg");
+    let res = [], act = -1;
+    function goTo(iso) {
+      const w = W.countries.find(x => x.iso2 === iso);
       if (w) { const nw = 260; vb = [Math.max(0, Math.min(W.w - nw, w.cx - nw / 2)), Math.max(0, Math.min(W.h - nw * R, w.cy - nw * R / 2)), nw, nw * R]; setVB(); }
-      pin(c.iso2);
+      pin(iso); sugg.hidden = true; qIn.value = L(idx[iso].name); qIn.blur();
+    }
+    function show() {
+      res = findCountries(qIn.value); act = res.length ? 0 : -1;
+      if (!res.length) { sugg.hidden = qIn.value.trim().length < 2; sugg.innerHTML = `<li class="none">${FL.lang === "fr" ? "Aucun pays trouvé" : "No country found"}</li>`; return; }
+      sugg.innerHTML = res.map((r, i) => `<li role="option" data-i="${i}" class="${i === act ? "on" : ""}"><span class="ic"><i class="dotc" style="background:${color(r.c)}"></i></span><span><strong>${esc(L(r.c.name))}</strong><small>${r.via ? (FL.lang === "fr" ? "pour « " : "for “") + esc(r.via) + (FL.lang === "fr" ? " »" : "”") + " · " : ""}${esc(status(r.c))}</small></span></li>`).join("");
+      sugg.hidden = false;
+    }
+    qIn.addEventListener("input", show);
+    qIn.addEventListener("focus", () => { if (qIn.value) show(); });
+    qIn.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (!res.length) return; e.preventDefault(); act = (act + (e.key === "ArrowDown" ? 1 : -1) + res.length) % res.length; sugg.querySelectorAll("li").forEach((li, i) => li.classList.toggle("on", i === act)); }
+      else if (e.key === "Enter") { e.preventDefault(); if (!res.length) res = findCountries(qIn.value); if (res.length) goTo(res[Math.max(act, 0)].c.iso2); }
+      else if (e.key === "Escape") sugg.hidden = true;
     });
+    qIn.addEventListener("blur", () => setTimeout(() => { sugg.hidden = true; }, 150));
+    sugg.addEventListener("pointerdown", e => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); goTo(res[+li.dataset.i].c.iso2); } });
   });
 })();

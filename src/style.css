@@ -44,7 +44,7 @@ label { display: flex; flex-direction: column; font-size: 14px; font-weight: 600
 .cty { stroke: #fff; stroke-width: .4; transition: filter .15s; vector-effect: non-scaling-stroke; cursor: pointer; }
 .cty:hover, .cty.on { filter: brightness(.82); stroke: var(--ink); stroke-width: 1; }
 .dot { stroke-width: .6; }
-.map-tools { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 8px; z-index: 2; }
+.map-tools { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 8px; z-index: 5; }
 .map-tools input { max-width: 260px; background: #fffffff0; }
 .zoom { margin-left: auto; display: flex; gap: 6px; }
 .zoom button { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 22px; cursor: pointer; }
@@ -236,7 +236,11 @@ b.warn { color: var(--warn); } b.bad { color: var(--todo); }
 
 .legend-note { font-size: 13px; color: var(--muted); margin: 6px 14px 12px; }
 
-.map-personal { font-size: 13px; margin: 0 14px 12px; color: var(--ink); }
+.map-personal { font-size: 13px; margin: 0 14px 12px; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.map-personal small { color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; background: var(--bg); }
+.seg button { all: unset; cursor: pointer; padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 14px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
 .map-personal:empty { display: none; }
 .linkbtn { all: unset; cursor: pointer; color: var(--brand); font-weight: 600; text-decoration: underline; }
 
@@ -245,3 +249,11 @@ b.warn { color: var(--warn); } b.bad { color: var(--todo); }
 .del-confirm p { margin: 0 0 8px; }
 .del-confirm .row-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .del-confirm [data-act=confirm-delete] { background: var(--todo); color: #fff; }
+
+.ms-field { position: relative; flex: 1; max-width: 320px; display: flex; }
+.ms-field input { width: 100%; max-width: none !important; }
+.sb-sugg li.none { color: var(--muted); cursor: default; }
+.dotc { display: inline-block; width: 14px; height: 14px; border-radius: 4px; }
+@media (max-width: 700px) { .ms-field { max-width: none; } }
+
+.map-personal.top { margin: 4px 0 10px; }
