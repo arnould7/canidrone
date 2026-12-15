@@ -26,9 +26,34 @@ window.FL = window.FL || {};
   }
 
   const EUA = D.euAuthorities;
-  FL.check = function (c, d, resIso) {
+  // Certificates saved in the account -> what the user already has (expired ones don't count)
+  const CERT_KEY = { "EU operator number": "eu_op", "EU A1/A3": "eu_a13", "UK Flyer ID": "uk_flyer", "UK Operator ID": "uk_op",
+    "FAA TRUST": "us_trust", "FAA registration": "us_faa", "Canada pilot certificate": "ca_cert", "Canada drone registration": "ca_reg", "Drone liability insurance": "ins" };
+  FL.ownCerts = certs => {
+    const today = new Date().toISOString().slice(0, 10), own = {};
+    (certs || []).forEach(x => { const k = CERT_KEY[x.type]; if (k && (!x.expires || x.expires >= today)) own[k] = { expires: x.expires || "" }; });
+    return own;
+  };
+  // Countries where the user's saved certificates already cover everything (only countries whose rules are fully online)
+  FL.userReady = (certs, drones) => {
+    const own = FL.ownCerts(certs), heavy = !drones.length || drones.some(x => +x.weight_g >= 250), ready = new Set();
+    if (own.eu_op && (own.eu_a13 || !heavy)) D.eu.forEach(i => ready.add(i));
+    if (own.uk_flyer && own.uk_op) ready.add("GB");
+    if (own.us_trust && (own.us_faa || !heavy)) ready.add("US");
+    if (own.ca_cert && own.ca_reg) ready.add("CA");
+    // keep only countries whose remaining steps are covered: fully-online ones, or ones whose only extra step is insurance
+    [...ready].forEach(i => { const c = full[i]; if (!c || !(c.verdict === "easy" || (c.verdict === "paperwork" && c.extra === "insurance" && own.ins))) ready.delete(i); });
+    return ready;
+  };
+  FL.check = function (c, d, resIso, own) {
     const w = +d.w, cls = d.cls || null, cam = !!d.cam;
-    const out = []; const add = (state, title, body, step) => out.push({ state, title, body, step });
+    const out = []; const add = (state, title, body, step, key) => {
+      if (key && own && own[key]) {
+        const exp = own[key].expires ? T(` (valid until ${own[key].expires})`, ` (valable jusqu'au ${own[key].expires})`) : "";
+        return out.push({ state: "ok", title: T("Already done: ", "Déjà fait : ") + title, body: T(`You saved it in your account${exp}. It is valid here.`, `Tu l'as enregistré dans ton compte${exp}. Il est valable ici.`) });
+      }
+      out.push({ state, title, body, step });
+    };
     const R = c.regime;
     const resEU = D.eu.includes(resIso);
     const home = full[resIso];
@@ -40,16 +65,16 @@ window.FL = window.FL || {};
       add("stop", T("Tourists cannot fly recreationally for now", "Les touristes ne peuvent pas voler en loisir pour l'instant"), L(c.extras[0].text));
     } else if (R === "uk") {
       if (w < 100) add("ok", T("No UK test or drone number needed", "Pas de test ni de numéro britannique"), T("Under 100 g, no UK registration, but the basic rules still apply.", "Sous 100 g, pas d'enregistrement britannique, mais les règles de base s'appliquent."));
-      else add("todo", T("Pass the free UK online drone test ('Flyer ID')", "Passer le test drone britannique gratuit en ligne (« Flyer ID »)"), T("A short online quiz from the UK aviation authority (CAA). Required for any drone of 100 g or more, even for visitors.", "Un court QCM en ligne de l'aviation civile britannique (CAA). Obligatoire pour tout drone de 100 g ou plus, même pour les visiteurs."), st(c, "flyer"));
-      if (w >= 250 || (w >= 100 && cam)) add("todo", T("Get a UK drone number ('Operator ID') and stick it on your drone", "Obtenir un numéro de drone britannique (« Operator ID ») et le coller sur le drone"), T("Required from 250 g, or from 100 g with a camera. Your European number does not count in the UK.", "Obligatoire dès 250 g, ou dès 100 g avec caméra. Votre numéro européen ne compte pas au Royaume-Uni."), st(c, "operator"));
+      else add("todo", T("Pass the free UK online drone test ('Flyer ID')", "Passer le test drone britannique gratuit en ligne (« Flyer ID »)"), T("A short online quiz from the UK aviation authority (CAA). Required for any drone of 100 g or more, even for visitors.", "Un court QCM en ligne de l'aviation civile britannique (CAA). Obligatoire pour tout drone de 100 g ou plus, même pour les visiteurs."), st(c, "flyer"), "uk_flyer");
+      if (w >= 250 || (w >= 100 && cam)) add("todo", T("Get a UK drone number ('Operator ID') and stick it on your drone", "Obtenir un numéro de drone britannique (« Operator ID ») et le coller sur le drone"), T("Required from 250 g, or from 100 g with a camera. Your European number does not count in the UK.", "Obligatoire dès 250 g, ou dès 100 g avec caméra. Votre numéro européen ne compte pas au Royaume-Uni."), st(c, "operator"), "uk_op");
     } else if (R === "us") {
-      add("todo", T("Pass the free US online safety test ('TRUST')", "Passer le test de sécurité américain gratuit en ligne (« TRUST »)"), T("Required for everyone flying for fun, visitors included. Keep the certificate on your phone.", "Obligatoire pour tout vol de loisir, visiteurs compris. Gardez le certificat sur votre téléphone."), st(c, "trust"));
-      if (w >= 250) add("todo", T("Register your drone with the FAA", "Enregistrer votre drone auprès de la FAA"), T("Required from 250 g. Write the number on the outside of the drone; the drone must broadcast an electronic ID.", "Obligatoire dès 250 g. Écrivez le numéro à l'extérieur du drone ; le drone doit diffuser une identité électronique."), st(c, "register"));
+      add("todo", T("Pass the free US online safety test ('TRUST')", "Passer le test de sécurité américain gratuit en ligne (« TRUST »)"), T("Required for everyone flying for fun, visitors included. Keep the certificate on your phone.", "Obligatoire pour tout vol de loisir, visiteurs compris. Gardez le certificat sur votre téléphone."), st(c, "trust"), "us_trust");
+      if (w >= 250) add("todo", T("Register your drone with the FAA", "Enregistrer votre drone auprès de la FAA"), T("Required from 250 g. Write the number on the outside of the drone; the drone must broadcast an electronic ID.", "Obligatoire dès 250 g. Écrivez le numéro à l'extérieur du drone ; le drone doit diffuser une identité électronique."), st(c, "register"), "us_faa");
       else add("ok", T("No registration needed", "Pas d'enregistrement"), T("Under 250 g for flying for fun.", "Sous 250 g pour un vol de loisir."));
     } else if (R === "ca") {
       if (w >= 250) {
-        add("todo", T("Pass the Canadian online drone exam", "Passer l'examen drone canadien en ligne"), T("Required for foreign pilots too, even if you are licensed at home. Passing it gives you the 'Basic' pilot certificate.", "Obligatoire aussi pour les pilotes étrangers, même brevetés chez eux. La réussite donne le certificat de pilote « de base »."), st(c, "exam"));
-        add("todo", T("Register your drone in Canada", "Enregistrer votre drone au Canada"), T("Required from 250 g (filters and accessories count in the weight). Write the number on the drone.", "Obligatoire dès 250 g (filtres et accessoires comptent dans le poids). Écrivez le numéro sur le drone."), st(c, "register"));
+        add("todo", T("Pass the Canadian online drone exam", "Passer l'examen drone canadien en ligne"), T("Required for foreign pilots too, even if you are licensed at home. Passing it gives you the 'Basic' pilot certificate.", "Obligatoire aussi pour les pilotes étrangers, même brevetés chez eux. La réussite donne le certificat de pilote « de base »."), st(c, "exam"), "ca_cert");
+        add("todo", T("Register your drone in Canada", "Enregistrer votre drone au Canada"), T("Required from 250 g (filters and accessories count in the weight). Write the number on the drone.", "Obligatoire dès 250 g (filtres et accessoires comptent dans le poids). Écrivez le numéro sur le drone."), st(c, "register"), "ca_reg");
       } else add("ok", T("No exam or registration", "Ni examen ni enregistrement"), T("Under 250 g, but the safety rules apply.", "Sous 250 g, mais les règles de sécurité s'appliquent."));
     } else if (R === "jp") {
       if (w >= 100) add("todo", T("Register your drone in Japan (DIPS 2.0)", "Enregistrer votre drone au Japon (DIPS 2.0)"), T("Required from 100 g, visitors included. Show the registration ID on the drone and turn on its electronic ID (Remote ID).", "Obligatoire dès 100 g, visiteurs compris. Affichez l'identifiant sur le drone et activez son identité électronique (Remote ID)."), st(c, "register"));
@@ -69,10 +94,10 @@ window.FL = window.FL || {};
         : T(`You live outside Europe: do it in the first European country where you fly (here, ${L(c.name)}).`, `Vous vivez hors d'Europe : faites-le dans le premier pays européen où vous volez (ici, ${L(c.name)}).`);
       const fallback = k => st(where, k) || { url: EUA.url, name: EUA.name };
       if (!needsReg) add("ok", T("No sign-up needed", "Pas d'inscription à faire"), T("Your drone is under 250 g and has no camera.", "Votre drone pèse moins de 250 g et n'a pas de caméra."));
-      else add("todo", T("Sign up as a drone operator", "Vous inscrire comme exploitant de drone"), regWhat + " " + whereTxt, fallback("register"));
+      else add("todo", T("Sign up as a drone operator", "Vous inscrire comme exploitant de drone"), regWhat + " " + whereTxt, fallback("register"), "eu_op");
       if (w < 250) add("ok", T("No exam needed", "Pas d'examen à passer"), T("Drones under 250 g need no training. Still read the basic rules below.", "Les drones de moins de 250 g ne demandent aucune formation. Lisez quand même les règles de base ci-dessous."));
       else {
-        add("todo", T("Pass the basic online drone test (called 'A1/A3')", "Passer le petit examen drone en ligne (appelé « A1/A3 »)"), T("A short online course with a multiple-choice quiz. The certificate is valid in all of Europe: keep it on your phone. ", "Une courte formation en ligne avec un QCM. Le certificat est valable dans toute l'Europe : gardez-le sur votre téléphone. ") + (resEU ? T(`Take it in ${homeName}.`, `À passer dans votre pays (${homeName}).`) : ""), fallback("a1a3"));
+        add("todo", T("Pass the basic online drone test (called 'A1/A3')", "Passer le petit examen drone en ligne (appelé « A1/A3 »)"), T("A short online course with a multiple-choice quiz. The certificate is valid in all of Europe: keep it on your phone. ", "Une courte formation en ligne avec un QCM. Le certificat est valable dans toute l'Europe : gardez-le sur votre téléphone. ") + (resEU ? T(`Take it in ${homeName}.`, `À passer dans votre pays (${homeName}).`) : ""), fallback("a1a3"), "eu_a13");
         if (cls === "C2") add("info", T("Want to fly close to people? There's an extra exam", "Voler près des gens ? Il faut un examen en plus"), T("With this drone, flying near people (closer than about 30 m) needs a second, harder certificate (called 'A2', usually a supervised exam and a fee). Without it, stay far from people: at least 150 m from homes, shops and parks.", "Avec ce drone, voler près des gens (à moins de 30 m environ) demande un second certificat plus poussé (appelé « A2 », en général un examen surveillé et payant). Sans lui, restez loin des gens : au moins 150 m des maisons, commerces et parcs."));
         if (!cls) add("warn", T("Stay far from people with this drone", "Restez loin des gens avec ce drone"), T("This model is older (sold before the 2024 European labels) or not labelled. It may only fly far from people: at least 150 m from homes, shops, parks and busy beaches.", "Ce modèle est ancien (vendu avant les étiquettes européennes de 2024) ou sans étiquette. Il ne peut voler que loin des gens : au moins 150 m des maisons, commerces, parcs et plages fréquentées."));
       }
@@ -84,7 +109,7 @@ window.FL = window.FL || {};
         { url: "https://www.dji.com/flysafe/geo-map", name: T("DJI FlySafe map (unofficial)", "Carte DJI FlySafe (non officielle)"), cost: T("Free", "Gratuit"), unofficial: true });
     }
     const ins = insurance(c, w, cam);
-    if (ins) add({ required: "todo", recommended: "info", depends: "warn", check: "warn" }[ins.s], t("ins_" + ins.s), esc(ins.text));
+    if (ins) add({ required: "todo", recommended: "info", depends: "warn", check: "warn" }[ins.s], t("ins_" + ins.s), esc(ins.text), null, ins.s === "required" ? "ins" : null);
     (c.extras || []).forEach((x, i) => {
       if ((R === "ma" || R === "ae") && i === 0) return;
       const k = x.if || {};
@@ -118,7 +143,7 @@ window.FL = window.FL || {};
     const fixed = root.dataset.country;
     const st = FL.store; await st.ready;
     const user = st.user(); const mine = user ? await st.listDrones() : [];
-    let prof = null; if (user) { try { prof = await st.getProfile(); } catch (e) {} }
+    let prof = null, own = {}; if (user) { try { prof = await st.getProfile(); own = FL.ownCerts(await st.listCerts()); } catch (e) {} }
     const resDefault = (prof && prof.residence) || (FL.lang === "fr" ? "FR" : "GB");
     const opts = D.index.slice().sort((a, b) => L(a.name).localeCompare(L(b.name), FL.lang)).map(c => `<option value="${c.iso2}">${esc(L(c.name))}</option>`).join("");
     const brands = [...new Set(D.drones.map(d => d.brand))];
@@ -159,7 +184,7 @@ window.FL = window.FL || {};
       const d = current();
       info.hidden = manual;
       if (!manual) info.innerHTML = `${esc(d.name)} · ${d.approx ? "≈ " : ""}${String(d.w).replace(".", FL.lang === "fr" ? "," : ".")} g${d.note ? ` · <span class="muted">${esc(FL.lang === "fr" ? "Poids proche de 250 g : les filtres et accessoires peuvent le faire dépasser." : d.note)}</span>` : ""}`;
-      const items = FL.check(c, d, f.res.value);
+      const items = FL.check(c, d, f.res.value, own);
       const href = c.slug ? `${FL.langRoot}countries/${c.slug}.html` : "";
       out.innerHTML = `<h3>${t("checklistFor")} ${esc(L(c.name))}${d.name ? ` · ${esc(d.name)}` : ""}</h3><ul class="checklist">` +
         items.map(i => `<li class="st-${i.state}"><strong>${esc(i.title)}</strong><span>${i.body}</span>${stepHtml(i.step)}</li>`).join("") + `</ul>` +

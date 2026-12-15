@@ -4,7 +4,11 @@
   const { t, L, esc } = FL; const st = FL.store; const fr = FL.lang === "fr";
   const ctys = () => FL.countryIndex.slice().sort((a, b) => L(a.name).localeCompare(L(b.name), FL.lang));
   const ctyOpts = sel => `<option value="">—</option>` + ctys().map(c => `<option value="${c.iso2}" ${c.iso2 === sel ? "selected" : ""}>${esc(L(c.name))}</option>`).join("");
-  const CERTS = ["EU A1/A3", "EU A2", "EU operator number", "UK Flyer ID", "UK Operator ID", "FAA TRUST", "FAA registration", "Canada pilot certificate", "Other"];
+  const CERTS = ["EU A1/A3", "EU A2", "EU operator number", "UK Flyer ID", "UK Operator ID", "FAA TRUST", "FAA registration", "Canada pilot certificate", "Canada drone registration", "Drone liability insurance", "Other"];
+  const CERT_FR = { "EU A1/A3": "Certificat A1/A3 (Europe)", "EU A2": "Certificat A2 (Europe)", "EU operator number": "Numéro d'exploitant (Europe)", "UK Flyer ID": "Flyer ID (Royaume-Uni)",
+    "UK Operator ID": "Operator ID (Royaume-Uni)", "FAA TRUST": "Test TRUST (États-Unis)", "FAA registration": "Enregistrement FAA (États-Unis)", "Canada pilot certificate": "Certificat de pilote (Canada)",
+    "Canada drone registration": "Enregistrement du drone (Canada)", "Drone liability insurance": "Assurance responsabilité civile drone", "Other": "Autre" };
+  const certLabel = x => (fr && CERT_FR[x]) || x;
   const daysTo = d => d ? Math.round((new Date(d + "T12:00:00") - new Date()) / 864e5) : null;
 
   function loginView(err) {
@@ -54,7 +58,7 @@
     const brands = [...new Set(FL.drones.map(d => d.brand))];
     root.innerHTML = `
       ${st.live ? "" : `<p class="banner">${t("demoBanner")}</p>`}
-      ${soon.length ? `<p class="banner warn">⚠ ${soon.map(c => `${esc(c.type)} – ${daysTo(c.expires) < 0 ? t("expired") : t("expSoon")} (${c.expires})`).join(" · ")}</p>` : ""}
+      ${soon.length ? `<p class="banner warn">⚠ ${soon.map(c => `${esc(certLabel(c.type))} – ${daysTo(c.expires) < 0 ? t("expired") : t("expSoon")} (${c.expires})`).join(" · ")}</p>` : ""}
       <div class="acc-head"><h1>${esc(p.display_name || u.name)}</h1><button class="btn ghost" type="button" data-act="out">${t("signOut")}</button></div>
       <section class="card"><h2>${t("profile")}</h2>
         <form class="inline" data-form="profile">
@@ -75,9 +79,9 @@
         </form>
         <p class="note">${fr ? "Poids constructeur. Les filtres et accessoires s'ajoutent : pesez votre drone en cas de doute." : "Manufacturer weights. Filters and accessories add weight: weigh your drone if in doubt."}</p></section>
       <section class="card"><h2>${t("certs")}</h2>
-        <ul class="items">${certs.map(c => { const d = daysTo(c.expires); return `<li><span><strong>${esc(c.type)}</strong><small>${esc(c.number || "")}${c.expires ? ` · ${t("expires")} ${c.expires}` : ""}${d !== null && d <= 60 ? ` · <b class="${d < 0 ? "bad" : "warn"}">${d < 0 ? t("expired") : t("expSoon")}</b>` : ""}</small></span><button class="x" type="button" data-del-cert="${c.id}" aria-label="${t("delete")}">×</button></li>`; }).join("") || `<li class="muted">${t("none")}</li>`}</ul>
+        <ul class="items">${certs.map(c => { const d = daysTo(c.expires); return `<li><span><strong>${esc(certLabel(c.type))}</strong><small>${esc(c.number || "")}${c.expires ? ` · ${t("expires")} ${c.expires}` : ""}${d !== null && d <= 60 ? ` · <b class="${d < 0 ? "bad" : "warn"}">${d < 0 ? t("expired") : t("expSoon")}</b>` : ""}</small></span><button class="x" type="button" data-del-cert="${c.id}" aria-label="${t("delete")}">×</button></li>`; }).join("") || `<li class="muted">${t("none")}</li>`}</ul>
         <form class="inline" data-form="cert">
-          <label>${t("certType")}<select name="type" required>${CERTS.map(c => `<option>${c}</option>`).join("")}</select></label>
+          <label>${t("certType")}<select name="type" required>${CERTS.map(c => `<option value="${c}">${esc(certLabel(c))}</option>`).join("")}</select></label>
           <label>${t("number")}<input name="number" maxlength="60"></label>
           <label>${t("expires")}<input name="expires" type="date"></label>
           <button class="btn" type="submit">${t("addCert")}</button>
@@ -92,7 +96,7 @@
         </form></section>
       <section class="card"><h2>${t("favs")}</h2>
         <ul class="items">${favSpots.map(s => `<li><span><strong>${esc(s.title)}</strong><small>${esc(s.place_name || "")}</small></span><a class="btn ghost sm" href="${FL.langRoot}spots.html#spot-${s.id}">→</a></li>`).join("") || `<li class="muted">${t("none")}</li>`}</ul></section>
-      <p><button class="btn danger" type="button" data-act="delete">${t("deleteAccount")}</button></p>`;
+      <div class="del-zone"><button class="btn danger" type="button" data-act="delete">${t("deleteAccount")}</button></div>`;
 
     FL.markFields(root);
     const df = root.querySelector("[data-form=drone]");
@@ -114,10 +118,16 @@
   root.addEventListener("click", async e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.act === "out") { await st.signOut(); loginView(); }
+    const zone = root.querySelector(".del-zone");
     if (b.dataset.act === "delete") {
-      if (b.dataset.armed) { await st.deleteAccount(); loginView(); }
-      else { b.dataset.armed = "1"; b.textContent = t("confirmDelete"); }
+      zone.innerHTML = `<div class="del-confirm" role="alertdialog" aria-labelledby="del-t">
+        <p id="del-t"><strong>${fr ? "Supprimer ton compte ?" : "Delete your account?"}</strong></p>
+        <p>${fr ? "Ton compte, tes drones, certificats, voyages, spots, photos et commentaires seront supprimés définitivement. C'est irréversible." : "Your account, drones, certificates, trips, spots, photos and comments will be permanently deleted. This cannot be undone."}</p>
+        <div class="row-actions"><button class="btn ghost" type="button" data-act="cancel-delete">${fr ? "Annuler" : "Cancel"}</button><button class="btn danger" type="button" data-act="confirm-delete">${fr ? "Oui, tout supprimer" : "Yes, delete everything"}</button></div></div>`;
+      zone.querySelector("[data-act=cancel-delete]").focus();
     }
+    if (b.dataset.act === "cancel-delete") { zone.innerHTML = `<button class="btn danger" type="button" data-act="delete">${t("deleteAccount")}</button>`; }
+    if (b.dataset.act === "confirm-delete") { b.disabled = true; await st.deleteAccount(); loginView(); }
     if (b.dataset.delDrone) { await st.delDrone(b.dataset.delDrone); render(); }
     if (b.dataset.delCert) { await st.delCert(b.dataset.delCert); render(); }
     if (b.dataset.delTrip) { await st.delTrip(b.dataset.delTrip); render(); }

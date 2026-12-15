@@ -4,7 +4,7 @@
   --ink: #14213d; --muted: #5b6475; --line: #e3e7ee; --bg: #f6f8fb; --card: #fff;
   --brand: #0b6e4f; --brand-2: #e6f4ee; --warn: #9a5b00; --warn-bg: #fff5e0;
   --todo: #b42318; --todo-bg: #fdecea; --info: #1d4ed8; --info-bg: #eaf1ff;
-  --m-easy: #2f9e6e; --m-paperwork: #e6a23c; --m-restricted: #d64545; --m-eu: #8fc9ae; --m-none: #d7dce4;
+  --m-ready: #2563eb; --m-easy: #2f9e6e; --m-paperwork: #e6a23c; --m-restricted: #d64545; --m-eu: #8fc9ae; --m-none: #d7dce4;
   --radius: 14px;
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -235,3 +235,13 @@ b.warn { color: var(--warn); } b.bad { color: var(--todo); }
 .hint { font-size: 13px; color: var(--muted); margin: -4px 0 0; }
 
 .legend-note { font-size: 13px; color: var(--muted); margin: 6px 14px 12px; }
+
+.map-personal { font-size: 13px; margin: 0 14px 12px; color: var(--ink); }
+.map-personal:empty { display: none; }
+.linkbtn { all: unset; cursor: pointer; color: var(--brand); font-weight: 600; text-decoration: underline; }
+
+.del-zone { margin: 18px 0; }
+.del-confirm { border: 1px solid #f1b8b4; background: #fdf1f0; border-radius: 12px; padding: 14px 16px; max-width: 560px; }
+.del-confirm p { margin: 0 0 8px; }
+.del-confirm .row-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.del-confirm [data-act=confirm-delete] { background: var(--todo); color: #fff; }

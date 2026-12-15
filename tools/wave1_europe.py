@@ -31,7 +31,7 @@ W = [
    [{"title": "oesterreich.gv.at – Drone operator registration", "url": "https://www.oesterreich.gv.at/themen/reisen_und_freizeit/Drohnen/Registrierung_Drohnenbetreiber.html"},
     {"title": "oesterreich.gv.at – Drone licence", "url": "https://www.oesterreich.gv.at/themen/reisen_und_freizeit/Drohnen/Drohnenfuehrerschein.html"}],
    ins={"rule": "all", "text": T("Insurance is mandatory for every drone flight in Austria (minimum cover 750,000 SDR, about €900,000).", "L'assurance est obligatoire pour tout vol de drone en Autriche (couverture minimale de 750 000 DTS, environ 900 000 €).")},
-   summary=T("European rules, plus mandatory insurance for every drone.", "Règles européennes, plus une assurance obligatoire pour tout drone.")),
+   summary=T("European rules, plus mandatory insurance for every drone.", "Règles européennes, plus une assurance obligatoire pour tout drone.")) | {"extra": "insurance"},
  C("BE", "SPF Mobilité / FOD Mobiliteit (DGLV)", "easy",
    step("https://drones.mobilit.fgov.be/login", "FPS Mobility – drone portal", T("Price not published", "Prix non publié"), src="guide"),
    a13("https://mobilit.lmsdokeos.com/fr/users/sign_in", "FPS Mobility – online training", FREE, "French, Dutch or German", "français, néerlandais ou allemand"),

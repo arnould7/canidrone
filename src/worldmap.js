@@ -3,8 +3,10 @@
   const el = document.getElementById("worldmap"); if (!el) return;
   const { t, L, esc } = FL;
   const idx = {}; FL.countryIndex.forEach(c => idx[c.iso2] = c);
-  const color = c => !c ? "var(--m-none)" : c.tier === "verified" ? `var(--m-${c.verdict})` : c.tier === "eu" ? "var(--m-eu)" : "var(--m-none)";
-  const status = c => c.tier === "verified" ? t("verdict_" + c.verdict) : c.tier === "eu" ? t("tier_eu") : t("tier_basic");
+  let ready = new Set(), personal = false; // personalised map for logged-in users, from the certificates in their account
+  const isReady = c => personal && c && c.tier === "verified" && ready.has(c.iso2);
+  const color = c => !c ? "var(--m-none)" : isReady(c) ? "var(--m-ready)" : c.tier === "verified" ? `var(--m-${c.verdict})` : c.tier === "eu" ? "var(--m-eu)" : "var(--m-none)";
+  const status = c => isReady(c) ? t("ready") : c.tier === "verified" ? t("verdict_" + c.verdict) : c.tier === "eu" ? t("tier_eu") : t("tier_basic");
 
   fetch(FL.root + "assets/world.json").then(r => r.json()).then(W => {
     const shapes = W.countries.map(c => {
@@ -23,13 +25,32 @@
       <div class="map-tip" hidden></div>
       <div class="map-panel" hidden></div>
       <ul class="legend">
+        <li class="lg-ready" hidden><i style="background:var(--m-ready)"></i>${t("ready")}</li>
         <li><i style="background:var(--m-easy)"></i>${t("verdict_easy")}</li>
         <li><i style="background:var(--m-paperwork)"></i>${t("verdict_paperwork")}</li>
         <li><i style="background:var(--m-restricted)"></i>${t("verdict_restricted")}</li>
         <li><i style="background:var(--m-none)"></i>${t("tier_basic")}</li>
       </ul>
-      <p class="legend-note">${t("legendNote")}</p>`;
+      <p class="legend-note">${t("legendNote")}</p>
+      <p class="map-personal"></p>`;
     const svg = el.querySelector("svg"), tip = el.querySelector(".map-tip"), panel = el.querySelector(".map-panel");
+    const bar = el.querySelector(".map-personal"), lgReady = el.querySelector(".lg-ready");
+    const recolor = () => { svg.querySelectorAll("[data-iso]").forEach(n => n.setAttribute("fill", color(idx[n.dataset.iso]))); lgReady.hidden = !personal; };
+    (async () => {
+      const st = FL.store; if (!st) return; await st.ready; const u = st.user();
+      const acc = `<a href="${FL.langRoot}account.html">${t("account")} →</a>`;
+      if (!u) { bar.innerHTML = `${t("personalLogin")} ${acc}`; return; }
+      let certs = [], drones = [];
+      try { [certs, drones] = await Promise.all([st.listCerts(), st.listDrones()]); } catch (e) { return; }
+      ready = FL.userReady(certs, drones);
+      if (!ready.size) { bar.innerHTML = `${t("personalAddCerts")} ${acc}`; return; }
+      personal = true; recolor();
+      const draw = () => {
+        bar.innerHTML = personal ? `<b>${t("personalOn")}</b> <button type="button" class="linkbtn">${t("personalOff")}</button>` : `<button type="button" class="linkbtn">${t("personalShow")}</button>`;
+        bar.querySelector("button").onclick = () => { personal = !personal; recolor(); draw(); };
+      };
+      draw();
+    })();
     const R = el.clientWidth < 700 ? 0.9 : W.h / W.w; // taller view on phones
     let vb = [0, 0, W.w, W.w * R > W.h ? W.h : W.w * R];
     const setVB = () => svg.setAttribute("viewBox", vb.map(v => v.toFixed(1)).join(" "));
