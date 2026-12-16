@@ -21,7 +21,7 @@
       <div class="map-tools">
         <div class="ms-field"><input type="search" placeholder="${t("searchCountry")}" aria-label="${t("searchCountry")}" autocomplete="off" aria-autocomplete="list" aria-controls="ms-sugg" enterkeyhint="search"><ul class="sb-sugg" id="ms-sugg" role="listbox" hidden></ul></div>
         <div class="seg view-seg" role="group" aria-label="${t("mapView")}"><button type="button" data-view="general" aria-pressed="true">${t("viewGeneral")}</button><button type="button" data-view="mine" aria-pressed="false">${t("viewMine")}</button></div>
-        <div class="zoom"><button type="button" class="mode" aria-pressed="false"></button><button type="button" data-z="1.5" aria-label="Zoom in">+</button><button type="button" data-z="0.667" aria-label="Zoom out">−</button></div>
+        <div class="zoom"><button type="button" data-z="1.5" aria-label="Zoom in">+</button><button type="button" data-z="0.667" aria-label="Zoom out">−</button></div>
       </div>
       <svg viewBox="0 0 ${W.w} ${W.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World map of drone rules">${shapes}</svg>
       <canvas class="globe" hidden role="img" aria-label="3D globe of drone rules"></canvas>
@@ -158,22 +158,19 @@
       if (b) { const ck = document.querySelector("[data-checker]"); if (ck && ck.flSet) { ck.flSet(b.dataset.check); ck.scrollIntoView({ behavior: "smooth", block: "start" }); } }
     });
     // ----- 3D globe (default view): drag to turn, wheel/pinch to zoom, turns slowly by itself until touched -----
-    const canvas = el.querySelector("canvas.globe"), modeBtn = el.querySelector(".mode");
+    // The globe is the only view; the flat map stays underneath only as a fallback if the globe can't load
+    const canvas = el.querySelector("canvas.globe");
     let globeOn = true, G = null;
-    try { globeOn = localStorage.getItem("cid_map_globe") !== "flat"; } catch (e) {}
     function loadGlobe() {
       if (G) return Promise.resolve(G);
       const lib = window.d3 && window.d3.geoOrthographic ? Promise.resolve() : new Promise((ok, ko) => {
         const s = document.createElement("script"); s.src = FL.root + "assets/vendor/d3-geo.min.js"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
       return Promise.all([lib, fetch(FL.root + "assets/globe.json").then(r => r.json())]).then(([, GJ]) => (G = makeGlobe(GJ)));
     }
-    function setMode(on, save) {
+    function setMode(on) {
       globeOn = on; svg.style.display = on ? "none" : ""; canvas.hidden = !on; el.classList.toggle("globe-mode", on);
-      modeBtn.innerHTML = on ? `<span aria-hidden="true">🗺</span> <span>${t("flatMap")}</span>` : `<span aria-hidden="true">🌍</span> <span>${t("globe")}</span>`; modeBtn.setAttribute("aria-pressed", String(!on)); modeBtn.setAttribute("aria-label", on ? t("flatMap") : t("globe")); modeBtn.title = on ? t("flatMap") : t("globe");
-      if (save) try { localStorage.setItem("cid_map_globe", on ? "globe" : "flat"); } catch (e) {}
       if (on) loadGlobe().then(g => g.resize()).catch(() => setMode(false));
     }
-    modeBtn.onclick = () => setMode(!globeOn, true);
     function makeGlobe(GJ) {
       const d3 = window.d3, ctx = canvas.getContext("2d");
       const feats = GJ.countries.map(c => c.g ? { iso: c.i, f: { type: "Feature", geometry: c.g } } : { iso: c.i, p: c.p });
@@ -275,7 +272,7 @@
         }
       };
     }
-    setMode(globeOn, false);
+    setMode(true);
     // ----- country search: suggestions while typing, accents ignored, typos tolerated, common names understood -----
     const norm = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     const ALIAS = { US: "usa|us|etats unis|amerique|america|new york|hawaii|californie|california|floride|florida|las vegas", GB: "uk|angleterre|england|grande bretagne|great britain|ecosse|scotland|pays de galles|wales|londres|london",

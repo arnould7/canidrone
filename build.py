@@ -617,8 +617,6 @@ PREMIUM_FEATURES = [
      "Your flights, countries and flight hours in one place, ready to export.", "Tes vols, tes pays et tes heures de vol au même endroit, prêts à exporter."),
     ("🏅", "Premium pilot badge", "Badge Pilote Premium",
      "A badge on your profile and your spots shown first.", "Un badge sur ton profil et tes spots affichés en premier."),
-    ("🎁", "Partner discounts", "Réductions partenaires",
-     "Promo codes on drone insurance, batteries and bags.", "Des codes promo sur l'assurance drone, les batteries et les sacs."),
 ]
 PREMIUM_COMPARE = [  # (en, fr, free?)
     ("Drone rules of every country", "Règles drone de tous les pays", True), ("Checklist for your drone", "Checklist pour ton drone", True),
@@ -627,7 +625,7 @@ PREMIUM_COMPARE = [  # (en, fr, free?)
     ("Rule-change alerts and trip countdown", "Alertes de règles et compte à rebours voyage", False), ("Expiry reminders", "Rappels d'expiration", False),
     ("Customs & police sheet, offline trip file", "Fiche douane et police, dossier hors ligne", False), ("Batteries on the plane", "Batteries en avion", False),
     ("Drone weather and hidden gem spots", "Météo drone et spots pépites", False), ("Holiday planner", "Planificateur de vacances", False),
-    ("Flight logbook", "Carnet de vol", False), ("Premium badge and partner discounts", "Badge Premium et réductions partenaires", False),
+    ("Flight logbook", "Carnet de vol", False), ("Premium pilot badge", "Badge Pilote Premium", False),
 ]
 
 
