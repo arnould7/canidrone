@@ -1,17 +1,19 @@
 # CanIDrone
 
 Drone rules worldwide for travellers (English + French): an interactive world map, a checklist
-per country × drone, user accounts (drones, certificates, trips, saved spots) and a community
-map of drone spots with photos and videos.
+per country × drone with a step-by-step guide from today to the flight, user accounts (drones, certificates,
+trips, saved spots), a community map of drone spots, and a community: experience reports and questions per country,
+a flight feed, public pilot profiles with a drone passport.
 
 | Path | What |
 | --- | --- |
 | `data/countries.json` | Verified country rules (bilingual), EU common rules |
 | `data/drones.json` | Drone models (weight, EU class) |
 | `data/world.json` | Map shapes and country names (made by `tools/make_world.js`) |
-| `src/` | Stylesheet and scripts (checker, map, spots, account, data layer) |
+| `src/` | Stylesheet and scripts (checker, guide, community, map, spots, account, data layer) |
+| `data/guide_detail.json` | Premium screen-by-screen detail of official forms, key `ISO:step` (filled in waves) |
 | `vendor/` | Leaflet and Supabase client |
-| `supabase/schema.sql` | Database, security rules, photo storage |
+| `supabase/schema.sql` | Database, security rules, photo storage, community (pilots, posts, reactions, follows, stamps, reports) |
 | `build.py` | Generates the site into `docs/` (`python3 build.py`) |
 | `agent/` | Instructions and journal for the daily AI agent |
 | `SETUP.md` | Step-by-step setup (French) |

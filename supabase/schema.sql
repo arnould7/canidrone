@@ -211,3 +211,196 @@ create policy "read own flights" on flights for select to authenticated using (u
 create policy "premium adds flights" on flights for insert to authenticated with check (user_id = (select auth.uid()) and (select private.is_premium()));
 create policy "premium edits flights" on flights for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()) and (select private.is_premium()));
 create policy "delete own flights" on flights for delete to authenticated using (user_id = (select auth.uid()));
+
+-- ---------- Community (migration "social") ----------
+-- Anyone can read; posting needs a free account with a public pilot name (handle).
+-- Posts are one table for the five kinds: experience reports per country, flights (the feed), questions,
+-- answers to questions and comments on flights or experiences. Hidden automatically after 3 reports.
+
+-- Fix: a reported (hidden) spot could be made visible again by its author through an update
+drop policy if exists "update own spots" on spots;
+create policy "update own spots" on spots for update to authenticated
+  using (user_id = (select auth.uid()) and not hidden) with check (user_id = (select auth.uid()) and hidden = false);
+
+create table if not exists pilots (
+  user_id uuid primary key references auth.users on delete cascade default auth.uid(),
+  handle text not null unique check (handle ~ '^[a-z0-9_]{3,20}$'),
+  display_name text not null check (char_length(display_name) between 1 and 40),
+  bio text not null default '' check (char_length(bio) <= 300),
+  home text check (home ~ '^[A-Z]{2}$'),
+  drones text[] not null default '{}' check (cardinality(drones) <= 10),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists posts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  kind text not null check (kind in ('exp', 'flight', 'question', 'answer', 'comment')),
+  parent_id uuid references posts on delete cascade,
+  country text check (country ~ '^[A-Z]{2}$'),
+  title text not null default '' check (char_length(title) <= 120),
+  body text not null default '' check (char_length(body) <= 3000),
+  drone text not null default '' check (char_length(drone) <= 60),
+  trip_month date,
+  customs text check (customs in ('smooth', 'asked', 'declared', 'seized', 'none')),
+  media_url text check (media_url is null or (char_length(media_url) <= 300 and media_url ~ '^https://')),
+  photo_path text check (photo_path is null or char_length(photo_path) <= 200),
+  spot_id uuid references spots on delete set null,
+  place text not null default '' check (char_length(place) <= 80),
+  hidden boolean not null default false,
+  created_at timestamptz not null default now(),
+  check ((kind in ('answer', 'comment')) = (parent_id is not null)),
+  check (kind in ('answer', 'comment') or country is not null),
+  check (char_length(body) > 0 or char_length(title) > 0 or media_url is not null or photo_path is not null)
+);
+create index if not exists posts_user_idx on posts (user_id);
+create index if not exists posts_parent_idx on posts (parent_id);
+create index if not exists posts_country_kind_idx on posts (country, kind, created_at desc);
+create index if not exists posts_kind_idx on posts (kind, created_at desc);
+create index if not exists posts_spot_idx on posts (spot_id);
+
+create table if not exists reactions (
+  post_id uuid not null references posts on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  created_at timestamptz not null default now(), primary key (post_id, user_id)
+);
+create index if not exists reactions_user_idx on reactions (user_id);
+create table if not exists follows (
+  follower uuid not null default auth.uid() references auth.users on delete cascade,
+  followee uuid not null references auth.users on delete cascade,
+  created_at timestamptz not null default now(), primary key (follower, followee), check (follower <> followee)
+);
+create index if not exists follows_followee_idx on follows (followee);
+-- drone passport: one stamp per country flown (added with each flight or experience, or by hand)
+create table if not exists stamps (
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  country text not null check (country ~ '^[A-Z]{2}$'),
+  first_on date not null default current_date, primary key (user_id, country)
+);
+create table if not exists post_reports (
+  post_id uuid not null references posts on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  reason text check (char_length(reason) <= 300), created_at timestamptz default now(), primary key (post_id, user_id)
+);
+create index if not exists post_reports_user_idx on post_reports (user_id);
+
+-- ---------- checks done by the database itself ----------
+-- before a post: max 20 per hour per person, replies stay under the right kind of post and inherit its country
+create or replace function private.posts_guard() returns trigger language plpgsql security definer set search_path = public as $$
+declare pk text; pc text;
+begin
+  if (select count(*) from posts where user_id = new.user_id and created_at > now() - interval '1 hour') >= 20 then
+    raise exception 'rate' using errcode = 'P0001';
+  end if;
+  new.hidden := false; new.created_at := now();
+  if new.parent_id is not null then
+    select kind, country into pk, pc from posts where id = new.parent_id and not hidden;
+    if pk is null or (new.kind = 'answer' and pk <> 'question') or (new.kind = 'comment' and pk not in ('flight', 'exp')) then
+      raise exception 'parent' using errcode = 'P0001';
+    end if;
+    new.country := pc;
+  end if;
+  return new;
+end $$;
+revoke all on function private.posts_guard() from public, anon, authenticated;
+drop trigger if exists trg_posts_guard on posts;
+create trigger trg_posts_guard before insert on posts for each row execute function private.posts_guard();
+
+-- after a flight or an experience: a stamp in the drone passport
+create or replace function private.posts_stamp() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.kind in ('flight', 'exp') and new.country is not null then
+    insert into stamps (user_id, country, first_on) values (new.user_id, new.country, coalesce(new.trip_month, current_date))
+    on conflict (user_id, country) do update set first_on = least(stamps.first_on, excluded.first_on);
+  end if;
+  return new;
+end $$;
+revoke all on function private.posts_stamp() from public, anon, authenticated;
+drop trigger if exists trg_posts_stamp on posts;
+create trigger trg_posts_stamp after insert on posts for each row execute function private.posts_stamp();
+
+-- 3 reports from 3 different people: the post is hidden until reviewed
+create or replace function private.hide_reported_post() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from post_reports where post_id = new.post_id) >= 3 then
+    update posts set hidden = true where id = new.post_id;
+  end if;
+  return new;
+end $$;
+revoke all on function private.hide_reported_post() from public, anon, authenticated;
+drop trigger if exists trg_hide_reported_post on post_reports;
+create trigger trg_hide_reported_post after insert on post_reports for each row execute function private.hide_reported_post();
+
+-- ---------- public list of posts with author and counts ----------
+create or replace view post_list with (security_invoker = true) as
+  select p.id, p.user_id, p.kind, p.parent_id, p.country, p.title, p.body, p.drone, p.trip_month, p.customs, p.media_url, p.photo_path,
+         p.spot_id, p.place, p.created_at, a.handle, a.display_name,
+         (select count(*) from reactions r where r.post_id = p.id) as like_count,
+         (select count(*) from posts c where c.parent_id = p.id and not c.hidden) as reply_count
+  from posts p join pilots a on a.user_id = p.user_id where not p.hidden;
+-- counts for a pilot's profile page
+create or replace view pilot_stats with (security_invoker = true) as
+  select a.user_id, a.handle,
+         (select count(*) from posts p where p.user_id = a.user_id and not p.hidden and p.kind in ('flight', 'exp')) as posts,
+         (select count(*) from stamps s where s.user_id = a.user_id) as countries,
+         (select count(*) from follows f where f.followee = a.user_id) as followers,
+         (select count(*) from follows f where f.follower = a.user_id) as following,
+         (select count(*) from reactions r join posts p on p.id = r.post_id where p.user_id = a.user_id and not p.hidden) as likes
+  from pilots a;
+
+-- ---------- who can reach what ----------
+revoke all on pilots, posts, reactions, follows, stamps, post_reports, post_list, pilot_stats from anon, authenticated;
+grant select on pilots, posts, reactions, follows, stamps, post_list, pilot_stats to anon, authenticated;
+grant insert, delete on pilots, posts, reactions, follows, stamps to authenticated;
+grant update (handle, display_name, bio, home, drones) on pilots to authenticated;
+grant update (title, body, drone, trip_month, customs, media_url, place) on posts to authenticated;
+grant insert on post_reports to authenticated;
+grant select on post_reports to authenticated;
+
+alter table pilots enable row level security;
+alter table posts enable row level security;
+alter table reactions enable row level security;
+alter table follows enable row level security;
+alter table stamps enable row level security;
+alter table post_reports enable row level security;
+
+create policy "read pilots" on pilots for select to anon, authenticated using (true);
+create policy "create own pilot" on pilots for insert to authenticated with check (user_id = (select auth.uid()));
+create policy "edit own pilot" on pilots for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy "delete own pilot" on pilots for delete to authenticated using (user_id = (select auth.uid()));
+
+create policy "read visible posts" on posts for select to anon, authenticated using (not hidden or user_id = (select auth.uid()));
+create policy "post as yourself" on posts for insert to authenticated
+  with check (user_id = (select auth.uid()) and exists (select 1 from pilots a where a.user_id = (select auth.uid())));
+create policy "edit own visible posts" on posts for update to authenticated
+  using (user_id = (select auth.uid()) and not hidden) with check (user_id = (select auth.uid()));
+create policy "delete own posts" on posts for delete to authenticated using (user_id = (select auth.uid()));
+
+create policy "read reactions" on reactions for select to anon, authenticated using (true);
+create policy "react as yourself" on reactions for insert to authenticated with check (user_id = (select auth.uid()));
+create policy "remove own reaction" on reactions for delete to authenticated using (user_id = (select auth.uid()));
+
+create policy "read follows" on follows for select to anon, authenticated using (true);
+create policy "follow as yourself" on follows for insert to authenticated with check (follower = (select auth.uid()));
+create policy "unfollow" on follows for delete to authenticated using (follower = (select auth.uid()));
+
+create policy "read stamps" on stamps for select to anon, authenticated using (true);
+create policy "add own stamps" on stamps for insert to authenticated with check (user_id = (select auth.uid()));
+create policy "remove own stamps" on stamps for delete to authenticated using (user_id = (select auth.uid()));
+
+create policy "report as yourself" on post_reports for insert to authenticated with check (user_id = (select auth.uid()));
+create policy "see own post reports" on post_reports for select to authenticated using (user_id = (select auth.uid()));
+-- Photos of flights go in the existing public bucket "spot-photos", in the folder <user id>/posts/ (same upload rules).
+
+-- ---------- Premium badge on public profiles (migration "pilot_premium_badge") ----------
+-- Written only by the payment webhook (service role): members cannot set it themselves.
+alter table pilots add column if not exists is_premium boolean not null default false;
+revoke insert on pilots from authenticated;
+grant insert (user_id, handle, display_name, bio, home, drones) on pilots to authenticated;
+create or replace view post_list with (security_invoker = true) as
+  select p.id, p.user_id, p.kind, p.parent_id, p.country, p.title, p.body, p.drone, p.trip_month, p.customs, p.media_url, p.photo_path,
+         p.spot_id, p.place, p.created_at, a.handle, a.display_name,
+         (select count(*) from reactions r where r.post_id = p.id) as like_count,
+         (select count(*) from posts c where c.parent_id = p.id and not c.hidden) as reply_count,
+         a.is_premium
+  from posts p join pilots a on a.user_id = p.user_id where not p.hidden;

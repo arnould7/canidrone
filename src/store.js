@@ -33,6 +33,8 @@ window.FL = window.FL || {};
     try { db = JSON.parse(localStorage.getItem(K)); } catch (e) { db = null; }
     if (!db) db = { users: {}, session: null, drones: [], certs: [], trips: [], favs: [], spots: [], photos: [], likes: [], comments: [], reports: [], profiles: {} };
     if (!db.flights) db.flights = [];
+    ["posts", "reactions", "follows", "stamps", "preports"].forEach(k => { if (!db[k]) db[k] = []; });
+    if (!db.pilots) db.pilots = {};
     const persist = () => { try { localStorage.setItem(K, JSON.stringify(db)); } catch (e) { alert("Demo storage is full – remove some photos."); } };
     const id = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
     const me = () => db.session && db.users[db.session] ? { id: db.users[db.session].id, email: db.session, name: db.users[db.session].name } : null;
@@ -101,9 +103,78 @@ window.FL = window.FL || {};
         if (db.reports.filter(r => r.spot_id === sid).length >= 3) { const s = db.spots.find(x => x.id === sid); if (s) s.hidden = true; }
         persist();
       },
+      // ----- community -----
+      async myPilot() { const u = me(); return u ? db.pilots[u.id] || null : null; },
+      async savePilot(p) {
+        const u = need(); const h = String(p.handle || "").toLowerCase();
+        if (!/^[a-z0-9_]{3,20}$/.test(h)) throw new Error("handle");
+        if (Object.values(db.pilots).some(x => x.handle === h && x.user_id !== u.id)) throw new Error("taken");
+        checkText(p.display_name, p.bio);
+        db.pilots[u.id] = { ...(db.pilots[u.id] || { created_at: new Date().toISOString() }), user_id: u.id, handle: h, display_name: clean(p.display_name).slice(0, 40) || h,
+          bio: clean(p.bio).slice(0, 300), home: p.home || null, drones: (p.drones || []).slice(0, 10) };
+        persist(); return db.pilots[u.id];
+      },
+      async getPilot(handle) {
+        const p = Object.values(db.pilots).find(x => x.handle === String(handle || "").toLowerCase()); if (!p) return null;
+        let pv = false; try { pv = localStorage.getItem("cid_premium_preview") === "1"; } catch (e) {} const u = me();
+        return { ...p, is_premium: pv && !!u && u.id === p.user_id };
+      },
+      async pilotStats(uid) {
+        const mine = db.posts.filter(x => x.user_id === uid && !x.hidden);
+        return { posts: mine.filter(x => x.kind === "flight" || x.kind === "exp").length, countries: db.stamps.filter(x => x.user_id === uid).length,
+          followers: db.follows.filter(f => f.followee === uid).length, following: db.follows.filter(f => f.follower === uid).length,
+          likes: db.reactions.filter(r => mine.some(x => x.id === r.post_id)).length };
+      },
+      async listPosts(q = {}) {
+        let r = db.posts.filter(x => !x.hidden && db.pilots[x.user_id]);
+        if (q.kind) r = r.filter(x => [].concat(q.kind).includes(x.kind));
+        if (q.country) r = r.filter(x => x.country === q.country);
+        if (q.user_id) r = r.filter(x => x.user_id === q.user_id);
+        if (q.users) r = r.filter(x => q.users.includes(x.user_id));
+        if (q.parent_id) r = r.filter(x => x.parent_id === q.parent_id);
+        if (q.id) r = r.filter(x => x.id === q.id);
+        r = r.slice().sort((a, b) => q.asc ? a.created_at.localeCompare(b.created_at) : b.created_at.localeCompare(a.created_at));
+        if (q.before) r = r.filter(x => x.created_at < q.before);
+        const meU = me(); let pv = false; try { pv = localStorage.getItem("cid_premium_preview") === "1"; } catch (e) {}
+        return r.slice(0, q.limit || 30).map(x => ({ ...x, handle: db.pilots[x.user_id].handle, display_name: db.pilots[x.user_id].display_name, is_premium: pv && !!meU && meU.id === x.user_id,
+          like_count: db.reactions.filter(l => l.post_id === x.id).length, reply_count: db.posts.filter(c => c.parent_id === x.id && !c.hidden).length, photo_url: x.photo || null }));
+      },
+      async createPost(p, file) {
+        const u = need(); if (!db.pilots[u.id]) throw new Error("pilot");
+        checkText(p.title, p.body, p.place, p.drone);
+        if (db.posts.filter(x => x.user_id === u.id && Date.now() - new Date(x.created_at) < 3600e3).length >= 20) throw new Error("rate");
+        const row = { id: id(), user_id: u.id, kind: p.kind, parent_id: p.parent_id || null, country: p.country || null, title: clean(p.title).slice(0, 120), body: clean(p.body).slice(0, 3000),
+          drone: clean(p.drone).slice(0, 60), trip_month: p.trip_month || null, customs: p.customs || null, media_url: p.media_url || null, place: clean(p.place).slice(0, 80),
+          spot_id: p.spot_id || null, hidden: false, created_at: new Date().toISOString() };
+        if (row.parent_id) { const par = db.posts.find(x => x.id === row.parent_id); if (!par) throw new Error("parent"); row.country = par.country; }
+        if (file) row.photo = await blobToDataURL(await resize(file, 1000, 0.72));
+        db.posts.push(row);
+        if ((row.kind === "flight" || row.kind === "exp") && row.country) {
+          const d = row.trip_month || row.created_at.slice(0, 10), s0 = db.stamps.find(x => x.user_id === u.id && x.country === row.country);
+          if (!s0) db.stamps.push({ user_id: u.id, country: row.country, first_on: d }); else if (d < s0.first_on) s0.first_on = d;
+        }
+        persist(); return row.id;
+      },
+      async deletePost(pid) { const u = need(); const x0 = db.posts.find(x => x.id === pid); if (!x0 || x0.user_id !== u.id) return;
+        const gone = new Set([pid]); db.posts.forEach(x => { if (gone.has(x.parent_id)) gone.add(x.id); });
+        db.posts = db.posts.filter(x => !gone.has(x.id)); db.reactions = db.reactions.filter(r => !gone.has(r.post_id)); persist(); },
+      async react(pid) { const u = need(); const i = db.reactions.findIndex(r => r.post_id === pid && r.user_id === u.id); if (i >= 0) db.reactions.splice(i, 1); else db.reactions.push({ post_id: pid, user_id: u.id }); persist(); return i < 0; },
+      async myReactions(ids) { const u = me(); return new Set(u ? db.reactions.filter(r => r.user_id === u.id && ids.includes(r.post_id)).map(r => r.post_id) : []); },
+      async follow(uid) { const u = need(); if (uid === u.id) return false; const i = db.follows.findIndex(f => f.follower === u.id && f.followee === uid); if (i >= 0) db.follows.splice(i, 1); else db.follows.push({ follower: u.id, followee: uid }); persist(); return i < 0; },
+      async listFollowing() { const u = me(); return u ? db.follows.filter(f => f.follower === u.id).map(f => f.followee) : []; },
+      async reportPost(pid, reason) {
+        const u = need(); if (!db.preports.some(r => r.post_id === pid && r.user_id === u.id)) db.preports.push({ post_id: pid, user_id: u.id, reason });
+        if (db.preports.filter(r => r.post_id === pid).length >= 3) { const x = db.posts.find(y => y.id === pid); if (x) x.hidden = true; }
+        persist();
+      },
+      async listStamps(uid) { return db.stamps.filter(x => x.user_id === uid).sort((a, b) => a.first_on.localeCompare(b.first_on)); },
+      async addStamp(country, first_on) { const u = need(); if (!db.stamps.some(x => x.user_id === u.id && x.country === country)) db.stamps.push({ user_id: u.id, country, first_on: first_on || new Date().toISOString().slice(0, 10) }); persist(); },
+      async delStamp(country) { const u = need(); db.stamps = db.stamps.filter(x => !(x.user_id === u.id && x.country === country)); persist(); },
       async deleteAccount() {
         const u = need();
-        ["drones", "certs", "trips", "favs", "likes", "comments", "reports", "flights"].forEach(k => db[k] = (db[k] || []).filter(x => x.user_id !== u.id));
+        ["drones", "certs", "trips", "favs", "likes", "comments", "reports", "flights", "posts", "reactions", "stamps", "preports"].forEach(k => db[k] = (db[k] || []).filter(x => x.user_id !== u.id));
+        db.follows = db.follows.filter(f => f.follower !== u.id && f.followee !== u.id); delete db.pilots[u.id];
+        db.posts = db.posts.filter(x => !x.parent_id || db.posts.some(y => y.id === x.parent_id));
         const mine = db.spots.filter(s => s.user_id === u.id).map(s => s.id);
         db.spots = db.spots.filter(s => s.user_id !== u.id); db.photos = db.photos.filter(p => p.user_id !== u.id && !mine.includes(p.spot_id));
         delete db.profiles[u.id]; delete db.users[db.session]; db.session = null; persist(); emit(null);
@@ -194,10 +265,54 @@ window.FL = window.FL || {};
       async listComments(sid) { return ok(await sb.from("comments").select("*").eq("spot_id", sid).eq("hidden", false).order("created_at")); },
       async comment(sid, body) { const u = need(); checkText(body); ok(await sb.from("comments").insert({ spot_id: sid, user_id: u.id, author_name: u.name, body: clean(body).slice(0, 500) })); },
       async report(sid, reason) { const u = need(); await sb.from("reports").upsert({ spot_id: sid, user_id: u.id, reason }, { onConflict: "spot_id,user_id" }); },
+      // ----- community -----
+      async myPilot() { if (!current) return null; return ok(await sb.from("pilots").select("*").eq("user_id", current.id).maybeSingle()); },
+      async savePilot(p) {
+        const u = need(); const h = String(p.handle || "").toLowerCase();
+        if (!/^[a-z0-9_]{3,20}$/.test(h)) throw new Error("handle");
+        checkText(p.display_name, p.bio);
+        const r = await sb.from("pilots").upsert({ user_id: u.id, handle: h, display_name: clean(p.display_name).slice(0, 40) || h, bio: clean(p.bio).slice(0, 300), home: p.home || null, drones: (p.drones || []).slice(0, 10) }).select("*").single();
+        if (r.error) { if (r.error.code === "23505") throw new Error("taken"); fail(r.error); }
+        return r.data;
+      },
+      async getPilot(handle) { return ok(await sb.from("pilots").select("*").eq("handle", String(handle || "").toLowerCase()).maybeSingle()); },
+      async pilotStats(uid) { return ok(await sb.from("pilot_stats").select("*").eq("user_id", uid).maybeSingle()) || {}; },
+      async listPosts(q = {}) {
+        let r = sb.from("post_list").select("*");
+        if (q.kind) r = Array.isArray(q.kind) ? r.in("kind", q.kind) : r.eq("kind", q.kind);
+        if (q.country) r = r.eq("country", q.country);
+        if (q.user_id) r = r.eq("user_id", q.user_id);
+        if (q.users) r = r.in("user_id", q.users.length ? q.users : ["00000000-0000-0000-0000-000000000000"]);
+        if (q.parent_id) r = r.eq("parent_id", q.parent_id);
+        if (q.id) r = r.eq("id", q.id);
+        if (q.before) r = r.lt("created_at", q.before);
+        return ok(await r.order("created_at", { ascending: !!q.asc }).limit(q.limit || 30)).map(x => ({ ...x, photo_url: x.photo_path ? pub(x.photo_path) : null }));
+      },
+      async createPost(p, file) {
+        const u = need(); checkText(p.title, p.body, p.place, p.drone);
+        let photo_path = null;
+        if (file) { const b = await resize(file, 1600, 0.82); photo_path = `${u.id}/posts/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`; ok(await sb.storage.from("spot-photos").upload(photo_path, b, { contentType: "image/jpeg" })); }
+        const r = await sb.from("posts").insert({ kind: p.kind, parent_id: p.parent_id || null, country: p.parent_id ? null : p.country || null, title: clean(p.title).slice(0, 120), body: clean(p.body).slice(0, 3000),
+          drone: clean(p.drone).slice(0, 60), trip_month: p.trip_month || null, customs: p.customs || null, media_url: p.media_url || null, place: clean(p.place).slice(0, 80), spot_id: p.spot_id || null, photo_path, user_id: u.id }).select("id").single();
+        if (r.error) { if (photo_path) await sb.storage.from("spot-photos").remove([photo_path]); if (/\brate\b/.test(r.error.message)) throw new Error("rate"); if (/row-level/i.test(r.error.message)) throw new Error("pilot"); fail(r.error); }
+        return r.data.id;
+      },
+      async deletePost(pid) { const x = ok(await sb.from("posts").select("photo_path").eq("id", pid).maybeSingle()); ok(await sb.from("posts").delete().eq("id", pid)); if (x && x.photo_path) await sb.storage.from("spot-photos").remove([x.photo_path]); },
+      async react(pid) { const u = need(); const has = ok(await sb.from("reactions").select("post_id").eq("post_id", pid).eq("user_id", u.id)).length;
+        if (has) ok(await sb.from("reactions").delete().eq("post_id", pid).eq("user_id", u.id)); else ok(await sb.from("reactions").insert({ post_id: pid, user_id: u.id })); return !has; },
+      async myReactions(ids) { if (!current || !ids.length) return new Set(); return new Set(ok(await sb.from("reactions").select("post_id").eq("user_id", current.id).in("post_id", ids)).map(r => r.post_id)); },
+      async follow(uid) { const u = need(); if (uid === u.id) return false; const has = ok(await sb.from("follows").select("followee").eq("follower", u.id).eq("followee", uid)).length;
+        if (has) ok(await sb.from("follows").delete().eq("follower", u.id).eq("followee", uid)); else ok(await sb.from("follows").insert({ follower: u.id, followee: uid })); return !has; },
+      async listFollowing() { if (!current) return []; return ok(await sb.from("follows").select("followee").eq("follower", current.id)).map(r => r.followee); },
+      async reportPost(pid, reason) { const u = need(); await sb.from("post_reports").insert({ post_id: pid, user_id: u.id, reason }); },
+      async listStamps(uid) { return ok(await sb.from("stamps").select("*").eq("user_id", uid).order("first_on")); },
+      async addStamp(country, first_on) { const u = need(); await sb.from("stamps").insert({ user_id: u.id, country, first_on: first_on || undefined }); },
+      async delStamp(country) { const u = need(); ok(await sb.from("stamps").delete().eq("user_id", u.id).eq("country", country)); },
       async deleteAccount() {
         const u = need();
         // Photo files first (the database cannot remove files from storage), then the account and every row linked to it
-        const paths = ok(await sb.from("spot_photos").select("path").eq("user_id", u.id)).map(r => r.path);
+        const paths = ok(await sb.from("spot_photos").select("path").eq("user_id", u.id)).map(r => r.path)
+          .concat(ok(await sb.from("posts").select("photo_path").eq("user_id", u.id).not("photo_path", "is", null)).map(r => r.photo_path));
         for (let i = 0; i < paths.length; i += 900) await sb.storage.from("spot-photos").remove(paths.slice(i, i + 900));
         ok(await sb.rpc("delete_my_account")); await sb.auth.signOut();
       }

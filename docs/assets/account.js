@@ -35,6 +35,9 @@
         ${st.live ? "" : `<p class="note">${t("demoBanner")}</p>`}
       </div>`;
     FL.markFields(root);
+    const pf = root.querySelector("[data-pilot-form]");
+    if (pf) { FL.social.bindPilotForm(pf, true); pf.addEventListener("pilot:saved", () => render(t("saved"))); }
+    if (location.hash === "#pilot") setTimeout(() => { const x = root.querySelector("#pilot"); if (x) x.scrollIntoView(); }, 50);
     const form = root.querySelector("form");
     root.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
       root.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
@@ -113,24 +116,13 @@
     if (next && /^[\w\-.]+\.html(#[\w-]*)?$/.test(next)) location.href = next; else render();
   }
 
-  // Badges, computed from the user's own spots and certificates
-  function badges(u, spots, certs) {
-    const mine = spots.filter(x => x.user_id === u.id), photos = mine.reduce((n, x) => n + (x.photo_urls || []).length, 0);
-    const likes = mine.reduce((n, x) => n + (x.like_count || 0), 0), countries = new Set(mine.map(x => x.country_iso2).filter(Boolean)).size;
-    const own = FL.ownCerts ? FL.ownCerts(certs) : {}, legal = (own.eu_op && own.eu_a13) || (own.uk_flyer && own.uk_op) || (own.us_trust && own.us_faa) ? 1 : 0;
-    const B = (ic, en, frn, howEn, howFr, n, goal) => ({ ic, name: fr ? frn : en, how: fr ? howFr : howEn, n, goal, done: n >= goal });
-    return [B("🛫", "First spot", "Premier spot", "Share your first spot", "Partage ton premier spot", mine.length, 1),
-      B("🧭", "Explorer", "Explorateur", "Share 5 spots", "Partage 5 spots", mine.length, 5),
-      B("🌍", "Globetrotter", "Globe-trotter", "Spots in 3 countries", "Des spots dans 3 pays", countries, 3),
-      B("📸", "Aerial photographer", "Photographe aérien", "Publish 10 photos", "Publie 10 photos", photos, 10),
-      B("❤️", "Popular spot", "Spot populaire", "Receive 10 likes", "Reçois 10 j'aime", likes, 10),
-      B("✅", "Legal pilot", "Pilote en règle", "Save your valid registration and certificate", "Enregistre ton numéro et ton certificat valides", legal, 1)];
-  }
   async function exportData(u) {
     const [profile, drones, certs, trips, favs, spots, flights] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), st.listTrips(), st.listFavs(), st.listSpots(), st.listFlights().catch(() => [])]);
     const mySpots = spots.filter(x => x.user_id === u.id), comments = [];
     for (const x of spots.slice(0, 500)) { try { (await st.listComments(x.id)).filter(c => c.user_id === u.id).forEach(c => comments.push({ ...c, spot_title: x.title })); } catch (e) {} }
-    const data = { exported_at: new Date().toISOString(), site: "CanIDrone", account: { email: u.email, name: u.name }, profile, drones, certificates: certs, trips, flights, saved_spots: favs, my_spots: mySpots, my_comments: comments };
+    const pilot = await st.myPilot().catch(() => null);
+    const community = pilot ? { pilot_profile: pilot, posts: await st.listPosts({ user_id: u.id, limit: 1000 }).catch(() => []), stamps: await st.listStamps(u.id).catch(() => []), following: await st.listFollowing().catch(() => []) } : null;
+    const data = { exported_at: new Date().toISOString(), site: "CanIDrone", account: { email: u.email, name: u.name }, profile, drones, certificates: certs, trips, flights, saved_spots: favs, my_spots: mySpots, my_comments: comments, community };
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     a.download = "canidrone-mes-donnees.json"; document.body.appendChild(a); a.click(); a.remove();
   }
@@ -179,7 +171,7 @@
     if (!info && params.get("confirmed")) info = t("confirmedOk");
     if (!info && params.get("email")) info = u.newEmail ? t("emailSentNew") : t("emailChanged");
     if (params.get("confirmed") || params.get("email")) history.replaceState(null, "", location.pathname);
-    const [p, drones, certs, trips, favIds, spots, pro, flights] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), st.listTrips(), st.listFavs(), st.listSpots(), FL.premium.get(), st.listFlights().catch(() => [])]);
+    const [p, drones, certs, trips, favIds, spots, pro, flights, pilot] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), st.listTrips(), st.listFavs(), st.listSpots(), FL.premium.get(), st.listFlights().catch(() => []), st.myPilot().catch(() => null)]);
     const favSpots = spots.filter(s => favIds.includes(s.id));
     const soon = certs.filter(c => { const d = daysTo(c.expires); return d !== null && d <= 60; });
     const brands = [...new Set(FL.drones.map(d => d.brand))];
@@ -226,8 +218,10 @@
       ${logbookSection(pro, flights, drones)}
       <section class="card"><h2>${t("favs")}</h2>
         <ul class="items">${favSpots.map(s => `<li><span><strong>${esc(s.title)}</strong><small>${esc(s.place_name || "")}</small></span><a class="btn ghost sm" href="${FL.langRoot}spots.html#spot-${s.id}">→</a></li>`).join("") || `<li class="muted">${t("none")}</li>`}</ul></section>
-      <section class="card"><h2>${fr ? "Mes badges" : "My badges"}</h2>
-        <ul class="badges">${badges(u, spots, certs).map(b => `<li class="${b.done ? "got" : ""}"><span class="b-ic" aria-hidden="true">${b.ic}</span><span><strong>${b.name}</strong><small>${b.how}${b.done ? "" : ` · ${Math.min(b.n, b.goal)}/${b.goal}`}</small></span>${b.done ? `<b class="b-ok">✓</b>` : ""}</li>`).join("")}</ul></section>
+      <section class="card" id="pilot"><h2><span aria-hidden="true">🪪</span> ${fr ? "Mon profil pilote public" : "My public pilot profile"}</h2>
+        <p class="muted">${fr ? "Ce que les autres pilotes voient sur tes posts : ton nom, tes drones et ton passeport drone (un tampon par pays où tu as volé)." : "What other pilots see on your posts: your name, your drones and your drone passport (a stamp for each country you flew in)."}</p>
+        ${pilot ? `<p><a class="btn ghost sm" href="${FL.social.profileUrl(pilot.handle)}">${fr ? "Voir mon profil public" : "See my public profile"} →</a></p>` : ""}
+        ${FL.social.pilotForm(pilot, u, drones.length ? `<fieldset class="sc-show"><legend>${fr ? "Drones à afficher sur mon profil" : "Drones to show on my profile"}</legend>${drones.map(d => `<label class="chk"><input type="checkbox" name="showdrone" value="${esc(d.name)}"${!pilot || (pilot.drones || []).includes(d.name) ? " checked" : ""}> <span translate="no">${esc(d.name)}</span></label>`).join("")}</fieldset>` : "")}</section>
       <section class="card"><h2>${t("security")}</h2>
         <p><span>${t("email")}</span> : <strong>${esc(u.email)}</strong></p>
         ${u.newEmail ? `<p class="note"><span>${t("emailPending")}</span> <strong>${esc(u.newEmail)}</strong></p>` : ""}
@@ -281,7 +275,7 @@
     if (b.dataset.act === "delete") {
       zone.innerHTML = `<div class="del-confirm" role="alertdialog" aria-labelledby="del-t">
         <p id="del-t"><strong>${fr ? "Supprimer ton compte ?" : "Delete your account?"}</strong></p>
-        <p>${fr ? "Ton compte, tes drones, certificats, voyages, spots, photos et commentaires seront supprimés définitivement. C'est irréversible." : "Your account, drones, certificates, trips, spots, photos and comments will be permanently deleted. This cannot be undone."}</p>
+        <p>${fr ? "Ton compte, tes drones, certificats, voyages, spots, posts, photos et commentaires seront supprimés définitivement. C'est irréversible." : "Your account, drones, certificates, trips, spots, posts, photos and comments will be permanently deleted. This cannot be undone."}</p>
         <div class="row-actions"><button class="btn ghost" type="button" data-act="cancel-delete">${fr ? "Annuler" : "Cancel"}</button><button class="btn danger" type="button" data-act="confirm-delete">${fr ? "Oui, tout supprimer" : "Yes, delete everything"}</button></div></div>`;
       zone.querySelector("[data-act=cancel-delete]").focus();
     }

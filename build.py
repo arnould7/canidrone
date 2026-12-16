@@ -73,10 +73,10 @@ for c in INDEX:
         c["cust"] = CUSTOMS[c["iso2"]]["lvl"]
 
 TX = {
-    "en": {"map": "Rules map", "spots": "Spots", "premium": "Premium", "account": "Account", "about": "About", "privacy": "Privacy", "terms": "Terms", "legal": "Legal notice", "contact": "Contact", "skip": "Skip to content",
+    "en": {"map": "Rules map", "spots": "Spots", "community": "Community", "premium": "Premium", "account": "Account", "about": "About", "privacy": "Privacy", "terms": "Terms", "legal": "Legal notice", "contact": "Contact", "skip": "Skip to content",
            "foot": f"Rules last checked on {CHECKED} against official sources. Drone rules change: always confirm with the national authority before you fly. CanIDrone is an independent guide, not a government website, and not legal advice.",
            "other": "FR"},
-    "fr": {"map": "Carte des règles", "spots": "Spots", "premium": "Premium", "account": "Compte", "about": "À propos", "privacy": "Confidentialité", "terms": "Conditions", "legal": "Mentions légales", "contact": "Contact", "skip": "Aller au contenu",
+    "fr": {"map": "Carte des règles", "spots": "Spots", "community": "Communauté", "premium": "Premium", "account": "Compte", "about": "À propos", "privacy": "Confidentialité", "terms": "Conditions", "legal": "Mentions légales", "contact": "Contact", "skip": "Aller au contenu",
            "foot": f"Règles vérifiées le {CHECKED} sur les sources officielles. Les règles changent : confirmez toujours auprès de l'autorité nationale avant de voler. CanIDrone est un guide indépendant, pas un site gouvernemental, et ne donne pas de conseil juridique.",
            "other": "EN"},
 }
@@ -106,8 +106,11 @@ def page(lang, rel, title, desc, body, scripts=(), active="", head=""):
     switch = ('<select class="lang" aria-label="Language" onchange="location.href=this.value">' +
               "".join(f'<option value="{root}{P(l)}{rel}"{" selected" if l == lang else ""}>{l.upper()}</option>' for l in LANGS) + "</select>")
     t = TX[lang]
-    nav = "".join(f'<a href="{langroot}{h}"{" class=on" if active == k else ""}{" data-nav-account" if k == "account" else ""}>{('<span class="nav-l">' + t[k] + '</span><span class="nav-s">' + ("Règles" if lang == "fr" else "Rules") + '</span>') if k == "map" else ('<span class="nav-star" aria-hidden="true">★</span> ' + t[k]) if k == "premium" else t[k]}</a>'
-                  for k, h in (("map", "index.html"), ("spots", "spots.html"), ("premium", "premium.html"), ("account", "account.html")))
+    short = {"map": "Règles" if lang == "fr" else "Rules", "community": "👥", "premium": "★", "account": "👤"}
+    label = lambda k: ('<span class="nav-star" aria-hidden="true">★</span> ' if k == "premium" else "") + t[k]  # noqa: E731
+    nav = "".join(f'<a href="{langroot}{h}" aria-label="{t[k]}"{" class=on" if active == k else ""}{" data-nav-account" if k == "account" else ""}>'
+                  + (f'<span class="nav-l">{label(k)}</span><span class="nav-s{" nav-star" if k == "premium" else ""}" aria-hidden="true">{short[k]}</span>' if k in short else t[k]) + '</a>'
+                  for k, h in (("map", "index.html"), ("spots", "spots.html"), ("community", "feed.html"), ("premium", "premium.html"), ("account", "account.html")))
     tags = ['<script src="{r}assets/config.js?v={BUILD}"></script>',
             '<script>if(window.FLYLEGAL_CONFIG&&FLYLEGAL_CONFIG.supabaseUrl)document.write(\'<script src="{r}assets/vendor/supabase.js"><\\/script>\')</script>',
             *([f'<script src="{{r}}assets/lang/{lang}.js?v={BUILD}"></script>'] if lang in NEW_LANGS else []),
@@ -219,6 +222,65 @@ def steps_block(c, lang):
     sub = ("Prix, durée et lien direct vers le site officiel pour chaque démarche." if fr
            else "Price, time and a direct link to the official site for each step.")
     return f'<h2>{head}</h2><p class="muted">{sub}</p><div class="steps">{cards}</div>'
+
+
+def guide_block(ci, lang):
+    """Step-by-step guide. This static version (for search engines and browsers without JavaScript) lists the steps
+    with their conditions; guide.js then replaces it with the version for the visitor's drone and country of residence."""
+    fr = lang == "fr"
+    iso = ci["iso2"]
+    c = by_iso.get(iso)
+    T = lambda en, frs: frs if fr else en  # noqa: E731
+    li = lambda title, body="", cls="info": f'<li class="gd-step st-{cls}"><span class="gd-dot" aria-hidden="true"></span><div class="gd-body"><strong>{title}</strong>{f"<p>{body}</p>" if body else ""}</div></li>'  # noqa: E731
+    ph = lambda ico, title, inner, when="": f'<li class="gd-phase"><div class="gd-ph-head"><span class="gd-ico" aria-hidden="true">{ico}</span><div><h3>{title}</h3>{f"<p class=gd-when>{when}</p>" if when else ""}</div></div><ol class="gd-steps">{inner}</ol></li>' if inner else ""  # noqa: E731
+    def cond(x):
+        if x.get("min_weight"):
+            return T(f"If your drone weighs {x['min_weight']} g or more", f"Si ton drone pèse {x['min_weight']} g ou plus")
+        if x.get("max_weight"):
+            return T(f"If your drone weighs under {x['max_weight'] + 1} g", f"Si ton drone pèse moins de {x['max_weight'] + 1} g")
+        if x.get("camera"):
+            return T("If your drone has a camera", "Si ton drone a une caméra")
+        return ""
+    before = ""
+    if c and c["regime"] == "gen":
+        for x in c.get("todo", []):
+            k = cond(x)
+            sp = (c.get("steps") or {}).get(x.get("step") or "")
+            before += li(e(L(x["title"], lang)), (f"<em>{k}</em></p><p>" if k else "") + e(L(x["body"], lang)) +
+                         (f'</p><p><a href="{e(sp["url"])}" target="_blank" rel="noopener">{e(sp["name"])} ↗</a>' if sp else ""), {"stop": "stop", "ok": "ok", "info": "info", "warn": "warn"}.get(x.get("state"), "todo"))
+    elif c and c.get("steps"):
+        eu = c["regime"] == "eu"
+        before += "".join(f'<li class="gd-step st-todo"><span class="gd-dot" aria-hidden="true"></span><div class="gd-body">{step_card(k, v, lang, eu)}</div></li>'
+                          for k, v in c["steps"].items() if k in STEP_LABEL or v.get("label"))
+    elif c:
+        before += li(e(L(c["summary"], lang)))
+    if c and c["insurance"]["rule"] in ("all", "min_weight"):
+        before += li(T("Liability insurance that covers drones", "Assurance responsabilité civile qui couvre les drones"), e(L(c["insurance"]["text"], lang)), "todo")
+    cust = CUSTOMS.get(iso)
+    pack = (li(T("Keep your certificates and numbers on your phone, plus a paper copy", "Garde tes certificats et numéros sur ton téléphone, plus une copie papier"),
+               T("Police or customs may ask for them.", "La police ou la douane peuvent les demander.")) +
+            li(T("Print the customs and police sheet in the local language", "Imprime la fiche douane et police dans la langue du pays")))
+    air = li(T("All batteries in the cabin, never in the hold", "Toutes les batteries en cabine, jamais en soute"),
+             T("Cover the terminals of each spare battery. Under 100 Wh (most leisure drones): no airline approval needed.", "Protège les contacts de chaque batterie de rechange. Moins de 100 Wh (la plupart des drones de loisir) : pas d'accord de la compagnie."))
+    arr = li(e(fr and cust["fr"] or cust["en"]) if cust else T("Customs: no special drone rule found", "Douane : pas de règle drone spéciale relevée"),
+             "" if cust else T("The drone goes through like normal luggage. Keep your papers at hand.", "Le drone passe comme un bagage normal. Garde tes papiers à portée de main."), {"ban": "stop", "permit": "warn"}.get(cust["lvl"], "warn") if cust else "ok")
+    site = ((li(T("Check the official zone map on the day of the flight", "Regarde la carte officielle des zones le jour du vol"), link(c["map"])) if c and c.get("map") else "") +
+            "".join(li(T("Local rule", "Règle locale"), e(L(x["text"], lang)), "warn") for x in (c.get("extras", []) if c else [])))
+    fly = li(T("The basic rules almost everywhere", "Les règles de base presque partout"),
+             T("Keep the drone in sight, never over crowds, far from airports, military sites and people who did not agree. Respect the country's maximum height (often 120 m).",
+               "Garde le drone en vue, jamais au-dessus d'une foule, loin des aéroports, des sites militaires et des gens qui ne sont pas d'accord. Respecte la hauteur maximale du pays (souvent 120 m)."))
+    after = li(T("Tell the next pilots how it went", "Raconte aux prochains pilotes comment ça s'est passé"),
+               T("Your experience is what others look for before leaving.", "Ton expérience, c'est ce que les autres cherchent avant de partir."))
+    return (f'<section class="card guide" id="guide" data-guide data-country="{iso}"><h2>{T("Step-by-step guide: from today to your flight", "Guide pas à pas : de maintenant jusqu&#39;au vol")}</h2>'
+            f'<ol class="gd-phases">{ph("🗓", T("Before you leave", "Avant de partir"), before)}{ph("🧳", T("Packing", "En faisant ta valise"), pack)}{ph("✈️", T("At the airport", "À l&#39;aéroport"), air)}'
+            f'{ph("🛂", T("On arrival", "À l&#39;arrivée"), arr)}{ph("📍", T("On site, before each flight", "Sur place, avant chaque vol"), site)}{ph("🚁", T("In flight", "En vol"), fly)}{ph("💬", T("After the trip", "Après le voyage"), after)}</ol></section>')
+
+
+def community_block(ci, lang):
+    fr = lang == "fr"
+    name = L(ci["name"], lang)
+    return (f'<section class="card community" id="community" data-social data-country="{ci["iso2"]}"><h2>{"Communauté" if fr else "Community"} · {e(name)}</h2>'
+            f'<p class="muted">{"Retours d&#39;expérience, questions et vols des pilotes qui y sont allés." if fr else "Experiences, questions and flights from pilots who have been there."}</p></section>')
 
 
 DJI = {"name": "DJI FlySafe GEO zone map", "url": "https://fly-safe.dji.com/nfz/nfz-query"}
@@ -457,7 +519,7 @@ def country_page(ci, lang):
 <p style="margin-top:10px">{e(L(c["summary"], lang))}</p></section>
 {customs_block(iso, lang)}
 {checker}
-{steps_block(c, lang)}
+{guide_block(ci, lang)}
 <h2>{"L'essentiel" if fr else "At a glance"}</h2>
 <table><tr><th>{"Qui fait les règles" if fr else "Who makes the rules"}</th><td>{e(c["authority"])}</td></tr>
 <tr><th>{"Où s'inscrire" if fr else "Where to sign up"}</th><td>{link(c["register_portal"])}</td></tr>
@@ -466,6 +528,7 @@ def country_page(ci, lang):
 <h2>{"Faut-il une assurance ? (selon le poids du drone)" if fr else "Do I need insurance? (by drone weight)"}</h2>
 <table><tr><th>{"Poids du drone" if fr else "Drone weight"}</th><th>{"Assurance RC" if fr else "Liability insurance"}</th></tr>{ins_rows(c, lang)}</table>
 <h2>{"Ce qui est spécial dans ce pays" if fr else "What's special in this country"}</h2><ul>{extras}</ul>
+{community_block(ci, lang)}
 {travel_sections(ci, lang)}
 {drone_links(ci, lang)}
 {eu_block if c["regime"] == "eu" else ""}
@@ -480,10 +543,12 @@ def country_page(ci, lang):
 <p><span class="verdict"><i style="background:var(--m-eu)"></i>{"Règles UE – détails nationaux pas encore vérifiés" if fr else "EU rules apply – national details not verified yet"}</span></p></section>
 {customs_block(iso, lang)}
 {checker}
+{guide_block(ci, lang)}
 <h2>{"Où faire les démarches" if fr else "Where to do the paperwork"}</h2>
 <p>{"L'inscription comme exploitant et l'examen A1/A3 se font dans votre pays de résidence. Si vous habitez ici, retrouvez le site officiel de ce pays dans la liste de l'EASA (l'agence européenne de la sécurité aérienne)." if fr else "The operator sign-up and the A1/A3 test are done in the country where you live. If you live here, find this country's official site in the EASA list (the European aviation safety agency)."}</p>
 <p><a class="btn sm go" href="{EUA["url"]}" target="_blank" rel="noopener">{"Aller sur le site officiel" if fr else "Go to the official site"} – {e(EUA["name"])} ↗</a></p>
 {eu_block}
+{community_block(ci, lang)}
 <p class="note">{"Les règles nationales (assurance, zones, âge minimum) n'ont pas encore été vérifiées pour ce pays. Consultez l'autorité nationale de l'aviation civile avant de voler." if fr else "National rules (insurance, zones, minimum age) have not been verified for this country yet. Check with the national civil aviation authority before flying."}</p>
 {travel_sections(ci, lang)}
 {faq}
@@ -505,13 +570,15 @@ def country_page(ci, lang):
 {customs_block(iso, lang)}
 {checker}
 <p>{intro}</p>
+{guide_block(ci, lang)}
 {dji_block(lang)}
+{community_block(ci, lang)}
 {travel_sections(ci, lang)}
 {faq}
 {gloss}
 <h2>{"Sources" if fr else "Sources"}</h2><ul class="sources">{"".join(f"<li>{link(s)}</li>" for s in extra_src)}</ul>
 {report_btn(ci, lang, rel)}"""
-    return page(lang, rel, title, desc, body, head=ld)
+    return page(lang, rel, title, desc, body, head=ld, scripts=("guide.js", "social.js"))
 
 
 def drone_page(ci, d, lang):
@@ -533,12 +600,12 @@ def drone_page(ci, d, lang):
 <p style="margin-top:10px"><span>{e(weight_note(c, d, lang))}</span> <span>{e(L(c["summary"], lang))}</span></p></section>
 {customs_block(ci["iso2"], lang)}
 <div class="card" id="check" data-checker data-country="{ci['iso2']}" data-drone="{d['id']}"></div>
-{steps_block(c, lang)}
+{guide_block(ci, lang)}
 <p><a class="btn" href="../{ci['slug']}.html">{"Toutes les règles drone –" if fr else "All drone rules –"} {e(name)} →</a></p>
 {faq}
 <h2>{"Autres drones" if fr else "Other drones"}</h2><div class="grid">{others}</div>
 <p class="note">{"Vérifié le" if fr else "Checked on"} {CHECKED}.</p>"""
-    return page(lang, rel, title, desc, body, head=ld)
+    return page(lang, rel, title, desc, body, head=ld, scripts=("guide.js",))
 
 
 def trip_page(lang):
@@ -587,11 +654,29 @@ def spots_page(lang):
                 body, scripts=("vendor/leaflet.js", "sun.js", "spots.js"), active="spots")
 
 
+def feed_page(lang):
+    fr = lang == "fr"
+    body = f"""<section class="hero"><h1>{"Le fil des vols" if fr else "The flight feed"}</h1>
+<p>{"Les vols et les retours des pilotes du monde entier. Suis ceux que tu aimes, poste les tiens et remplis ton passeport drone." if fr else "Flights and experiences from pilots around the world. Follow the ones you like, post yours and fill your drone passport."}</p></section>
+<div id="feed" data-feed></div>"""
+    return page(lang, "feed.html", ("Communauté drone : le fil des vols | CanIDrone" if fr else "Drone community: the flight feed | CanIDrone"),
+                "Les vols, photos et retours d'expérience des pilotes de drone en voyage, pays par pays." if fr else "Flights, photos and experiences of drone pilots on the road, country by country.",
+                body, scripts=("social.js",), active="community")
+
+
+def pilot_page(lang):
+    fr = lang == "fr"
+    body = '<div id="pilot" data-pilot></div>'
+    return page(lang, "pilot.html", ("Profil pilote | CanIDrone" if fr else "Pilot profile | CanIDrone"),
+                "Profil public d'un pilote de drone : ses vols, ses drones et son passeport drone." if fr else "Public profile of a drone pilot: flights, drones and drone passport.",
+                body, scripts=("social.js",), active="community", head='<meta name="robots" content="noindex">')
+
+
 def account_page(lang):
     return page(lang, "account.html", ("Mon compte | CanIDrone" if lang == "fr" else "My account | CanIDrone"),
                 ("Votre compte CanIDrone : vos drones, certificats, voyages et spots enregistrés, avec une carte adaptée à votre situation." if lang == "fr" else
                  "Your CanIDrone account: your drones, certificates, trips and saved spots, with a map that adapts to your situation."),
-                '<div id="account-app"></div>', scripts=("account.js",), active="account")
+                '<div id="account-app"></div>', scripts=("social.js", "account.js"), active="account")
 
 
 # ---------- Premium (offer page; payments open once the domain is bought and the site moves to Cloudflare) ----------
@@ -614,22 +699,25 @@ PREMIUM_FEATURES = [
      "At the exact place where you are: rules for your drone, nearest airport, weather and light.", "À l'endroit exact où tu es : les règles pour ton drone, l'aéroport le plus proche, la météo et la lumière."),
     ("✨", "Golden hour & photo planning", "Heure dorée et planning photo",
      "Sunrise, sunset, golden hour and blue hour for every spot and every day of your trip.", "Lever, coucher, heure dorée et heure bleue pour chaque spot et chaque jour de ton voyage."),
-    ("🧭", "Step-by-step guides", "Guides pas à pas des démarches",
-     "For the tricky countries, every step explained with what to fill in.", "Pour les pays compliqués, chaque étape expliquée avec ce qu'il faut remplir."),
+    ("🧭", "Screen-by-screen guides", "Guides écran par écran",
+     "The step-by-step guide is free for every country. Premium adds, for countries with real paperwork, every screen of the official form and what to type in each field.",
+     "Le guide pas à pas est gratuit pour tous les pays. Le Premium ajoute, pour les pays à vraies démarches, chaque écran du formulaire officiel et quoi mettre dans chaque champ."),
     ("🏖️", "Holiday planner", "Planificateur de vacances",
      "Where can you go with your drone without any paperwork? Ranked for your drone and your papers.", "Où partir avec ton drone sans aucune démarche ? Classé selon ton drone et tes papiers."),
     ("📒", "Flight logbook", "Carnet de vol",
      "Your flights, countries and flight hours in one place, ready to export.", "Tes vols, tes pays et tes heures de vol au même endroit, prêts à exporter."),
     ("🏅", "Premium pilot badge", "Badge Pilote Premium",
-     "A badge on your profile and your spots shown first.", "Un badge sur ton profil et tes spots affichés en premier."),
+     "A Premium badge on your public pilot profile and on your posts in the community.", "Un badge Premium sur ton profil pilote public et sur tes posts dans la communauté."),
 ]
 PREMIUM_COMPARE = [  # (en, fr, free?)
     ("Drone rules of every country", "Règles drone de tous les pays", True), ("Checklist for your drone", "Checklist pour ton drone", True),
     ("My situation map", "Carte « Ma situation »", True), ("Multi-country trip checklist", "Checklist voyage multi-pays", True),
     ("Spots map, likes and comments", "Carte des spots, j'aime et commentaires", True),
+    ("Step-by-step guide for every country", "Guide pas à pas pour chaque pays", True),
+    ("Community: experiences, questions, flight feed and drone passport", "Communauté : retours d'expérience, questions, fil des vols et passeport drone", True),
     ("Rule-change alerts and trip countdown", "Alertes de règles et compte à rebours voyage", False), ("Expiry reminders", "Rappels d'expiration", False),
     ("Customs & police sheet, offline trip file", "Fiche douane et police, dossier hors ligne", False), ("Batteries on the plane", "Batteries en avion", False),
-    ("Can I fly here? (airports, weather, light)", "Puis-je voler ici ? (aéroports, météo, lumière)", False), ("Drone weather and golden hour", "Météo drone et heure dorée", False), ("Step-by-step guides", "Guides pas à pas des démarches", False), ("Holiday planner", "Planificateur de vacances", False),
+    ("Can I fly here? (airports, weather, light)", "Puis-je voler ici ? (aéroports, météo, lumière)", False), ("Drone weather and golden hour", "Météo drone et heure dorée", False), ("Screen-by-screen guides for official forms", "Guides écran par écran des formulaires officiels", False), ("Holiday planner", "Planificateur de vacances", False),
     ("Flight logbook", "Carnet de vol", False), ("Premium pilot badge", "Badge Pilote Premium", False),
 ]
 
@@ -753,25 +841,27 @@ ABOUT = {
            "CanIDrone est un guide indépendant. Ce n'est pas un site gouvernemental et il ne donne pas de conseil juridique. Les règles changent et des restrictions locales s'appliquent : confirmez toujours auprès de l'autorité du pays visité.",
            "Certains liens peuvent être affiliés : si vous achetez via ces liens, CanIDrone peut toucher une petite commission, sans surcoût pour vous."]}
 PRIVACY = {
-    "en": ["<strong>What we collect.</strong> If you create an account: your email, name, the drones, certificates, trips and saved spots you enter, and the spots, photos and comments you publish.",
+    "en": ["<strong>What we collect.</strong> If you create an account: your email, name, the drones, certificates, trips and saved spots you enter, and what you publish: spots, photos, comments, and in the community your pilot profile, posts, questions, answers, likes, follows and drone passport stamps.",
            "<strong>Why.</strong> Only to provide the service: personalised checklists, reminders, and the community spot map. No sale of data, no advertising profile.",
-           "<strong>Where.</strong> Data is stored with our database provider (Supabase). Photos you publish and your display name are public on the spot map.",
+           "<strong>Where.</strong> Data is stored with our database provider (Supabase). What you publish is public: your spots and photos on the spot map, and in the community your pilot name, profile, posts and drone passport.",
            "<strong>Your rights (GDPR).</strong> You can see and edit your data in your account, download all of it as one file (\"Download my data\"), and delete your account and all your data at any time with the button at the bottom of the account page. For any request: canidrone@gmail.com.",
            "<strong>Cookies.</strong> Only what is needed to keep you signed in and remember your choices. If ads or cookie-based statistics are added, a banner will ask for your consent first. The maps load tiles from OpenStreetMap, Esri and OpenTopoMap, official drone zones from the authorities' map services, and weather from Open-Meteo."],
-    "fr": ["<strong>Ce que nous collectons.</strong> Si vous créez un compte : votre e-mail, votre nom, les drones, certificats, voyages et spots enregistrés que vous saisissez, et les spots, photos et commentaires que vous publiez.",
+    "fr": ["<strong>Ce que nous collectons.</strong> Si vous créez un compte : votre e-mail, votre nom, les drones, certificats, voyages et spots enregistrés que vous saisissez, et ce que vous publiez : spots, photos, commentaires, et dans la communauté votre profil pilote, vos posts, questions, réponses, j'aime, abonnements et tampons du passeport drone.",
            "<strong>Pourquoi.</strong> Uniquement pour fournir le service : checklists personnalisées, rappels et carte communautaire des spots. Aucune revente de données, aucun profil publicitaire.",
-           "<strong>Où.</strong> Les données sont stockées chez notre hébergeur de base de données (Supabase). Les photos publiées et votre nom affiché sont publics sur la carte des spots.",
+           "<strong>Où.</strong> Les données sont stockées chez notre hébergeur de base de données (Supabase). Ce que vous publiez est public : vos spots et photos sur la carte des spots, et dans la communauté votre nom de pilote, votre profil, vos posts et votre passeport drone.",
            "<strong>Vos droits (RGPD).</strong> Vous pouvez consulter et modifier vos données dans votre compte, toutes les télécharger dans un fichier (« Télécharger mes données »), et supprimer votre compte et toutes vos données à tout moment avec le bouton en bas de la page compte. Pour toute demande : canidrone@gmail.com.",
            "<strong>Cookies.</strong> Seulement ce qui est nécessaire pour rester connecté et retenir vos choix. Si de la publicité ou des statistiques avec cookies sont ajoutées, une bannière vous demandera d'abord votre accord. Les cartes chargent les fonds d'OpenStreetMap, Esri et OpenTopoMap, les zones drone officielles des services de cartes des autorités, et la météo d'Open-Meteo."]}
 TERMS = {
     "en": ["CanIDrone provides information, not legal advice. You remain responsible for every flight and for checking the official rules and zone maps.",
            "A spot shared on CanIDrone is not a flight permission. Do not publish spots in prohibited areas, photos showing identifiable people without consent, or illegal flights.",
            "Content that breaks these rules is hidden automatically after several reports and may be removed. Accounts that repeatedly break them may be closed.",
-           "By publishing photos you confirm you own them and allow CanIDrone to display them on the site."],
+           "By publishing photos you confirm you own them and allow CanIDrone to display them on the site.",
+           "In the community, share only what you lived yourself and flights that respected the local rules. No personal details about other people, no insults, no advertising."],
     "fr": ["CanIDrone fournit des informations, pas des conseils juridiques. Vous restez responsable de chaque vol et de la vérification des règles et cartes officielles.",
            "Un spot partagé sur CanIDrone n'est pas une autorisation de vol. Ne publiez pas de spots en zone interdite, de photos montrant des personnes identifiables sans leur accord, ni de vols illégaux.",
            "Les contenus qui enfreignent ces règles sont masqués automatiquement après plusieurs signalements et peuvent être supprimés. Les comptes récidivistes peuvent être fermés.",
-           "En publiant des photos, vous confirmez en être l'auteur et autorisez CanIDrone à les afficher sur le site."]}
+           "En publiant des photos, vous confirmez en être l'auteur et autorisez CanIDrone à les afficher sur le site.",
+           "Dans la communauté, partagez seulement ce que vous avez vécu vous-même et des vols qui respectaient les règles locales. Pas d'infos personnelles sur d'autres gens, pas d'insultes, pas de publicité."]}
 
 
 CONTACT_EMAIL = "canidrone@gmail.com"
@@ -836,7 +926,7 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "assets" / "vendor").mkdir(parents=True)
-    for f in ("style.css", "i18n.js", "config.js", "store.js", "checker.js", "worldmap.js", "spots.js", "account.js", "app.js", "premium.js", "planner.js", "here.js", "sun.js"):
+    for f in ("style.css", "i18n.js", "config.js", "store.js", "checker.js", "worldmap.js", "spots.js", "account.js", "app.js", "premium.js", "planner.js", "here.js", "sun.js", "guide.js", "social.js"):
         shutil.copy(ROOT / "src" / f, OUT / "assets" / f)
     for f in (ROOT / "vendor").iterdir():
         shutil.copy(f, OUT / "assets" / "vendor" / f.name)
@@ -845,6 +935,7 @@ def main():
     shutil.copy(ROOT / "data" / "customs_sheet.json", OUT / "assets" / "customs_sheet.json")
     shutil.copy(ROOT / "data" / "airports.json", OUT / "assets" / "airports.json")
     shutil.copy(ROOT / "data" / "airlines.json", OUT / "assets" / "airlines.json")
+    shutil.copy(ROOT / "data" / "guide_detail.json", OUT / "assets" / "guide_detail.json")
     shutil.copy(ROOT / "data" / "countries-50m.json", OUT / "assets" / "countries-50m.json")
     shutil.copy(ROOT / "data" / "cities.txt", OUT / "assets" / "cities.txt")
     (OUT / "assets" / "data.js").write_text("window.FLYLEGAL = " + json.dumps(
@@ -860,9 +951,10 @@ def main():
                              ("privacy.html", text_page(lang, "privacy.html", "Confidentialité" if lang == "fr" else "Privacy", PRIVACY[lang])),
                              ("terms.html", text_page(lang, "terms.html", "Conditions d'utilisation" if lang == "fr" else "Terms of use", TERMS[lang])),
                              ("legal.html", text_page(lang, "legal.html", "Mentions légales" if lang == "fr" else "Legal notice", LEGAL[lang])),
-                             ("contact.html", contact_page(lang)), ("trip.html", trip_page(lang)), ("premium.html", premium_page(lang)), ("planner.html", planner_page(lang)), ("here.html", here_page(lang))):
+                             ("contact.html", contact_page(lang)), ("trip.html", trip_page(lang)), ("premium.html", premium_page(lang)), ("planner.html", planner_page(lang)), ("here.html", here_page(lang)),
+                             ("feed.html", feed_page(lang)), ("pilot.html", pilot_page(lang))):
             (base / rel).write_text(loc(content, lang), encoding="utf-8")
-            if rel not in ("account.html",):
+            if rel not in ("account.html", "pilot.html"):
                 urls.append(pre + rel.replace("index.html", ""))
         for ci in INDEX:
             (base / "countries" / f"{ci['slug']}.html").write_text(loc(country_page(ci, lang), lang), encoding="utf-8")

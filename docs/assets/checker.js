@@ -47,22 +47,23 @@ window.FL = window.FL || {};
   };
   FL.check = function (c, d, resIso, own) {
     const w = +d.w, cls = d.cls || null, cam = !!d.cam;
-    const out = []; const add = (state, title, body, step, key) => {
+    // kind: where the item goes in the step-by-step guide (paper = paperwork before leaving)
+    const out = []; let kind = "paper"; const add = (state, title, body, step, key) => {
       if (key && own && own[key]) {
         const exp = own[key].expires ? T(` (valid until ${own[key].expires})`, ` (valable jusqu'au ${own[key].expires})`) : "";
-        return out.push({ state: "ok", title: T("Already done: ", "Déjà fait : ") + title, body: T(`You saved it in your account${exp}. It is valid here.`, `Tu l'as enregistré dans ton compte${exp}. Il est valable ici.`) });
+        return out.push({ state: "ok", kind, done: true, title: T("Already done: ", "Déjà fait : ") + title, body: T(`You saved it in your account${exp}. It is valid here.`, `Tu l'as enregistré dans ton compte${exp}. Il est valable ici.`) });
       }
-      out.push({ state, title, body, step });
+      out.push({ state, kind, title, body, step });
     };
     const R = c.regime;
     const resEU = D.eu.includes(resIso);
     const home = full[resIso];
-    const st = (cc, k) => cc && cc.steps && cc.steps[k];
+    const st = (cc, k) => cc && cc.steps && cc.steps[k] ? { ...cc.steps[k], key: k, iso: cc.iso2 } : null;
     const homeName = home ? L(home.name) : ((byIso[resIso] && L(byIso[resIso].name)) || "");
     const cu = D.customs && D.customs[c.iso2];
     if (cu && R !== "ma") {
       const ttl = { ban: T("Customs: don't bring your drone", "Douane : n'emportez pas votre drone"), permit: T("Customs: get an authorisation before you arrive", "Douane : autorisation à obtenir avant d'arriver"), check: T("Local restrictions to know", "Restrictions locales à connaître") }[cu.lvl];
-      add(cu.lvl === "ban" ? "stop" : "warn", ttl, esc(fr ? cu.fr : cu.en), { url: cu.src[0].url, name: cu.src[0].name });
+      kind = "customs_" + cu.lvl; add(cu.lvl === "ban" ? "stop" : "warn", ttl, esc(fr ? cu.fr : cu.en), { url: cu.src[0].url, name: cu.src[0].name }); kind = "paper";
     }
     if (R === "ma") {
       add("stop", T("Do not bring your drone without an authorisation", "N'emportez pas votre drone sans autorisation"), L(c.extras[0].text));
@@ -113,28 +114,28 @@ window.FL = window.FL || {};
         if (cls === "C2") add("info", T("Want to fly close to people? There's an extra exam", "Voler près des gens ? Il faut un examen en plus"), T("With this drone, flying near people (closer than about 30 m) needs a second, harder certificate (called 'A2', usually a supervised exam and a fee). Without it, stay far from people: at least 150 m from homes, shops and parks.", "Avec ce drone, voler près des gens (à moins de 30 m environ) demande un second certificat plus poussé (appelé « A2 », en général un examen surveillé et payant). Sans lui, restez loin des gens : au moins 150 m des maisons, commerces et parcs."));
         if (!cls) add("warn", T("Stay far from people with this drone", "Restez loin des gens avec ce drone"), T("This model is older (sold before the 2024 European labels) or not labelled. It may only fly far from people: at least 150 m from homes, shops, parks and busy beaches.", "Ce modèle est ancien (vendu avant les étiquettes européennes de 2024) ou sans étiquette. Il ne peut voler que loin des gens : au moins 150 m des maisons, commerces, parcs et plages fréquentées."));
       }
-      if (cls === "C1" || cls === "C2" || cls === "C3") add("info", T("Enter your number in the drone's app", "Entrez votre numéro dans l'appli du drone"), T("Your drone broadcasts an electronic ID in flight (called 'Remote ID'). Type your operator number into the drone's app settings once. Free, 2 minutes.", "Votre drone diffuse une identité électronique en vol (appelée « Remote ID »). Tapez une fois votre numéro d'exploitant dans les réglages de l'appli. Gratuit, 2 minutes."));
-      if (c.generic) add("warn", T("Country details not checked yet", "Détails du pays pas encore vérifiés"), T("The European rules apply. Check insurance and no-fly zones with the country's aviation authority.", "Les règles européennes s'appliquent. Vérifiez l'assurance et les zones interdites auprès de l'aviation civile du pays."), { url: EUA.url, name: EUA.name });
-      add("info", T("The basic rules in flight", "Les règles de base en vol"), T("Max 120 m high, always keep the drone in sight, never fly over crowds, stay away from airports.", "120 m de hauteur maximum, gardez toujours le drone en vue, jamais au-dessus d'une foule, loin des aéroports."));
+      if (cls === "C1" || cls === "C2" || cls === "C3") kind = "prep", add("info", T("Enter your number in the drone's app", "Entrez votre numéro dans l'appli du drone"), T("Your drone broadcasts an electronic ID in flight (called 'Remote ID'). Type your operator number into the drone's app settings once. Free, 2 minutes.", "Votre drone diffuse une identité électronique en vol (appelée « Remote ID »). Tapez une fois votre numéro d'exploitant dans les réglages de l'appli. Gratuit, 2 minutes."));
+      kind = "paper"; if (c.generic) add("warn", T("Country details not checked yet", "Détails du pays pas encore vérifiés"), T("The European rules apply. Check insurance and no-fly zones with the country's aviation authority.", "Les règles européennes s'appliquent. Vérifiez l'assurance et les zones interdites auprès de l'aviation civile du pays."), { url: EUA.url, name: EUA.name });
+      kind = "basic"; add("info", T("The basic rules in flight", "Les règles de base en vol"), T("Max 120 m high, always keep the drone in sight, never fly over crowds, stay away from airports.", "120 m de hauteur maximum, gardez toujours le drone en vue, jamais au-dessus d'une foule, loin des aéroports."));
     } else {
       add("warn", T("We have not verified this country yet", "Nous n'avons pas encore vérifié ce pays"), T("Before travelling, check with the national civil aviation authority and the embassy: registration, permits, insurance and whether drones may be imported at all. Meanwhile, DJI's map shows known no-fly zones (unofficial).", "Avant de partir, renseignez-vous auprès de l'aviation civile du pays et de l'ambassade : enregistrement, permis, assurance, et si l'importation de drones est même autorisée. En attendant, la carte DJI montre les zones interdites connues (non officielle)."),
         { url: "https://fly-safe.dji.com/nfz/nfz-query", name: T("DJI FlySafe map (unofficial)", "Carte DJI FlySafe (non officielle)"), cost: T("Free", "Gratuit"), unofficial: true });
     }
-    const ins = insurance(c, w, cam);
+    const ins = insurance(c, w, cam); kind = "ins";
     if (ins) add({ required: "todo", recommended: "info", depends: "warn", check: "warn" }[ins.s], t("ins_" + ins.s), esc(ins.text), null, ins.s === "required" ? "ins" : null);
-    (c.extras || []).forEach((x, i) => {
+    kind = "local"; (c.extras || []).forEach((x, i) => {
       if ((R === "ma" || R === "ae") && i === 0) return;
       const k = x.if || {};
       if (k.min_weight && w < k.min_weight) return;
       if (k.camera === true && !cam) return;
       add("warn", t("localRule"), esc(L(x.text)));
     });
-    const heavyBat = w >= 1500;
+    const heavyBat = w >= 1500; kind = "battery";
     add("info", T("On the plane: all batteries in the cabin", "Dans l'avion : toutes les batteries en cabine"),
       heavyBat ? T("All batteries in the cabin, never in the hold, with the terminals of each spare covered (original box, pouch or tape). Professional batteries are often over 100 Wh (it's printed on them). 100 to 160 Wh: airline approval needed, max 2 spares. Over 160 Wh: not allowed in passenger baggage.", "Toutes les batteries en cabine, jamais en soute, avec les contacts de chaque batterie de rechange protégés (boîte d'origine, pochette ou scotch). Les batteries pros dépassent souvent 100 Wh (c'est écrit dessus). De 100 à 160 Wh : accord de la compagnie obligatoire, 2 de rechange maximum. Plus de 160 Wh : interdit en bagage passager.")
         : T("All batteries in the cabin, never in the hold. Easiest: take the battery out of the drone. Cover the terminals of each spare battery (original box, pouch or tape): rarely checked, but required. Under 100 Wh (most leisure drones, check the label): no airline approval, up to 20 spares. Some airlines have their own rules.", "Toutes les batteries en cabine, jamais en soute. Le plus simple : retirez la batterie du drone. Protégez les contacts de chaque batterie de rechange (boîte d'origine, pochette ou scotch) : rarement contrôlé, mais obligatoire. Moins de 100 Wh (la plupart des drones de loisir, regardez l'étiquette) : pas d'accord de la compagnie, jusqu'à 20 batteries de rechange. Certaines compagnies ont leurs propres règles."),
       D.batterySrc ? { url: D.batterySrc.url, name: D.batterySrc.name } : null);
-    if (c.map) add("info", t("checkMap"), T("Airports, military sites, national parks and many city centres are off-limits. Check the official map on the day of the flight.", "Aéroports, sites militaires, parcs nationaux et beaucoup de centres-villes sont interdits. Regardez la carte officielle le jour du vol."), { url: c.map.url, name: c.map.name, cost: { en: "Free", fr: "Gratuit" }, time: { en: "2 min", fr: "2 min" } });
+    kind = "map"; if (c.map) add("info", t("checkMap"), T("Airports, military sites, national parks and many city centres are off-limits. Check the official map on the day of the flight.", "Aéroports, sites militaires, parcs nationaux et beaucoup de centres-villes sont interdits. Regardez la carte officielle le jour du vol."), { url: c.map.url, name: c.map.name, cost: { en: "Free", fr: "Gratuit" }, time: { en: "2 min", fr: "2 min" } });
     return out;
   };
 
@@ -214,6 +215,7 @@ window.FL = window.FL || {};
       out.querySelector("[data-print]").onclick = () => window.print();
       out.querySelector("[data-sheet]").onclick = () => FL.openSheet(iso, d);
       out.querySelector("[data-bat]").onclick = () => FL.openBatteries();
+      document.dispatchEvent(new CustomEvent("fl:check", { detail: { iso, c, d, res: f.res.value, own, items, user: !!user } }));
     }
     f.addEventListener("change", update); update();
     root.flSet = iso => { if (f.country) { f.country.value = iso; update(); } };
