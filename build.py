@@ -655,9 +655,7 @@ def premium_page(lang):
            (T("Is payment secure?", "Le paiement est sécurisé ?"),
             T("Payment goes through Stripe, used by millions of businesses. CanIDrone never sees your card number.",
               "Le paiement passe par Stripe, utilisé par des millions d'entreprises. CanIDrone ne voit jamais ton numéro de carte.")),
-           (T("I have a promo code", "J'ai un code promo"),
-            T("You can enter it on the payment page. The launch code gives 30% off the first year.",
-              "Tu pourras l'entrer sur la page de paiement. Le code de lancement donne -30 % sur la première année."))]
+]
     faq_html = "".join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faq)
     body = f"""<section class="hero premium-hero">
   <p class="pr-kicker"><span aria-hidden="true">★</span> CanIDrone Premium</p>
