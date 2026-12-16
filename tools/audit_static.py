@@ -31,7 +31,7 @@ for p in pages:
         if tgt.is_dir(): tgt = tgt / "index.html"
         if not tgt.exists(): issues["broken internal link"].append(f"{rel} -> {u}")
     for u in re.findall(r'hreflang="[^"]+" href="([^"]+)"', s):
-        base = "https://arnould7.github.io/flylegal/"
+        base = "https://arnould7.github.io/canidrone/"
         if u.startswith(base):
             path = u[len(base):] or "index.html"
             if path.endswith("/"): path += "index.html"
