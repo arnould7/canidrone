@@ -1,0 +1,22 @@
+{
+"k0": "Write at least a few words.",
+"k1": "Learn more",
+"k2": "Thank you! Every message is read and checked against the official sources before the page is changed.",
+"k3": "The link must start with https://",
+"k4": "You already sent several messages this hour: try again later.",
+"k5": "What is wrong or missing?",
+"k6": "⛔ Your account can no longer publish (posts, spots, comments, pilot profile). You keep access to your drones, certificates and trips. If you think it is a mistake, write to canidrone@gmail.com.",
+"k7": "Sent, thank you!",
+"k8": "Report an error or suggest info",
+"k9": "We check it against the official sources and fix the page if needed.",
+"k10": "Link to the official source (if you have it)",
+"k11": "Your email, to get an answer (optional)",
+"k12": "Or by email",
+"k13": "Your account can no longer publish. If you think it is a mistake, write to canidrone@gmail.com.",
+"k14": "Admin | CanIDrone",
+"k15": "CanIDrone admin area.",
+"k16": "Content that breaks these rules is hidden automatically after several reports and may be removed. Accounts that break them may be blocked from publishing or closed.",
+"k17": "Error reports.",
+"k18": "Go to the admin page",
+"k19": "If you report an error on a page: your message, the link you give and your email if you leave it, kept while we handle the message. To limit spam, we keep an encoded fingerprint (hash) of your connection, not your IP address itself."
+}

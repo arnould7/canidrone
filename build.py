@@ -476,7 +476,7 @@ def weight_note(c, d, lang):
 def report_btn(ci, lang, rel):
     fr = lang == "fr"
     name = L(ci["name"], lang)
-    return (f'<p><a class="btn ghost sm" href="{e(mailto(("[CanIDrone] Erreur / info – " if fr else "[CanIDrone] Error / info – ") + name, (("Page : " if fr else "Page: ") + SITE["base_url"] + ("fr/" if fr else "") + rel + "\n" + ("Ce qui est faux ou manque :\nSource officielle (si tu l'as) :\n" if fr else "What is wrong or missing:\nOfficial source (if you have it):\n"))))}">'
+    return (f'<p><a class="btn ghost sm" data-rule-report="{e(ci["iso2"])}" data-page="{e(("" if lang == "en" else lang + "/") + rel)}" href="{e(mailto(("[CanIDrone] Erreur / info – " if fr else "[CanIDrone] Error / info – ") + name, (("Page : " if fr else "Page: ") + SITE["base_url"] + ("fr/" if fr else "") + rel + "\n" + ("Ce qui est faux ou manque :\nSource officielle (si tu l'as) :\n" if fr else "What is wrong or missing:\nOfficial source (if you have it):\n"))))}">'
             f'⚑ {"Signaler une erreur ou proposer une info" if fr else "Report an error or suggest info"}</a></p>')
 
 
@@ -682,9 +682,21 @@ def pilot_page(lang):
 
 
 def moderation_page(lang):
+    # old address of the moderation page: it now lives in the admin page
     fr = lang == "fr"
-    return page(lang, "moderation.html", "Modération | CanIDrone" if fr else "Moderation | CanIDrone", "Espace de modération de CanIDrone." if fr else "CanIDrone moderation area.", '<div id="moderation" data-moderation></div>',
-                scripts=("social.js",), head='<meta name="robots" content="noindex">')
+    return page(lang, "moderation.html", "Modération | CanIDrone" if fr else "Moderation | CanIDrone", "Espace de modération de CanIDrone." if fr else "CanIDrone moderation area.",
+                f'<section class="card"><p><a class="btn" href="admin.html#reports">{"Aller à la page admin" if fr else "Go to the admin page"} →</a></p></section>',
+                head='<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=admin.html#reports">')
+
+
+GITHUB_REPO = "arnould7/canidrone"
+
+
+def admin_page(lang):
+    fr = lang == "fr"
+    return page(lang, "admin.html", "Admin | CanIDrone", "Espace d'administration de CanIDrone." if fr else "CanIDrone admin area.",
+                f'<div id="admin" class="adm" data-admin data-repo="{GITHUB_REPO}" translate="no"></div>',
+                scripts=("social.js", "admin.js"), head='<meta name="robots" content="noindex">')
 
 
 def account_page(lang):
@@ -859,22 +871,24 @@ PRIVACY = {
     "en": ["<strong>What we collect.</strong> If you create an account: your email, name, the drones, certificates, trips and saved spots you enter, and what you publish: spots, photos, comments, and in the community your pilot profile, posts, questions, answers, likes, follows and drone passport stamps.",
            "<strong>Why.</strong> Only to provide the service: personalised checklists, reminders, and the community spot map. No sale of data, no advertising profile.",
            "<strong>Where.</strong> Data is stored with our database provider (Supabase). What you publish is public: your spots and photos on the spot map, and in the community your pilot name, profile, posts and drone passport.",
+           "<strong>Error reports.</strong> If you report an error on a page: your message, the link you give and your email if you leave it, kept while we handle the message. To limit spam, we keep an encoded fingerprint (hash) of your connection, not your IP address itself.",
            "<strong>Your rights (GDPR).</strong> You can see and edit your data in your account, download all of it as one file (\"Download my data\"), and delete your account and all your data at any time with the button at the bottom of the account page. For any request: canidrone@gmail.com.",
            "<strong>Cookies.</strong> Only what is needed to keep you signed in and remember your choices. If ads or cookie-based statistics are added, a banner will ask for your consent first. The maps load tiles from OpenStreetMap, Esri and OpenTopoMap, official drone zones from the authorities' map services, and weather from Open-Meteo."],
     "fr": ["<strong>Ce que nous collectons.</strong> Si vous créez un compte : votre e-mail, votre nom, les drones, certificats, voyages et spots enregistrés que vous saisissez, et ce que vous publiez : spots, photos, commentaires, et dans la communauté votre profil pilote, vos posts, questions, réponses, j'aime, abonnements et tampons du passeport drone.",
            "<strong>Pourquoi.</strong> Uniquement pour fournir le service : checklists personnalisées, rappels et carte communautaire des spots. Aucune revente de données, aucun profil publicitaire.",
            "<strong>Où.</strong> Les données sont stockées chez notre hébergeur de base de données (Supabase). Ce que vous publiez est public : vos spots et photos sur la carte des spots, et dans la communauté votre nom de pilote, votre profil, vos posts et votre passeport drone.",
+           "<strong>Signalements d'erreur.</strong> Si vous signalez une erreur sur une page : votre message, le lien que vous donnez et votre e-mail si vous le laissez, conservés le temps de traiter le message. Pour limiter le spam, nous gardons une empreinte codée (hash) de votre connexion, pas votre adresse IP elle-même.",
            "<strong>Vos droits (RGPD).</strong> Vous pouvez consulter et modifier vos données dans votre compte, toutes les télécharger dans un fichier (« Télécharger mes données »), et supprimer votre compte et toutes vos données à tout moment avec le bouton en bas de la page compte. Pour toute demande : canidrone@gmail.com.",
            "<strong>Cookies.</strong> Seulement ce qui est nécessaire pour rester connecté et retenir vos choix. Si de la publicité ou des statistiques avec cookies sont ajoutées, une bannière vous demandera d'abord votre accord. Les cartes chargent les fonds d'OpenStreetMap, Esri et OpenTopoMap, les zones drone officielles des services de cartes des autorités, et la météo d'Open-Meteo."]}
 TERMS = {
     "en": ["CanIDrone provides information, not legal advice. You remain responsible for every flight and for checking the official rules and zone maps.",
            "A spot shared on CanIDrone is not a flight permission. Do not publish spots in prohibited areas, photos showing identifiable people without consent, or illegal flights.",
-           "Content that breaks these rules is hidden automatically after several reports and may be removed. Accounts that repeatedly break them may be closed.",
+           "Content that breaks these rules is hidden automatically after several reports and may be removed. Accounts that break them may be blocked from publishing or closed.",
            "By publishing photos you confirm you own them and allow CanIDrone to display them on the site.",
            "In the community, share only what you lived yourself and flights that respected the local rules. No personal details about other people, no insults, no advertising."],
     "fr": ["CanIDrone fournit des informations, pas des conseils juridiques. Vous restez responsable de chaque vol et de la vérification des règles et cartes officielles.",
            "Un spot partagé sur CanIDrone n'est pas une autorisation de vol. Ne publiez pas de spots en zone interdite, de photos montrant des personnes identifiables sans leur accord, ni de vols illégaux.",
-           "Les contenus qui enfreignent ces règles sont masqués automatiquement après plusieurs signalements et peuvent être supprimés. Les comptes récidivistes peuvent être fermés.",
+           "Les contenus qui enfreignent ces règles sont masqués automatiquement après plusieurs signalements et peuvent être supprimés. Les comptes qui les enfreignent peuvent être bloqués pour la publication ou fermés.",
            "En publiant des photos, vous confirmez en être l'auteur et autorisez CanIDrone à les afficher sur le site.",
            "Dans la communauté, partagez seulement ce que vous avez vécu vous-même et des vols qui respectaient les règles locales. Pas d'infos personnelles sur d'autres gens, pas d'insultes, pas de publicité."]}
 
@@ -941,8 +955,10 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "assets" / "vendor").mkdir(parents=True)
-    for f in ("style.css", "i18n.js", "config.js", "store.js", "checker.js", "worldmap.js", "spots.js", "account.js", "app.js", "premium.js", "planner.js", "here.js", "sun.js", "guide.js", "social.js"):
+    for f in ("style.css", "i18n.js", "config.js", "store.js", "checker.js", "worldmap.js", "spots.js", "account.js", "app.js", "premium.js", "planner.js", "here.js", "sun.js", "guide.js", "social.js", "admin.js"):
         shutil.copy(ROOT / "src" / f, OUT / "assets" / f)
+    # the agent's journal, shown in the admin page (the repository is public anyway)
+    shutil.copy(ROOT / "agent" / "journal.json", OUT / "assets" / "agent_journal.json")
     for f in (ROOT / "vendor").iterdir():
         shutil.copy(f, OUT / "assets" / "vendor" / f.name)
     shutil.copy(ROOT / "data" / "world.json", OUT / "assets" / "world.json")
@@ -976,9 +992,9 @@ def main():
                              ("terms.html", text_page(lang, "terms.html", "Conditions d'utilisation" if lang == "fr" else "Terms of use", TERMS[lang])),
                              ("legal.html", text_page(lang, "legal.html", "Mentions légales" if lang == "fr" else "Legal notice", LEGAL[lang])),
                              ("contact.html", contact_page(lang)), ("trip.html", trip_page(lang)), ("premium.html", premium_page(lang)), ("planner.html", planner_page(lang)), ("here.html", here_page(lang)),
-                             ("feed.html", feed_page(lang)), ("pilot.html", pilot_page(lang)), ("moderation.html", moderation_page(lang))):
+                             ("feed.html", feed_page(lang)), ("pilot.html", pilot_page(lang)), ("moderation.html", moderation_page(lang)), ("admin.html", admin_page(lang))):
             (base / rel).write_text(loc(content, lang), encoding="utf-8")
-            if rel not in ("account.html", "pilot.html", "moderation.html"):
+            if rel not in ("account.html", "pilot.html", "moderation.html", "admin.html"):
                 urls.append(pre + rel.replace("index.html", ""))
         for ci in INDEX:
             (base / "countries" / f"{ci['slug']}.html").write_text(loc(country_page(ci, lang), lang), encoding="utf-8")

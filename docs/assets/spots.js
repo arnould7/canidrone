@@ -265,7 +265,8 @@
     e.preventDefault(); if (!current || loginFirst()) return;
     try { await st.comment(current.id, e.target.body.value); openSpot(current.id); } catch (err) { alertMsg(err); }
   });
-  function alertMsg(err) { const m = err.message === "moderation" ? (FL.lang === "fr" ? "Ce texte n'est pas accepté." : "This text is not allowed.") : err.message; side.insertAdjacentHTML("afterbegin", `<p class="err">${esc(m)}</p>`); }
+  function alertMsg(err) { const m = err.message === "moderation" ? (FL.lang === "fr" ? "Ce texte n'est pas accepté." : "This text is not allowed.")
+    : err.message === "banned" ? (FL.lang === "fr" ? "Ton compte ne peut plus publier. Si tu penses que c'est une erreur, écris à canidrone@gmail.com." : "Your account can no longer publish. If you think it is a mistake, write to canidrone@gmail.com.") : err.message; side.insertAdjacentHTML("afterbegin", `<p class="err">${esc(m)}</p>`); }
 
   // ----- search: built-in list of cities, countries and spots (works offline), then OpenStreetMap as a last resort -----
   const form = host.querySelector(".sb-search"), qIn = form.q, sugg = form.querySelector(".sb-sugg");

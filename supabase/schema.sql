@@ -469,3 +469,360 @@ grant execute on function public.mod_restore(text, uuid), public.mod_delete(text
 create or replace function public.am_i_admin() returns boolean language sql stable security definer set search_path = public as $$ select private.is_admin(); $$;
 revoke all on function public.am_i_admin() from public, anon;
 grant execute on function public.am_i_admin() to authenticated;
+
+-- ---------- Admin console (migration "admin_console") ----------
+-- Only the accounts listed in "admins" (canidrone@gmail.com, email confirmed) get in. Every admin action goes
+-- through a function that checks private.is_admin() and writes a line in admin_log.
+
+-- journal of admin actions
+create table if not exists admin_log (
+  id bigint generated always as identity primary key,
+  admin_email text not null,
+  action text not null check (char_length(action) <= 40),
+  target text check (char_length(target) <= 200),
+  detail text check (char_length(detail) <= 500),
+  created_at timestamptz not null default now()
+);
+create index if not exists admin_log_created_idx on admin_log (created_at desc);
+alter table admin_log enable row level security;
+revoke all on admin_log from anon, authenticated;
+grant select on admin_log to authenticated;
+create policy "admins read the log" on admin_log for select to authenticated using ((select private.is_admin()));
+
+create or replace function private.admin_check(act text, tgt text, det text default null) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not private.is_admin() then raise exception 'not admin' using errcode = '42501'; end if;
+  insert into admin_log (admin_email, action, target, detail)
+  values ((select lower(email) from auth.users where id = auth.uid()), act, left(tgt, 200), left(det, 500));
+end $$;
+revoke all on function private.admin_check(text, text, text) from public, anon, authenticated;
+
+-- ---------- blocked accounts: they keep their account but can no longer publish ----------
+create table if not exists bans (
+  user_id uuid primary key references auth.users on delete cascade,
+  reason text not null default '' check (char_length(reason) <= 300),
+  created_at timestamptz not null default now()
+);
+alter table bans enable row level security;
+revoke all on bans from anon, authenticated;
+grant select on bans to authenticated;
+create policy "see own ban" on bans for select to authenticated using (user_id = (select auth.uid()) or (select private.is_admin()));
+
+create or replace function private.can_publish() returns boolean language sql stable security definer set search_path = public as $$
+  select not exists (select 1 from bans where user_id = auth.uid());
+$$;
+revoke all on function private.can_publish() from public, anon;
+grant execute on function private.can_publish() to authenticated;
+
+drop policy if exists "insert own spots" on spots;
+create policy "insert own spots" on spots for insert to authenticated
+  with check (user_id = (select auth.uid()) and hidden = false and (select private.can_publish()));
+drop policy if exists "update own spots" on spots;
+create policy "update own spots" on spots for update to authenticated
+  using (user_id = (select auth.uid()) and not hidden) with check (user_id = (select auth.uid()) and hidden = false and (select private.can_publish()));
+drop policy if exists "add photos to own spots" on spot_photos;
+create policy "add photos to own spots" on spot_photos for insert to authenticated
+  with check (user_id = (select auth.uid()) and (select private.can_publish()) and exists (select 1 from spots s where s.id = spot_id and s.user_id = (select auth.uid())));
+drop policy if exists "add comments" on comments;
+create policy "add comments" on comments for insert to authenticated
+  with check (user_id = (select auth.uid()) and hidden = false and (select private.can_publish()));
+drop policy if exists "create own pilot" on pilots;
+create policy "create own pilot" on pilots for insert to authenticated with check (user_id = (select auth.uid()) and (select private.can_publish()));
+drop policy if exists "edit own pilot" on pilots;
+create policy "edit own pilot" on pilots for update to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()) and (select private.can_publish()));
+drop policy if exists "post as yourself" on posts;
+create policy "post as yourself" on posts for insert to authenticated
+  with check (user_id = (select auth.uid()) and (select private.can_publish()) and exists (select 1 from pilots a where a.user_id = (select auth.uid())));
+drop policy if exists "edit own visible posts" on posts;
+create policy "edit own visible posts" on posts for update to authenticated
+  using (user_id = (select auth.uid()) and not hidden) with check (user_id = (select auth.uid()) and (select private.can_publish()));
+drop policy if exists "add own stamps" on stamps;
+create policy "add own stamps" on stamps for insert to authenticated with check (user_id = (select auth.uid()) and (select private.can_publish()));
+drop policy if exists "upload own photos" on storage.objects;
+create policy "upload own photos" on storage.objects for insert to authenticated
+  with check (bucket_id = 'spot-photos' and (storage.foldername(name))[1] = (select auth.uid())::text and (select private.can_publish()));
+
+-- a clear error for blocked accounts (the rule above still refuses the row)
+create or replace function private.posts_guard() returns trigger language plpgsql security definer set search_path = public as $$
+declare pk text; pc text;
+begin
+  if exists (select 1 from bans where user_id = new.user_id) then
+    raise exception 'banned' using errcode = 'P0001';
+  end if;
+  if (select count(*) from posts where user_id = new.user_id and created_at > now() - interval '1 hour') >= 20 then
+    raise exception 'rate' using errcode = 'P0001';
+  end if;
+  new.hidden := false; new.created_at := now();
+  if new.parent_id is not null then
+    select kind, country into pk, pc from posts where id = new.parent_id and not hidden;
+    if pk is null or (new.kind = 'answer' and pk <> 'question') or (new.kind = 'comment' and pk not in ('flight', 'exp')) then
+      raise exception 'parent' using errcode = 'P0001';
+    end if;
+    new.country := pc;
+  end if;
+  return new;
+end $$;
+revoke all on function private.posts_guard() from public, anon, authenticated;
+
+-- admins read every comment and can remove any photo file (to clean up what they delete)
+create policy "admins read all comments" on comments for select to authenticated using ((select private.is_admin()));
+create policy "admins see photo files" on storage.objects for select to authenticated using (bucket_id = 'spot-photos' and (select private.is_admin()));
+create policy "admins delete photo files" on storage.objects for delete to authenticated using (bucket_id = 'spot-photos' and (select private.is_admin()));
+
+-- ---------- errors reported on the rules (form on every country page, replaces the email link) ----------
+create table if not exists rule_reports (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid default auth.uid() references auth.users on delete set null,
+  iso text check (iso ~ '^[A-Z]{2}$'),
+  page text not null default '' check (char_length(page) <= 300),
+  message text not null check (char_length(message) between 5 and 2000),
+  source_url text check (source_url is null or (char_length(source_url) <= 500 and source_url ~ '^https?://')),
+  email text check (email is null or (char_length(email) <= 200 and email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$')),
+  status text not null default 'new' check (status in ('new', 'done', 'rejected')),
+  sender text,
+  created_at timestamptz not null default now()
+);
+create index if not exists rule_reports_status_idx on rule_reports (status, created_at desc);
+create index if not exists rule_reports_sender_idx on rule_reports (sender, created_at desc);
+create index if not exists rule_reports_user_idx on rule_reports (user_id);
+alter table rule_reports enable row level security;
+revoke all on rule_reports from anon, authenticated;
+grant insert (iso, page, message, source_url, email) on rule_reports to anon, authenticated;
+grant select on rule_reports to authenticated;
+create policy "anyone sends a rule report" on rule_reports for insert to anon, authenticated with check (status = 'new');
+create policy "admins read rule reports" on rule_reports for select to authenticated using ((select private.is_admin()));
+
+-- max 5 per hour from the same sender (account + network address, stored only as a hash), 300 per day in all
+create or replace function private.rule_reports_guard() returns trigger language plpgsql security definer set search_path = public as $$
+declare h json; ip text;
+begin
+  begin h := current_setting('request.headers', true)::json; exception when others then h := null; end;
+  ip := coalesce(h->>'cf-connecting-ip', nullif(split_part(coalesce(h->>'x-forwarded-for', ''), ',', 1), ''), '');
+  new.user_id := auth.uid(); new.status := 'new'; new.created_at := now();
+  new.sender := md5(coalesce(auth.uid()::text, '') || '|' || ip);
+  if (select count(*) from rule_reports where sender = new.sender and created_at > now() - interval '1 hour') >= 5
+     or (select count(*) from rule_reports where created_at > now() - interval '1 day') >= 300 then
+    raise exception 'rate' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+revoke all on function private.rule_reports_guard() from public, anon, authenticated;
+drop trigger if exists trg_rule_reports_guard on rule_reports;
+create trigger trg_rule_reports_guard before insert on rule_reports for each row execute function private.rule_reports_guard();
+
+-- ---------- site settings (the announcement banner) ----------
+create table if not exists site_settings (
+  key text primary key check (key ~ '^[a-z_]{2,30}$'),
+  value jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table site_settings enable row level security;
+revoke all on site_settings from anon, authenticated;
+grant select on site_settings to anon, authenticated;
+create policy "read public settings" on site_settings for select to anon, authenticated using (key = 'banner');
+
+-- ---------- admin functions ----------
+create or replace function public.admin_stats() returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if not private.is_admin() then raise exception 'not admin' using errcode = '42501'; end if;
+  return jsonb_build_object(
+    'users', (select count(*) from auth.users),
+    'confirmed', (select count(*) from auth.users where email_confirmed_at is not null),
+    'active7', (select count(*) from auth.users where last_sign_in_at > now() - interval '7 days'),
+    'signups', (select coalesce(jsonb_agg(jsonb_build_object('day', d::date, 'n', (select count(*) from auth.users u where u.created_at::date = d::date)) order by d), '[]'::jsonb)
+                from generate_series(current_date - 29, current_date, interval '1 day') d),
+    'pilots', (select count(*) from pilots),
+    'posts', (select coalesce(jsonb_object_agg(kind, n), '{}'::jsonb) from (select kind, count(*) n from posts group by kind) x),
+    'posts_hidden', (select count(*) from posts where hidden),
+    'spots', (select count(*) from spots),
+    'spots_hidden', (select count(*) from spots where hidden),
+    'photos', (select count(*) from spot_photos) + (select count(*) from posts where photo_path is not null),
+    'comments', (select count(*) from comments),
+    'reports_open', (select count(distinct post_id) from post_reports where not cleared) + (select count(distinct spot_id) from reports where not cleared),
+    'rule_reports_new', (select count(*) from rule_reports where status = 'new'),
+    'premium', (select coalesce(jsonb_object_agg(plan, n), '{}'::jsonb) from (select plan, count(*) n from premium
+                where status <> 'expired' and (current_period_end is null or current_period_end > now()) group by plan) x),
+    'trialing', (select count(*) from premium where status = 'trialing' and (current_period_end is null or current_period_end > now())),
+    'founders', (select count(*) from premium where founder),
+    'bans', (select count(*) from bans));
+end $$;
+
+create or replace function public.admin_users(q text default '', lim int default 50, off int default 0)
+returns table (id uuid, email text, created_at timestamptz, last_sign_in_at timestamptz, confirmed boolean, provider text,
+               handle text, display_name text, posts bigint, spots bigint, premium_plan text, premium_status text,
+               premium_until timestamptz, banned boolean, ban_reason text, is_admin boolean)
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+begin
+  if not private.is_admin() then raise exception 'not admin' using errcode = '42501'; end if;
+  return query
+  select u.id, u.email::text, u.created_at, u.last_sign_in_at, u.email_confirmed_at is not null,
+         coalesce(u.raw_app_meta_data->>'provider', 'email'), a.handle, a.display_name,
+         (select count(*) from posts p where p.user_id = u.id), (select count(*) from spots s where s.user_id = u.id),
+         pr.plan, pr.status, pr.current_period_end, b.user_id is not null, b.reason,
+         exists (select 1 from admins ad where ad.email = lower(u.email))
+  from auth.users u
+  left join pilots a on a.user_id = u.id
+  left join premium pr on pr.user_id = u.id
+  left join bans b on b.user_id = u.id
+  where coalesce(q, '') = '' or u.email ilike '%' || q || '%' or a.handle ilike '%' || q || '%'
+        or a.display_name ilike '%' || q || '%' or u.id::text = q
+  order by u.created_at desc
+  limit least(greatest(coalesce(lim, 50), 1), 200) offset greatest(coalesce(off, 0), 0);
+end $$;
+
+create or replace function public.admin_ban(target uuid, why text default '') returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform private.admin_check('ban', target::text, why);
+  if exists (select 1 from auth.users u join admins a on a.email = lower(u.email) where u.id = target) then
+    raise exception 'self' using errcode = 'P0001';
+  end if;
+  insert into bans (user_id, reason) values (target, left(coalesce(why, ''), 300))
+  on conflict (user_id) do update set reason = excluded.reason;
+end $$;
+
+create or replace function public.admin_unban(target uuid) returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform private.admin_check('unban', target::text);
+  delete from bans where user_id = target;
+end $$;
+
+-- The website first removes the account's photo files through the Storage API, then calls this
+create or replace function public.admin_delete_user(target uuid) returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform private.admin_check('delete_user', target::text, (select email from auth.users where id = target));
+  if exists (select 1 from auth.users u join admins a on a.email = lower(u.email) where u.id = target) then
+    raise exception 'self' using errcode = 'P0001';
+  end if;
+  delete from auth.users where id = target;
+end $$;
+
+-- Premium given by hand (until = null: no end date)
+create or replace function public.admin_set_premium(target uuid, until timestamptz default null) returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform private.admin_check('premium_on', target::text, coalesce(until::date::text, 'no end'));
+  if not exists (select 1 from auth.users where id = target) then raise exception 'user' using errcode = 'P0001'; end if;
+  insert into premium (user_id, plan, status, current_period_end, updated_at) values (target, 'gift', 'active', until, now())
+  on conflict (user_id) do update set plan = 'gift', status = 'active', current_period_end = excluded.current_period_end, updated_at = now();
+  update pilots set is_premium = true where user_id = target;
+end $$;
+
+create or replace function public.admin_remove_premium(target uuid) returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform private.admin_check('premium_off', target::text);
+  update premium set status = 'expired', current_period_end = now(), updated_at = now() where user_id = target;
+  update pilots set is_premium = false where user_id = target;
+end $$;
+
+create or replace function public.admin_premium_list() returns table (user_id uuid, email text, handle text, plan text, status text,
+  current_period_end timestamptz, founder boolean, stripe_customer_id text, updated_at timestamptz)
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+begin
+  if not private.is_admin() then raise exception 'not admin' using errcode = '42501'; end if;
+  return query select p.user_id, u.email::text, a.handle, p.plan, p.status, p.current_period_end, p.founder, p.stripe_customer_id, p.updated_at
+  from premium p join auth.users u on u.id = p.user_id left join pilots a on a.user_id = p.user_id
+  order by p.updated_at desc limit 1000;
+end $$;
+
+-- hide without waiting for reports, put back, delete (posts, spots, spot comments)
+create or replace function public.admin_hide(kind text, target uuid) returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform private.admin_check('hide_' || kind, target::text);
+  if kind = 'post' then update posts set hidden = true where id = target;
+  elsif kind = 'spot' then update spots set hidden = true where id = target;
+  elsif kind = 'comment' then update comments set hidden = true where id = target;
+  else raise exception 'kind'; end if;
+end $$;
+create or replace function public.mod_restore(kind text, target uuid) returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform private.admin_check('restore_' || kind, target::text);
+  if kind = 'post' then
+    update posts set hidden = false where id = target;
+    update post_reports set cleared = true where post_id = target;
+  elsif kind = 'spot' then
+    update spots set hidden = false where id = target;
+    update reports set cleared = true where spot_id = target;
+  elsif kind = 'comment' then update comments set hidden = false where id = target;
+  else raise exception 'kind'; end if;
+end $$;
+create or replace function public.mod_delete(kind text, target uuid) returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform private.admin_check('delete_' || kind, target::text,
+    case kind when 'post' then (select left(coalesce(nullif(title, ''), body), 200) from posts where id = target)
+              when 'spot' then (select title from spots where id = target)
+              when 'comment' then (select left(body, 200) from comments where id = target) end);
+  if kind = 'post' then delete from posts where id = target;
+  elsif kind = 'spot' then delete from spots where id = target;
+  elsif kind = 'comment' then delete from comments where id = target;
+  else raise exception 'kind'; end if;
+end $$;
+
+create or replace function public.admin_rule_report(target uuid, new_status text) returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform private.admin_check('rule_report_' || new_status, target::text);
+  if new_status not in ('new', 'done', 'rejected') then raise exception 'status'; end if;
+  update rule_reports set status = new_status where id = target;
+end $$;
+
+-- banner: { active, level ('info' | 'warn'), fr, en, link }
+create or replace function public.admin_set_banner(v jsonb) returns void language plpgsql security definer set search_path = public as $$
+declare lnk text := coalesce(v->>'link', '');
+begin
+  perform private.admin_check('banner', coalesce(v->>'active', 'false'), left(coalesce(v->>'fr', ''), 200));
+  if char_length(coalesce(v->>'fr', '')) > 300 or char_length(coalesce(v->>'en', '')) > 300 or char_length(lnk) > 300
+     or (lnk <> '' and lnk !~ '^https://') or coalesce(v->>'level', 'info') not in ('info', 'warn') then
+    raise exception 'banner' using errcode = 'P0001';
+  end if;
+  insert into site_settings (key, value, updated_at)
+  values ('banner', jsonb_build_object('active', coalesce((v->>'active')::boolean, false), 'level', coalesce(v->>'level', 'info'),
+          'fr', coalesce(v->>'fr', ''), 'en', coalesce(v->>'en', ''), 'link', lnk, 'v', extract(epoch from now())::bigint), now())
+  on conflict (key) do update set value = excluded.value, updated_at = now();
+end $$;
+
+revoke all on function public.admin_stats(), public.admin_users(text, int, int), public.admin_ban(uuid, text), public.admin_unban(uuid),
+  public.admin_delete_user(uuid), public.admin_set_premium(uuid, timestamptz), public.admin_remove_premium(uuid), public.admin_premium_list(),
+  public.admin_hide(text, uuid), public.mod_restore(text, uuid), public.mod_delete(text, uuid), public.admin_rule_report(uuid, text),
+  public.admin_set_banner(jsonb) from public, anon;
+grant execute on function public.admin_stats(), public.admin_users(text, int, int), public.admin_ban(uuid, text), public.admin_unban(uuid),
+  public.admin_delete_user(uuid), public.admin_set_premium(uuid, timestamptz), public.admin_remove_premium(uuid), public.admin_premium_list(),
+  public.admin_hide(text, uuid), public.mod_restore(text, uuid), public.mod_delete(text, uuid), public.admin_rule_report(uuid, text),
+  public.admin_set_banner(jsonb) to authenticated;
+
+-- ---------- migration "admin_log_emails": the journal shows the account's email, not only its ID ----------
+create or replace function public.admin_ban(target uuid, why text default '') returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform private.admin_check('ban', target::text, concat_ws(' – ', (select email from auth.users where id = target), nullif(why, '')));
+  if exists (select 1 from auth.users u join admins a on a.email = lower(u.email) where u.id = target) then
+    raise exception 'self' using errcode = 'P0001';
+  end if;
+  insert into bans (user_id, reason) values (target, left(coalesce(why, ''), 300))
+  on conflict (user_id) do update set reason = excluded.reason;
+end $$;
+create or replace function public.admin_unban(target uuid) returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform private.admin_check('unban', target::text, (select email from auth.users where id = target));
+  delete from bans where user_id = target;
+end $$;
+create or replace function public.admin_set_premium(target uuid, until timestamptz default null) returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform private.admin_check('premium_on', target::text, concat_ws(' · ', (select email from auth.users where id = target), coalesce(until::date::text, 'no end')));
+  if not exists (select 1 from auth.users where id = target) then raise exception 'user' using errcode = 'P0001'; end if;
+  insert into premium (user_id, plan, status, current_period_end, updated_at) values (target, 'gift', 'active', until, now())
+  on conflict (user_id) do update set plan = 'gift', status = 'active', current_period_end = excluded.current_period_end, updated_at = now();
+  update pilots set is_premium = true where user_id = target;
+end $$;
+create or replace function public.admin_remove_premium(target uuid) returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform private.admin_check('premium_off', target::text, (select email from auth.users where id = target));
+  update premium set status = 'expired', current_period_end = now(), updated_at = now() where user_id = target;
+  update pilots set is_premium = false where user_id = target;
+end $$;
+create or replace function public.admin_rule_report(target uuid, new_status text) returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform private.admin_check('rule_report_' || new_status, target::text, (select concat_ws(' – ', iso, left(message, 150)) from rule_reports where id = target));
+  if new_status not in ('new', 'done', 'rejected') then raise exception 'status'; end if;
+  update rule_reports set status = new_status where id = target;
+end $$;

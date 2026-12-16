@@ -38,16 +38,15 @@ without ever publishing a wrong rule.
 4. Build, open the pull request, append to `agent/journal.json`:
    `{"date","action","page","change","sources":[...],"result":null}`.
 
-## Community moderation (when the database is connected)
+## Community moderation
 
-Spots, photos and comments are published instantly; spots auto-hide after 3 reports.
-Each run, with read access to the database (never the service key in the repo):
-- review spots and comments created or reported in the last 24 h;
-- hide (set `hidden = true`) content that shows a clearly prohibited area (airport, military
-  site, a city centre known to be restricted), identifiable people without consent, insults,
-  spam or ads; un-hide wrongly reported content;
-- log each decision in `agent/moderation.json` with the reason. When unsure, leave it visible
-  and flag it for the owner in the pull request.
+The owner moderates by hand from the admin page (admin.html): posts and spots are hidden automatically
+after 5 reports, and the owner puts them back or deletes them. The agent never hides, deletes or
+un-hides community content. If something in the community looks wrong to you (a spot in a clearly
+prohibited area, insults, spam), mention it in your pull request so the owner can look at it.
+
+Errors on the rules reported by visitors arrive in the admin page (tab "Erreurs signalées"). If the owner
+pastes one into your task, treat it like any other change: official source first, then the edit.
 
 ## Learning
 

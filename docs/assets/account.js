@@ -171,7 +171,7 @@
     if (!info && params.get("confirmed")) info = t("confirmedOk");
     if (!info && params.get("email")) info = u.newEmail ? t("emailSentNew") : t("emailChanged");
     if (params.get("confirmed") || params.get("email")) history.replaceState(null, "", location.pathname);
-    const [p, drones, certs, trips, favIds, spots, pro, flights, pilot, admin] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), st.listTrips(), st.listFavs(), st.listSpots(), FL.premium.get(), st.listFlights().catch(() => []), st.myPilot().catch(() => null), st.isAdmin().catch(() => false)]);
+    const [p, drones, certs, trips, favIds, spots, pro, flights, pilot, admin, ban] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), st.listTrips(), st.listFavs(), st.listSpots(), FL.premium.get(), st.listFlights().catch(() => []), st.myPilot().catch(() => null), st.isAdmin().catch(() => false), st.myBan ? st.myBan().catch(() => null) : null]);
     const favSpots = spots.filter(s => favIds.includes(s.id));
     const soon = certs.filter(c => { const d = daysTo(c.expires); return d !== null && d <= 60; });
     const brands = [...new Set(FL.drones.map(d => d.brand))];
@@ -180,7 +180,8 @@
       ${info ? `<p class="banner ok" role="status">${esc(info)}</p>` : ""}
       ${soon.length ? `<p class="banner warn">⚠ ${soon.map(c => `${esc(certLabel(c.type))} – ${daysTo(c.expires) < 0 ? t("expired") : t("expSoon")} (${c.expires})`).join(" · ")}</p>` : ""}
       <div class="acc-head"><h1>${esc(p.display_name || u.name)}${pro.active ? ` <span class="pro-chip" title="Premium"><span aria-hidden="true">★</span> Premium</span>` : ""}</h1><button class="btn ghost" type="button" data-act="out">${t("signOut")}</button></div>
-      ${admin ? `<p class="banner"><a href="${FL.langRoot}moderation.html">🛡 ${fr ? "Modération : posts et spots signalés" : "Moderation: reported posts and spots"} →</a></p>` : ""}
+      ${admin ? `<p class="banner"><a href="${FL.langRoot}admin.html">🛠 ${fr ? "Admin : comptes, contenu, signalements, statistiques" : "Admin: accounts, content, reports, statistics"} →</a></p>` : ""}
+      ${ban ? `<p class="banner warn" role="status">⛔ ${fr ? "Ton compte ne peut plus publier (posts, spots, commentaires, profil pilote). Tu gardes l'accès à tes drones, certificats et voyages. Si tu penses que c'est une erreur, écris à canidrone@gmail.com." : "Your account can no longer publish (posts, spots, comments, pilot profile). You keep access to your drones, certificates and trips. If you think it is a mistake, write to canidrone@gmail.com."}</p>` : ""}
       ${subSection(pro)}
       <section class="card"><h2>${t("profile")}</h2>
         <form class="inline" data-form="profile">

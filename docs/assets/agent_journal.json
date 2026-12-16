@@ -1,0 +1,21 @@
+{
+  "lessons": [],
+  "entries": [
+    {
+      "date": "2026-12-11",
+      "action": "launch",
+      "page": "all",
+      "change": "Site created with 10 countries (FR, ES, IT, PT, GR, HR, DE, NL, CH, UK), rules checked against official sources.",
+      "sources": [],
+      "result": null
+    },
+    {
+      "date": "2026-12-15",
+      "action": "v2",
+      "page": "all",
+      "change": "World map (235 countries, 17 verified), EN/FR, accounts, drones DB, trips, certificates, community spot map.",
+      "sources": [],
+      "result": null
+    }
+  ]
+}

@@ -55,3 +55,60 @@
     sel.onchange = load; load();
   });
 })();
+
+/* Announcement banner (set in the admin page) and the "report an error" form of country pages */
+(function () {
+  const fr = FL.lang === "fr", T = (en, f) => (fr ? f : en), esc = FL.esc;
+  const KEY = "cid_banner", CLOSED = "cid_banner_closed";
+  FL.bannerHTML = (b, closable = true) => {
+    if (!b || !b.active) return "";
+    const txt = (fr ? b.fr : b.en) || b.en || b.fr; if (!txt) return "";
+    return `<div class="site-banner sb-${b.level === "warn" ? "warn" : "info"}"${closable ? " data-live" : ""} role="status"><div class="wrap"><p><span translate="no">${esc(txt)}</span>${b.link ? ` <a href="${esc(b.link)}" target="_blank" rel="noopener">${T("Learn more", "En savoir plus")} →</a>` : ""}</p>${closable ? `<button type="button" class="sb-x" aria-label="${T("Close", "Fermer")}">×</button>` : ""}</div></div>`;
+  };
+  async function show(fresh) {
+    let b;
+    try { const c = JSON.parse(sessionStorage.getItem(KEY) || "null"); if (!fresh && c && Date.now() - c.t < 300e3) b = c.b; } catch (e) {}
+    if (b === undefined) {
+      try { await FL.store.ready; b = (await FL.store.getBanner()) || {}; } catch (e) { return; }
+      try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), b })); } catch (e) {}
+    }
+    document.querySelectorAll(".site-banner[data-live]").forEach(x => x.remove());
+    let closed = null; try { closed = localStorage.getItem(CLOSED); } catch (e) {}
+    if (!b || !b.active || String(b.v) === closed) return;
+    const html = FL.bannerHTML(b); if (!html) return;
+    const head = document.querySelector("header.top");
+    if (head) head.insertAdjacentHTML("afterend", html); else document.body.insertAdjacentHTML("afterbegin", html);
+    const el = document.querySelector(".site-banner[data-live]");
+    el.querySelector(".sb-x").onclick = () => { try { localStorage.setItem(CLOSED, String(b.v)); } catch (e) {} el.remove(); };
+  }
+  FL.bannerRefresh = () => { try { sessionStorage.removeItem(KEY); localStorage.removeItem(CLOSED); } catch (e) {} show(true); };
+  if (FL.store && FL.store.getBanner) show(false);
+
+  const ERR = { rate: T("You already sent several messages this hour: try again later.", "Tu as déjà envoyé plusieurs messages cette heure-ci : réessaie plus tard."),
+    short: T("Write at least a few words.", "Écris au moins quelques mots."), url: T("The link must start with https://", "Le lien doit commencer par https://") };
+  document.addEventListener("click", e => {
+    const a = e.target.closest("[data-rule-report]"); if (!a || !FL.store || !FL.store.sendRuleReport || !FL.modal) return;
+    e.preventDefault();
+    const u = FL.store.user && FL.store.user();
+    const m = FL.modal(`<form class="checker-form rr-form" onsubmit="return false"><h2><span aria-hidden="true">⚑</span> ${T("Report an error or suggest info", "Signaler une erreur ou proposer une info")}</h2>
+      <p class="muted">${T("Thank you! Every message is read and checked against the official sources before the page is changed.", "Merci ! Chaque message est lu et vérifié sur les sources officielles avant de modifier la page.")}</p>
+      <label>${T("What is wrong or missing?", "Qu'est-ce qui est faux ou manque ?")}<textarea name="message" required maxlength="2000" rows="5" translate="no"></textarea></label>
+      <label>${T("Link to the official source (if you have it)", "Lien vers la source officielle (si tu l'as)")}<input name="source_url" type="url" maxlength="500" placeholder="https://" translate="no"></label>
+      <label>${T("Your email, to get an answer (optional)", "Ton e-mail, pour avoir une réponse (facultatif)")}<input name="email" type="email" maxlength="200" autocomplete="email" value="${esc(u && u.email || "")}" translate="no"></label>
+      <p class="sc-err" role="alert" hidden></p>
+      <div class="row-actions"><button class="btn" type="submit">${T("Send", "Envoyer")}</button><a class="btn ghost" href="${esc(a.getAttribute("href"))}">${T("Or by email", "Ou par e-mail")}</a></div></form>`);
+    const f = m.querySelector("form"), er = f.querySelector(".sc-err");
+    f.message.focus();
+    f.addEventListener("submit", async ev => {
+      ev.preventDefault(); er.hidden = true;
+      const msg = f.message.value.trim(), src = f.source_url.value.trim(), mail = f.email.value.trim();
+      const bad = msg.length < 5 ? "short" : (src && !/^https?:\/\//i.test(src)) ? "url" : null;
+      if (bad) { er.textContent = ERR[bad]; er.hidden = false; return false; }
+      const btn = f.querySelector("[type=submit]"); btn.disabled = true;
+      try {
+        await FL.store.sendRuleReport({ iso: a.dataset.ruleReport || null, page: a.dataset.page || "", message: msg, source_url: src || null, email: mail || null });
+        f.innerHTML = `<p class="sc-big" aria-hidden="true">✅</p><h2>${T("Sent, thank you!", "Envoyé, merci !")}</h2><p>${T("We check it against the official sources and fix the page if needed.", "On vérifie sur les sources officielles et on corrige la page si besoin.")}</p>`;
+      } catch (x) { er.textContent = ERR[x && x.message] || T("Something went wrong, try again.", "Un problème est survenu, réessaie."); er.hidden = false; btn.disabled = false; }
+    });
+  });
+})();

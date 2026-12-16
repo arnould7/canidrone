@@ -25,6 +25,7 @@ window.FL = window.FL || {};
     none: ["info", T("No customs check", "Pas de contrôle douane"), T("No customs check", "Pas de contrôle douane")] };
   const ERR = { login: T("Sign in first.", "Connecte-toi d'abord."), moderation: T("Your text contains words that are not allowed.", "Ton texte contient des mots interdits."),
     rate: T("You posted a lot in the last hour: try again later.", "Tu as beaucoup posté dans la dernière heure : réessaie plus tard."), handle: T("3 to 20 characters: lowercase letters, numbers or _", "3 à 20 caractères : lettres minuscules, chiffres ou _"),
+    banned: T("Your account can no longer publish. If you think it is a mistake, write to canidrone@gmail.com.", "Ton compte ne peut plus publier. Si tu penses que c'est une erreur, écris à canidrone@gmail.com."),
     taken: T("This pilot name is already taken.", "Ce nom de pilote est déjà pris."), pilot: T("Choose your pilot name first.", "Choisis d'abord ton nom de pilote."), url: T("The video link must start with https://", "Le lien vidéo doit commencer par https://") };
   const P = x => (FL.trPlain ? FL.trPlain(x) : x); // alerts and prompts are not part of the page: translate them here
   const errText = er => ERR[er && er.message] || T("Something went wrong, try again.", "Un problème est survenu, réessaie.");
@@ -296,8 +297,9 @@ window.FL = window.FL || {};
   // ----- moderation page (admins only; the database refuses the actions to anyone else) -----
   async function renderModeration(root) {
     await st().ready;
-    if (!st().user()) { root.innerHTML = `<section class="card"><h1>${T("Moderation", "Modération")}</h1><p>${T("Sign in with the admin account.", "Connecte-toi avec le compte administrateur.")}</p><p><a class="btn" href="${FL.langRoot}account.html?next=moderation.html">${T("Sign in", "Se connecter")}</a></p></section>`; return; }
-    if (!(await st().isAdmin())) { root.innerHTML = `<section class="card"><h1>${T("Moderation", "Modération")}</h1><p>${T("This page is for the site's administrator only.", "Cette page est réservée à l'administrateur du site.")}</p></section>`; return; }
+    const embed = root.dataset.embed === "1";
+    if (!embed && !st().user()) { root.innerHTML = `<section class="card"><h1>${T("Moderation", "Modération")}</h1><p>${T("Sign in with the admin account.", "Connecte-toi avec le compte administrateur.")}</p><p><a class="btn" href="${FL.langRoot}account.html?next=moderation.html">${T("Sign in", "Se connecter")}</a></p></section>`; return; }
+    if (!embed && !(await st().isAdmin())) { root.innerHTML = `<section class="card"><h1>${T("Moderation", "Modération")}</h1><p>${T("This page is for the site's administrator only.", "Cette page est réservée à l'administrateur du site.")}</p></section>`; return; }
     async function draw() {
       root.innerHTML = `<p class="muted">…</p>`;
       let q; try { q = await st().modQueue(); } catch (e) { root.innerHTML = `<p class="sc-err">${esc(errText(e))}</p>`; return; }
@@ -305,7 +307,7 @@ window.FL = window.FL || {};
       const status = (x, n) => `<p class="md-status"><span class="sc-cust st-${x.hidden ? "stop" : "warn"}">${x.hidden ? T("Hidden", "Masqué") : T("Visible", "Visible")}</span> <b>${n}</b> ${n > 1 ? T("reports", "signalements") : T("report", "signalement")}${x.hidden ? "" : ` <small class="muted">(${T("hidden automatically at 5", "masqué automatiquement à 5")})</small>`}</p>`;
       const acts = (kind, x) => `<div class="row-actions"><button class="btn sm" type="button" data-md-ok="${kind}:${x.id}">✅ ${x.hidden ? T("Make visible again", "Remettre visible") : T("Nothing wrong, clear the reports", "Rien à signaler, effacer les signalements")}</button><button class="btn danger sm" type="button" data-md-del="${kind}:${x.id}">🗑 ${T("Delete", "Supprimer")}</button></div>`;
       const posts = q.posts.sort((a, b) => b.reports.length - a.reports.length), spots = q.spots.sort((a, b) => b.reports.length - a.reports.length);
-      root.innerHTML = `<section class="hero"><h1>🛡 ${T("Moderation", "Modération")}</h1><p>${T("Posts and spots hidden after 5 reports, or already reported. Put back what is fine, delete the rest.", "Les posts et spots masqués après 5 signalements, ou déjà signalés. Remets visible ce qui est correct, supprime le reste.")}</p></section>
+      root.innerHTML = `${embed ? `<p class="muted">${T("Posts and spots hidden after 5 reports, or already reported. Put back what is fine, delete the rest.", "Les posts et spots masqués après 5 signalements, ou déjà signalés. Remets visible ce qui est correct, supprime le reste.")}</p>` : `<section class="hero"><h1>🛡 ${T("Moderation", "Modération")}</h1><p>${T("Posts and spots hidden after 5 reports, or already reported. Put back what is fine, delete the rest.", "Les posts et spots masqués après 5 signalements, ou déjà signalés. Remets visible ce qui est correct, supprime le reste.")}</p></section>`}
         <h2>${T("Posts", "Posts")} (${posts.length})</h2>${posts.map(x => `<div class="card md-item">${status(x, x.reports.length)}${card({ ...x, like_count: 0, reply_count: 0 }, { replies: false })}${reasons(x.reports)}${acts("post", x)}</div>`).join("") || `<p class="sc-empty">${T("Nothing to review.", "Rien à modérer.")} 🎉</p>`}
         <h2>${T("Spots", "Spots")} (${spots.length})</h2>${spots.map(x => `<div class="card md-item">${status(x, x.reports.length)}<h3 translate="no">${esc(x.title)}</h3><p class="muted" translate="no">${esc(x.place_name || "")}</p>${x.description ? `<p translate="no">${esc(x.description)}</p>` : ""}${reasons(x.reports)}${acts("spot", x)}</div>`).join("") || `<p class="sc-empty">${T("Nothing to review.", "Rien à modérer.")} 🎉</p>`}`;
       root.querySelectorAll(".md-item .sc-post footer").forEach(f => f.remove());
@@ -315,12 +317,12 @@ window.FL = window.FL || {};
     draw();
   }
 
-  FL.social = { ensurePilot, pilotForm, bindPilotForm, askAccount, profileUrl };
+  FL.social = { ensurePilot, pilotForm, bindPilotForm, askAccount, profileUrl, renderModeration, errText };
   const start = () => {
     document.querySelectorAll("[data-social]").forEach(renderCountry);
     document.querySelectorAll("[data-feed]").forEach(renderFeed);
     document.querySelectorAll("[data-pilot]").forEach(renderPilot);
-    document.querySelectorAll("[data-moderation]").forEach(renderModeration);
+    document.querySelectorAll("[data-moderation]:not([data-embed])").forEach(renderModeration);
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
