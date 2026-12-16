@@ -73,10 +73,10 @@ for c in INDEX:
         c["cust"] = CUSTOMS[c["iso2"]]["lvl"]
 
 TX = {
-    "en": {"map": "Rules map", "spots": "Spots", "account": "Account", "about": "About", "privacy": "Privacy", "terms": "Terms", "legal": "Legal notice", "contact": "Contact", "skip": "Skip to content",
+    "en": {"map": "Rules map", "spots": "Spots", "premium": "Premium", "account": "Account", "about": "About", "privacy": "Privacy", "terms": "Terms", "legal": "Legal notice", "contact": "Contact", "skip": "Skip to content",
            "foot": f"Rules last checked on {CHECKED} against official sources. Drone rules change: always confirm with the national authority before you fly. CanIDrone is an independent guide, not a government website, and not legal advice.",
            "other": "FR"},
-    "fr": {"map": "Carte des règles", "spots": "Spots", "account": "Compte", "about": "À propos", "privacy": "Confidentialité", "terms": "Conditions", "legal": "Mentions légales", "contact": "Contact", "skip": "Aller au contenu",
+    "fr": {"map": "Carte des règles", "spots": "Spots", "premium": "Premium", "account": "Compte", "about": "À propos", "privacy": "Confidentialité", "terms": "Conditions", "legal": "Mentions légales", "contact": "Contact", "skip": "Aller au contenu",
            "foot": f"Règles vérifiées le {CHECKED} sur les sources officielles. Les règles changent : confirmez toujours auprès de l'autorité nationale avant de voler. CanIDrone est un guide indépendant, pas un site gouvernemental, et ne donne pas de conseil juridique.",
            "other": "EN"},
 }
@@ -106,8 +106,8 @@ def page(lang, rel, title, desc, body, scripts=(), active="", head=""):
     switch = ('<select class="lang" aria-label="Language" onchange="location.href=this.value">' +
               "".join(f'<option value="{root}{P(l)}{rel}"{" selected" if l == lang else ""}>{l.upper()}</option>' for l in LANGS) + "</select>")
     t = TX[lang]
-    nav = "".join(f'<a href="{langroot}{h}"{" class=on" if active == k else ""}{" data-nav-account" if k == "account" else ""}>{('<span class="nav-l">' + t[k] + '</span><span class="nav-s">' + ("Règles" if lang == "fr" else "Rules") + '</span>') if k == "map" else t[k]}</a>'
-                  for k, h in (("map", "index.html"), ("spots", "spots.html"), ("account", "account.html")))
+    nav = "".join(f'<a href="{langroot}{h}"{" class=on" if active == k else ""}{" data-nav-account" if k == "account" else ""}>{('<span class="nav-l">' + t[k] + '</span><span class="nav-s">' + ("Règles" if lang == "fr" else "Rules") + '</span>') if k == "map" else ('<span class="nav-star" aria-hidden="true">★</span> ' + t[k]) if k == "premium" else t[k]}</a>'
+                  for k, h in (("map", "index.html"), ("spots", "spots.html"), ("premium", "premium.html"), ("account", "account.html")))
     tags = ['<script src="{r}assets/config.js?v={BUILD}"></script>',
             '<script>if(window.FLYLEGAL_CONFIG&&FLYLEGAL_CONFIG.supabaseUrl)document.write(\'<script src="{r}assets/vendor/supabase.js"><\\/script>\')</script>',
             *([f'<script src="{{r}}assets/lang/{lang}.js?v={BUILD}"></script>'] if lang in NEW_LANGS else []),
@@ -592,6 +592,116 @@ def account_page(lang):
                 '<div id="account-app"></div>', scripts=("account.js",), active="account")
 
 
+# ---------- Premium (offer page; payments open once the domain is bought and the site moves to Cloudflare) ----------
+PREMIUM_FEATURES = [
+    ("🔔", "Rule-change alerts", "Alertes de changement de règles",
+     "We tell you as soon as a rule changes in a country of your trips or favourites.", "On te prévient dès qu'une règle change dans un pays de tes voyages ou de tes favoris."),
+    ("⏳", "Trip countdown", "Compte à rebours voyage",
+     "The steps to start in time, before you leave: Japan in 30 days, register your drone now, it takes two weeks.", "Les démarches à lancer à temps avant de partir : Japon dans 30 jours, enregistre ton drone maintenant, il faut deux semaines."),
+    ("📅", "Expiry reminders", "Rappels d'expiration",
+     "An email before your certificate, operator number or insurance expires.", "Un e-mail avant que ton certificat, ton numéro d'exploitant ou ton assurance expire."),
+    ("🛂", "Customs & police sheet", "Fiche douane et police",
+     "A sheet in the local language: your drone, its weight, your papers and the rule that allows you to fly.", "Une fiche dans la langue du pays : ton drone, son poids, tes papiers et la règle qui t'autorise à voler."),
+    ("📄", "Offline trip file", "Dossier de voyage hors ligne",
+     "The checklist of your whole trip in one PDF, readable without internet.", "La checklist de tout ton voyage en un seul PDF, lisible sans internet."),
+    ("🔋", "Batteries on the plane", "Batteries en avion",
+     "The battery rules of your airline, to pass security without a problem.", "Les règles batteries de ta compagnie aérienne, pour passer le contrôle sans souci."),
+    ("🌬️", "Drone weather on spots", "Météo drone sur les spots",
+     "Wind at altitude, gusts and GPS conditions on every spot.", "Vent en altitude, rafales et conditions GPS sur chaque spot."),
+    ("💎", "Hidden gem spots", "Spots pépites",
+     "Spots for members only, advanced filters and the spots map offline.", "Des spots réservés aux abonnés, des filtres avancés et la carte des spots hors ligne."),
+    ("🏖️", "Holiday planner", "Planificateur de vacances",
+     "Where can you go with your drone without any paperwork? Ranked for your drone and your papers.", "Où partir avec ton drone sans aucune démarche ? Classé selon ton drone et tes papiers."),
+    ("📒", "Flight logbook", "Carnet de vol",
+     "Your flights, countries and flight hours in one place, ready to export.", "Tes vols, tes pays et tes heures de vol au même endroit, prêts à exporter."),
+    ("🏅", "Premium pilot badge", "Badge Pilote Premium",
+     "A badge on your profile and your spots shown first.", "Un badge sur ton profil et tes spots affichés en premier."),
+    ("🎁", "Partner discounts", "Réductions partenaires",
+     "Promo codes on drone insurance, batteries and bags.", "Des codes promo sur l'assurance drone, les batteries et les sacs."),
+]
+PREMIUM_COMPARE = [  # (en, fr, free?)
+    ("Drone rules of every country", "Règles drone de tous les pays", True), ("Checklist for your drone", "Checklist pour ton drone", True),
+    ("My situation map", "Carte « Ma situation »", True), ("Multi-country trip checklist", "Checklist voyage multi-pays", True),
+    ("Spots map, likes and comments", "Carte des spots, j'aime et commentaires", True),
+    ("Rule-change alerts and trip countdown", "Alertes de règles et compte à rebours voyage", False), ("Expiry reminders", "Rappels d'expiration", False),
+    ("Customs & police sheet, offline trip file", "Fiche douane et police, dossier hors ligne", False), ("Batteries on the plane", "Batteries en avion", False),
+    ("Drone weather and hidden gem spots", "Météo drone et spots pépites", False), ("Holiday planner", "Planificateur de vacances", False),
+    ("Flight logbook", "Carnet de vol", False), ("Premium badge and partner discounts", "Badge Premium et réductions partenaires", False),
+]
+
+
+def premium_page(lang):
+    fr = lang == "fr"
+    eur = (lambda v: v.replace(".", ",") + " €") if fr else (lambda v: "€" + v)
+    T = lambda en, frs: frs if fr else en  # noqa: E731
+    feats = "".join(f'<li><span class="pf-ic" aria-hidden="true">{ic}</span><div><h3>{e(T(en, frn))}</h3><p>{e(T(den, dfr))}</p></div></li>'
+                    for ic, en, frn, den, dfr in PREMIUM_FEATURES)
+    rows = "".join(f'<tr><th scope="row">{e(T(en, frn))}</th><td>{"<span class=yes aria-label=Yes>✓</span>" if free else "<span class=no aria-label=No>–</span>"}</td><td><span class="yes" aria-label="Yes">✓</span></td></tr>'
+                   for en, frn, free in PREMIUM_COMPARE)
+    faq = [(T("Do the rules stay free?", "Les règles restent gratuites ?"),
+            T("Yes. The rules of every country, the checklist for your drone, the maps and the spots stay free for everyone. Premium adds tools on top.",
+              "Oui. Les règles de tous les pays, la checklist pour ton drone, les cartes et les spots restent gratuits pour tout le monde. Le Premium ajoute des outils en plus.")),
+           (T("How does the free trial work?", "Comment marche l'essai gratuit ?"),
+            T("The yearly plan starts with 7 free days. If you cancel before the end, you pay nothing. Otherwise the year starts automatically.",
+              "L'abonnement annuel commence par 7 jours gratuits. Si tu annules avant la fin, tu ne paies rien. Sinon, l'année démarre automatiquement.")),
+           (T("Does the Trip Pass renew?", "Le Pass Voyage se renouvelle ?"),
+            T("Never. You pay once and get Premium for 30 days. At the end, nothing is charged.",
+              "Jamais. Tu paies une fois et tu as le Premium pendant 30 jours. À la fin, rien n'est prélevé.")),
+           (T("How do I cancel?", "Comment j'annule ?"),
+            T("In two clicks from your account. You keep Premium until the end of the period already paid.",
+              "En deux clics depuis ton compte. Tu gardes le Premium jusqu'à la fin de la période déjà payée.")),
+           (T("What is the founder price?", "C'est quoi le prix fondateur ?"),
+            T("The first 100 members pay €9.99 a year for as long as they stay subscribed. After that, the yearly plan goes up to €14.99.",
+              "Les 100 premiers membres paient 9,99 € par an tant qu'ils restent abonnés. Ensuite, l'abonnement annuel passe à 14,99 €.")),
+           (T("Is payment secure?", "Le paiement est sécurisé ?"),
+            T("Payment goes through Stripe, used by millions of businesses. CanIDrone never sees your card number.",
+              "Le paiement passe par Stripe, utilisé par des millions d'entreprises. CanIDrone ne voit jamais ton numéro de carte.")),
+           (T("I have a promo code", "J'ai un code promo"),
+            T("You can enter it on the payment page. The launch code gives 30% off the first year.",
+              "Tu pourras l'entrer sur la page de paiement. Le code de lancement donne -30 % sur la première année."))]
+    faq_html = "".join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faq)
+    body = f"""<section class="hero premium-hero">
+  <p class="pr-kicker"><span aria-hidden="true">★</span> CanIDrone Premium</p>
+  <h1>{T("Fly abroad without the stress", "Voyage avec ton drone sans stress")}</h1>
+  <p class="tagline">{T("Alerts, trip file and flying tools, so you never get caught out by a rule again.", "Alertes, dossier de voyage et outils de vol, pour ne plus jamais te faire surprendre par une règle.")}</p>
+  <p class="pr-founder"><span aria-hidden="true">🚀</span> {T("Founder price: €9.99 a year for life, for the first 100 members", "Prix fondateur : 9,99 € par an à vie pour les 100 premiers membres")}</p>
+</section>
+<div class="plans">
+  <article class="plan">
+    <h2>{T("Trip Pass", "Pass Voyage")}</h2>
+    <p class="plan-for">{T("Perfect for one trip", "Idéal pour un voyage")}</p>
+    <p class="price"><strong>{eur("4.99")}</strong> <span>{T("once", "une fois")}</span></p>
+    <ul class="plan-pts"><li>{T("All of Premium for 30 days", "Tout le Premium pendant 30 jours")}</li><li>{T("One payment, never renewed", "Un seul paiement, jamais renouvelé")}</li></ul>
+    <button class="btn ghost wide" type="button" data-plan="pass">{T("Get the Trip Pass", "Prendre le Pass Voyage")}</button>
+  </article>
+  <article class="plan best">
+    <p class="plan-tag">{T("Best value", "Meilleure offre")}</p>
+    <h2>{T("Yearly", "Annuel")}</h2>
+    <p class="plan-for">{T("For pilots who travel", "Pour les pilotes qui voyagent")}</p>
+    <p class="price"><s>{eur("14.99")}</s> <strong>{eur("9.99")}</strong> <span>{T("a year", "par an")}</span></p>
+    <p class="plan-small">{T("That's €0.83 a month. Founder price kept for life.", "Soit 0,83 € par mois. Prix fondateur garanti à vie.")}</p>
+    <ul class="plan-pts"><li>{T("All of Premium, all year", "Tout le Premium toute l'année")}</li><li>{T("7 days free, cancel in two clicks", "7 jours gratuits, annulable en deux clics")}</li></ul>
+    <button class="btn wide" type="button" data-plan="year">{T("Try 7 days free", "Essayer 7 jours gratuits")}</button>
+  </article>
+</div>
+<p class="pay-soon" role="status" hidden>{T("Payment opens very soon.", "Le paiement ouvre très bientôt.")}</p>
+<h2 class="pr-h2">{T("Everything in Premium", "Tout ce qu'il y a dans le Premium")}</h2>
+<ul class="pr-feats">{feats}</ul>
+<h2 class="pr-h2">{T("Free or Premium", "Gratuit ou Premium")}</h2>
+<div class="card table-wrap"><table class="compare"><thead><tr><th scope="col"></th><th scope="col">{T("Free", "Gratuit")}</th><th scope="col">Premium</th></tr></thead><tbody>{rows}</tbody></table></div>
+<section class="card referral"><h2><span aria-hidden="true">🤝</span> {T("Invite a friend", "Invite un ami")}</h2>
+<p>{T("For each friend who subscribes with your link, you both get one month free.", "Pour chaque ami qui s'abonne avec ton lien, vous gagnez tous les deux un mois gratuit.")}</p></section>
+<h2 class="pr-h2">{T("Questions", "Questions")}</h2>
+<div class="faq">{faq_html}</div>
+<section class="pr-final"><h2>{T("Ready for your next trip?", "Prêt pour ton prochain voyage ?")}</h2>
+<p>{T("7 days free, then €9.99 a year at the founder price.", "7 jours gratuits, puis 9,99 € par an au prix fondateur.")}</p>
+<button class="btn" type="button" data-plan="year">{T("Try 7 days free", "Essayer 7 jours gratuits")}</button></section>"""
+    return page(lang, "premium.html", T("CanIDrone Premium – alerts and tools for flying abroad", "CanIDrone Premium – alertes et outils pour voler à l'étranger"),
+                T("Rule-change alerts, trip countdown, customs sheet in the local language, offline trip file and more. Trip Pass €4.99 or €9.99 a year.",
+                  "Alertes de règles, compte à rebours voyage, fiche douane traduite, dossier hors ligne et plus. Pass Voyage 4,99 € ou 9,99 € par an."),
+                body, scripts=("premium.js",), active="premium")
+
+
 DESCS = {
     "about.html": ("Who makes CanIDrone, where the drone rules come from and how they are checked.", "Qui fait CanIDrone, d'où viennent les règles drone et comment elles sont vérifiées."),
     "privacy.html": ("What CanIDrone collects, why, and how to download or delete your data.", "Ce que CanIDrone collecte, pourquoi, et comment télécharger ou supprimer vos données."),
@@ -682,7 +792,7 @@ def not_found_page():
 <div class="card"><p><a class="btn" href="{base}fr/index.html">Carte des règles (FR)</a> <a class="btn ghost" href="{base}index.html">Rules map (EN)</a> <a class="btn ghost" href="{base}fr/spots.html">Spots</a></p></div>"""
     html = page("fr", "404.html", "Page introuvable | CanIDrone", "Page introuvable", body, head='<meta name="robots" content="noindex">')
     html = re.sub(r'<link rel="alternate" hreflang="[^"]+" href="[^"]+">', "", html)
-    return html.replace('data-root="../"', f'data-root="{base}"').replace('data-langroot=""', f'data-langroot="{base}fr/"').replace('href="../assets', f'href="{base}assets').replace('src="../assets', f'src="{base}assets').replace('href="../manifest', f'href="{base}manifest').replace('href="index.html"', f'href="{base}fr/index.html"').replace('href="spots.html"', f'href="{base}fr/spots.html"').replace('href="account.html"', f'href="{base}fr/account.html"').replace('href="about.html"', f'href="{base}fr/about.html"').replace('href="contact.html"', f'href="{base}fr/contact.html"').replace('href="legal.html"', f'href="{base}fr/legal.html"').replace('href="privacy.html"', f'href="{base}fr/privacy.html"').replace('href="terms.html"', f'href="{base}fr/terms.html"').replace('href="../404.html"', f'href="{base}404.html"')
+    return html.replace('data-root="../"', f'data-root="{base}"').replace('data-langroot=""', f'data-langroot="{base}fr/"').replace('href="../assets', f'href="{base}assets').replace('src="../assets', f'src="{base}assets').replace('href="../manifest', f'href="{base}manifest').replace('href="index.html"', f'href="{base}fr/index.html"').replace('href="spots.html"', f'href="{base}fr/spots.html"').replace('href="premium.html"', f'href="{base}fr/premium.html"').replace('href="account.html"', f'href="{base}fr/account.html"').replace('href="about.html"', f'href="{base}fr/about.html"').replace('href="contact.html"', f'href="{base}fr/contact.html"').replace('href="legal.html"', f'href="{base}fr/legal.html"').replace('href="privacy.html"', f'href="{base}fr/privacy.html"').replace('href="terms.html"', f'href="{base}fr/terms.html"').replace('href="../404.html"', f'href="{base}404.html"')
 
 
 for _l in NEW_LANGS:  # rendered in English, translated afterwards
@@ -699,7 +809,7 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "assets" / "vendor").mkdir(parents=True)
-    for f in ("style.css", "i18n.js", "config.js", "store.js", "checker.js", "worldmap.js", "spots.js", "account.js", "app.js"):
+    for f in ("style.css", "i18n.js", "config.js", "store.js", "checker.js", "worldmap.js", "spots.js", "account.js", "app.js", "premium.js"):
         shutil.copy(ROOT / "src" / f, OUT / "assets" / f)
     for f in (ROOT / "vendor").iterdir():
         shutil.copy(f, OUT / "assets" / "vendor" / f.name)
@@ -720,7 +830,7 @@ def main():
                              ("privacy.html", text_page(lang, "privacy.html", "Confidentialité" if lang == "fr" else "Privacy", PRIVACY[lang])),
                              ("terms.html", text_page(lang, "terms.html", "Conditions d'utilisation" if lang == "fr" else "Terms of use", TERMS[lang])),
                              ("legal.html", text_page(lang, "legal.html", "Mentions légales" if lang == "fr" else "Legal notice", LEGAL[lang])),
-                             ("contact.html", contact_page(lang)), ("trip.html", trip_page(lang))):
+                             ("contact.html", contact_page(lang)), ("trip.html", trip_page(lang)), ("premium.html", premium_page(lang))):
             (base / rel).write_text(loc(content, lang), encoding="utf-8")
             if rel not in ("account.html",):
                 urls.append(pre + rel.replace("index.html", ""))
