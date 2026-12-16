@@ -53,12 +53,14 @@ window.FL = window.FL || {};
     const local = by("local"), prep = by("prep");
     const perFlight = paper.filter(i => /each flight|every flight|chaque vol/i.test(i.body));
     const days = Math.max(0, ...paper.map(i => leadDays(i.step)));
-    const hasDetail = it => it.step && it.step.key && detail && detail[(it.step.iso || iso) + ":" + it.step.key];
+    const dets = [];
     let n = 0;
     const step = (it, tick, extra = "") => {
       const id = hash(it.title); n++;
       const kt = it.step && tick ? kit(it) : [];
-      const det = hasDetail(it) ? `<button type="button" class="btn ghost sm pro-btn gd-det" data-det="${esc((it.step.iso || iso) + ":" + it.step.key)}">📋 <span>${T("Screen by screen", "Écran par écran")}</span> <span class="pro-star" aria-hidden="true">★</span></button>` : "";
+      const dx = tick || it.state === "warn" ? detailFor(it, c, iso) : null; if (dx) dets.push(dx);
+      const det = !dx ? "" : dx.kind === "mail" ? `<button type="button" class="btn ghost sm pro-btn gd-det" data-det="${dets.length - 1}">✉️ <span>${T("Request ready to send", "Demande toute prête")}</span> <span class="pro-star" aria-hidden="true">★</span></button>`
+        : `<button type="button" class="btn ghost sm pro-btn gd-det" data-det="${dets.length - 1}">📋 <span>${T("Screen by screen", "Écran par écran")}</span> <span class="pro-star" aria-hidden="true">★</span></button>`;
       return `<li class="gd-step st-${it.state}${tick && done[id] ? " gd-ok" : ""}">
         ${tick ? `<label class="gd-tick"><input type="checkbox" data-id="${id}"${done[id] ? " checked" : ""}><span class="sr">${T("Done", "Fait")}</span></label>` : `<span class="gd-dot" aria-hidden="true"></span>`}
         <div class="gd-body"><strong>${esc(it.title)}</strong><p>${it.body}</p>${tags(it.step)}
@@ -124,13 +126,82 @@ window.FL = window.FL || {};
     count();
     root.querySelectorAll("[data-gd-sheet]").forEach(b => b.onclick = () => FL.openSheet(iso, d));
     root.querySelectorAll("[data-gd-bat]").forEach(b => b.onclick = () => FL.openBatteries());
-    root.querySelectorAll("[data-det]").forEach(b => b.onclick = () => openDetail(b.dataset.det));
+    root.querySelectorAll("[data-det]").forEach(b => b.onclick = () => openDetail(dets[+b.dataset.det], ev));
   }
 
-  async function openDetail(k) {
+  // ----- which Premium detail goes with a step -----
+  const D = window.FLYLEGAL;
+  const isEU = i => D.eu.includes(i) || ["NO", "IS", "LI", "CH"].includes(i);
+  const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+  function reqType(en) {
+    if (/import permit/i.test(en)) return "import";
+    if (/notify|report each flight/i.test(en)) return "notify";
+    if (/permit|authori[sz]ation|approval|clearance|permission/i.test(en)) return "permit";
+    if (/^register/i.test(en)) return "register";
+    return "ask";
+  }
+  function detailFor(it, c, iso) {
+    const sp = it.step;
+    if (sp && sp.key) {
+      const k = (sp.iso || iso) + ":" + sp.key, a = detail && detail._alias && detail._alias[k];
+      if (detail && detail[k]) return { kind: "screens", x: detail[k] };
+      if (a && detail[a]) return { kind: "screens", x: detail[a] };
+      if ((sp.key === "register" || sp.key === "a1a3") && isEU(sp.iso || iso)) return { kind: "eu", key: sp.key, sp, iso: sp.iso || iso };
+      if (/^mailto:/i.test(sp.url) || EMAIL.test(sp.name || "")) return { kind: "mail", type: "permit", sp, c, it };
+      return null;
+    }
+    if (c.regime !== "gen" || it.kind !== "paper" || !(it.state === "todo" || it.state === "warn")) return null;
+    const src = (c.todo || []).find(x => L(x.title) === it.title);
+    if (!src) return null;
+    return { kind: "mail", type: reqType(src.title.en), c, it, src };
+  }
+
+  // Same screens in every European country (EU regulation 2019/947), with the country's own site, price and notes
+  function euDetail(dx) {
+    const sp = dx.sp, cname = L((FL.countryFor(dx.iso) || {}).name) || dx.iso, t = (en, frs) => ({ en, fr: frs });
+    const cost = sp.cost ? L(sp.cost) : "", free = /free|gratuit/i.test(cost);
+    const site = t("Open the official site", "Ouvre le site officiel");
+    const note = sp.note ? [sp.note] : [];
+    if (dx.key === "register") return {
+      title: { en: `Operator registration – ${cname}`, fr: `Inscription comme exploitant – ${cname}` },
+      intro: t("Required from 250 g, or for a drone with a camera (except toys). Done once, in your country of residence: the number is valid in all of Europe.", "Obligatoire dès 250 g, ou pour un drone avec caméra (sauf jouets). Une seule fois, dans ton pays de résidence : le numéro est valable dans toute l'Europe."),
+      url: sp.url, checked: "2026-12-16",
+      screens: [
+        { t: site, f: [{ en: sp.name, fr: sp.name }, ...note] },
+        { t: t("Create your account", "Crée ton compte"), f: [t("With your email and a password. Some countries use their national digital identity login instead.", "Avec ton e-mail et un mot de passe. Certains pays passent à la place par leur identité numérique nationale.")] },
+        { t: t("Your details", "Tes informations"), f: [t("The EU rules list what is asked: full name and date of birth, address, email and phone number.", "Les règles européennes listent ce qui est demandé : nom complet et date de naissance, adresse, e-mail et téléphone."), t("The insurance policy number, if your country requires insurance.", "Le numéro de ta police d'assurance, si ton pays exige une assurance.")] },
+        { t: t("Payment", "Paiement"), f: [cost ? (free ? t("Free in this country.", "Gratuit dans ce pays.") : { en: cost, fr: cost }) : t("The price is shown on the site before you pay.", "Le prix est affiché sur le site avant de payer.")] },
+        { t: t("Your operator number", "Ton numéro d'exploitant"), f: [t("It starts with your country's 3-letter code, then 12 characters, plus 3 secret characters.", "Il commence par le code à 3 lettres de ton pays, puis 12 caractères, plus 3 caractères secrets."), t("Stick it on every drone WITHOUT the 3 secret characters.", "Colle-le sur chaque drone SANS les 3 caractères secrets."), t("Type the full number, secret characters included, into the drone's app for its electronic ID (Remote ID, drones labelled C1, C2, C3).", "Tape le numéro complet, caractères secrets compris, dans l'appli du drone pour son identité électronique (Remote ID, drones marqués C1, C2, C3).")] }],
+      traps: [t("Never register a second time in the country you visit: one number per person, valid in the EU, Norway, Iceland, Liechtenstein and Switzerland.", "Ne t'inscris jamais une deuxième fois dans le pays visité : un numéro par personne, valable dans l'UE, en Norvège, en Islande, au Liechtenstein et en Suisse."),
+        t("You live outside Europe? Register in the first European country where you will fly.", "Tu vis hors d'Europe ? Inscris-toi dans le premier pays européen où tu voleras."),
+        ...(sp.valid ? [t("Check that it is still valid on your travel dates.", "Vérifie qu'il est encore valable à tes dates de voyage."), sp.valid] : [])],
+      sources: [{ name: "EUR-Lex – Regulation (EU) 2019/947", url: "https://eur-lex.europa.eu/eli/reg_impl/2019/947/oj" }, { name: "EASA – Open category", url: "https://www.easa.europa.eu/en/domains/drones-air-mobility/operating-drone/open-category-low-risk-civil-drones" }, { name: sp.name, url: sp.url }]
+    };
+    return {
+      title: { en: `A1/A3 online test – ${cname}`, fr: `Examen en ligne A1/A3 – ${cname}` },
+      intro: t("Required from 250 g. An online course and a multiple-choice test, valid 5 years in all of Europe.", "Obligatoire dès 250 g. Une formation en ligne et un QCM, valables 5 ans dans toute l'Europe."),
+      url: sp.url, checked: "2026-12-16",
+      screens: [
+        { t: site, f: [{ en: sp.name, fr: sp.name }, ...note] },
+        { t: t("Sign in", "Connecte-toi"), f: [t("Often with the same account as your operator registration.", "Souvent avec le même compte que ton inscription comme exploitant.")] },
+        { t: t("The online course", "La formation en ligne"), f: [t("The 9 subjects set by the EU: air safety, airspace restrictions, aviation rules, human limits, operational procedures, general knowledge of drones, privacy and data protection, insurance, security.", "Les 9 thèmes fixés par l'UE : sécurité aérienne, restrictions d'espace aérien, règles aériennes, limites humaines, procédures opérationnelles, connaissances générales sur les drones, vie privée et protection des données, assurance, sûreté.")] },
+        { t: t("The test", "L'examen"), f: [t("At least 40 multiple-choice questions on these subjects. You pass with 75% of correct answers.", "Au moins 40 questions à choix multiples sur ces thèmes. Tu réussis avec 75 % de bonnes réponses."), ...(sp.time ? [sp.time] : [])] },
+        { t: t("Your certificate", "Ton certificat"), f: [t("Download the PDF and keep it on your phone: police may ask for it.", "Télécharge le PDF et garde-le sur ton téléphone : la police peut le demander."), ...(cost ? [free ? t("Free in this country.", "Gratuit dans ce pays.") : { en: cost, fr: cost }] : [])] }],
+      traps: [t("Take it in your country of residence: the certificate is valid everywhere in Europe.", "Passe-le dans ton pays de résidence : le certificat est valable partout en Europe."),
+        t("With a C2 drone, flying close to people needs a second certificate (A2) with an extra exam.", "Avec un drone C2, voler près des gens demande un second certificat (A2) avec un examen en plus.")],
+      sources: [{ name: "EUR-Lex – Regulation (EU) 2019/947", url: "https://eur-lex.europa.eu/eli/reg_impl/2019/947/oj" }, { name: "EASA – Open category", url: "https://www.easa.europa.eu/en/domains/drones-air-mobility/operating-drone/open-category-low-risk-civil-drones" }, { name: sp.name, url: sp.url }]
+    };
+  }
+
+  async function openDetail(dx, ev) {
     const pro = await FL.premium.get();
-    if (!pro.active) { FL.modal(FL.premium.lock(T("Screen-by-screen guide", "Guide écran par écran"), T("Every screen of the official form, what to type in each field, and the traps that get applications refused.", "Chaque écran du formulaire officiel, quoi mettre dans chaque champ, et les pièges qui font refuser une demande."))); return; }
-    const x = (await loadDetail())[k]; if (!x) return;
+    if (!pro.active) {
+      FL.modal(dx.kind === "mail" ? FL.premium.lock(T("Request ready to send", "Demande toute prête"), T("The email to the authority written for you in its language, filled in with your drone and your trip, with the list of documents to attach.", "L'e-mail à l'autorité rédigé pour toi dans sa langue, rempli avec ton drone et ton voyage, avec la liste des pièces à joindre."))
+        : FL.premium.lock(T("Screen-by-screen guide", "Guide écran par écran"), T("Every screen of the official form, what to type in each field, and the traps that get applications refused.", "Chaque écran du formulaire officiel, quoi mettre dans chaque champ, et les pièges qui font refuser une demande.")));
+      return;
+    }
+    if (dx.kind === "mail") return FL.openRequest(dx, ev);
+    const x = dx.kind === "eu" ? euDetail(dx) : dx.x; if (!x) return;
     const day = new Date(x.checked).toLocaleDateString(document.documentElement.lang || FL.lang, { day: "numeric", month: "long", year: "numeric" });
     FL.modal(`<div class="gd-detail-box"><p class="pro-badge"><span aria-hidden="true">★</span> Premium</p><h2>${esc(L(x.title))}</h2>${x.intro ? `<p class="gd-intro">${esc(L(x.intro))}</p>` : ""}
       <ol class="gd-detail">${x.screens.map(s => `<li><strong>${esc(L(s.t))}</strong>${s.f ? `<ul>${s.f.map(f => `<li>${esc(L(f))}</li>`).join("")}</ul>` : ""}${s.tip ? `<p class="gd-tip"><span aria-hidden="true">💡</span> <span>${esc(L(s.tip))}</span></p>` : ""}</li>`).join("")}</ol>
@@ -145,4 +216,141 @@ window.FL = window.FL || {};
     const list = [...roots()].filter(r => r.dataset.country === ev.detail.iso); if (!list.length) return;
     await loadDetail(); list.forEach(r => render(r, ev.detail));
   });
+})();
+
+/* Premium: the request to the authority, written for the visitor in the authority's language */
+(function () {
+  const { L, esc } = FL;
+  const fr = FL.lang === "fr";
+  const T = (en, frs) => (fr ? frs : en);
+  const D = window.FLYLEGAL;
+  const EM = {
+    en: { subj: { permit: "Request for a drone flight permit – tourist visit", register: "Drone registration – tourist visit", ask: "Flying a drone as a tourist – question", import: "Temporary import of a leisure drone – request", notify: "Notification of a leisure drone flight" },
+      hello: "Dear Sir or Madam,", intro: "I am a tourist and I will visit {country} from {from} to {to}.",
+      ask: { permit: "I would like to fly my drone for leisure photography only, with no commercial use. Could you please tell me how to obtain a flight permit, and send me the application form if there is one?",
+        register: "I would like to register my drone before flying it for leisure, as your rules require. Could you please tell me how a visitor can do it, and send me the form if there is one?",
+        ask: "I would like to fly my drone for leisure only. Could you please tell me what a visitor must do before flying (registration, permit, insurance), and whether a drone may be brought into the country temporarily?",
+        import: "I would like to bring my drone into the country temporarily for leisure photography, and take it back with me when I leave. Could you please tell me how to obtain the import authorisation and which documents you need?",
+        notify: "As your rules require, I am notifying you of my drone flight below, for leisure photography only." },
+      head: "My details:", name: "Name", nat: "Nationality", pass: "Passport number", drone: "Drone", serial: "Serial number", places: "Places", dates: "Dates", ins: "Insurance",
+      rules: "I will follow all your rules: daylight only, drone always in sight, far from airports, crowds and sensitive sites.",
+      att: "Attached:", docs: { pass: "a copy of my passport", ins: "my insurance certificate", photo: "a photo of the drone showing its serial number", cert: "my drone registration and pilot certificate from my country" },
+      thanks: "Thank you in advance for your help.", bye: "Kind regards," },
+    fr: { subj: { permit: "Demande d'autorisation de vol de drone – séjour touristique", register: "Enregistrement d'un drone – séjour touristique", ask: "Vol de drone en tant que touriste – question", import: "Importation temporaire d'un drone de loisir – demande", notify: "Déclaration d'un vol de drone de loisir" },
+      hello: "Madame, Monsieur,", intro: "Je suis touriste et je séjournerai dans votre pays ({country}) du {from} au {to}.",
+      ask: { permit: "Je souhaite faire voler mon drone uniquement pour de la photographie de loisir, sans usage commercial. Pourriez-vous m'indiquer comment obtenir une autorisation de vol, et m'envoyer le formulaire s'il en existe un ?",
+        register: "Je souhaite enregistrer mon drone avant de le faire voler pour mes loisirs, comme vos règles le demandent. Pourriez-vous m'indiquer comment un visiteur peut le faire, et m'envoyer le formulaire s'il en existe un ?",
+        ask: "Je souhaite faire voler mon drone uniquement pour mes loisirs. Pourriez-vous m'indiquer ce qu'un visiteur doit faire avant de voler (enregistrement, autorisation, assurance), et si un drone peut entrer temporairement dans le pays ?",
+        import: "Je souhaite entrer temporairement dans le pays avec mon drone pour de la photographie de loisir, et repartir avec lui. Pourriez-vous m'indiquer comment obtenir l'autorisation d'importation et quels documents vous sont nécessaires ?",
+        notify: "Comme vos règles le demandent, je vous déclare ci-dessous mon vol de drone, uniquement pour de la photographie de loisir." },
+      head: "Mes informations :", name: "Nom", nat: "Nationalité", pass: "Numéro de passeport", drone: "Drone", serial: "Numéro de série", places: "Lieux", dates: "Dates", ins: "Assurance",
+      rules: "Je respecterai toutes vos règles : vol de jour uniquement, drone toujours à vue, loin des aéroports, de la foule et des sites sensibles.",
+      att: "Pièces jointes :", docs: { pass: "une copie de mon passeport", ins: "mon attestation d'assurance", photo: "une photo du drone montrant son numéro de série", cert: "l'enregistrement de mon drone et mon certificat de pilote de mon pays" },
+      thanks: "Je vous remercie par avance pour votre aide.", bye: "Cordialement," },
+    es: { subj: { permit: "Solicitud de permiso de vuelo de dron – visita turística", register: "Registro de un dron – visita turística", ask: "Volar un dron como turista – consulta", import: "Importación temporal de un dron recreativo – solicitud", notify: "Notificación de un vuelo recreativo de dron" },
+      hello: "Estimados señores:", intro: "Soy turista y visitaré {country} del {from} al {to}.",
+      ask: { permit: "Me gustaría volar mi dron solo para fotografía recreativa, sin uso comercial. ¿Podrían indicarme cómo obtener un permiso de vuelo y enviarme el formulario si existe?",
+        register: "Me gustaría registrar mi dron antes de volarlo de forma recreativa, como exigen sus normas. ¿Podrían indicarme cómo puede hacerlo un visitante y enviarme el formulario si existe?",
+        ask: "Me gustaría volar mi dron solo de forma recreativa. ¿Podrían indicarme qué debe hacer un visitante antes de volar (registro, permiso, seguro) y si se puede entrar temporalmente al país con un dron?",
+        import: "Me gustaría entrar temporalmente al país con mi dron para fotografía recreativa y llevármelo al salir. ¿Podrían indicarme cómo obtener la autorización de importación y qué documentos necesitan?",
+        notify: "Como exigen sus normas, les notifico a continuación mi vuelo de dron, solo para fotografía recreativa." },
+      head: "Mis datos:", name: "Nombre", nat: "Nacionalidad", pass: "Número de pasaporte", drone: "Dron", serial: "Número de serie", places: "Lugares", dates: "Fechas", ins: "Seguro",
+      rules: "Respetaré todas sus normas: solo de día, dron siempre a la vista, lejos de aeropuertos, multitudes y lugares sensibles.",
+      att: "Adjunto:", docs: { pass: "una copia de mi pasaporte", ins: "mi certificado de seguro", photo: "una foto del dron con su número de serie", cert: "el registro de mi dron y mi certificado de piloto de mi país" },
+      thanks: "Muchas gracias de antemano por su ayuda.", bye: "Atentamente," },
+    pt: { subj: { permit: "Pedido de autorização de voo de drone – visita turística", register: "Registo de um drone – visita turística", ask: "Voar um drone como turista – pergunta", import: "Importação temporária de um drone de lazer – pedido", notify: "Notificação de um voo de drone de lazer" },
+      hello: "Exmos. Senhores,", intro: "Sou turista e vou visitar {country} de {from} a {to}.",
+      ask: { permit: "Gostaria de voar o meu drone apenas para fotografia de lazer, sem uso comercial. Poderiam indicar-me como obter uma autorização de voo e enviar-me o formulário, se existir?",
+        register: "Gostaria de registar o meu drone antes de o voar para lazer, como exigem as vossas regras. Poderiam indicar-me como um visitante o pode fazer e enviar-me o formulário, se existir?",
+        ask: "Gostaria de voar o meu drone apenas para lazer. Poderiam indicar-me o que um visitante deve fazer antes de voar (registo, autorização, seguro) e se um drone pode entrar temporariamente no país?",
+        import: "Gostaria de entrar temporariamente no país com o meu drone para fotografia de lazer e levá-lo comigo à saída. Poderiam indicar-me como obter a autorização de importação e que documentos são necessários?",
+        notify: "Como exigem as vossas regras, notifico abaixo o meu voo de drone, apenas para fotografia de lazer." },
+      head: "Os meus dados:", name: "Nome", nat: "Nacionalidade", pass: "Número do passaporte", drone: "Drone", serial: "Número de série", places: "Locais", dates: "Datas", ins: "Seguro",
+      rules: "Cumprirei todas as vossas regras: apenas de dia, drone sempre à vista, longe de aeroportos, multidões e locais sensíveis.",
+      att: "Em anexo:", docs: { pass: "uma cópia do meu passaporte", ins: "o meu certificado de seguro", photo: "uma foto do drone com o número de série", cert: "o registo do meu drone e o meu certificado de piloto do meu país" },
+      thanks: "Agradeço desde já a vossa ajuda.", bye: "Com os melhores cumprimentos," },
+    it: { subj: { permit: "Richiesta di autorizzazione al volo con drone – visita turistica", register: "Registrazione di un drone – visita turistica", ask: "Volare con un drone da turista – domanda", import: "Importazione temporanea di un drone ricreativo – richiesta", notify: "Notifica di un volo ricreativo con drone" },
+      hello: "Gentili Signori,", intro: "Sono un turista e visiterò {country} dal {from} al {to}.",
+      ask: { permit: "Vorrei far volare il mio drone solo per fotografia amatoriale, senza uso commerciale. Potreste indicarmi come ottenere un'autorizzazione al volo e inviarmi il modulo, se esiste?",
+        register: "Vorrei registrare il mio drone prima di farlo volare per svago, come richiesto dalle vostre regole. Potreste indicarmi come può farlo un visitatore e inviarmi il modulo, se esiste?",
+        ask: "Vorrei far volare il mio drone solo per svago. Potreste indicarmi cosa deve fare un visitatore prima di volare (registrazione, autorizzazione, assicurazione) e se un drone può entrare temporaneamente nel paese?",
+        import: "Vorrei entrare temporaneamente nel paese con il mio drone per fotografia amatoriale e riportarlo con me alla partenza. Potreste indicarmi come ottenere l'autorizzazione all'importazione e quali documenti servono?",
+        notify: "Come richiesto dalle vostre regole, vi notifico qui sotto il mio volo con drone, solo per fotografia amatoriale." },
+      head: "I miei dati:", name: "Nome", nat: "Nazionalità", pass: "Numero di passaporto", drone: "Drone", serial: "Numero di serie", places: "Luoghi", dates: "Date", ins: "Assicurazione",
+      rules: "Rispetterò tutte le vostre regole: solo di giorno, drone sempre in vista, lontano da aeroporti, folla e luoghi sensibili.",
+      att: "In allegato:", docs: { pass: "una copia del mio passaporto", ins: "il mio certificato di assicurazione", photo: "una foto del drone con il numero di serie", cert: "la registrazione del mio drone e il mio attestato di pilota del mio paese" },
+      thanks: "Vi ringrazio in anticipo per il vostro aiuto.", bye: "Cordiali saluti," },
+    de: { subj: { permit: "Antrag auf Fluggenehmigung für eine Drohne – touristischer Aufenthalt", register: "Registrierung einer Drohne – touristischer Aufenthalt", ask: "Drohnenflug als Tourist – Anfrage", import: "Vorübergehende Einfuhr einer Freizeitdrohne – Anfrage", notify: "Meldung eines Freizeit-Drohnenflugs" },
+      hello: "Sehr geehrte Damen und Herren,", intro: "ich bin Tourist und werde {country} vom {from} bis zum {to} besuchen.",
+      ask: { permit: "Ich möchte meine Drohne nur für Freizeitfotografie fliegen, ohne gewerbliche Nutzung. Könnten Sie mir bitte mitteilen, wie ich eine Fluggenehmigung erhalte, und mir das Antragsformular schicken, falls es eines gibt?",
+        register: "Ich möchte meine Drohne vor dem Freizeitflug registrieren, wie es Ihre Regeln verlangen. Könnten Sie mir bitte mitteilen, wie ein Besucher das tun kann, und mir das Formular schicken, falls es eines gibt?",
+        ask: "Ich möchte meine Drohne nur in der Freizeit fliegen. Könnten Sie mir bitte mitteilen, was ein Besucher vor dem Flug tun muss (Registrierung, Genehmigung, Versicherung) und ob eine Drohne vorübergehend eingeführt werden darf?",
+        import: "Ich möchte meine Drohne für Freizeitfotografie vorübergehend einführen und bei der Ausreise wieder mitnehmen. Könnten Sie mir bitte mitteilen, wie ich die Einfuhrgenehmigung erhalte und welche Unterlagen Sie benötigen?",
+        notify: "Wie es Ihre Regeln verlangen, melde ich Ihnen unten meinen Drohnenflug, nur für Freizeitfotografie." },
+      head: "Meine Angaben:", name: "Name", nat: "Staatsangehörigkeit", pass: "Reisepassnummer", drone: "Drohne", serial: "Seriennummer", places: "Orte", dates: "Daten", ins: "Versicherung",
+      rules: "Ich halte alle Ihre Regeln ein: nur bei Tag, Drohne immer in Sichtweite, fern von Flughäfen, Menschenmengen und sensiblen Orten.",
+      att: "Anlagen:", docs: { pass: "eine Kopie meines Reisepasses", ins: "meine Versicherungsbestätigung", photo: "ein Foto der Drohne mit ihrer Seriennummer", cert: "die Registrierung meiner Drohne und mein Pilotenzeugnis aus meinem Land" },
+      thanks: "Vielen Dank im Voraus für Ihre Hilfe.", bye: "Mit freundlichen Grüßen," }
+  };
+  const LANGS = { en: "English", fr: "Français", es: "Español", pt: "Português", it: "Italiano", de: "Deutsch" };
+  const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+  let sheet = null;
+  const cName = (iso, lg) => lg === "en" || lg === "fr" ? L((FL.countryFor(iso) || {}).name, lg) || "" : ((D.names && D.names[iso] && D.names[iso][lg]) || L((FL.countryFor(iso) || {}).name));
+  const docsFor = type => type === "permit" ? ["pass", "ins", "photo", "cert"] : type === "register" ? ["pass", "photo", "ins"] : type === "import" ? ["pass", "photo"] : type === "notify" ? ["pass", "cert"] : [];
+  function recipient(dx) {
+    const c = dx.c, sp = dx.it.step, texts = [sp && sp.url, sp && sp.name, dx.src && dx.src.body && dx.src.body.en, c.register_portal && c.register_portal.url,
+      ...(c.todo || []).map(x => x.body && x.body.en), ...(c.extras || []).map(x => x.text && x.text.en)];
+    for (const x of texts) { const m = x && String(x).match(EMAIL); if (m) return { email: m[0] }; }
+    return { link: c.register_portal || (c.sources || [])[0] };
+  }
+  FL.openRequest = async function (dx, ev) {
+    if (!sheet) sheet = await fetch(FL.root + "assets/customs_sheet.json").then(r => r.json()).catch(() => ({ country: {} }));
+    const c = dx.c, iso = c.iso2, d = ev.d || {}, to = recipient(dx);
+    let lg = sheet.country[iso]; if (!EM[lg]) lg = "en";
+    let saved = {}; try { saved = JSON.parse(localStorage.getItem("cid_req") || "{}"); } catch (e) {}
+    const m = FL.modal(`<div class="gd-detail-box"><p class="pro-badge"><span aria-hidden="true">★</span> Premium</p>
+      <h2>✉️ <span>${T("Request ready to send", "Demande toute prête")}</span> · <span>${esc(L(c.name))}</span></h2>
+      <p class="gd-intro">${T("Fill in the boxes, check the text, then send it from your own mailbox. Nothing is sent by CanIDrone and nothing you type is saved on our servers.", "Remplis les cases, relis le texte, puis envoie-le depuis ta propre messagerie. CanIDrone n'envoie rien et ce que tu tapes n'est pas enregistré sur nos serveurs.")}</p>
+      <form class="checker-form rq-form" onsubmit="return false">
+        <label>${T("Language of the email", "Langue de l'e-mail")}<select name="lg" translate="no">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}"${k === lg ? " selected" : ""}>${v}</option>`).join("")}</select></label>
+        <label>${T("Your name", "Ton nom")}<input name="name" autocomplete="name" value="${esc(saved.name || "")}"></label>
+        <label>${T("Nationality", "Nationalité")}<input name="nat" value="${esc(saved.nat || "")}"></label>
+        <label>${T("Passport number (optional)", "Numéro de passeport (facultatif)")}<input name="pass" autocomplete="off"></label>
+        <label>${T("Arrival", "Arrivée")}<input name="from" type="date"></label><label>${T("Departure", "Départ")}<input name="to" type="date"></label>
+        <label class="sc-wide">${T("Places where you want to fly", "Lieux où tu veux voler")}<input name="places" placeholder="${T("e.g. cities, beaches, parks", "ex. villes, plages, parcs")}"></label>
+        <label>${T("Drone serial number", "Numéro de série du drone")}<input name="serial" autocomplete="off"></label>
+        <label>${T("Insurance (company and policy number)", "Assurance (compagnie et numéro de contrat)")}<input name="ins" value="${esc(saved.ins || "")}"></label>
+      </form>
+      <p class="rq-to"><strong>${T("To:", "À :")}</strong> ${to.email ? `<span translate="no">${esc(to.email)}</span>` : to.link ? `<span>${T("find the authority's email address on", "trouve l'adresse e-mail de l'autorité sur")}</span> <a href="${esc(to.link.url)}" target="_blank" rel="noopener" translate="no">${esc(to.link.name || to.link.title || to.link.url)} ↗</a>` : ""}</p>
+      <label class="rq-l">${T("Subject", "Objet")}<input class="rq-subj" readonly translate="no"></label>
+      <label class="rq-l">${T("Message", "Message")}<textarea class="rq-body" rows="16" readonly translate="no"></textarea></label>
+      <div class="row-actions"><button class="btn" type="button" data-rq-copy>📋 <span>${T("Copy the message", "Copier le message")}</span></button>${to.email ? `<a class="btn ghost" data-rq-mail href="#">✉️ <span>${T("Open in my email app", "Ouvrir dans ma messagerie")}</span></a>` : ""}</div>
+      <h3>📎 <span>${T("Attach", "À joindre")}</span></h3><ul class="rq-docs"></ul>
+      <h3>💡 <span>${T("Tips", "Conseils")}</span></h3><ul>
+        <li>${T("Send it at least 4 weeks before leaving: authorities often answer slowly.", "Envoie-le au moins 4 semaines avant le départ : les autorités répondent souvent lentement.")}</li>
+        <li>${T("No answer after 2 weeks? Write again, and also ask the country's embassy.", "Pas de réponse après 2 semaines ? Relance, et demande aussi à l'ambassade du pays.")}</li>
+        <li>${T("Keep the answer on your phone and on paper: show it if you are checked.", "Garde la réponse sur ton téléphone et sur papier : montre-la en cas de contrôle.")}</li>
+        <li>${T("If they answer that drones are not allowed for tourists, travel without yours.", "S'ils répondent que les drones sont interdits aux touristes, voyage sans le tien.")}</li></ul></div>`);
+    const f = m.querySelector("form"), subj = m.querySelector(".rq-subj"), body = m.querySelector(".rq-body"), docs = m.querySelector(".rq-docs"), mail = m.querySelector("[data-rq-mail]");
+    const blank = x => (x || "").trim() || "[…]";
+    const date = (x, l) => x ? new Date(x + "T12:00").toLocaleDateString(l, { day: "numeric", month: "long", year: "numeric" }) : "[…]";
+    function draw() {
+      const E = EM[f.lg.value], v = n => f[n].value.trim(), l = f.lg.value;
+      const docList = docsFor(dx.type);
+      subj.value = `${E.subj[dx.type]}${v("from") ? ` (${date(v("from"), l)} – ${date(v("to"), l)})` : ""}`;
+      body.value = [E.hello, "", E.intro.replace("{country}", cName(iso, l)).replace("{from}", date(v("from"), l)).replace("{to}", date(v("to"), l)), "", E.ask[dx.type], "", E.head,
+        `- ${E.name}: ${blank(v("name"))}`, `- ${E.nat}: ${blank(v("nat"))}`, ...(v("pass") ? [`- ${E.pass}: ${v("pass")}`] : []),
+        `- ${E.drone}: ${blank(d.name)}${d.w ? `, ${d.w} g` : ""}`, `- ${E.serial}: ${blank(v("serial"))}`, `- ${E.places}: ${blank(v("places"))}`,
+        `- ${E.dates}: ${date(v("from"), l)} – ${date(v("to"), l)}`, `- ${E.ins}: ${blank(v("ins"))}`, "", E.rules,
+        ...(docList.length ? ["", E.att, ...docList.map(k => `- ${E.docs[k]}`)] : []), "", E.thanks, "", E.bye, blank(v("name"))].join("\n");
+      docs.innerHTML = docList.map(k => `<li>${esc(EM[fr ? "fr" : "en"].docs[k].replace(/^./, ch => ch.toUpperCase()))}</li>`).join("") || `<li>${T("Nothing: it is a question.", "Rien : c'est une question.")}</li>`;
+      if (mail) mail.href = `mailto:${to.email}?subject=${encodeURIComponent(subj.value)}&body=${encodeURIComponent(body.value)}`;
+      try { localStorage.setItem("cid_req", JSON.stringify({ name: v("name"), nat: v("nat"), ins: v("ins") })); } catch (e) {}
+    }
+    f.addEventListener("input", draw); f.addEventListener("change", draw); draw();
+    m.querySelector("[data-rq-copy]").onclick = async e => {
+      const b = e.currentTarget; try { await navigator.clipboard.writeText(`${subj.value}\n\n${body.value}`); } catch (x) { body.select(); document.execCommand("copy"); }
+      b.querySelector("span").textContent = T("Copied", "Copié");
+    };
+  };
 })();

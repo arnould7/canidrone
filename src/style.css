@@ -666,3 +666,14 @@ body.modal-open { overflow: hidden; }
   .sc-replies .sc-post, .sc-empty { background: #0f1726; }
 }
 @media print { .community, .gd-act, .gd-tick { display: none !important; } }
+
+/* moderation */
+.md-item .sc-post { margin: 8px 0; }
+.md-status { margin: 0 0 6px; }
+.md-reasons { margin: 6px 0 10px; padding-left: 18px; font-size: 14px; }
+/* request ready to send */
+.rq-form { margin: 10px 0; }
+.rq-l { margin-top: 10px; }
+.rq-l input, .rq-l textarea { font-weight: 400; font-family: inherit; }
+.rq-body { font-size: 14px; line-height: 1.5; resize: vertical; }
+.rq-to { margin: 12px 0 0; overflow-wrap: anywhere; }

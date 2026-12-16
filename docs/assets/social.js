@@ -293,11 +293,34 @@ window.FL = window.FL || {};
     draw();
   }
 
+  // ----- moderation page (admins only; the database refuses the actions to anyone else) -----
+  async function renderModeration(root) {
+    await st().ready;
+    if (!st().user()) { root.innerHTML = `<section class="card"><h1>${T("Moderation", "Modération")}</h1><p>${T("Sign in with the admin account.", "Connecte-toi avec le compte administrateur.")}</p><p><a class="btn" href="${FL.langRoot}account.html?next=moderation.html">${T("Sign in", "Se connecter")}</a></p></section>`; return; }
+    if (!(await st().isAdmin())) { root.innerHTML = `<section class="card"><h1>${T("Moderation", "Modération")}</h1><p>${T("This page is for the site's administrator only.", "Cette page est réservée à l'administrateur du site.")}</p></section>`; return; }
+    async function draw() {
+      root.innerHTML = `<p class="muted">…</p>`;
+      let q; try { q = await st().modQueue(); } catch (e) { root.innerHTML = `<p class="sc-err">${esc(errText(e))}</p>`; return; }
+      const reasons = rs => rs.length ? `<ul class="md-reasons">${rs.map(r => `<li><span translate="no">${esc(r.reason || "—")}</span> <small class="muted">${esc(ago(r.created_at || new Date()))}</small></li>`).join("")}</ul>` : "";
+      const status = (x, n) => `<p class="md-status"><span class="sc-cust st-${x.hidden ? "stop" : "warn"}">${x.hidden ? T("Hidden", "Masqué") : T("Visible", "Visible")}</span> <b>${n}</b> ${n > 1 ? T("reports", "signalements") : T("report", "signalement")}${x.hidden ? "" : ` <small class="muted">(${T("hidden automatically at 5", "masqué automatiquement à 5")})</small>`}</p>`;
+      const acts = (kind, x) => `<div class="row-actions"><button class="btn sm" type="button" data-md-ok="${kind}:${x.id}">✅ ${x.hidden ? T("Make visible again", "Remettre visible") : T("Nothing wrong, clear the reports", "Rien à signaler, effacer les signalements")}</button><button class="btn danger sm" type="button" data-md-del="${kind}:${x.id}">🗑 ${T("Delete", "Supprimer")}</button></div>`;
+      const posts = q.posts.sort((a, b) => b.reports.length - a.reports.length), spots = q.spots.sort((a, b) => b.reports.length - a.reports.length);
+      root.innerHTML = `<section class="hero"><h1>🛡 ${T("Moderation", "Modération")}</h1><p>${T("Posts and spots hidden after 5 reports, or already reported. Put back what is fine, delete the rest.", "Les posts et spots masqués après 5 signalements, ou déjà signalés. Remets visible ce qui est correct, supprime le reste.")}</p></section>
+        <h2>${T("Posts", "Posts")} (${posts.length})</h2>${posts.map(x => `<div class="card md-item">${status(x, x.reports.length)}${card({ ...x, like_count: 0, reply_count: 0 }, { replies: false })}${reasons(x.reports)}${acts("post", x)}</div>`).join("") || `<p class="sc-empty">${T("Nothing to review.", "Rien à modérer.")} 🎉</p>`}
+        <h2>${T("Spots", "Spots")} (${spots.length})</h2>${spots.map(x => `<div class="card md-item">${status(x, x.reports.length)}<h3 translate="no">${esc(x.title)}</h3><p class="muted" translate="no">${esc(x.place_name || "")}</p>${x.description ? `<p translate="no">${esc(x.description)}</p>` : ""}${reasons(x.reports)}${acts("spot", x)}</div>`).join("") || `<p class="sc-empty">${T("Nothing to review.", "Rien à modérer.")} 🎉</p>`}`;
+      root.querySelectorAll(".md-item .sc-post footer").forEach(f => f.remove());
+      root.querySelectorAll("[data-md-ok]").forEach(b => b.onclick = async () => { const [k, id] = b.dataset.mdOk.split(":"); await st().modRestore(k, id); draw(); });
+      root.querySelectorAll("[data-md-del]").forEach(b => b.onclick = async () => { if (!confirm(P(T("Delete for good?", "Supprimer définitivement ?")))) return; const [k, id] = b.dataset.mdDel.split(":"); await st().modDelete(k, id); draw(); });
+    }
+    draw();
+  }
+
   FL.social = { ensurePilot, pilotForm, bindPilotForm, askAccount, profileUrl };
   const start = () => {
     document.querySelectorAll("[data-social]").forEach(renderCountry);
     document.querySelectorAll("[data-feed]").forEach(renderFeed);
     document.querySelectorAll("[data-pilot]").forEach(renderPilot);
+    document.querySelectorAll("[data-moderation]").forEach(renderModeration);
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

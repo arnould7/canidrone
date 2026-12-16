@@ -8,6 +8,7 @@ window.FL = window.FL || {};
   const listeners = [];
   const emit = u => listeners.forEach(f => { try { f(u); } catch (e) { console.error(e); } });
   const BAD = /\b(fuck|shit|cunt|nigg|fdp|connard|salope|pute|encul)\w*/i;
+  const ADMINS = ["canidrone@gmail.com"]; // demo mode only; on the real site the admins table decides
 
   // ---------- image helpers ----------
   function resize(file, max, q) {
@@ -100,7 +101,7 @@ window.FL = window.FL || {};
       async comment(sid, body) { const u = need(); checkText(body); db.comments.push({ id: id(), spot_id: sid, user_id: u.id, author_name: u.name, body: clean(body).slice(0, 500), created_at: new Date().toISOString() }); persist(); },
       async report(sid, reason) {
         const u = need(); if (!db.reports.some(r => r.spot_id === sid && r.user_id === u.id)) db.reports.push({ spot_id: sid, user_id: u.id, reason });
-        if (db.reports.filter(r => r.spot_id === sid).length >= 3) { const s = db.spots.find(x => x.id === sid); if (s) s.hidden = true; }
+        if (db.reports.filter(r => r.spot_id === sid && !r.cleared).length >= 5) { const s = db.spots.find(x => x.id === sid); if (s) s.hidden = true; }
         persist();
       },
       // ----- community -----
@@ -164,10 +165,34 @@ window.FL = window.FL || {};
       async listFollowing() { const u = me(); return u ? db.follows.filter(f => f.follower === u.id).map(f => f.followee) : []; },
       async reportPost(pid, reason) {
         const u = need(); if (!db.preports.some(r => r.post_id === pid && r.user_id === u.id)) db.preports.push({ post_id: pid, user_id: u.id, reason });
-        if (db.preports.filter(r => r.post_id === pid).length >= 3) { const x = db.posts.find(y => y.id === pid); if (x) x.hidden = true; }
+        if (db.preports.filter(r => r.post_id === pid && !r.cleared).length >= 5) { const x = db.posts.find(y => y.id === pid); if (x) x.hidden = true; }
         persist();
       },
       async listStamps(uid) { return db.stamps.filter(x => x.user_id === uid).sort((a, b) => a.first_on.localeCompare(b.first_on)); },
+      // ----- moderation (demo: the admin is whoever signs in with the admin address in this browser) -----
+      async isAdmin() { const u = me(); return !!u && ADMINS.includes(u.email); },
+      async modQueue() {
+        if (!(await this.isAdmin())) throw new Error("admin");
+        const open = r => !r.cleared, name = uid => db.pilots[uid] || { handle: "?", display_name: (Object.entries(db.users).find(([, v]) => v.id === uid) || [""])[0] };
+        const pIds = new Set(db.preports.filter(open).map(r => r.post_id)); db.posts.forEach(x => x.hidden && pIds.add(x.id));
+        const sIds = new Set(db.reports.filter(open).map(r => r.spot_id)); db.spots.forEach(x => x.hidden && sIds.add(x.id));
+        return {
+          posts: db.posts.filter(x => pIds.has(x.id)).map(x => ({ ...x, handle: name(x.user_id).handle, display_name: name(x.user_id).display_name, photo_url: x.photo || null, reports: db.preports.filter(r => r.post_id === x.id && open(r)) })),
+          spots: db.spots.filter(x => sIds.has(x.id)).map(x => ({ ...enrich(x), reports: db.reports.filter(r => r.spot_id === x.id && open(r)) }))
+        };
+      },
+      async modRestore(kind, tid) {
+        if (!(await this.isAdmin())) throw new Error("admin");
+        if (kind === "post") { const x = db.posts.find(y => y.id === tid); if (x) x.hidden = false; db.preports.forEach(r => { if (r.post_id === tid) r.cleared = true; }); }
+        else { const x = db.spots.find(y => y.id === tid); if (x) x.hidden = false; db.reports.forEach(r => { if (r.spot_id === tid) r.cleared = true; }); }
+        persist();
+      },
+      async modDelete(kind, tid) {
+        if (!(await this.isAdmin())) throw new Error("admin");
+        if (kind === "post") { const gone = new Set([tid]); db.posts.forEach(x => { if (gone.has(x.parent_id)) gone.add(x.id); }); db.posts = db.posts.filter(x => !gone.has(x.id)); db.preports = db.preports.filter(r => !gone.has(r.post_id)); }
+        else { db.spots = db.spots.filter(x => x.id !== tid); db.photos = db.photos.filter(p => p.spot_id !== tid); db.reports = db.reports.filter(r => r.spot_id !== tid); }
+        persist();
+      },
       async addStamp(country, first_on) { const u = need(); if (!db.stamps.some(x => x.user_id === u.id && x.country === country)) db.stamps.push({ user_id: u.id, country, first_on: first_on || new Date().toISOString().slice(0, 10) }); persist(); },
       async delStamp(country) { const u = need(); db.stamps = db.stamps.filter(x => !(x.user_id === u.id && x.country === country)); persist(); },
       async deleteAccount() {
@@ -306,6 +331,25 @@ window.FL = window.FL || {};
       async listFollowing() { if (!current) return []; return ok(await sb.from("follows").select("followee").eq("follower", current.id)).map(r => r.followee); },
       async reportPost(pid, reason) { const u = need(); await sb.from("post_reports").insert({ post_id: pid, user_id: u.id, reason }); },
       async listStamps(uid) { return ok(await sb.from("stamps").select("*").eq("user_id", uid).order("first_on")); },
+      // ----- moderation: the database checks that the signed-in account is an admin -----
+      async isAdmin() { if (!current) return false; const r = await sb.rpc("am_i_admin"); return !r.error && r.data === true; },
+      async modQueue() {
+        const prs = ok(await sb.from("post_reports").select("post_id, reason, created_at").eq("cleared", false).limit(1000));
+        const hidden = ok(await sb.from("posts").select("id").eq("hidden", true).limit(500)).map(x => x.id);
+        const pIds = [...new Set(prs.map(r => r.post_id).concat(hidden))];
+        const posts = pIds.length ? ok(await sb.from("posts").select("*").in("id", pIds)) : [];
+        const pil = posts.length ? ok(await sb.from("pilots").select("user_id, handle, display_name").in("user_id", [...new Set(posts.map(x => x.user_id))])) : [];
+        const srs = ok(await sb.from("reports").select("spot_id, reason, created_at").eq("cleared", false).limit(1000));
+        const hs = ok(await sb.from("spots").select("id").eq("hidden", true).limit(500)).map(x => x.id);
+        const sIds = [...new Set(srs.map(r => r.spot_id).concat(hs))];
+        const spots = sIds.length ? ok(await sb.from("spots").select("*").in("id", sIds)) : [];
+        return {
+          posts: posts.map(x => { const a = pil.find(y => y.user_id === x.user_id) || {}; return { ...x, handle: a.handle || "?", display_name: a.display_name || "?", photo_url: x.photo_path ? pub(x.photo_path) : null, reports: prs.filter(r => r.post_id === x.id) }; }),
+          spots: spots.map(x => ({ ...x, photo_urls: [], reports: srs.filter(r => r.spot_id === x.id) }))
+        };
+      },
+      async modRestore(kind, tid) { const r = await sb.rpc("mod_restore", { kind, target: tid }); if (r.error) fail(r.error); },
+      async modDelete(kind, tid) { const r = await sb.rpc("mod_delete", { kind, target: tid }); if (r.error) fail(r.error); },
       async addStamp(country, first_on) { const u = need(); await sb.from("stamps").insert({ user_id: u.id, country, first_on: first_on || undefined }); },
       async delStamp(country) { const u = need(); ok(await sb.from("stamps").delete().eq("user_id", u.id).eq("country", country)); },
       async deleteAccount() {

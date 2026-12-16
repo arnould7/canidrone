@@ -672,6 +672,12 @@ def pilot_page(lang):
                 body, scripts=("social.js",), active="community", head='<meta name="robots" content="noindex">')
 
 
+def moderation_page(lang):
+    fr = lang == "fr"
+    return page(lang, "moderation.html", "Modération | CanIDrone" if fr else "Moderation | CanIDrone", "", '<div id="moderation" data-moderation></div>',
+                scripts=("social.js",), head='<meta name="robots" content="noindex">')
+
+
 def account_page(lang):
     return page(lang, "account.html", ("Mon compte | CanIDrone" if lang == "fr" else "My account | CanIDrone"),
                 ("Votre compte CanIDrone : vos drones, certificats, voyages et spots enregistrés, avec une carte adaptée à votre situation." if lang == "fr" else
@@ -935,7 +941,16 @@ def main():
     shutil.copy(ROOT / "data" / "customs_sheet.json", OUT / "assets" / "customs_sheet.json")
     shutil.copy(ROOT / "data" / "airports.json", OUT / "assets" / "airports.json")
     shutil.copy(ROOT / "data" / "airlines.json", OUT / "assets" / "airlines.json")
-    shutil.copy(ROOT / "data" / "guide_detail.json", OUT / "assets" / "guide_detail.json")
+    # Premium screen-by-screen guides; steps that use the same official site share one guide (US territories, UK overseas territories)
+    gd = json.loads((ROOT / "data" / "guide_detail.json").read_text(encoding="utf-8"))
+    by_url = {}
+    for cc in (VERIFIED.values() if isinstance(VERIFIED, dict) else VERIFIED):
+        for k, sp in (cc.get("steps") or {}).items():
+            if f'{cc["iso2"]}:{k}' in gd:
+                by_url[sp["url"]] = f'{cc["iso2"]}:{k}'
+    gd["_alias"] = {f'{cc["iso2"]}:{k}': by_url[sp["url"]] for cc in (VERIFIED.values() if isinstance(VERIFIED, dict) else VERIFIED)
+                    for k, sp in (cc.get("steps") or {}).items() if f'{cc["iso2"]}:{k}' not in gd and sp["url"] in by_url}
+    (OUT / "assets" / "guide_detail.json").write_text(json.dumps(gd, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     shutil.copy(ROOT / "data" / "countries-50m.json", OUT / "assets" / "countries-50m.json")
     shutil.copy(ROOT / "data" / "cities.txt", OUT / "assets" / "cities.txt")
     (OUT / "assets" / "data.js").write_text("window.FLYLEGAL = " + json.dumps(
@@ -952,9 +967,9 @@ def main():
                              ("terms.html", text_page(lang, "terms.html", "Conditions d'utilisation" if lang == "fr" else "Terms of use", TERMS[lang])),
                              ("legal.html", text_page(lang, "legal.html", "Mentions légales" if lang == "fr" else "Legal notice", LEGAL[lang])),
                              ("contact.html", contact_page(lang)), ("trip.html", trip_page(lang)), ("premium.html", premium_page(lang)), ("planner.html", planner_page(lang)), ("here.html", here_page(lang)),
-                             ("feed.html", feed_page(lang)), ("pilot.html", pilot_page(lang))):
+                             ("feed.html", feed_page(lang)), ("pilot.html", pilot_page(lang)), ("moderation.html", moderation_page(lang))):
             (base / rel).write_text(loc(content, lang), encoding="utf-8")
-            if rel not in ("account.html", "pilot.html"):
+            if rel not in ("account.html", "pilot.html", "moderation.html"):
                 urls.append(pre + rel.replace("index.html", ""))
         for ci in INDEX:
             (base / "countries" / f"{ci['slug']}.html").write_text(loc(country_page(ci, lang), lang), encoding="utf-8")

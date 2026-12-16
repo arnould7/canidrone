@@ -404,3 +404,68 @@ create or replace view post_list with (security_invoker = true) as
          (select count(*) from posts c where c.parent_id = p.id and not c.hidden) as reply_count,
          a.is_premium
   from posts p join pilots a on a.user_id = p.user_id where not p.hidden;
+
+-- ---------- Moderation (migration "moderation") ----------
+-- Hidden after 5 reports from 5 different people (posts and spots). The site's admins see hidden and reported
+-- content and can put it back (the old reports are then marked as cleared) or delete it.
+create table if not exists admins (email text primary key check (email = lower(email)));
+alter table admins enable row level security;
+revoke all on admins from anon, authenticated;
+insert into admins (email) values ('canidrone@gmail.com') on conflict do nothing;
+
+create or replace function private.is_admin() returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from auth.users u join admins a on a.email = lower(u.email)
+                 where u.id = auth.uid() and u.email_confirmed_at is not null);
+$$;
+revoke all on function private.is_admin() from public, anon;
+grant execute on function private.is_admin() to authenticated;
+
+alter table post_reports add column if not exists cleared boolean not null default false;
+alter table reports add column if not exists cleared boolean not null default false;
+
+create or replace function private.hide_reported_post() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from post_reports where post_id = new.post_id and not cleared) >= 5 then
+    update posts set hidden = true where id = new.post_id;
+  end if;
+  return new;
+end $$;
+create or replace function hide_reported() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from reports where spot_id = new.spot_id and not cleared) >= 5 then
+    update spots set hidden = true where id = new.spot_id;
+  end if;
+  return new;
+end $$;
+revoke all on function hide_reported() from public, anon, authenticated;
+
+-- admins read everything that was hidden or reported
+create policy "admins read all posts" on posts for select to authenticated using ((select private.is_admin()));
+create policy "admins read all post reports" on post_reports for select to authenticated using ((select private.is_admin()));
+create policy "admins read all spots" on spots for select to authenticated using ((select private.is_admin()));
+create policy "admins read all spot reports" on reports for select to authenticated using ((select private.is_admin()));
+
+-- admin actions: put back (clears the reports) or delete
+create or replace function public.mod_restore(kind text, target uuid) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not private.is_admin() then raise exception 'not admin' using errcode = '42501'; end if;
+  if kind = 'post' then
+    update posts set hidden = false where id = target;
+    update post_reports set cleared = true where post_id = target;
+  elsif kind = 'spot' then
+    update spots set hidden = false where id = target;
+    update reports set cleared = true where spot_id = target;
+  else raise exception 'kind'; end if;
+end $$;
+create or replace function public.mod_delete(kind text, target uuid) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not private.is_admin() then raise exception 'not admin' using errcode = '42501'; end if;
+  if kind = 'post' then delete from posts where id = target;
+  elsif kind = 'spot' then delete from spots where id = target;
+  else raise exception 'kind'; end if;
+end $$;
+revoke all on function public.mod_restore(text, uuid), public.mod_delete(text, uuid) from public, anon;
+grant execute on function public.mod_restore(text, uuid), public.mod_delete(text, uuid) to authenticated;
+create or replace function public.am_i_admin() returns boolean language sql stable security definer set search_path = public as $$ select private.is_admin(); $$;
+revoke all on function public.am_i_admin() from public, anon;
+grant execute on function public.am_i_admin() to authenticated;
