@@ -1,0 +1,68 @@
+1	Usar mi ubicación
+2	o toca el mapa donde quieres volar
+3	No hemos podido obtener tu ubicación. Toca el mapa.
+4	Las normas aquí para tu dron
+5	No hemos podido saber en qué país está.
+6	Aeropuerto más cercano
+7	Muy cerca de un aeropuerto: aquí volar está casi siempre prohibido sin autorización.
+8	Bastante cerca de un aeropuerto: muchos países restringen esta zona. Mira el mapa oficial.
+9	Ningún aeropuerto grande a menos de {N} km.
+10	Aquí no aparecen los aeródromos pequeños, helipuertos, zonas militares ni parques: mira siempre el mapa oficial de zonas.
+11	Tiempo ahora
+12	Luz para las fotos
+13	Elige un lugar para ver el resultado.
+14	¿Puedo volar aquí?
+15	Las normas para tu dron, el aeropuerto más cercano, el tiempo y la luz, en el lugar exacto donde estás.
+16	Salida del sol
+17	Puesta de sol
+18	Hora dorada de la mañana
+19	Hora dorada de la tarde
+20	Hora azul de la tarde
+21	Hora local del lugar. Hora dorada: luz suave y cálida, la mejor para las fotos.
+22	Salida y puesta del sol, hora dorada y hora azul en este spot, el día que elijas.
+23	Tu aerolínea
+24	Elige tu aerolínea
+25	Dron en cabina
+26	Dron en bodega
+27	Prohibido
+28	Solo sin su batería
+29	No especificado: se aplican las normas generales
+30	Baterías de repuesto hasta {N} Wh
+31	{N} como máximo
+32	Sin número fijo: uso personal (IATA: {N} como máximo)
+33	Baterías de {N} a {N} Wh
+34	aprobación de la aerolínea obligatoria
+35	no aceptadas
+36	Página oficial
+37	Comprobado el
+38	Demasiadas baterías para esta aerolínea: {N} baterías de repuesto como máximo.
+39	El dron debe caber en las medidas del equipaje de cabina.
+40	Pide la aprobación al menos {N} días antes de la salida.
+41	Declara las baterías de más de {N} Wh al reservar.
+42	Las baterías de más de {N} Wh se declaran en la facturación.
+43	Envía a la aerolínea por correo el modelo de tu dron y sus características antes del vuelo.
+44	En bodega, saca cualquier batería de más de {N} Wh y llévala en cabina.
+45	Las baterías deben haber pasado la prueba UN {N} (es el caso de las baterías de marca).
+46	Prohibido cargar o usar las baterías a bordo.
+47	Las baterías externas (power banks) cuentan en el mismo límite.
+48	No se aceptan baterías de más de {N} Wh.
+49	Drones prohibidos en los vuelos a Venezuela.
+50	{N} aparatos electrónicos como máximo por pasajero.
+51	Baterías externas: {N} como máximo.
+52	Si no cabe en cabina, el dron va en bodega como equipaje de pago, con las baterías embaladas aparte.
+53	Todas las baterías en cabina, nunca en bodega. Lo más fácil: saca la batería del dron. Protege los contactos de cada batería de repuesto (caja original, funda o cinta): casi nunca lo comprueban, pero es obligatorio. Hasta {N} baterías de repuesto según las normas IATA; algunas aerolíneas permiten menos.
+54	Más de {N} baterías de repuesto: es más de lo que permiten las normas IATA. Consúltalo con tu aerolínea antes del viaje.
+55	En el avión: todas las baterías en cabina
+56	Todas las baterías en cabina, nunca en bodega, con los contactos de cada batería de repuesto protegidos (caja original, funda o cinta). Las baterías profesionales suelen superar los {N} Wh (lo pone en ellas). De {N} a {N} Wh: aprobación de la aerolínea obligatoria, {N} de repuesto como máximo. Más de {N} Wh: prohibidas en el equipaje del pasajero.
+57	Todas las baterías en cabina, nunca en bodega. Lo más fácil: saca la batería del dron. Protege los contactos de cada batería de repuesto (caja original, funda o cinta): casi nunca lo comprueban, pero es obligatorio. Menos de {N} Wh (la mayoría de drones de ocio, mira la etiqueta): sin aprobación de la aerolínea, hasta {N} de repuesto. Algunas aerolíneas tienen sus propias normas.
+58	Datos de aeropuertos: OurAirports (dominio público). Tiempo: Open-Meteo.
+59	En el lugar exacto donde estás: las normas para tu dron, el aeropuerto más cercano, el tiempo y la luz.
+60	¿Puedo volar aquí? (aeropuertos, tiempo, luz)
+61	¿Puedo volar aquí? Normas, aeropuertos, tiempo y luz | CanIDrone
+62	Meteo para drones y hora dorada
+63	Para los países complicados, cada paso explicado con lo que hay que rellenar.
+64	Hora dorada y planificación de fotos
+65	Sobre el terreno o preparando el viaje: las normas del país para tu dron, el aeropuerto más cercano, el tiempo ahora mismo y la luz para tus fotos, en el lugar exacto que elijas.
+66	Guías paso a paso de los trámites
+67	Salida y puesta del sol, hora dorada y hora azul para cada spot y cada día de tu viaje.
+68	Las normas de drones y baterías de {N} aerolíneas, y el cálculo para tus propias baterías.

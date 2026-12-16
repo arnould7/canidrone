@@ -567,6 +567,7 @@ def index_page(lang):
 <div class="card" id="check" data-checker data-default="ES"></div>
 <p class="trip-cta">🧳 {"Plusieurs pays dans le même voyage ?" if fr else "Several countries on the same trip?"} <a href="trip.html">{"Faire une seule checklist" if fr else "Make one checklist"} →</a></p>
 <p class="trip-cta">🏖️ {"Pas encore de destination ?" if fr else "No destination yet?"} <a href="planner.html">{"Où partir avec ton drone" if fr else "Where to go with your drone"} →</a></p>
+<p class="trip-cta"><span aria-hidden="true">📍</span> <a href="here.html">{"Puis-je voler ici ?" if fr else "Can I fly here?"}</a></p>
 <details class="all-countries" id="countries"><summary>{"Voir tous les pays" if fr else "See all countries"} ({len(ver)})</summary>
 <div class="grid">{links}</div>
 <p class="note">{"Chaque fiche est revérifiée régulièrement à partir des sources officielles." if fr else "Each country page is re-checked regularly against official sources."}</p></details>"""
@@ -583,7 +584,7 @@ def spots_page(lang):
 <div id="spots-app"></div>"""
     return page(lang, "spots.html", ("Carte des spots drone | CanIDrone" if fr else "Drone spots map | CanIDrone"),
                 "Carte communautaire des spots drone avec photos et vidéos." if fr else "Community map of drone spots with photos and videos.",
-                body, scripts=("vendor/leaflet.js", "spots.js"), active="spots")
+                body, scripts=("vendor/leaflet.js", "sun.js", "spots.js"), active="spots")
 
 
 def account_page(lang):
@@ -606,11 +607,15 @@ PREMIUM_FEATURES = [
     ("📄", "Offline trip file", "Dossier de voyage hors ligne",
      "The checklist of your whole trip in one PDF, readable without internet.", "La checklist de tout ton voyage en un seul PDF, lisible sans internet."),
     ("🔋", "Batteries on the plane", "Batteries en avion",
-     "The battery rules of your airline, to pass security without a problem.", "Les règles batteries de ta compagnie aérienne, pour passer le contrôle sans souci."),
+     "The drone and battery rules of 50 airlines, and the check for your own batteries.", "Les règles drone et batteries de 50 compagnies aériennes, et le calcul pour tes batteries."),
     ("🌬️", "Drone weather on spots", "Météo drone sur les spots",
      "Wind at altitude, gusts and GPS conditions on every spot.", "Vent en altitude, rafales et conditions GPS sur chaque spot."),
-    ("💎", "Hidden gem spots", "Spots pépites",
-     "Spots for members only, advanced filters and the spots map offline.", "Des spots réservés aux abonnés, des filtres avancés et la carte des spots hors ligne."),
+    ("📍", "Can I fly here?", "Puis-je voler ici ?",
+     "At the exact place where you are: rules for your drone, nearest airport, weather and light.", "À l'endroit exact où tu es : les règles pour ton drone, l'aéroport le plus proche, la météo et la lumière."),
+    ("✨", "Golden hour & photo planning", "Heure dorée et planning photo",
+     "Sunrise, sunset, golden hour and blue hour for every spot and every day of your trip.", "Lever, coucher, heure dorée et heure bleue pour chaque spot et chaque jour de ton voyage."),
+    ("🧭", "Step-by-step guides", "Guides pas à pas des démarches",
+     "For the tricky countries, every step explained with what to fill in.", "Pour les pays compliqués, chaque étape expliquée avec ce qu'il faut remplir."),
     ("🏖️", "Holiday planner", "Planificateur de vacances",
      "Where can you go with your drone without any paperwork? Ranked for your drone and your papers.", "Où partir avec ton drone sans aucune démarche ? Classé selon ton drone et tes papiers."),
     ("📒", "Flight logbook", "Carnet de vol",
@@ -624,7 +629,7 @@ PREMIUM_COMPARE = [  # (en, fr, free?)
     ("Spots map, likes and comments", "Carte des spots, j'aime et commentaires", True),
     ("Rule-change alerts and trip countdown", "Alertes de règles et compte à rebours voyage", False), ("Expiry reminders", "Rappels d'expiration", False),
     ("Customs & police sheet, offline trip file", "Fiche douane et police, dossier hors ligne", False), ("Batteries on the plane", "Batteries en avion", False),
-    ("Drone weather and hidden gem spots", "Météo drone et spots pépites", False), ("Holiday planner", "Planificateur de vacances", False),
+    ("Can I fly here? (airports, weather, light)", "Puis-je voler ici ? (aéroports, météo, lumière)", False), ("Drone weather and golden hour", "Météo drone et heure dorée", False), ("Step-by-step guides", "Guides pas à pas des démarches", False), ("Holiday planner", "Planificateur de vacances", False),
     ("Flight logbook", "Carnet de vol", False), ("Premium pilot badge", "Badge Pilote Premium", False),
 ]
 
@@ -709,6 +714,19 @@ def planner_page(lang):
                 ("Trouve les pays où tu peux voler avec ton drone sans démarche, classés selon ton drone et tes certificats." if fr else
                  "Find the countries where you can fly your drone with no paperwork, ranked for your drone and your certificates."),
                 body, scripts=("planner.js",), active="premium")
+
+
+def here_page(lang):
+    fr = lang == "fr"
+    body = f"""<section class="hero"><p class="pr-kicker"><span aria-hidden="true">★</span> Premium</p>
+<h1>{"Puis-je voler ici ?" if fr else "Can I fly here?"}</h1>
+<p>{"Sur place ou en préparant ton voyage : les règles du pays pour ton drone, l'aéroport le plus proche, la météo du moment et la lumière pour tes photos, à l'endroit exact choisi." if fr else "On the spot or while planning your trip: the country's rules for your drone, the nearest airport, the weather right now and the light for your photos, at the exact place you choose."}</p></section>
+<div class="card" id="here-app"></div>
+<p class="note">{"Données des aéroports : OurAirports (domaine public). Météo : Open-Meteo." if fr else "Airport data: OurAirports (public domain). Weather: Open-Meteo."}</p>"""
+    return page(lang, "here.html", ("Puis-je voler ici ? Règles, aéroports, météo et lumière | CanIDrone" if fr else "Can I fly here? Rules, airports, weather and light | CanIDrone"),
+                ("Vérifie à l'endroit exact où tu es : règles pour ton drone, aéroport le plus proche, météo et heure dorée." if fr else
+                 "Check at the exact place where you are: rules for your drone, nearest airport, weather and golden hour."),
+                body, scripts=("vendor/leaflet.js", "sun.js", "here.js"), active="premium")
 
 
 DESCS = {
@@ -818,13 +836,15 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "assets" / "vendor").mkdir(parents=True)
-    for f in ("style.css", "i18n.js", "config.js", "store.js", "checker.js", "worldmap.js", "spots.js", "account.js", "app.js", "premium.js", "planner.js"):
+    for f in ("style.css", "i18n.js", "config.js", "store.js", "checker.js", "worldmap.js", "spots.js", "account.js", "app.js", "premium.js", "planner.js", "here.js", "sun.js"):
         shutil.copy(ROOT / "src" / f, OUT / "assets" / f)
     for f in (ROOT / "vendor").iterdir():
         shutil.copy(f, OUT / "assets" / "vendor" / f.name)
     shutil.copy(ROOT / "data" / "world.json", OUT / "assets" / "world.json")
     shutil.copy(ROOT / "data" / "globe.json", OUT / "assets" / "globe.json")
     shutil.copy(ROOT / "data" / "customs_sheet.json", OUT / "assets" / "customs_sheet.json")
+    shutil.copy(ROOT / "data" / "airports.json", OUT / "assets" / "airports.json")
+    shutil.copy(ROOT / "data" / "airlines.json", OUT / "assets" / "airlines.json")
     shutil.copy(ROOT / "data" / "countries-50m.json", OUT / "assets" / "countries-50m.json")
     shutil.copy(ROOT / "data" / "cities.txt", OUT / "assets" / "cities.txt")
     (OUT / "assets" / "data.js").write_text("window.FLYLEGAL = " + json.dumps(
@@ -840,7 +860,7 @@ def main():
                              ("privacy.html", text_page(lang, "privacy.html", "Confidentialité" if lang == "fr" else "Privacy", PRIVACY[lang])),
                              ("terms.html", text_page(lang, "terms.html", "Conditions d'utilisation" if lang == "fr" else "Terms of use", TERMS[lang])),
                              ("legal.html", text_page(lang, "legal.html", "Mentions légales" if lang == "fr" else "Legal notice", LEGAL[lang])),
-                             ("contact.html", contact_page(lang)), ("trip.html", trip_page(lang)), ("premium.html", premium_page(lang)), ("planner.html", planner_page(lang))):
+                             ("contact.html", contact_page(lang)), ("trip.html", trip_page(lang)), ("premium.html", premium_page(lang)), ("planner.html", planner_page(lang)), ("here.html", here_page(lang))):
             (base / rel).write_text(loc(content, lang), encoding="utf-8")
             if rel not in ("account.html",):
                 urls.append(pre + rel.replace("index.html", ""))

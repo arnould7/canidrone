@@ -130,9 +130,9 @@ window.FL = window.FL || {};
       add("warn", t("localRule"), esc(L(x.text)));
     });
     const heavyBat = w >= 1500;
-    add("info", T("On the plane: batteries in the cabin", "Dans l'avion : batteries en cabine"),
-      heavyBat ? T("Professional batteries are often over 100 Wh (it's printed on them). 100 to 160 Wh: airline approval needed, max 2 spares. Over 160 Wh: not allowed in passenger baggage. Never in the hold.", "Les batteries pros dépassent souvent 100 Wh (c'est écrit dessus). De 100 à 160 Wh : accord de la compagnie obligatoire, 2 de rechange maximum. Plus de 160 Wh : interdit en bagage passager. Jamais en soute.")
-        : T("This kind of drone normally has batteries under 100 Wh (check the label): no airline approval needed. Batteries always go in the cabin with their terminals protected; the drone may go in the hold without its batteries.", "Ce type de drone a normalement des batteries de moins de 100 Wh (regardez l'étiquette) : pas besoin d'accord de la compagnie. Les batteries vont toujours en cabine, bornes protégées ; le drone peut aller en soute sans ses batteries."),
+    add("info", T("On the plane: all batteries in the cabin", "Dans l'avion : toutes les batteries en cabine"),
+      heavyBat ? T("All batteries in the cabin, never in the hold, with the terminals of each spare covered (original box, pouch or tape). Professional batteries are often over 100 Wh (it's printed on them). 100 to 160 Wh: airline approval needed, max 2 spares. Over 160 Wh: not allowed in passenger baggage.", "Toutes les batteries en cabine, jamais en soute, avec les contacts de chaque batterie de rechange protégés (boîte d'origine, pochette ou scotch). Les batteries pros dépassent souvent 100 Wh (c'est écrit dessus). De 100 à 160 Wh : accord de la compagnie obligatoire, 2 de rechange maximum. Plus de 160 Wh : interdit en bagage passager.")
+        : T("All batteries in the cabin, never in the hold. Easiest: take the battery out of the drone. Cover the terminals of each spare battery (original box, pouch or tape): rarely checked, but required. Under 100 Wh (most leisure drones, check the label): no airline approval, up to 20 spares. Some airlines have their own rules.", "Toutes les batteries en cabine, jamais en soute. Le plus simple : retirez la batterie du drone. Protégez les contacts de chaque batterie de rechange (boîte d'origine, pochette ou scotch) : rarement contrôlé, mais obligatoire. Moins de 100 Wh (la plupart des drones de loisir, regardez l'étiquette) : pas d'accord de la compagnie, jusqu'à 20 batteries de rechange. Certaines compagnies ont leurs propres règles."),
       D.batterySrc ? { url: D.batterySrc.url, name: D.batterySrc.name } : null);
     if (c.map) add("info", t("checkMap"), T("Airports, military sites, national parks and many city centres are off-limits. Check the official map on the day of the flight.", "Aéroports, sites militaires, parcs nationaux et beaucoup de centres-villes sont interdits. Regardez la carte officielle le jour du vol."), { url: c.map.url, name: c.map.name, cost: { en: "Free", fr: "Gratuit" }, time: { en: "2 min", fr: "2 min" } });
     return out;
@@ -290,9 +290,30 @@ window.FL = window.FL || {};
         <div class="bt-calc"><label>${t("btMah")}<input name="mah" type="number" min="1" max="100000" inputmode="numeric"></label><label>${t("btV")}<input name="v" type="number" min="1" max="60" step="0.01" inputmode="decimal"></label></div>
         <p class="hint">${t("btHelp")}</p>
         <label>${t("btCount")}<input name="n" type="number" min="1" max="50" value="3" inputmode="numeric"></label>
-      </form><div class="bt-out" aria-live="polite"></div>
+        <label>${t("alAirline")}<select name="al"><option value="">${t("alPick")}</option></select></label>
+      </form><div class="bt-out" aria-live="polite"></div><div class="al-out" aria-live="polite"></div>
       ${D.batterySrc ? `<p class="note"><span>${t("btSrc")}</span> <a href="${esc(D.batterySrc.url)}" target="_blank" rel="noopener">${esc(D.batterySrc.name)} ↗</a></p>` : ""}`);
-    const f = m.querySelector("form"), out = m.querySelector(".bt-out");
+    const f = m.querySelector("form"), out = m.querySelector(".bt-out"), alOut = m.querySelector(".al-out");
+    let AL = null;
+    try { AL = await (await fetch(FL.root + "assets/airlines.json")).json(); f.al.insertAdjacentHTML("beforeend", AL.airlines.map((a, i) => `<option value="${i}">${esc(a.name)}</option>`).join("")); } catch (e) {}
+    let savedAl = ""; try { savedAl = localStorage.getItem("cid_airline") || ""; } catch (e) {}
+    if (AL && savedAl) { const i = AL.airlines.findIndex(a => a.name === savedAl); if (i >= 0) f.al.value = String(i); }
+    const yn = { y: ["ok", "alYes"], n: ["stop", "alNo"], nb: ["warn", "alNoBat"], "?": ["info", "alUnk"] };
+    const drawAl = () => {
+      const a = AL && AL.airlines[+f.al.value]; if (!a || f.al.value === "") { alOut.innerHTML = ""; return; }
+      try { localStorage.setItem("cid_airline", a.name); } catch (e) {}
+      const n = Math.max(1, +f.n.value || 1), cab = yn[a.cabin] || yn["?"], hold = yn[a.hold] || yn["?"];
+      const big = a.ap === "n" ? t("alNoBig") : (a.s160 ? t("alMax").replace("{n}", a.s160) : "") + (a.ap === "y" ? (a.s160 ? " · " : "") + t("alApproval") : "");
+      alOut.innerHTML = `<h3 class="al-h"><span aria-hidden="true">✈️</span> ${esc(a.name)}</h3><ul class="checklist">
+        <li class="st-${cab[0]}"><strong>${t("alCabin")}</strong><span>${t(cab[1])}</span></li>
+        <li class="st-${hold[0]}"><strong>${t("alHold")}</strong><span>${t(hold[1])}</span></li>
+        <li class="st-${a.s100 && n > a.s100 ? "stop" : "info"}"><strong>${t("alSpare")}</strong><span>${a.s100 ? t("alMax").replace("{n}", a.s100) : t("alPersonal")}</span></li>
+        ${a.s100 && n > a.s100 ? `<li class="st-stop"><strong>${t("alTooMany").replace("{n}", a.s100)}</strong></li>` : ""}
+        ${big ? `<li class="st-${a.ap === "n" ? "stop" : "warn"}"><strong>${t("alBig")}</strong><span>${big}</span></li>` : ""}
+        ${a.flags.map(k => `<li class="st-warn"><span>${t("fl_" + k)}</span></li>`).join("")}</ul>
+        <p class="note"><a href="${esc(a.url)}" target="_blank" rel="noopener"><span>${t("alOfficial")}</span> ${esc(a.name)} ↗</a> · <span>${t("alChecked")}</span> ${new Date(AL.checked).toLocaleDateString(FL.lang)}</p>`;
+    };
+    f.al.addEventListener("change", drawAl); f.n.addEventListener("input", drawAl); drawAl();
     const draw = () => {
       let wh = +f.wh.value; if (!wh && +f.mah.value && +f.v.value) wh = Math.round(+f.mah.value * +f.v.value / 100) / 10;
       const n = Math.max(1, +f.n.value || 1);
@@ -301,7 +322,7 @@ window.FL = window.FL || {};
       const fmt = x => x.toLocaleString(FL.lang, { maximumFractionDigits: 1 });
       out.innerHTML = `<ul class="checklist"><li class="st-${st}"><strong>${fmt(wh)} Wh · ${t(ti)}</strong><span>${t(tx)}</span></li>
         ${wh > 100 && wh <= 160 && n > 3 ? `<li class="st-stop"><strong>${t("btMidT")}</strong><span>${t("btMidX")}</span></li>` : ""}
-        ${wh <= 100 && n > 15 ? `<li class="st-warn"><strong>${t("btMany")}</strong></li>` : ""}</ul>`;
+        ${wh <= 100 && n > 20 ? `<li class="st-warn"><strong>${t("btMany")}</strong></li>` : ""}</ul>`;
     };
     f.addEventListener("input", draw); draw();
   };

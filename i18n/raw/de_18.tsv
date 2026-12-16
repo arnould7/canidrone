@@ -1,0 +1,68 @@
+1	Meinen Standort verwenden
+2	oder tippe auf die Karte, wo du fliegen willst
+3	Wir konnten deinen Standort nicht ermitteln. Tippe stattdessen auf die Karte.
+4	Die Regeln hier für deine Drohne
+5	Wir konnten nicht erkennen, in welchem Land das ist.
+6	Nächster Flughafen
+7	Sehr nah an einem Flughafen: Fliegen ist hier fast immer ohne Genehmigung verboten.
+8	Recht nah an einem Flughafen: Viele Länder beschränken dieses Gebiet. Prüf die offizielle Karte.
+9	Kein großer Flughafen im Umkreis von {N} km.
+10	Kleine Flugplätze, Hubschrauberlandeplätze, militärische Anlagen und Parks werden hier nicht angezeigt: Prüf immer die offizielle Zonenkarte.
+11	Wetter jetzt
+12	Licht für Fotos
+13	Wähle einen Ort, um das Ergebnis zu sehen.
+14	Darf ich hier fliegen?
+15	Die Regeln für deine Drohne, der nächste Flughafen, das Wetter und das Licht, genau dort, wo du bist.
+16	Sonnenaufgang
+17	Sonnenuntergang
+18	Goldene Stunde am Morgen
+19	Goldene Stunde am Abend
+20	Blaue Stunde am Abend
+21	Ortszeit vor Ort. Goldene Stunde: weiches, warmes Licht, das beste für Fotos.
+22	Sonnenaufgang, Sonnenuntergang, goldene und blaue Stunde an diesem Spot, an dem Tag, den du wählst.
+23	Deine Airline
+24	Wähle deine Airline
+25	Drohne in der Kabine
+26	Drohne im aufgegebenen Gepäck
+27	Nicht erlaubt
+28	Nur ohne Akku
+29	Nicht angegeben: Es gelten die allgemeinen Regeln
+30	Ersatzakkus bis {N} Wh
+31	Höchstens {N}
+32	Keine feste Zahl: für den persönlichen Gebrauch (IATA: höchstens {N})
+33	Akkus von {N} bis {N} Wh
+34	Zustimmung der Airline nötig
+35	nicht erlaubt
+36	Offizielle Seite
+37	Geprüft am
+38	Zu viele Akkus für diese Airline: höchstens {N} Ersatzakkus.
+39	Die Drohne muss in die Maße des Handgepäcks passen.
+40	Beantrage die Zustimmung mindestens {N} Tage vor dem Abflug.
+41	Melde Akkus über {N} Wh schon bei der Buchung an.
+42	Akkus über {N} Wh werden beim Check-in angemeldet.
+43	Schick der Airline vor dem Flug per E-Mail das Modell und die technischen Daten deiner Drohne.
+44	Im aufgegebenen Gepäck jeden Akku über {N} Wh herausnehmen und in die Kabine mitnehmen.
+45	Die Akkus müssen nach UN {N} geprüft sein (bei Markenakkus der Fall).
+46	Akkus dürfen an Bord weder geladen noch benutzt werden.
+47	Powerbanks zählen zur selben Höchstzahl.
+48	Akkus über {N} Wh werden nicht angenommen.
+49	Drohnen sind auf Flügen nach Venezuela verboten.
+50	Höchstens {N} elektronische Geräte pro Passagier.
+51	Powerbanks: höchstens {N}.
+52	Passt sie nicht in die Kabine, kommt die Drohne als kostenpflichtiges Gepäck in den Frachtraum, die Akkus separat verpackt.
+53	Alle Akkus in die Kabine, nie ins aufgegebene Gepäck. Am einfachsten: Nimm den Akku aus der Drohne. Deck die Pole jedes Ersatzakkus ab (Originalverpackung, Hülle oder Klebeband): Wird selten kontrolliert, ist aber Pflicht. Bis zu {N} Ersatzakkus nach den IATA-Regeln; manche Airlines erlauben weniger.
+54	Mehr als {N} Ersatzakkus: Das ist mehr, als die IATA-Regeln erlauben. Klär das vor der Reise mit deiner Airline.
+55	Im Flugzeug: alle Akkus in die Kabine
+56	Alle Akkus in die Kabine, nie ins aufgegebene Gepäck, die Pole jedes Ersatzakkus abgedeckt (Originalverpackung, Hülle oder Klebeband). Profi-Akkus haben oft über {N} Wh (steht drauf). {N} bis {N} Wh: Zustimmung der Airline nötig, höchstens {N} Ersatzakkus. Über {N} Wh: im Passagiergepäck verboten.
+57	Alle Akkus in die Kabine, nie ins aufgegebene Gepäck. Am einfachsten: Nimm den Akku aus der Drohne. Deck die Pole jedes Ersatzakkus ab (Originalverpackung, Hülle oder Klebeband): Wird selten kontrolliert, ist aber Pflicht. Unter {N} Wh (die meisten Freizeitdrohnen, schau aufs Etikett): keine Zustimmung der Airline, bis zu {N} Ersatzakkus. Manche Airlines haben eigene Regeln.
+58	Flughafendaten: OurAirports (gemeinfrei). Wetter: Open-Meteo.
+59	Genau dort, wo du bist: die Regeln für deine Drohne, der nächste Flughafen, das Wetter und das Licht.
+60	Darf ich hier fliegen? (Flughäfen, Wetter, Licht)
+61	Darf ich hier fliegen? Regeln, Flughäfen, Wetter und Licht | CanIDrone
+62	Drohnenwetter und goldene Stunde
+63	Für die schwierigen Länder jeder Schritt erklärt, mit allem, was du ausfüllen musst.
+64	Goldene Stunde und Fotoplanung
+65	Vor Ort oder bei der Reiseplanung: die Regeln des Landes für deine Drohne, der nächste Flughafen, das Wetter gerade jetzt und das Licht für deine Fotos, genau an dem Ort, den du wählst.
+66	Schritt-für-Schritt-Anleitungen
+67	Sonnenaufgang, Sonnenuntergang, goldene und blaue Stunde für jeden Spot und jeden Tag deiner Reise.
+68	Die Drohnen- und Akku-Regeln von {N} Airlines, und die Prüfung für deine eigenen Akkus.
