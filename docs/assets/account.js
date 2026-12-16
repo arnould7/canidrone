@@ -174,7 +174,7 @@
 
   async function render(info) {
     await st.ready; const u = st.user();
-    if (!u) return loginView("", params.get("confirmed") ? t("confirmedOk") : "");
+    if (!u) return loginView("", params.get("confirmed") ? t("confirmedOk") : "", params.get("signup") ? "up" : "in");
     if (st.recovery || params.get("reset")) return newPasswordView();
     if (!info && params.get("confirmed")) info = t("confirmedOk");
     if (!info && params.get("email")) info = u.newEmail ? t("emailSentNew") : t("emailChanged");

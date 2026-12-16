@@ -22,13 +22,13 @@
         <div class="ms-field"><input type="search" placeholder="${t("searchCountry")}" aria-label="${t("searchCountry")}" autocomplete="off" aria-autocomplete="list" aria-controls="ms-sugg" enterkeyhint="search"><ul class="sb-sugg" id="ms-sugg" role="listbox" hidden></ul></div>
         <div class="seg view-seg" role="group" aria-label="${t("mapView")}"><button type="button" data-view="general" aria-pressed="true">${t("viewGeneral")}</button><button type="button" data-view="mine" aria-pressed="false">${t("viewMine")}</button></div>
         <div class="zoom"><button type="button" data-z="1.5" aria-label="Zoom in">+</button><button type="button" data-z="0.667" aria-label="Zoom out">−</button></div>
+        <div class="map-personal" aria-live="polite"></div>
       </div>
       <svg viewBox="0 0 ${W.w} ${W.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World map of drone rules">${shapes}</svg>
       <canvas class="globe" hidden role="img" aria-label="3D globe of drone rules"></canvas>
       <div class="map-tip" hidden></div>
       <div class="map-panel" hidden></div>
-      <ul class="legend"></ul>
-      <div class="map-personal"></div>`;
+      <ul class="legend"></ul>`;
     const svg = el.querySelector("svg"), tip = el.querySelector(".map-tip"), panel = el.querySelector(".map-panel");
     const bar = el.querySelector(".map-personal"), legend = el.querySelector(".legend"), seg = el.querySelector(".view-seg");
     const drawLegend = () => {
@@ -68,8 +68,9 @@
       const models = FL.drones.map(m => `<option value="m:${esc(m.id)}">${esc(m.brand + " " + m.model)}</option>`).join("");
       const hint = !certCount ? t("pHintCerts") : !myDrones.length ? t("pHintDrones") : t("pHint");
       bar.hidden = false;
-      bar.innerHTML = `<label class="p-drone">${t("pDrone")} <select>${opts ? `<optgroup label="${esc(t("myDrones"))}">${opts}</optgroup>` : ""}<optgroup label="${esc(t("models"))}">${models}</optgroup></select></label>
-        <small>${esc(hint)} ${acc()}</small>`;
+      const empty = !certCount && !myDrones.length;
+      bar.innerHTML = (empty ? `<div class="p-callout"><button class="p-x" type="button" aria-label="×">×</button><p>${t("pNeedInfo")}</p><div class="row-actions"><a class="btn sm" href="${FL.langRoot}account.html">${t("pFill")}</a></div></div>` : "") + `<label class="p-drone">${t("pDrone")} <select>${opts ? `<optgroup label="${esc(t("myDrones"))}">${opts}</optgroup>` : ""}<optgroup label="${esc(t("models"))}">${models}</optgroup></select></label>
+        ${empty ? "" : `<small>${esc(hint)} ${acc()}</small>`}`;
       const sel = bar.querySelector("select"); sel.value = droneVal; if (sel.value !== droneVal) { sel.selectedIndex = 0; droneVal = sel.value; }
       sel.onchange = () => { droneVal = sel.value; try { localStorage.setItem("cid_map_drone", droneVal); } catch (e) {} compute(); recolor(); };
     }
@@ -78,7 +79,9 @@
       if (mine) {
         if (!loaded) loaded = loadMine();
         const prof = await loaded;
-        if (!user) { pmode = false; seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === "general"))); bar.hidden = false; bar.innerHTML = `${t("personalLogin")} ${acc()}`; return; }
+        if (!user) { pmode = false; seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === "general"))); bar.hidden = false;
+          bar.innerHTML = `<div class="p-callout"><button class="p-x" type="button" aria-label="×">×</button><p>${t("pNeedAcc")}</p><div class="row-actions"><a class="btn sm" href="${FL.langRoot}account.html?signup=1">${t("signUp")}</a><a class="btn ghost sm" href="${FL.langRoot}account.html">${t("signIn")}</a></div></div>`;
+          bar.scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
         if (!droneVal) { try { droneVal = localStorage.getItem("cid_map_drone"); } catch (e) {} if (!droneVal || (droneVal.startsWith("u:") && !myDrones.some(x => "u:" + x.id === droneVal))) droneVal = myDrones.length ? "u:" + myDrones[0].id : "m:dji-mini-4-pro"; }
         pmode = true; compute();
       } else pmode = false;
@@ -90,6 +93,7 @@
       }
     }
     seg.querySelectorAll("button").forEach(b => b.onclick = () => setView(b.dataset.view === "mine", true));
+    bar.addEventListener("click", e => { if (e.target.closest(".p-x")) { e.target.closest(".p-callout").remove(); if (!bar.children.length) bar.hidden = true; } });
     (async () => { // logged-in users get back the view they chose last time
       let pref = null; try { pref = localStorage.getItem("cid_map_mode"); } catch (e) {}
       loaded = loadMine(); const prof = await loaded;
