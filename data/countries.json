@@ -1119,14 +1119,14 @@
       "slug": "canada",
       "iso2": "CA",
       "regime": "ca",
-      "verdict": "easy",
+      "verdict": "paperwork",
       "name": {
         "en": "Canada",
         "fr": "Canada"
       },
       "summary": {
-        "en": "From 250 g, even visitors need a Canadian pilot certificate and drone registration.",
-        "fr": "Dès 250 g, même les visiteurs doivent avoir un certificat de pilote canadien et enregistrer le drone."
+        "en": "From 250 g, visitors need a Canadian pilot certificate (online exam) and, instead of registering the drone, a special permission for foreign pilots (Foreign SFOC-RPAS).",
+        "fr": "Dès 250 g, les visiteurs doivent avoir un certificat de pilote canadien (examen en ligne) et, au lieu d'enregistrer le drone, une autorisation spéciale pour pilotes étrangers (COAS-SATP étranger)."
       },
       "authority": "Transport Canada",
       "register_portal": {
@@ -1150,8 +1150,8 @@
             "min_weight": 250
           },
           "text": {
-            "en": "Foreign pilots may also need a special permission from Transport Canada (a 'Foreign SFOC'): check your case on their page well before the trip.",
-            "fr": "Les pilotes étrangers peuvent aussi avoir besoin d'une autorisation spéciale de Transports Canada (« COAS étranger ») : vérifiez votre cas sur leur page bien avant le voyage."
+            "en": "Apply at least 30 working days before your trip: that is Transport Canada's processing time for the foreign pilot permission.",
+            "fr": "Faites la demande au moins 30 jours ouvrables avant le voyage : c'est le délai de traitement de Transports Canada pour l'autorisation des pilotes étrangers."
           }
         },
         {
@@ -1176,8 +1176,8 @@
           "url": "https://tc.canada.ca/en/aviation/drone-safety/drone-pilot-licensing/take-drone-pilot-online-exam/small-basic",
           "name": "Transport Canada – Small Basic Exam",
           "cost": {
-            "en": "C$10 per attempt",
-            "fr": "10 $ CA par tentative"
+            "en": "C$10.17 per attempt",
+            "fr": "10,17 $ CA par tentative"
           },
           "time": {
             "en": "90 min max",
@@ -1192,6 +1192,30 @@
             "fr": "35 questions à choix multiple, 65 % pour réussir, sur le Drone Management Portal."
           }
         },
+        "sfoc": {
+          "url": "https://tc.canada.ca/en/aviation/drone-safety/drone-pilot-licensing/get-permission-special-drone-operations/get-permission-fly-drone-foreign-pilot",
+          "name": "Transport Canada – Foreign SFOC-RPAS",
+          "cost": {
+            "en": "C$20.34",
+            "fr": "20,34 $ CA"
+          },
+          "time": {
+            "en": "About 30 working days",
+            "fr": "Environ 30 jours ouvrables"
+          },
+          "valid": {
+            "en": "Up to 1 year",
+            "fr": "Jusqu'à 1 an"
+          },
+          "note": {
+            "en": "Simplified process for flights that are not commercial: form 24-0109 sent by email to Transport Canada.",
+            "fr": "Procédure simplifiée pour les vols non commerciaux : formulaire 24-0109 envoyé par e-mail à Transports Canada."
+          },
+          "label": {
+            "en": "Foreign pilot permission (Foreign SFOC-RPAS)",
+            "fr": "Autorisation pour pilote étranger (COAS-SATP étranger)"
+          }
+        },
         "register": {
           "url": "https://tc.canada.ca/en/aviation/drone-safety/drone-management-portal",
           "name": "Drone Management Portal",
@@ -1202,6 +1226,10 @@
           "time": {
             "en": "About 10 min",
             "fr": "Environ 10 min"
+          },
+          "label": {
+            "en": "Drone registration (residents of Canada only)",
+            "fr": "Enregistrement du drone (résidents du Canada seulement)"
           }
         }
       }
@@ -15232,7 +15260,7 @@
       "authority": "Falkland Islands Government – Civil Aviation",
       "register_portal": {
         "name": "Falkland Islands Government",
-        "url": "https://www.falklands.gov.fk/civilaviation/drones-and-sua/drones-suas"
+        "url": "https://www.gov.fk/civilaviation/drones-suas/"
       },
       "map": {
         "name": "DJI FlySafe (unofficial)",
@@ -15256,7 +15284,7 @@
       "sources": [
         {
           "title": "Falkland Islands Government – small unmanned aircraft",
-          "url": "https://www.falklands.gov.fk/civilaviation/drones-and-sua/drones-suas"
+          "url": "https://www.gov.fk/civilaviation/drones-suas/"
         },
         {
           "title": "GOV.UK – Falkland Islands travel advice: local laws and customs",
@@ -15279,7 +15307,7 @@
       ],
       "steps": {
         "ukot": {
-          "url": "https://www.falklands.gov.fk/civilaviation/drones-and-sua/drones-suas",
+          "url": "https://www.gov.fk/civilaviation/drones-suas/",
           "name": "Falkland Islands Government",
           "label": {
             "en": "Permission",

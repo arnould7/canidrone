@@ -1,0 +1,369 @@
+g0	${N} estándar ({N} días hábiles) o ${N} exprés ({N} días hábiles), según las guías.
+g1	«Application for Operation of a Small Unmanned Aircraft (SUA) in UK Overseas Territories Airspace» (artículo {N} de la Air Navigation (Overseas Territories) Order {N}).
+g2	«Application for Operation of a Small Unmanned Aircraft in UK Overseas Territories Airspace», enlazado en la página de la TCI CAA.
+g3	Una foto nítida de la etiqueta pegada en el dron: la subes durante el registro.
+g4	Una copia de tu pasaporte.
+g5	Un dron retenido que no se recoge en {N} meses se destruye o se subasta.
+g6	Una foto de carné, una foto del dron y una foto de su número de serie.
+g7	Existe un «Permit to Import Aerial Drones» aparte ({N} rial, Policía Real de {C}): la aduana no dice si los turistas lo necesitan. Pregunta a info@customs.gov.om.
+g8	Un campo erróneo no se puede corregir: hay que borrar el dron y registrarlo de nuevo. Revisa todo antes de enviar.
+g9	Un dron de {N} g supera el umbral de {N} g.
+g10	Un dron de {N} g supera el umbral de {N} g: hay que registrarlo.
+g11	Una prohibición de importar de {N} se prorrogó varias veces y las guías no encontraron un fin oficial. Una Drone Importation Approval Letter puede permitir una importación temporal, con un depósito que cubre los derechos.
+g14	La ANAC publica material gratuito en línea. Máx. {N} m, y {N} m a menos de {N} km de una pista.
+g17	ASSI: el permiso para drones en los territorios británicos de ultramar
+g18	Unas {N} horas de teoría básica.
+g19	Por encima de {N} m es espacio aéreo controlado: hace falta autorización.
+g20	Activa en la app del dron
+g21	Solicitud de fotografía aérea
+g23	La Aerocivil tiene un videotutorial de cada paso en su sitio.
+g24	Al aprobar, la licencia aparece en el sistema: descarga el archivo.
+g26	Las normas del espacio aéreo se imponen por ley: cada vuelo debe respetarlas.
+g27	Todo en el sistema de la CAAI para extranjeros: un examen en línea ({N} preguntas, {N} correctas para aprobar) y luego el registro del dron. Desde los {N} años.
+g28	Calcula unos {N} días hábiles, es decir, unas {N} semanas.
+g29	Calcula varios días, incluso semanas, de trámite.
+g31	Adjunta también tu registro de tu país (por ejemplo tu número de operador de la UE o tu registro de la FAA).
+g32	Se pide un permiso de actividad para cada lugar de vuelo. Adjunta la prueba del registro de tu dron en tu país.
+g35	Solicítalo al menos {N} días hábiles antes del viaje: es el plazo de tramitación de Transport Canada para el permiso de piloto extranjero.
+g36	Solicítalo pronto: {N} días hábiles son unas {N} semanas.
+g38	Como visitante, el examen no basta: también necesitas el permiso para piloto extranjero (Foreign SFOC-RPAS).
+g40	Pedir a Transport Canada el permiso para piloto extranjero (Foreign SFOC-RPAS)
+g41	Pregunta antes del viaje: UAS-GA@gcaa.ge.
+g42	Pregunta por teléfono
+g43	Pide una autorización al menos {N} horas antes, una vez aprobado el registro.
+g44	Pide a la Telecommunications Unit una licencia de radio para tu estancia.
+g45	Al menos {N} dólares de cobertura, válida en {C}.
+g46	Adjunta y envía
+g47	Adjunta los documentos de la parte {N} y envía el formulario a la ASSI, con bastante antelación.
+g55	Antes: un número de teléfono chino
+g56	Antes: registra el dron en SISANT
+g58	Pekín: llevar, tener o volar un dron está prohibido, con multas.
+g65	Marca, modelo y número de serie, con una foto del dron y de su número de serie.
+g68	Lleva tu pasaporte, una traducción notarial de tu nombre al kazajo o al ruso y una memoria USB. La emisión suele tardar hasta {N} días hábiles.
+g72	Compra la etiqueta de registro (S${N})
+g74	C${N} con tarjeta, por cada intento.
+g75	C${N} por intento, {N} preguntas en {N} minutos, {N} % para aprobar. Obligatorio desde {N} g, visitantes incluidos. El certificado no caduca.
+g86	Llama al control aéreo del aeropuerto de Stanley y al de Mount Pleasant antes de despegar.
+g87	Cámara, protectores y accesorios cuentan: muchos drones de viaje superan {N} kg con ellos.
+g89	Llévalo en cada vuelo: la Aerocivil puede controlar en cualquier momento.
+g90	Llévalo cuando vueles: las guías señalan controles al azar de la DGAC.
+g91	Lleva la prueba
+g94	Caimán, Turcas y Caicos, las Malvinas y {C} tienen su propia autoridad: este formulario no es para ellos.
+g95	Comprueba las zonas prohibidas en la consulta oficial de espacio aéreo de la CAA, no en un mapa privado.
+g96	Comprueba que tu dron aparece en la lista.
+g97	Mira el mapa Visor Geográfico UAS antes de cada vuelo: {N} km alrededor de los aeropuertos.
+g98	Comprueba las condiciones
+g99	Mira el mapa de drones antes de cada vuelo: gran parte de la ciudad es zona de vuelo restringida.
+g100	Mira primero el mapa
+g101	Mira el mapa oficial del espacio aéreo antes de cada vuelo.
+g102	Mira las zonas restringidas
+g103	Elige «Small Basic Exam» y paga
+g104	Elige un organismo aprobado
+g105	Elige pasaporte (护照) e introduce tu nombre y tu número de pasaporte tal como están escritos.
+g106	Elige el dron y el tipo de operación que pide el sistema.
+g107	Elige el objeto «OP-{N} Recreational Use». Ya no hay PDF que rellenar.
+g108	Haz clic en «Solicitar Voo»
+g111	Los vuelos comerciales siguen un procedimiento aparte, más largo.
+g112	Los vuelos comerciales necesitan una Aerial Work Permission de la CAACI. Para vuelos de ocio, la CAACI remite a su circular aeronáutica sobre aeronaves teledirigidas de ocio.
+g113	Confirmación
+g114	¿Zona controlada o restringida?
+g117	Crea la cuenta y registra el dron. Con menos de {N} años, se registra un padre, madre o tutor.
+g118	Crea tu cuenta SISANT
+g119	Crea tu UAPass (antes del viaje)
+g120	Crea tu cuenta y añade el dron. Algunos usuarios dicen que es rápido y en línea.
+g121	Crea tu cuenta en la sección para extranjeros
+g122	Crea tu cuenta en Serb (Tourist)
+g123	Crea tu cuenta en el Drone Management Portal
+g124	Crea tu cuenta eSUA
+g125	La aduana va aparte: las guías señalan un depósito en efectivo del {N} % del valor, devuelto a la salida.
+g132	Declaración de conformidad técnica
+g133	Declara el dron en la aduana: un dron no declarado se trata como contrabando. Sin permiso, se retiene hasta tu salida.
+g134	Declara tu dron al llegar: sin aprobación de la RCAA, se retiene hasta que la obtengas. Las guías hablan de unos {N} meses para un registro y de {N} a {N} semanas para una autorización de vuelo.
+g135	Describe el uso previsto en una carta a la RCAA. Propietarios y operadores pasan además un control de seguridad.
+g136	No vueles a menos de {N} ft de personas, vehículos, barcos o edificios, ni dentro del recinto de un aeropuerto.
+g137	No registres el dron en el Drone Management Portal: el registro es para residentes de {C}.
+g138	No esperes a estar allí: envía la solicitud con antelación y sigue su estado.
+g139	Descarga el formulario {N}-{N}
+g140	Descárgalo y llévalo cuando vueles. Escribe el número de identificación en el dron.
+g141	Descarga el formulario de la ASSI
+g142	Descarga tu licencia
+g143	Dibuja la zona en el mapa
+g145	Drone One-Stop: autorización de vuelo y fotografía aérea
+g146	Mapa de drones
+g147	Los drones de más de {N} kg, cámara y accesorios incluidos, deben registrarse en uav-lr.net. Desde los {N} años.
+g150	Introduce el fabricante, el modelo, el número de serie, el peso máximo al despegue y la actividad principal.
+g151	Todo dron civil, sea cual sea su peso, turistas incluidos. Desde el {N} de mayo de {N}, el dron también debe activarse electrónicamente tras el registro; si no, no despega.
+g152	Todo dron, sea cual sea su peso, debe registrarse antes de entrar. Las guías hablan de ${N} ({N} días hábiles) o ${N} exprés ({N} días hábiles); el permiso va de tu fecha de llegada a tu fecha de salida.
+g153	Cada vuelo necesita un permiso previo de la PMO, vuelos de ocio incluidos. Cuatro pasos: prueba de competencia, seguro de al menos ${N}, licencia de radio y la solicitud en línea.
+g154	¿Suspendido? Espera {N} horas antes del siguiente intento y vuelve a pagar.
+g156	Tasas (según las guías, en RWF)
+g157	Rellena y envía
+g158	Rellena el formulario SUA_{N}
+g159	Rellena el formulario «Small Unmanned Aircraft (Drone) Operation Application» en la misma página.
+g160	Rellena el formulario en línea de la CAA-B
+g161	Rellena el formulario en línea de la DGAC
+g162	Rellénalo
+g163	Termina la activación en la app del fabricante (por ejemplo DJI Fly) y luego mira el espacio aéreo en el mapa de UOM.
+g164	Primero: aprueba el Small Basic Exam
+g165	Autorización de vuelo
+g166	Los vuelos de trabajo aéreo, recogida de datos o vigilancia necesitan el permiso de la TCI CAA antes de volar en zona poblada o cerca de personas o bienes.
+g167	Vuela solo en las zonas verdes
+g168	Volar un dron de más de {N} g sin registrar: multa de hasta S${N} y/o hasta {N} meses de cárcel.
+g169	Volar en zona prohibida o por encima de {N} ft: multas de {N} a {N} TWD.
+g170	Volar sin registro: multa de {N} MCI (índice de cálculo mensual kazajo).
+g171	Sigue la respuesta en SARPAS. Solo vale para ese lugar, horario, altura y dron: no la reutilices en otro sitio.
+g172	Sigue el curso de {N}.ª clase
+g173	Para {C}, las {C}, {C} y Santa Elena (con Ascensión y Tristán de Acuña). Los vuelos que no sean de simple ocio, y los vuelos cerca de aeropuertos, necesitan el permiso de la ASSI.
+g175	Foreign SFOC-RPAS: el permiso para pilotos extranjeros
+g176	Un piloto extranjero no puede registrar un dron en {C}: desde {N} g necesita este permiso. Simplificado para vuelos no comerciales: C${N}, unos {N} días hábiles, válido hasta {N} año.
+g177	Un piloto extranjero no puede registrar un dron en {C}: necesita este permiso en su lugar. Para vuelos no comerciales, el trámite es simplificado: un formulario enviado por correo electrónico, C${N}, unos {N} días hábiles.
+g178	Los extranjeros la crean con su número de pasaporte.
+g181	De {N} g a {N} kg basta un curso en línea de la autoridad de seguridad del transporte KOTSA. Por encima de {N} kg: horas de vuelo y examen.
+g182	Desde {N} g. Los extranjeros necesitan una firma electrónica kazaja (EDS), gratuita en las embajadas y consulados de Kazajistán. Las guías hablan de {N} días hábiles para el registro.
+g183	Desde los {N} años. No hace falta para vuelos estándar con un dron de {N} g o menos.
+g187	Consigue la EDS en la embajada
+g190	Indica la altura máxima que de verdad necesitas.
+g191	Indica la zona, las fechas, la altura y el dron. Según la zona, responde el Ministerio de Transporte o el de Defensa.
+g193	Las guías no pudieron confirmar si se reconocen las licencias extranjeras: prevé hacer el curso.
+g194	Las guías señalan un curso abierto a extranjeros. Algunos sitios coreanos piden un número de teléfono coreano para confirmar la identidad: compruébalo antes del viaje.
+g195	Las guías indican un {N} % para aprobar y un certificado válido {N} años.
+g196	Las guías señalan penas de hasta {N} años de cárcel o una multa de ${N} por no registrarse.
+g197	Las guías indican que hay que llamar a la torre de control de Grantley Adams {N} minutos antes y después de cada vuelo.
+g198	Según las guías, las licencias de la UE parecen reconocerse, pero el registro de la UE no está confirmado: pregunta a la GCAA.
+g199	Según las guías, los vuelos de ocio básicos solo se permiten dentro de un club de drones aprobado por la RCAA, al que un turista probablemente no puede unirse.
+g200	Según las guías, los parques nacionales están prohibidos.
+g201	Según las guías, solo las tiendas grandes venden tarjetas SIM a turistas.
+g208	Si necesitas un permiso
+g209	En el mismo sistema: de serie o casero, tipo (multirrotor, ala fija…), fabricante, modelo, peso y número de serie del fabricante.
+g211	El seguro es obligatorio en todo vuelo: lleva la prueba.
+g212	Aparece en el sistema una vez registrado el dron. Guárdalo con la licencia en tu teléfono.
+g213	Explica la categoría abierta y lleva a la declaración.
+g214	Es el sitio de Transport Canada para exámenes y trámites de drones. Desde los {N} años.
+g215	Está enlazado en la sección Airspace del sitio de la TCI CAA.
+g216	Está enlazada en la página de drones de la CAACI.
+g217	Está en la página de Transport Canada para pilotos extranjeros. Rellena cada apartado: un formulario incompleto retrasa la revisión.
+g218	Dura {N} años: renuévalo en «Meus Drones».
+g219	Te dice si tu vuelo necesita un permiso.
+g225	Guarda una captura de pantalla de lo que enviaste.
+g226	Guárdalo en tu teléfono cuando vueles.
+g234	Aterriza de inmediato si se acerca un avión o un helicóptero.
+g236	Aprende las normas básicas
+g237	Lecciones en línea. Al final, guarda el justificante.
+g239	El seguro de responsabilidad civil es obligatorio, vuelos de ocio incluidos.
+g241	Vuelve a entrar en eSUA, introduce el código de verificación y sube una foto de la etiqueta en el dron.
+g242	Entra y haz clic en «Cadastrar Novo Drone»
+g243	Entra en SARPAS NG
+g244	Entra con tu UAPass y completa el registro.
+g245	Etiqueta perdida o dañada: hay que comprar otra, no se sustituye.
+g247	Muchas zonas necesitan además el permiso del gobierno local.
+g248	Muchas zonas están cerradas por motivos de seguridad: mira la app DronesIL de la CAAI antes de volar.
+g249	Mapas de Gran Caimán, Caimán Brac, Pequeño Caimán y la prisión de Northward.
+g250	Marca el dron con tu número de registro.
+g251	Marca el número
+g252	Máx. {N} ft ({N} m).
+g253	Máx. {N} ft, y los vuelos a menos de {N} km del aeropuerto están limitados.
+g254	Máx. {N} m ({N} ft), de día y a la vista.
+g257	Un menor no puede registrar un dron a su nombre.
+g265	Los parques nacionales fijan sus propias normas.
+g266	Las reservas naturales piden un permiso aparte; mantente a {N} m de los aeródromos.
+g267	Los aeródromos, helipuertos y rutas aéreas cercanos pueden cambiar la respuesta.
+g268	Necesaria en las zonas de control de los aeropuertos ({N} km), en zonas prohibidas y restringidas (entre ellas gran parte del centro de Seúl) y para filmar donde podrían salir instalaciones militares o de seguridad.
+g269	Obligatorio salvo si el dron pesa menos de {N} g sin cámara ni micrófono. Las guías indican que el registro y la prueba de competencia son gratuitos.
+g270	Los vuelos nocturnos necesitan una autorización.
+g271	Los vuelos nocturnos, fuera de la vista y que cruzan la frontera necesitan el permiso de la CAD.
+g272	No
+g273	No se vuela entre la puesta y la salida del sol.
+g274	No se vuela sobre concentraciones de personas.
+g276	No hace falta para drones de {N} kg o menos, es decir, la mayoría de drones de viaje.
+g277	No hace falta en terreno abierto donde claramente no hay instalaciones militares ni de seguridad.
+g278	No presentar un documento válido en un control: multa de hasta S${N}.
+g281	En una parte visible del cuerpo del dron que no se desmonte. No en hélices, protectores, baterías ni cargas.
+g282	En eOtinish, con el manual o las especificaciones del fabricante. La AAK asigna un número.
+g283	En flyserb.com o en la app Serb (iOS, Android): regístrate y registra el dron.
+g284	En el portal UAS de la RCAA, rellena el formulario de datos del solicitante.
+g285	En la base de datos de drones de la SCAA; luego registra tus drones: las cuentas sin dron se borran.
+g286	En el UA Portal, «create UAPass»: es el acceso de quienes no tienen Singpass, como los turistas. Tramitación: {N} días hábiles.
+g287	El día del vuelo
+g288	En el formulario UAS del gobierno (barbados.seamlessdocs.com). Adjunta los documentos anteriores, los datos del dron, los lugares y las fechas.
+g289	El envío en línea tarda hasta {N} días hábiles y solo dentro de {C}: pide que lo envíen a tu hotel o cómprala en una oficina de correos.
+g290	En línea en la tienda de la CAAS (SingPost) o en ciertas oficinas de SingPost.
+g291	Solo para drones de más de {N} kg y hasta {N} kg, de ocio o educativos. Un curso único de unas {N} horas con un organismo aprobado por la CAAS.
+g292	¿Solo en tránsito? Deja el dron en el equipaje facturado para evitar la confiscación.
+g293	Solo puede pilotar el solicitante. Mantente a {N} km de aeropuertos, puertos y zonas protegidas.
+g294	Abre «Foreigner Login» en el portal de drones
+g295	Abre la página de la ANAC sobre las nuevas normas
+g296	Abre el sitio TS learning de la KOTSA
+g298	Abre el formulario de drones de la CAAF
+g299	Abre uas.gov.ge
+g300	O bien: haz reconocer tus documentos de tu país
+g303	Por encima de {N} g
+g305	Parte {N}: explica en detalle lo que vas a hacer.
+g306	Aprueba la prueba en línea y luego paga el AirPass.
+g308	Paga y haz el examen
+g309	Paga y espera
+g310	Penny's Bay, {C} Disneyland incluido, está totalmente cerrada a los drones.
+g311	Permanente, de al menos {N} × {N} cm, Arial de al menos {N} pt, con el número de registro, tu nombre completo, un teléfono de emergencia y la dirección de contacto de la DGAC.
+g312	Permanente, de al menos {N} × {N} cm, legible desde fuera, con el número de registro, tu nombre completo, tu correo y atencionalciudadano@aerocivil.gov.co.
+g313	De forma permanente (pegatina, grabado o pintura), en un color que destaque sobre el fondo.
+g314	Fotos del dron en un solo PDF de menos de {N} MB: una vista general y una foto bien legible del número de serie.
+g316	Plataforma UAS {C}: registrar tu dron
+g317	Prepara una prueba de que sabes pilotar el dron, por ejemplo tu certificado de tu país.
+g318	Prepara {N} archivos PDF
+g319	Prueba de competencia
+g320	Providenciales: +{N} {N} {N} {N} o +{N} {N} {N} {N}. Grand Turk: +{N} {N} {N} {N} o +{N} {N} {N} {N}.
+g321	Preguntas: civil.aviation@caacayman.com, +{N} {N} {N} {N}.
+g323	Licencia de radio
+g324	Lee el Drone Code
+g325	Lee la Operation of SUA Information Sheet; si necesitas un permiso, envía el formulario SUA por correo electrónico. {N} GBP por {N} meses o {N} GBP por {N} meses.
+g326	Lee la circular de ocio
+g327	Lee la ficha informativa
+g328	Verificación de identidad
+g329	Los vuelos de ocio deben registrarse ante la CAAF con el formulario en línea OP {N} (uso recreativo).
+g330	Regístrate como piloto a distancia
+g331	Regístrate en el UA Portal
+g332	Regístrate en uav-lr.net
+g333	Registra el dron
+g334	Registra el dron y consigue la etiqueta
+g335	Registra el dron o pide un permiso de actividad
+g336	Certificado de registro {N} + revisión del expediente {N}. Permiso de actividad {N} por lugar y por día ({N} si se necesita en menos de {N} días).
+g337	El registro no autoriza vuelos por sí solo.
+g338	El registro no es un permiso de vuelo: a menos de {N} km de aeropuertos y bases aéreas, por encima de {N} ft o en zonas restringidas también necesitas un permiso.
+g339	El registro en Drone One-Stop solo es para drones de más de {N} kg o de uso comercial.
+g340	Registro en eLicense.kz
+g341	Informa de cualquier accidente en {N} horas, incluso una colisión con un animal.
+g342	Los campos obligatorios llevan asterisco. Marca «Send me a copy of my responses» para guardar una prueba.
+g343	Obligatorio para drones de más de {N} g. Los visitantes usan su pasaporte. Para no residentes, el registro suele valer {N} meses: hazlo cuando tu viaje esté bien fijado.
+g344	Obligatorio desde {N} g antes del primer vuelo. Las guías indican que por ahora es gratuito.
+g345	Obligatorio desde {N} g, opcional por debajo. Los extranjeros usan su número de pasaporte. El certificado dura {N} años.
+g346	Obligatorio desde {N} g, vuelos de ocio y turistas incluidos.
+g347	Obligatorio desde {N} g, turistas y drones de {N} g incluidos. Las guías hablan de hasta {N} días hábiles de trámite: hazlo en cuanto reserves el viaje.
+g348	Obligatorio por encima de {N} g, turistas incluidos. El portal tiene su propia sección para extranjeros. Un registro taiwanés vale {N} años.
+g356	SARPAS NG: pedir acceso al espacio aéreo al DECEA
+g357	SARPAS está enlazado con SISANT: un dron no registrado, o registrado con un error, puede no aparecer en la lista.
+g358	SARPAS solo cubre el espacio aéreo: parques, terrenos privados y lugares como el Cristo Redentor pueden pedir su propio permiso.
+g361	SISANT no es una autorización de vuelo: aún necesitas SARPAS (DECEA) para el espacio aéreo.
+g362	SISANT: registrar tu dron ante la ANAC
+g368	Busca por dirección, lugar o código postal y dibuja solo la zona que de verdad usarás.
+g370	Envía una carta formal
+g371	Envía y sigue el estado
+g372	Envíalo por correo electrónico
+g373	Envíalo con bastante antelación: el plazo de tramitación no se publica.
+g374	Enviado por correo tras el pago y la aprobación. Llévalo con tu pasaporte.
+g377	Indica la fecha y la franja horaria, preparación y tomas repetidas incluidas.
+g382	Firma con tu EDS. Desde {N} g se pide un contrato de compra notarial o una prueba de propiedad. Unos {N} días hábiles.
+g383	Trámite simplificado para vuelos no comerciales: formulario {N}-{N} enviado por correo electrónico a Transport Canada.
+g384	Desde la Resolución {N}/{N}, los drones de menos de {N} g vuelan libremente. En la categoría abierta (menos de {N} kg), sin licencia: solo una declaración jurada digital gratuita (Declaración Jurada Digital) ante el registro nacional de aeronaves.
+g385	Desde el {N} de diciembre de {N} sustituye al antiguo permiso de filmación. Envíala al menos {N} días hábiles antes. Una confirmación dura hasta {N} año.
+g386	Desde el {N} de julio de {N}, la nueva edición de la norma ICA {N}-{N} exige una solicitud previa antes de cada vuelo de dron, drones de {N} g o menos incluidos.
+g387	Desde el {N} de septiembre de {N}, volar sin autorización en una zona prohibida (por ejemplo alrededor de centrales nucleares) es un delito penal.
+g388	Desde {N}, los turistas pueden volar con una licencia temporal en la plataforma Serb. Las guías hablan de {N} USD por un mes. Desde el {N} de mayo de {N}, solo se vuela en las zonas verdes.
+g390	Small Basic Exam: el examen de drones canadiense en línea
+g393	Las piezas de repuesto también deben declararse desde {N}.
+g396	Pega la etiqueta
+g397	Pega la etiqueta y envía la foto
+g405	Haz una foto
+g410	Las prohibiciones temporales son frecuentes (festivales, visitas de Estado, ejercicios): mira el mapa antes de cada vuelo.
+g411	Prueba y pago
+g412	Las secciones «B{N}YouFly» y «Open Category» explican las normas.
+g413	La CAA suspendió todos los permisos del {N} de marzo al {N} de mayo de {N}: revisa la plataforma justo antes del viaje.
+g414	La CAAS publica la lista de organismos aprobados de UA Basic Training. Cada uno fija su precio.
+g415	El mapa de zonas de vuelo de Drone One-Stop muestra dónde hace falta autorización. Existe como sitio móvil y como app.
+g416	El portal en inglés tiene una sección aparte para extranjeros.
+g417	El código QR
+g419	La SCAA confirma cuando está hecho.
+g420	El portal y la app de UOM están en chino y envían un código por SMS a un número de China continental (+{N}): no se aceptan números extranjeros.
+g422	La dirección está en la página de contacto del gobierno. Preguntas: Civil Aviation Department, +{N} {N}.
+g423	El formulario de solicitud
+g424	El curso
+g425	El curso no permite volar en zonas restringidas: para eso, pide en Drone One-Stop.
+g426	Los datos técnicos del dron y tus datos personales.
+g427	El examen
+g428	La tasa es de C${N}.
+g429	La etiqueta
+g430	La etiqueta no se puede imprimir: recógela en persona en la sede de la CAD (o mediante alguien a quien autorices), o pide que la envíen a una dirección en {C}, como tu hotel, con la confirmación de reserva. No se envía al extranjero.
+g431	La etiqueta en el dron
+g432	El enlace está en la página de drones de la Aerocivil. Crea tu cuenta y presenta la solicitud de registro («Solicitud Registro UAS»).
+g433	El enlace está en la página de drones de la DGAC.
+g434	El mapa en directo muestra las zonas verdes (por ejemplo Al Jabal Al Akhdar, Ras Al Hadd, Salalah). En otro lugar, pide una zona designada en la plataforma.
+g435	La página oficial no dice cómo la presenta un extranjero. Testimonios antiguos ({N}, {N}) hablaban de una dirección argentina, pero son anteriores a las normas de {N}: si el formulario te bloquea, escribe a la ANAC.
+g436	La solicitud en línea
+g437	La prueba en línea
+g438	La página no dice si un simple vuelo de ocio necesita permiso: pregunta antes del viaje.
+g439	El registro
+g440	El certificado de registro se envía por correo electrónico. Guárdalo en tu teléfono.
+g441	El registro solo cuenta una vez revisada la foto: una foto rechazada lo retrasa.
+g442	La normativa está en revisión: mira el sitio de la SCAA antes del viaje.
+g443	El sitio solo está en coreano. Las guías indican que pueden pedir un número de teléfono coreano.
+g444	El sitio está en coreano: un traductor del navegador ayuda.
+g445	El sitio está en portugués: un traductor del navegador ayuda.
+g446	El sitio está sobre todo en portugués: un traductor del navegador ayuda.
+g447	El sistema genera un número de identificación de {N} cifras.
+g448	El sistema emite un certificado de registro y un código QR único: imprímelo y pégalo en el dron.
+g449	La prueba se abre una vez creada la cuenta y pagada la tasa.
+g450	Hay una opción de cuenta para extranjeros. La página oficial del servicio pide la copia de un documento de identidad con foto.
+g451	El seguro de responsabilidad civil es obligatorio.
+g453	A TC.RPASCentre-CentreSATP.TC@tc.gc.ca, con los documentos que pide el formulario.
+g456	Transport Canada pide a los pilotos extranjeros un certificado de piloto canadiense.
+g457	Algunos viajeros cuentan que el registro en línea es para residentes georgianos y que los extranjeros se registran en persona en la GCAA en Tiflis con su pasaporte, un correo y un número georgiano (+{N}).
+g460	Turcas y Caicos: el permiso de la TCI CAA
+g461	Dos pasos: comprar una etiqueta de registro de S${N} y registrarse en línea en el UA Portal. Los turistas entran con un UAPass, que tarda {N} días hábiles: créalo antes de llegar.
+g462	solicitud UAS
+g463	registro de UAV
+g465	Por debajo de {N} g es opcional, pero SARPAS solo muestra drones registrados en SISANT.
+g466	Drones sin registrar: máx. {N} m.
+g467	Sube las fotos
+g468	Válido hasta {N} año. Llévalo cuando vueles y respeta sus condiciones.
+g469	Versión {N} de octubre de {N}, en la página Civil Aviation del gobierno de las Malvinas.
+g472	Espera la respuesta
+g473	Pesa el dron con sus accesorios
+g478	Lo que declaras
+g479	Con un registro, un certificado de tipo y una licencia de piloto de tu país, pide a la CAA que los reconozca: formulario (Attachment {N}), copia del pasaporte y esos documentos. Los documentos que no estén en inglés necesitan traducción al chino. El reconocimiento dura {N} meses.
+g480	Sin permiso, solo la categoría abierta hasta {N} kg; sobre zonas densamente pobladas, de {N} g a {N} kg hace falta un permiso aparte.
+g483	Lo obtienes en cuanto apruebas. Guárdalo en tu teléfono y llévalo cuando vueles.
+g484	Hay que tener al menos {N} años para volar.
+g485	Hay que tener al menos {N} años para registrarse.
+g486	Hay que leer y entender el hebreo o el inglés, incluido el inglés básico de la aviación.
+g487	Necesitas un número móvil de {C} para que el control aéreo pueda contactarte: compra una SIM local.
+g488	Necesitas tu país de origen, tu número de pasaporte y tu fecha de nacimiento. La cuenta se confirma por SMS o correo electrónico.
+g489	Recibes un UA Basic Training Certificate: llévalo, los agentes de la CAAS pueden pedirlo.
+g490	Tu SFOC
+g491	Tu certificado (Certidão)
+g492	Tus datos de contacto, la marca, el modelo, el peso y el número de serie del dron, tus fechas de llegada y salida, la isla desde la que volarás y una copia en color de la página de la foto de tu pasaporte.
+g493	Tus datos de contacto, el piloto o pilotos, cada dron (fabricante, tipo, número de serie, tamaño, motores), los lugares, el tipo de vuelo y las fechas.
+g494	Tu licencia de tu país (A{N}/A{N} de la UE, británica, FAA) no cuenta: los pilotos extranjeros también deben aprobar este examen.
+g495	Tu número en el dron
+g496	Tu certificado de piloto
+g497	Tu certificado de registro
+g500	base de datos de drones
+g502	formulario OP {N}
+g503	formulario en línea
+g507	{C} y Santa Elena tienen directivas que prohíben o limitan los drones cerca de sus aeropuertos.
+g508	eSUA de {C}: registrarte a ti y a tu dron
+g509	{C}: UA Basic Training (más de {N} kg)
+g510	{C}: firma electrónica y luego registro
+g511	{C}: el formulario en línea OP {N}
+g512	{C}: el registro en línea ante la LCAA
+g513	{C}: el registro nominativo en UOM
+g514	{C}: licencia de dron de ocio y registro del dron
+g515	{C}: registrar un dron de más de {N} g
+g516	{C}: registrar tu dron ante la DGAC
+g517	{C}: el registro antes de llegar
+g518	{C}: el registro en el portal de drones de la CAA
+g519	{C}: el registro ante la GCAA
+g520	{C}: las normas de la CAACI
+g521	{C}: el portal de drones de la RCAA
+g522	{C}: la base de datos de drones de la SCAA
+g523	{C}: la solicitud SUA
+g524	{C}: el AirPass de Serb para turistas
+g525	{C}: la declaración jurada gratuita
+g526	{C}: el permiso previo
+g527	{C}: el curso en línea de {N}.ª clase (KOTSA)
+g530	{N} km alrededor de los aeropuertos; {N} km de bases militares y policiales, prisiones y del lugar donde esté el presidente.
+g531	{N} km de aeropuertos y helipuertos; {N} m de lugares sensibles como embajadas, comisarías, hospitales y centrales.
+g532	{N} km de los aeropuertos nacionales, {N} km de los internacionales.
+g533	{N} preguntas de opción múltiple, {N} minutos, {N} % para aprobar.
+g534	{N} años o más, seguro de responsabilidad civil válido durante toda la licencia y una prueba o formación en línea exigida por la CAA.
+g535	{N} preguntas, {N} respuestas correctas para aprobar. ¿Suspendido? Repítelo sin coste adicional.
+g539	⏱ Unos {N} días hábiles
+g541	📅 Hasta {N} año
+g297	Abre la Plataforma UAS {C}

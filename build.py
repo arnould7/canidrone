@@ -421,7 +421,12 @@ def faq_items(ci, lang, drone=None):
               (f"Can I fly a {dn} in {name}?" if drone else f"Can tourists fly a drone in {name}?"), ans))
     if c:
         reg = (c.get("steps") or {}).get("register")
-        if reg:
+        sfoc = (c.get("steps") or {}).get("sfoc")
+        if sfoc:  # Canada: visitors cannot register a drone, they need the foreign pilot permission
+            q.append(("Faut-il s'enregistrer, et combien ça coûte ?" if fr else "Do I need to register, and how much does it cost?",
+                      " · ".join(x for x in [("Non : un visiteur demande à la place l'autorisation pour pilote étranger" if fr else "No: a visitor asks for the foreign pilot permission instead"),
+                                             L(sfoc["name"], lang), L(sfoc.get("cost"), lang), L(sfoc.get("time"), lang), L(sfoc.get("valid"), lang)] if x)))
+        elif reg:
             bits = [L(reg.get("cost"), lang), L(reg.get("time"), lang), L(reg.get("valid"), lang)]
             eu_once = (("Les résidents européens le font dans leur pays de résidence, une seule fois pour toute l'Europe." if fr else
                         "European residents do it once in their home country, valid in all of Europe.") if c["regime"] == "eu" else "")
@@ -458,7 +463,11 @@ def weight_note(c, d, lang):
                 f"At {w:g} g, you need the operator sign-up and the short A1/A3 online test.")
     if c["regime"] == "uk":
         return ("Il faut le Flyer ID (test gratuit) et l'Operator ID." if fr else "You need the Flyer ID (free test) and the Operator ID.") if w >= 100 else ""
-    if c["regime"] in ("us", "ca"):
+    if c["regime"] == "ca":
+        return ((f"Avec {w:g} g, il faut l'examen en ligne et, pour un visiteur, l'autorisation pour pilote étranger." if fr else
+                 f"At {w:g} g, you need the online exam and, as a visitor, the foreign pilot permission.") if w >= 250 else
+                (f"Avec {w:g} g, ni examen ni autorisation." if fr else f"At {w:g} g, no exam or permission needed."))
+    if c["regime"] == "us":
         return ((f"Avec {w:g} g, enregistrement obligatoire." if fr else f"At {w:g} g, registration is required.") if w >= 250 else
                 (f"Avec {w:g} g, pas d'enregistrement." if fr else f"At {w:g} g, no registration needed."))
     return ""
@@ -674,7 +683,7 @@ def pilot_page(lang):
 
 def moderation_page(lang):
     fr = lang == "fr"
-    return page(lang, "moderation.html", "Modération | CanIDrone" if fr else "Moderation | CanIDrone", "", '<div id="moderation" data-moderation></div>',
+    return page(lang, "moderation.html", "Modération | CanIDrone" if fr else "Moderation | CanIDrone", "Espace de modération de CanIDrone." if fr else "CanIDrone moderation area.", '<div id="moderation" data-moderation></div>',
                 scripts=("social.js",), head='<meta name="robots" content="noindex">')
 
 
