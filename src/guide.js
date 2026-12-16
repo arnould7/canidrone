@@ -131,10 +131,13 @@ window.FL = window.FL || {};
     const pro = await FL.premium.get();
     if (!pro.active) { FL.modal(FL.premium.lock(T("Screen-by-screen guide", "Guide écran par écran"), T("Every screen of the official form, what to type in each field, and the traps that get applications refused.", "Chaque écran du formulaire officiel, quoi mettre dans chaque champ, et les pièges qui font refuser une demande."))); return; }
     const x = (await loadDetail())[k]; if (!x) return;
-    FL.modal(`<h2><span aria-hidden="true">📋</span> ${esc(L(x.title))}</h2>${x.intro ? `<p>${esc(L(x.intro))}</p>` : ""}
-      <ol class="gd-detail">${x.screens.map(s => `<li><strong>${esc(L(s.t))}</strong>${s.f ? `<ul>${s.f.map(f => `<li>${esc(L(f))}</li>`).join("")}</ul>` : ""}${s.tip ? `<p class="gd-tip">💡 ${esc(L(s.tip))}</p>` : ""}</li>`).join("")}</ol>
-      ${x.traps && x.traps.length ? `<h3>${T("Traps to avoid", "Pièges à éviter")}</h3><ul>${x.traps.map(f => `<li>${esc(L(f))}</li>`).join("")}</ul>` : ""}
-      <p class="note">${T("Checked on", "Vérifié le")} ${esc(x.checked)} · <a href="${esc(x.url)}" target="_blank" rel="noopener">${T("Official site", "Site officiel")} ↗</a></p>`);
+    const day = new Date(x.checked).toLocaleDateString(document.documentElement.lang || FL.lang, { day: "numeric", month: "long", year: "numeric" });
+    FL.modal(`<div class="gd-detail-box"><p class="pro-badge"><span aria-hidden="true">★</span> Premium</p><h2>${esc(L(x.title))}</h2>${x.intro ? `<p class="gd-intro">${esc(L(x.intro))}</p>` : ""}
+      <ol class="gd-detail">${x.screens.map(s => `<li><strong>${esc(L(s.t))}</strong>${s.f ? `<ul>${s.f.map(f => `<li>${esc(L(f))}</li>`).join("")}</ul>` : ""}${s.tip ? `<p class="gd-tip"><span aria-hidden="true">💡</span> <span>${esc(L(s.tip))}</span></p>` : ""}</li>`).join("")}</ol>
+      ${x.traps && x.traps.length ? `<h3>⚠️ <span>${T("Traps to avoid", "Pièges à éviter")}</span></h3><ul class="gd-traps">${x.traps.map(f => `<li>${esc(L(f))}</li>`).join("")}</ul>` : ""}
+      <p class="gd-go"><a class="btn sm go" href="${esc(x.url)}" target="_blank" rel="noopener">${T("Official site", "Site officiel")} ↗</a></p>
+      <p class="note"><span>${T("Checked on", "Vérifié le")}</span> <span translate="no">${esc(day)}</span>. <span>${T("Screens can change: if something differs, follow the official site.", "Les écrans peuvent changer : si quelque chose diffère, suis le site officiel.")}</span></p>
+      ${x.sources ? `<p class="note"><span>${T("Sources", "Sources")}</span> : ${x.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener" translate="no">${esc(s.name)}</a>`).join(" · ")}</p>` : ""}</div>`);
   }
 
   const roots = () => document.querySelectorAll("[data-guide]");

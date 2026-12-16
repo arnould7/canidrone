@@ -1,1 +1,810 @@
-{}
+{
+ "GB:flyer": {
+  "title": {
+   "en": "UK Flyer ID: the free theory test",
+   "fr": "Flyer ID britannique : le test théorique gratuit"
+  },
+  "intro": {
+   "en": "Free, valid 5 years, can be done from home before you leave. Allow at least 30 minutes.",
+   "fr": "Gratuit, valable 5 ans, faisable depuis chez toi avant de partir. Prévois au moins 30 minutes."
+  },
+  "url": "https://www.caa.co.uk/drones/open-category/getting-started-with-drones-and-model-aircraft/get-a-flyer-id/",
+  "screens": [
+   {
+    "t": {
+     "en": "Open 'Take the test and get a Flyer ID' on the CAA site",
+     "fr": "Ouvre « Take the test and get a Flyer ID » sur le site de la CAA"
+    },
+    "tip": {
+     "en": "A computer is easier: you can keep the Drone Code open in another tab during the test.",
+     "fr": "Un ordinateur est plus pratique : tu peux garder le Drone Code ouvert dans un autre onglet pendant le test."
+    }
+   },
+   {
+    "t": {
+     "en": "Screen 'What is your email address?'",
+     "fr": "Écran « What is your email address? »"
+    },
+    "f": [
+     {
+      "en": "Type an email you can open right away: a code is sent to it.",
+      "fr": "Mets une adresse e-mail que tu peux ouvrir tout de suite : un code y est envoyé."
+     },
+     {
+      "en": "Enter the code on the next screen to continue.",
+      "fr": "Saisis ce code sur l'écran suivant pour continuer."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "The theory test",
+     "fr": "Le test théorique"
+    },
+    "f": [
+     {
+      "en": "40 multiple-choice questions, 30 correct answers to pass.",
+      "fr": "40 questions à choix multiples, 30 bonnes réponses pour réussir."
+     },
+     {
+      "en": "You may read the Drone and Model Aircraft Code during the test.",
+      "fr": "Tu as le droit de lire le Drone and Model Aircraft Code pendant le test."
+     },
+     {
+      "en": "No time limit, but you are logged out after 90 minutes without activity.",
+      "fr": "Pas de limite de temps, mais tu es déconnecté après 90 minutes sans activité."
+     },
+     {
+      "en": "Failed? Take it again as many times as you want.",
+      "fr": "Raté ? Tu peux le repasser autant de fois que tu veux."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "Your details",
+     "fr": "Tes informations"
+    },
+    "f": [
+     {
+      "en": "Fill in your identity exactly as on your passport.",
+      "fr": "Remplis ton identité exactement comme sur ton passeport."
+     }
+    ],
+    "tip": {
+     "en": "Under 13: a parent or guardian must be with you.",
+     "fr": "Moins de 13 ans : un parent ou tuteur doit être avec toi."
+    }
+   },
+   {
+    "t": {
+     "en": "Your Flyer ID",
+     "fr": "Ton Flyer ID"
+    },
+    "f": [
+     {
+      "en": "It is given as soon as you pass, valid 5 years.",
+      "fr": "Il est donné dès que tu réussis, valable 5 ans."
+     },
+     {
+      "en": "Save it on your phone (screenshot or PDF).",
+      "fr": "Garde-le sur ton téléphone (capture d'écran ou PDF)."
+     }
+    ]
+   }
+  ],
+  "traps": [
+   {
+    "en": "Your European A1/A3 certificate does not count: the CAA does not recognise foreign registrations or qualifications.",
+    "fr": "Ton certificat européen A1/A3 ne compte pas : la CAA ne reconnaît aucun enregistrement ni diplôme étranger."
+   },
+   {
+    "en": "Since 1 January 2026, the Flyer ID is needed from 100 g, even without a camera.",
+    "fr": "Depuis le 1er janvier 2026, le Flyer ID est obligatoire dès 100 g, même sans caméra."
+   },
+   {
+    "en": "Most visitors also need the Operator ID (from 250 g, or from 100 g with a camera).",
+    "fr": "La plupart des visiteurs ont aussi besoin de l'Operator ID (dès 250 g, ou dès 100 g avec caméra)."
+   }
+  ],
+  "sources": [
+   {
+    "name": "CAA – Get a Flyer ID",
+    "url": "https://www.caa.co.uk/drones/open-category/getting-started-with-drones-and-model-aircraft/get-a-flyer-id/"
+   },
+   {
+    "name": "CAA – Prepare for the Flyer ID theory test",
+    "url": "https://www.caa.co.uk/drones/open-category/getting-started-with-drones-and-model-aircraft/prepare-for-the-flyer-id-theory-test/"
+   },
+   {
+    "name": "CAA – Registering to fly drones",
+    "url": "https://www.caa.co.uk/drones/open-category/getting-started-with-drones-and-model-aircraft/registering-to-fly-drones-and-model-aircraft/"
+   }
+  ],
+  "checked": "2026-12-16"
+ },
+ "GB:operator": {
+  "title": {
+   "en": "UK Operator ID: the drone number",
+   "fr": "Operator ID britannique : le numéro du drone"
+  },
+  "intro": {
+   "en": "£12.34, valid 1 year, one number for all your drones. You must be 18 or over.",
+   "fr": "12,34 £, valable 1 an, un seul numéro pour tous tes drones. Il faut avoir 18 ans ou plus."
+  },
+  "url": "https://www.caa.co.uk/drones/open-category/getting-started-with-drones-and-model-aircraft/get-an-operator-id/",
+  "screens": [
+   {
+    "t": {
+     "en": "Already have your Flyer ID? Use 'My registration'",
+     "fr": "Tu as déjà ton Flyer ID ? Passe par « My registration »"
+    },
+    "f": [
+     {
+      "en": "The CAA asks you to add the Operator ID from the My registration area. Otherwise, open 'Get an Operator ID'.",
+      "fr": "La CAA demande d'ajouter l'Operator ID depuis l'espace My registration. Sinon, ouvre « Get an Operator ID »."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "Email and code",
+     "fr": "E-mail et code"
+    },
+    "f": [
+     {
+      "en": "As for the Flyer ID: your email, then the code you receive.",
+      "fr": "Comme pour le Flyer ID : ton e-mail, puis le code reçu."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "Your details and insurance",
+     "fr": "Tes informations et l'assurance"
+    },
+    "f": [
+     {
+      "en": "Your identity as on your passport.",
+      "fr": "Ton identité comme sur ton passeport."
+     },
+     {
+      "en": "Insurance details: only if your type of flying requires insurance (see the CAA insurance page).",
+      "fr": "Infos d'assurance : seulement si ton type de vol exige une assurance (voir la page assurance de la CAA)."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "Payment",
+     "fr": "Paiement"
+    },
+    "f": [
+     {
+      "en": "£12.34 by debit or credit card.",
+      "fr": "12,34 £ par carte de débit ou de crédit."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "Your Operator ID",
+     "fr": "Ton Operator ID"
+    },
+    "f": [
+     {
+      "en": "Write or stick it on every drone you fly, in letters at least 3 mm high, on the body or in a compartment that is easy to open.",
+      "fr": "Écris-le ou colle-le sur chaque drone que tu fais voler, en lettres d'au moins 3 mm, sur le corps ou dans un compartiment facile à ouvrir."
+     }
+    ]
+   }
+  ],
+  "traps": [
+   {
+    "en": "It lasts 1 year: if you already have one, check that it is still valid on your travel dates.",
+    "fr": "Il dure 1 an : si tu en as déjà un, vérifie qu'il est encore valable à tes dates de voyage."
+   },
+   {
+    "en": "Your EU operator number does not count in the UK.",
+    "fr": "Ton numéro d'exploitant européen ne compte pas au Royaume-Uni."
+   },
+   {
+    "en": "Under 18: a parent or guardian registers as the operator.",
+    "fr": "Moins de 18 ans : c'est un parent ou tuteur qui s'inscrit comme exploitant."
+   }
+  ],
+  "sources": [
+   {
+    "name": "CAA – Get an Operator ID",
+    "url": "https://www.caa.co.uk/drones/open-category/getting-started-with-drones-and-model-aircraft/get-an-operator-id/"
+   },
+   {
+    "name": "Heliguy – Flyer ID vs Operator ID (Jan 2026)",
+    "url": "https://www.heliguy.com/blogs/posts/drone-flyer-id-vs-operator-id-uk/"
+   }
+  ],
+  "checked": "2026-12-16"
+ },
+ "US:trust": {
+  "title": {
+   "en": "TRUST: the free US safety test",
+   "fr": "TRUST : le test de sécurité américain gratuit"
+  },
+  "intro": {
+   "en": "Required for every recreational flyer, visitors included, whatever the drone's weight. Free and online, 30 to 60 minutes.",
+   "fr": "Obligatoire pour tout pilote de loisir, visiteurs compris, quel que soit le poids du drone. Gratuit et en ligne, 30 à 60 minutes."
+  },
+  "url": "https://www.faa.gov/uas/recreational_flyers/knowledge_test_updates",
+  "screens": [
+   {
+    "t": {
+     "en": "Choose a test administrator on the FAA list",
+     "fr": "Choisis un organisme sur la liste de la FAA"
+    },
+    "f": [
+     {
+      "en": "The FAA does not give the test itself: approved organisations do (for example Pilot Institute, Embry-Riddle, the Academy of Model Aeronautics). All are free.",
+      "fr": "La FAA ne fait pas passer le test elle-même : ce sont des organismes agréés (par exemple Pilot Institute, Embry-Riddle, l'Academy of Model Aeronautics). Tous sont gratuits."
+     }
+    ],
+    "tip": {
+     "en": "Open them from the FAA page, so you are sure to be on an approved organisation.",
+     "fr": "Ouvre-les depuis la page de la FAA, pour être sûr d'être sur un organisme agréé."
+    }
+   },
+   {
+    "t": {
+     "en": "Lessons and questions",
+     "fr": "Les leçons et les questions"
+    },
+    "f": [
+     {
+      "en": "Short lessons, then questions. Every wrong answer can be corrected until you reach 100%: you cannot fail.",
+      "fr": "De courtes leçons, puis des questions. Chaque erreur peut être corrigée jusqu'à 100 % : impossible de rater."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "Your certificate",
+     "fr": "Ton certificat"
+    },
+    "f": [
+     {
+      "en": "Download it, save it and print it right away.",
+      "fr": "Télécharge-le, enregistre-le et imprime-le tout de suite."
+     },
+     {
+      "en": "The organisation keeps no record: if you lose it, you must take TRUST again.",
+      "fr": "L'organisme ne garde aucune trace : si tu le perds, il faut repasser TRUST."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "Keep it with you when you fly",
+     "fr": "Garde-le sur toi quand tu voles"
+    },
+    "f": [
+     {
+      "en": "You must show it if the police or the FAA ask.",
+      "fr": "Tu dois le montrer si la police ou la FAA le demandent."
+     }
+    ]
+   }
+  ],
+  "traps": [
+   {
+    "en": "TRUST does not replace the drone registration: from 250 g, you also need the next step.",
+    "fr": "TRUST ne remplace pas l'enregistrement du drone : dès 250 g, il faut aussi l'étape suivante."
+   }
+  ],
+  "sources": [
+   {
+    "name": "FAA – The Recreational UAS Safety Test (TRUST)",
+    "url": "https://www.faa.gov/uas/recreational_flyers/knowledge_test_updates"
+   }
+  ],
+  "checked": "2026-12-16"
+ },
+ "US:register": {
+  "title": {
+   "en": "FAADroneZone: your drone as a visitor",
+   "fr": "FAADroneZone : ton drone en tant que visiteur"
+  },
+  "intro": {
+   "en": "From 250 g. Visitors have two possible paths: read the first screen carefully.",
+   "fr": "Dès 250 g. Les visiteurs ont deux chemins possibles : lis bien le premier écran."
+  },
+  "url": "https://www.faa.gov/uas/resources/foreign_operators",
+  "screens": [
+   {
+    "t": {
+     "en": "Which path is yours?",
+     "fr": "Quel chemin pour toi ?"
+    },
+    "f": [
+     {
+      "en": "Your drone is registered in your home country and broadcasts FAA-compatible Remote ID: file a free Notice of Identification (NOI).",
+      "fr": "Ton drone est enregistré dans ton pays et diffuse un Remote ID compatible FAA : dépose une Notice of Identification (NOI) gratuite."
+     },
+     {
+      "en": "Otherwise: the recreational registration ($5, valid 3 years, covers all your drones). For foreigners, the FAA treats it as a recognition of ownership.",
+      "fr": "Sinon : l'enregistrement loisir (5 $, valable 3 ans, couvre tous tes drones). Pour les étrangers, la FAA le considère comme une reconnaissance de propriété."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "Create your FAADroneZone account",
+     "fr": "Crée ton compte FAADroneZone"
+    },
+    "f": [
+     {
+      "en": "Email, phone number and address.",
+      "fr": "E-mail, numéro de téléphone et adresse."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "NOI path (free)",
+     "fr": "Chemin NOI (gratuit)"
+    },
+    "f": [
+     {
+      "en": "Add a Service → Select Notice Service → Add Service → Launch Notice Dashboard → Confirm Profile.",
+      "fr": "Add a Service → Select Notice Service → Add Service → Launch Notice Dashboard → Confirm Profile."
+     },
+     {
+      "en": "Create a Notice → fill in the form → Save & Proceed.",
+      "fr": "Create a Notice → remplis le formulaire → Save & Proceed."
+     },
+     {
+      "en": "Inventory: Add Aircraft with the make, model and Remote ID serial number → Save & Proceed → Submit.",
+      "fr": "Inventory : Add Aircraft avec la marque, le modèle et le numéro de série Remote ID → Save & Proceed → Submit."
+     },
+     {
+      "en": "You receive a Confirmation of Identification (CID): keep it with you when flying, on paper or phone.",
+      "fr": "Tu reçois une Confirmation of Identification (CID) : garde-la sur toi en vol, sur papier ou téléphone."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "Registration path ($5)",
+     "fr": "Chemin enregistrement (5 $)"
+    },
+    "f": [
+     {
+      "en": "Choose the 'Exception for Limited Recreational Operations', not Part 107.",
+      "fr": "Choisis « Exception for Limited Recreational Operations », pas Part 107."
+     },
+     {
+      "en": "Have ready: make and model, the Remote ID serial number (if your drone has one), a bank card.",
+      "fr": "Prépare : marque et modèle, le numéro de série Remote ID (si ton drone en a un), une carte bancaire."
+     },
+     {
+      "en": "Pay $5: you get a certificate with your registration number.",
+      "fr": "Paie 5 $ : tu reçois un certificat avec ton numéro d'enregistrement."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "Before the first flight",
+     "fr": "Avant le premier vol"
+    },
+    "f": [
+     {
+      "en": "Label the outside of the drone with your registration number.",
+      "fr": "Marque l'extérieur du drone avec ton numéro d'enregistrement."
+     },
+     {
+      "en": "Carry the certificate (paper or phone) every time you fly.",
+      "fr": "Garde le certificat (papier ou téléphone) à chaque vol."
+     },
+     {
+      "en": "The drone must broadcast Remote ID.",
+      "fr": "Le drone doit diffuser son Remote ID."
+     }
+    ]
+   }
+  ],
+  "traps": [
+   {
+    "en": "Remote ID: the drone or its module must be on the FAA list of accepted products (Declaration of Compliance). Check your model on uasdoc.faa.gov before leaving.",
+    "fr": "Remote ID : le drone ou son module doit figurer sur la liste FAA des produits acceptés (Declaration of Compliance). Vérifie ton modèle sur uasdoc.faa.gov avant de partir."
+   },
+   {
+    "en": "Without a home registration or without Remote ID, the FAA only allows flying inside FAA-recognised identification areas (FRIA).",
+    "fr": "Sans enregistrement dans ton pays ou sans Remote ID, la FAA n'autorise le vol que dans les zones d'identification reconnues (FRIA)."
+   },
+   {
+    "en": "A recreational registration cannot be used or transferred for paid work (Part 107).",
+    "fr": "Un enregistrement loisir ne peut pas servir ni être transféré pour du travail rémunéré (Part 107)."
+   },
+   {
+    "en": "Under 250 g and flying for fun: no registration, but TRUST is still required.",
+    "fr": "Moins de 250 g et vol de loisir : pas d'enregistrement, mais TRUST reste obligatoire."
+   }
+  ],
+  "sources": [
+   {
+    "name": "FAA – International UAS operators in the United States",
+    "url": "https://www.faa.gov/uas/resources/foreign_operators"
+   },
+   {
+    "name": "FAA – Notice of Identification for foreign-registered drones",
+    "url": "https://www.faa.gov/uas/gettingstarted/notice-identification-foreign-registered-drones"
+   },
+   {
+    "name": "FAA – How to register your drone",
+    "url": "https://www.faa.gov/uas/getting_started/register_drone"
+   }
+  ],
+  "checked": "2026-12-16"
+ },
+ "JP:register": {
+  "title": {
+   "en": "DIPS 2.0: registering your drone in Japan",
+   "fr": "DIPS 2.0 : enregistrer ton drone au Japon"
+  },
+  "intro": {
+   "en": "From 100 g, visitors included. About 20 minutes of typing, then according to MLIT 1 to 5 working days for the fee notice and 1 to 5 more after payment: start at least 3 weeks before leaving.",
+   "fr": "Dès 100 g, visiteurs compris. Environ 20 minutes de saisie, puis selon le MLIT 1 à 5 jours ouvrés avant l'avis de paiement et 1 à 5 de plus après paiement : commence au moins 3 semaines avant le départ."
+  },
+  "url": "https://www.mlit.go.jp/koku/drone/en/",
+  "screens": [
+   {
+    "t": {
+     "en": "Open your DIPS 2.0 account",
+     "fr": "Ouvre ton compte DIPS 2.0"
+    },
+    "f": [
+     {
+      "en": "Switch the site to English, read and accept the terms.",
+      "fr": "Passe le site en anglais, lis et accepte les conditions."
+     },
+     {
+      "en": "Name, email, phone number and other details. DIPS 2.0 works from abroad, and emails are enough if your phone does not get the text messages.",
+      "fr": "Nom, e-mail, téléphone et autres infos. DIPS 2.0 marche depuis l'étranger, et les e-mails suffisent si ton téléphone ne reçoit pas les SMS."
+     },
+     {
+      "en": "Your login ID and password arrive by email (Account Created notification).",
+      "fr": "Ton identifiant et ton mot de passe arrivent par e-mail (Account Created notification)."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "New Registration",
+     "fr": "New Registration"
+    },
+    "f": [
+     {
+      "en": "Log in, then 'New Registration' in the main menu.",
+      "fr": "Connecte-toi, puis « New Registration » dans le menu principal."
+     },
+     {
+      "en": "Owner and user: your name and address.",
+      "fr": "Propriétaire et utilisateur : ton nom et ton adresse."
+     },
+     {
+      "en": "Drone: manufacturer, model, serial number, weight, maximum take-off weight and size (if unknown, ask the manufacturer).",
+      "fr": "Drone : fabricant, modèle, numéro de série, poids, masse maximale au décollage et dimensions (si tu ne sais pas, demande au fabricant)."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "Identity check with your passport",
+     "fr": "Vérification d'identité avec ton passeport"
+    },
+    "f": [
+     {
+      "en": "Choose the online check with your passport: you photograph the passport and your face with a smartphone.",
+      "fr": "Choisis la vérification en ligne avec ton passeport : tu photographies le passeport et ton visage avec un smartphone."
+     },
+     {
+      "en": "Also send a document that shows your address, for example an international driving permit.",
+      "fr": "Envoie aussi un document qui montre ton adresse, par exemple un permis de conduire international."
+     }
+    ],
+    "tip": {
+     "en": "MLIT advises the smartphone page: it reads the passport more easily.",
+     "fr": "Le MLIT conseille la page pour smartphone : elle lit le passeport plus facilement."
+    }
+   },
+   {
+    "t": {
+     "en": "Pay the fee",
+     "fr": "Paie les frais"
+    },
+    "f": [
+     {
+      "en": "An email gives you a payment number. Log in, open 'Confirmation of the application Status/withdraw/Payments', click 'Payment' and choose 'Credit Card'.",
+      "fr": "Un e-mail te donne un numéro de paiement. Connecte-toi, ouvre « Confirmation of the application Status/withdraw/Payments », clique sur « Payment » et choisis « Credit Card »."
+     },
+     {
+      "en": "¥1,450 for the first drone with a passport check (¥1,050 for each other drone in the same application).",
+      "fr": "1 450 ¥ pour le premier drone avec vérification par passeport (1 050 ¥ pour chaque autre drone de la même demande)."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "Registration ID and Remote ID",
+     "fr": "Numéro d'enregistrement et Remote ID"
+    },
+    "f": [
+     {
+      "en": "When the registration ID arrives, write it clearly on the outside of the drone.",
+      "fr": "Quand le numéro arrive, écris-le bien lisiblement sur l'extérieur du drone."
+     },
+     {
+      "en": "The drone must also broadcast Remote ID, built in or with an external module that meets Japan's standard.",
+      "fr": "Le drone doit aussi diffuser un Remote ID, intégré ou avec un module externe conforme à la norme japonaise."
+     }
+    ]
+   }
+  ],
+  "traps": [
+   {
+    "en": "A registration from your own country does not count: even a drone registered abroad must be registered in Japan.",
+    "fr": "Un enregistrement de ton pays ne compte pas : même un drone enregistré à l'étranger doit l'être au Japon."
+   },
+   {
+    "en": "Watch your emails: a correction request or an identity link left unanswered blocks the registration.",
+    "fr": "Surveille tes e-mails : une demande de correction ou un lien d'identité sans réponse bloque l'enregistrement."
+   },
+   {
+    "en": "Flying without registration: up to ¥500,000 fine or 1 year in prison.",
+    "fr": "Voler sans enregistrement : jusqu'à 500 000 ¥ d'amende ou 1 an de prison."
+   },
+   {
+    "en": "Japan's radio law: drones and controllers without the Japanese 'giteki' mark generally cannot be used. Check with the manufacturer.",
+    "fr": "Loi radio japonaise : les drones et radiocommandes sans le marquage japonais « giteki » ne peuvent en général pas être utilisés. Vérifie auprès du fabricant."
+   }
+  ],
+  "sources": [
+   {
+    "name": "MLIT – Unmanned Aircraft Registration Web Portal",
+    "url": "https://www.mlit.go.jp/koku/drone/en/"
+   },
+   {
+    "name": "MLIT – DIPS 2.0 registration FAQ",
+    "url": "https://www.dips-reg.mlit.go.jp/contents/drs/question_en.html"
+   },
+   {
+    "name": "DroMap – Before your first drone flight in Japan (Nov 2026)",
+    "url": "https://www.dromap.jp/en/news/before-first-drone-flight/"
+   }
+  ],
+  "checked": "2026-12-16"
+ },
+ "TH:nbtc": {
+  "title": {
+   "en": "NBTC: the radio registration in Thailand",
+   "fr": "NBTC : l'enregistrement radio en Thaïlande"
+  },
+  "intro": {
+   "en": "For every drone, whatever its weight. About 214 baht. Online or at an NBTC office.",
+   "fr": "Pour tout drone, quel que soit son poids. Environ 214 bahts. En ligne ou dans un bureau NBTC."
+  },
+  "url": "https://anyregis.nbtc.go.th",
+  "screens": [
+   {
+    "t": {
+     "en": "Open anyregis.nbtc.go.th",
+     "fr": "Ouvre anyregis.nbtc.go.th"
+    },
+    "f": [
+     {
+      "en": "Use the page for foreigners. You log in with a one-time password that is valid only 10 minutes.",
+      "fr": "Prends la page pour les étrangers. Tu te connectes avec un mot de passe à usage unique valable seulement 10 minutes."
+     }
+    ],
+    "tip": {
+     "en": "Guides report that NBTC offices (Bangkok, Chiang Mai, Phuket…) also register you in person on weekdays, 8:30 to 16:30, with a passport copy and your hotel booking.",
+     "fr": "Des guides indiquent que les bureaux NBTC (Bangkok, Chiang Mai, Phuket…) t'enregistrent aussi sur place en semaine, de 8 h 30 à 16 h 30, avec une copie du passeport et ta réservation d'hôtel."
+    }
+   },
+   {
+    "t": {
+     "en": "The request form",
+     "fr": "Le formulaire"
+    },
+    "f": [
+     {
+      "en": "Menu: Request Form – UAV's Radio Equipment Registration – new registration of drone.",
+      "fr": "Menu : Request Form – UAV's Radio Equipment Registration – new registration of drone."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "The documents",
+     "fr": "Les documents"
+    },
+    "f": [
+     {
+      "en": "Photo of your passport page with the Thai entry stamp.",
+      "fr": "Photo de la page du passeport avec le tampon d'entrée en Thaïlande."
+     },
+     {
+      "en": "Your address in Thailand (your first hotel).",
+      "fr": "Ton adresse en Thaïlande (ton premier hôtel)."
+     },
+     {
+      "en": "The invoice, only if you bought the drone in Thailand.",
+      "fr": "La facture, seulement si tu as acheté le drone en Thaïlande."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "Check and payment",
+     "fr": "Vérification et paiement"
+    },
+    "f": [
+     {
+      "en": "The provincial NBTC office checks the file (not at weekends).",
+      "fr": "Le bureau NBTC de la province vérifie le dossier (pas le week-end)."
+     },
+     {
+      "en": "When you are asked to pay, pay right away.",
+      "fr": "Quand on te demande de payer, paie tout de suite."
+     }
+    ]
+   }
+  ],
+  "traps": [
+   {
+    "en": "The entry stamp is needed: you can only finish after landing.",
+    "fr": "Le tampon d'entrée est nécessaire : tu ne peux finir qu'après l'atterrissage."
+   },
+   {
+    "en": "Specialised services report that it must be done again at each new entry into Thailand.",
+    "fr": "Des services spécialisés indiquent qu'il faut le refaire à chaque nouvelle entrée en Thaïlande."
+   }
+  ],
+  "sources": [
+   {
+    "name": "TAT Newsroom – Flying a drone in Thailand (June 2026)",
+    "url": "https://www.tatnews.org/2026/06/flying-a-drone-in-thailand-updated-guide-for-tourists/"
+   },
+   {
+    "name": "My Drone Thailand – Registration guide (2026)",
+    "url": "https://mydronethailand.com/drone-registration-thailand-guide/"
+   },
+   {
+    "name": "It's Better in Thailand – How to register a drone",
+    "url": "https://itsbetterinthailand.com/how-to-register-a-drone-in-thailand/"
+   }
+  ],
+  "checked": "2026-12-16"
+ },
+ "TH:caat": {
+  "title": {
+   "en": "CAAT UAS Portal: drone, pilot and flight permission",
+   "fr": "CAAT UAS Portal : drone, pilote et autorisation de vol"
+  },
+  "intro": {
+   "en": "Required for drones with a camera. You need a Thai phone number and insurance of at least 1,000,000 baht.",
+   "fr": "Obligatoire pour les drones avec caméra. Il faut un numéro de téléphone thaïlandais et une assurance d'au moins 1 000 000 de bahts."
+  },
+  "url": "https://uasportal.caat.or.th",
+  "screens": [
+   {
+    "t": {
+     "en": "Before: Thai SIM and insurance",
+     "fr": "Avant : SIM thaïlandaise et assurance"
+    },
+    "f": [
+     {
+      "en": "Buy a Thai SIM on arrival: the portal sends a one-time code to a Thai number.",
+      "fr": "Achète une SIM thaïlandaise à l'arrivée : le portail envoie un code à usage unique sur un numéro thaïlandais."
+     },
+     {
+      "en": "Third-party liability insurance of at least 1,000,000 baht, taken in Thailand or abroad. Guides advise a policy in English or Thai with your name and the drone's serial number.",
+      "fr": "Assurance responsabilité civile d'au moins 1 000 000 de bahts, prise en Thaïlande ou à l'étranger. Les guides conseillent une police en anglais ou en thaï avec ton nom et le numéro de série du drone."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "Create your account on uasportal.caat.or.th",
+     "fr": "Crée ton compte sur uasportal.caat.or.th"
+    },
+    "f": [
+     {
+      "en": "Thai phone number, one-time code, then your profile as an individual.",
+      "fr": "Numéro thaïlandais, code à usage unique, puis ton profil de particulier."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "Drone and operator registration",
+     "fr": "Enregistrement du drone et de l'exploitant"
+    },
+    "f": [
+     {
+      "en": "Upload: passport, proof of address (hotel), photos of the drone showing its serial number, insurance policy.",
+      "fr": "Envoie : passeport, justificatif d'adresse (hôtel), photos du drone avec son numéro de série, police d'assurance."
+     },
+     {
+      "en": "Check everything before sending: guides report that you cannot edit after submission.",
+      "fr": "Vérifie tout avant d'envoyer : les guides indiquent qu'on ne peut plus modifier après l'envoi."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "The pilot test",
+     "fr": "Le test pilote"
+    },
+    "f": [
+     {
+      "en": "Online exam on the portal. Failed? Retake it after 24 hours. The certificate is valid 2 years.",
+      "fr": "Examen en ligne sur le portail. Raté ? Tu peux le repasser après 24 heures. Le certificat est valable 2 ans."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "The registration number",
+     "fr": "Le numéro d'enregistrement"
+    },
+    "f": [
+     {
+      "en": "Display it on the drone in characters at least 3 mm high.",
+      "fr": "Affiche-le sur le drone en caractères d'au moins 3 mm."
+     }
+    ]
+   },
+   {
+    "t": {
+     "en": "Before each flight",
+     "fr": "Avant chaque vol"
+    },
+    "f": [
+     {
+      "en": "Submit the area, date, time and purpose on the portal at least 3 days before.",
+      "fr": "Déclare la zone, la date, l'heure et le but sur le portail au moins 3 jours avant."
+     },
+     {
+      "en": "Once approved, email the police Anti-Drone Centre (antidrone.police@gmail.com) before the flight.",
+      "fr": "Une fois l'accord reçu, envoie un e-mail au centre anti-drone de la police (antidrone.police@gmail.com) avant le vol."
+     }
+    ]
+   }
+  ],
+  "traps": [
+   {
+    "en": "Flights stay banned in some districts of 7 border provinces (Ubon Ratchathani, Si Sa Ket, Surin, Buri Ram, Sa Kaeo, Chanthaburi, Trat).",
+    "fr": "Les vols restent interdits dans certains districts de 7 provinces frontalières (Ubon Ratchathani, Si Sa Ket, Surin, Buri Ram, Sa Kaeo, Chanthaburi, Trat)."
+   },
+   {
+    "en": "Breaking the rules: up to 1 year in prison and a 40,000 baht fine.",
+    "fr": "Enfreindre les règles : jusqu'à 1 an de prison et 40 000 bahts d'amende."
+   }
+  ],
+  "sources": [
+   {
+    "name": "TAT Newsroom – Flying a drone in Thailand (June 2026)",
+    "url": "https://www.tatnews.org/2026/06/flying-a-drone-in-thailand-updated-guide-for-tourists/"
+   },
+   {
+    "name": "It's Better in Thailand – How to register a drone",
+    "url": "https://itsbetterinthailand.com/how-to-register-a-drone-in-thailand/"
+   },
+   {
+    "name": "FEIC – CAAT drone registration",
+    "url": "https://www.feic.co.th/caat-thailand-drone-registration/"
+   }
+  ],
+  "checked": "2026-12-16"
+ }
+}

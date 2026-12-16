@@ -588,7 +588,11 @@ body.modal-open { overflow: hidden; }
 .gd-bar i { display: block; height: 100%; background: var(--brand); transition: width .2s; }
 .gd-ref { font-style: italic; font-weight: 600; } .gd-stop-t { font-weight: 700; }
 .gd-stop { background: #fbe1e1; border: 2px solid var(--todo); padding: 10px 14px; border-radius: 10px; }
-.gd-detail li { margin-bottom: 10px; } .gd-tip { background: var(--warn-bg); padding: 6px 10px; border-radius: 8px; font-size: 14px; }
+.gd-detail { padding-left: 22px; } .gd-detail > li { margin-bottom: 14px; } .gd-detail > li > strong { display: block; margin-bottom: 4px; }
+.gd-detail ul { margin: 4px 0; padding-left: 18px; } .gd-detail ul li { margin: 3px 0; }
+.gd-intro { background: var(--brand-2); padding: 10px 12px; border-radius: 10px; }
+.gd-traps li { margin: 4px 0; } .gd-go { margin: 14px 0 6px; }
+.gd-tip { background: var(--warn-bg); padding: 6px 10px; border-radius: 8px; font-size: 14px; }
 @media (max-width: 520px) { .gd-steps { margin-left: 8px; padding-left: 10px; } .gd-step { padding: 10px; gap: 8px; } }
 
 /* ---------- community ---------- */

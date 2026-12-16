@@ -1,0 +1,135 @@
+g0	Britische Flyer ID: der kostenlose Theorietest
+g1	Kostenlos, {N} Jahre gültig, von zu Hause vor der Abreise machbar. Plane mindestens {N} Minuten ein.
+g2	Öffne „Take the test and get a Flyer ID“ auf der Website der CAA
+g3	Am Computer geht es leichter: Du kannst den Drone Code während des Tests in einem anderen Tab offen lassen.
+g4	Bildschirm „What is your email address?“
+g5	Gib eine E-Mail-Adresse ein, die du sofort öffnen kannst: Dorthin wird ein Code geschickt.
+g6	Gib den Code auf dem nächsten Bildschirm ein, um weiterzumachen.
+g7	Der Theorietest
+g8	{N} Multiple-Choice-Fragen, {N} richtige Antworten zum Bestehen.
+g9	Du darfst während des Tests im Drone and Model Aircraft Code nachlesen.
+g10	Kein Zeitlimit, aber nach {N} Minuten ohne Aktivität wirst du abgemeldet.
+g11	Nicht bestanden? Wiederhole ihn so oft du willst.
+g12	Deine Angaben
+g13	Trag deine Daten genau wie im Reisepass ein.
+g14	Unter {N}: Ein Elternteil oder Vormund muss dabei sein.
+g15	Deine Flyer ID
+g16	Du bekommst sie sofort nach dem Bestehen, {N} Jahre gültig.
+g17	Speichere sie auf dem Handy (Screenshot oder PDF).
+g18	Dein europäisches A{N}/A{N}-Zeugnis zählt nicht: Die CAA erkennt keine ausländischen Registrierungen oder Nachweise an.
+g19	Seit dem {N}. Januar {N} ist die Flyer ID ab {N} g Pflicht, auch ohne Kamera.
+g20	Die meisten Besucher brauchen auch die Operator ID (ab {N} g, oder ab {N} g mit Kamera).
+g21	Britische Operator ID: die Nummer der Drohne
+g22	£{N}, {N} Jahr gültig, eine Nummer für alle deine Drohnen. Du musst mindestens {N} sein.
+g23	Hast du schon deine Flyer ID? Nutze „My registration“
+g24	Die CAA verlangt, die Operator ID im Bereich My registration hinzuzufügen. Sonst öffne „Get an Operator ID“.
+g25	E-Mail und Code
+g26	Wie bei der Flyer ID: deine E-Mail, dann der Code, den du bekommst.
+g27	Deine Angaben und die Versicherung
+g28	Deine Daten wie im Reisepass.
+g29	Versicherungsangaben: nur wenn deine Art zu fliegen eine Versicherung verlangt (siehe die Versicherungsseite der CAA).
+g30	Zahlung
+g31	£{N} per Debit- oder Kreditkarte.
+g32	Deine Operator ID
+g33	Schreib oder klebe sie auf jede Drohne, die du fliegst, in Buchstaben von mindestens {N} mm Höhe, auf den Rumpf oder in ein leicht zu öffnendes Fach.
+g34	Sie gilt {N} Jahr: Wenn du schon eine hast, prüfe, ob sie an deinen Reisedaten noch gültig ist.
+g35	Deine EU-Betreibernummer zählt im Vereinigten Königreich nicht.
+g36	Unter {N}: Ein Elternteil oder Vormund registriert sich als Betreiber.
+g37	TRUST: der kostenlose US-Sicherheitstest
+g38	Pflicht für alle Freizeitpiloten, auch Besucher, egal wie schwer die Drohne ist. Kostenlos und online, {N} bis {N} Minuten.
+g39	Wähle einen Anbieter aus der Liste der FAA
+g40	Die FAA nimmt den Test nicht selbst ab, sondern zugelassene Organisationen (zum Beispiel Pilot Institute, Embry-Riddle, die Academy of Model Aeronautics). Alle sind kostenlos.
+g41	Öffne sie über die Seite der FAA, damit du sicher bei einer zugelassenen Organisation bist.
+g42	Lektionen und Fragen
+g43	Kurze Lektionen, dann Fragen. Jede falsche Antwort kann korrigiert werden, bis du {N}% erreichst: Durchfallen ist unmöglich.
+g44	Dein Zertifikat
+g45	Lade es herunter, speichere es und drucke es sofort aus.
+g46	Die Organisation speichert nichts: Wenn du es verlierst, musst du TRUST noch einmal machen.
+g47	Hab es beim Fliegen dabei
+g48	Du musst es zeigen, wenn Polizei oder FAA danach fragen.
+g49	TRUST ersetzt nicht die Registrierung der Drohne: Ab {N} g brauchst du auch den nächsten Schritt.
+g50	FAADroneZone: deine Drohne als Besucher
+g51	Ab {N} g. Besucher haben zwei mögliche Wege: Lies den ersten Bildschirm genau.
+g52	Welcher Weg ist deiner?
+g53	Deine Drohne ist in deinem Heimatland registriert und sendet eine FAA-kompatible Remote ID: Reiche eine kostenlose Notice of Identification (NOI) ein.
+g54	Sonst: die Freizeit-Registrierung (${N}, {N} Jahre gültig, gilt für alle deine Drohnen). Für Ausländer gilt sie bei der FAA als Anerkennung des Eigentums.
+g55	Erstelle dein FAADroneZone-Konto
+g56	E-Mail, Telefonnummer und Adresse.
+g57	Weg NOI (kostenlos)
+g58	Add a Service → Select Notice Service → Add Service → Launch Notice Dashboard → Confirm Profile.
+g59	Create a Notice → Formular ausfüllen → Save & Proceed.
+g60	Inventory: Add Aircraft mit Hersteller, Modell und Remote-ID-Seriennummer → Save & Proceed → Submit.
+g61	Du bekommst eine Confirmation of Identification (CID): Hab sie beim Fliegen dabei, auf Papier oder dem Handy.
+g62	Weg Registrierung (${N})
+g63	Wähle „Exception for Limited Recreational Operations“, nicht Part {N}.
+g64	Halte bereit: Hersteller und Modell, die Remote-ID-Seriennummer (falls deine Drohne eine hat), eine Bankkarte.
+g65	Zahle ${N}: Du bekommst ein Zertifikat mit deiner Registrierungsnummer.
+g66	Vor dem ersten Flug
+g67	Bring deine Registrierungsnummer außen an der Drohne an.
+g68	Hab das Zertifikat (Papier oder Handy) bei jedem Flug dabei.
+g69	Die Drohne muss ihre Remote ID senden.
+g70	Remote ID: Die Drohne oder ihr Modul muss auf der FAA-Liste akzeptierter Produkte stehen (Declaration of Compliance). Prüfe dein Modell vor der Abreise auf uasdoc.faa.gov.
+g71	Ohne Registrierung im Heimatland oder ohne Remote ID erlaubt die FAA nur Flüge in anerkannten Identifikationszonen (FRIA).
+g72	Eine Freizeit-Registrierung kann nicht für bezahlte Arbeit (Part {N}) genutzt oder übertragen werden.
+g73	Unter {N} g und Freizeitflug: keine Registrierung, aber TRUST bleibt Pflicht.
+g74	DIPS {N}: deine Drohne in {C} registrieren
+g75	Ab {N} g, auch für Besucher. Etwa {N} Minuten Eingabe, dann laut MLIT {N} bis {N} Werktage bis zur Zahlungsaufforderung und {N} bis {N} weitere nach der Zahlung: Fang mindestens {N} Wochen vor der Abreise an.
+g76	Eröffne dein DIPS-{N}-Konto
+g77	Stell die Website auf Englisch um, lies und akzeptiere die Bedingungen.
+g78	Name, E-Mail, Telefonnummer und weitere Angaben. DIPS {N} funktioniert aus dem Ausland, und E-Mails reichen, wenn dein Handy die SMS nicht bekommt.
+g79	Deine Login-ID und dein Passwort kommen per E-Mail (Account Created notification).
+g80	New Registration
+g81	Melde dich an, dann „New Registration“ im Hauptmenü.
+g82	Eigentümer und Nutzer: dein Name und deine Adresse.
+g83	Drohne: Hersteller, Modell, Seriennummer, Gewicht, maximales Startgewicht und Größe (falls unbekannt, frag den Hersteller).
+g84	Identitätsprüfung mit deinem Reisepass
+g85	Wähle die Online-Prüfung mit dem Reisepass: Du fotografierst den Pass und dein Gesicht mit einem Smartphone.
+g86	Schick auch ein Dokument mit deiner Adresse, zum Beispiel einen internationalen Führerschein.
+g87	Das MLIT empfiehlt die Smartphone-Seite: Sie liest den Pass leichter.
+g88	Zahle die Gebühr
+g89	Eine E-Mail gibt dir eine Zahlungsnummer. Melde dich an, öffne „Confirmation of the application Status/withdraw/Payments“, klicke auf „Payment“ und wähle „Credit Card“.
+g90	¥{N} für die erste Drohne mit Passprüfung (¥{N} für jede weitere Drohne im selben Antrag).
+g91	Registrierungsnummer und Remote ID
+g92	Wenn die Registrierungsnummer kommt, schreib sie gut lesbar außen auf die Drohne.
+g93	Die Drohne muss außerdem eine Remote ID senden, eingebaut oder mit einem externen Modul nach dem Standard von {C}.
+g94	Eine Registrierung aus deinem Land zählt nicht: Auch eine im Ausland registrierte Drohne muss in {C} registriert werden.
+g95	Behalte deine E-Mails im Blick: Eine unbeantwortete Korrekturanfrage oder ein Identitätslink blockiert die Registrierung.
+g96	Fliegen ohne Registrierung: bis zu ¥{N} Geldstrafe oder {N} Jahr Haft.
+g97	Funkgesetz von {C}: Drohnen und Fernsteuerungen ohne das japanische „Giteki“-Zeichen dürfen in der Regel nicht benutzt werden. Frag beim Hersteller nach.
+g98	NBTC: die Funkregistrierung in {C}
+g99	Für jede Drohne, egal wie schwer. Etwa {N} Baht. Online oder in einem NBTC-Büro.
+g100	Öffne anyregis.nbtc.go.th
+g101	Nutze die Seite für Ausländer. Du meldest dich mit einem Einmal-Passwort an, das nur {N} Minuten gültig ist.
+g102	Laut Reiseführern registrieren dich die NBTC-Büros (Bangkok, Chiang Mai, Phuket…) auch vor Ort an Werktagen, {N}:{N} bis {N}:{N} Uhr, mit einer Passkopie und deiner Hotelbuchung.
+g103	Das Formular
+g104	Menü: Request Form – UAV's Radio Equipment Registration – new registration of drone.
+g105	Die Dokumente
+g106	Foto der Passseite mit dem thailändischen Einreisestempel.
+g107	Deine Adresse in {C} (dein erstes Hotel).
+g108	Die Rechnung, nur wenn du die Drohne in {C} gekauft hast.
+g109	Prüfung und Zahlung
+g110	Das NBTC-Büro der Provinz prüft den Antrag (nicht am Wochenende).
+g111	Wenn du zur Zahlung aufgefordert wirst, zahle sofort.
+g112	Der Einreisestempel ist nötig: Du kannst erst nach der Landung fertig werden.
+g113	Spezialisierte Dienste berichten, dass es bei jeder neuen Einreise nach {C} wiederholt werden muss.
+g114	CAAT UAS Portal: Drohne, Pilot und Fluggenehmigung
+g115	Pflicht für Drohnen mit Kamera. Du brauchst eine thailändische Telefonnummer und eine Versicherung über mindestens {N} Baht.
+g116	Vorher: thailändische SIM und Versicherung
+g117	Kauf bei der Ankunft eine thailändische SIM: Das Portal schickt einen Einmal-Code an eine thailändische Nummer.
+g118	Haftpflichtversicherung über mindestens {N} Baht, abgeschlossen in {C} oder im Ausland. Reiseführer raten zu einer Police auf Englisch oder Thai mit deinem Namen und der Seriennummer der Drohne.
+g119	Erstelle dein Konto auf uasportal.caat.or.th
+g120	Thailändische Nummer, Einmal-Code, dann dein Profil als Privatperson.
+g121	Registrierung von Drohne und Betreiber
+g122	Lade hoch: Reisepass, Adressnachweis (Hotel), Fotos der Drohne mit ihrer Seriennummer, Versicherungspolice.
+g123	Prüf alles vor dem Absenden: Laut Reiseführern kann man danach nichts mehr ändern.
+g124	Der Pilotentest
+g125	Online-Prüfung im Portal. Nicht bestanden? Wiederholung nach {N} Stunden. Das Zertifikat ist {N} Jahre gültig.
+g126	Die Registrierungsnummer
+g127	Bring sie auf der Drohne in Zeichen von mindestens {N} mm Höhe an.
+g128	Vor jedem Flug
+g129	Melde Gebiet, Datum, Uhrzeit und Zweck mindestens {N} Tage vorher im Portal an.
+g130	Nach der Genehmigung schreib vor dem Flug eine E-Mail an das Anti-Drohnen-Zentrum der Polizei (antidrone.police@gmail.com).
+g131	In einigen Bezirken von {N} Grenzprovinzen bleiben Flüge verboten (Ubon Ratchathani, Si Sa Ket, Surin, Buri Ram, Sa Kaeo, Chanthaburi, Trat).
+g132	Regelverstöße: bis zu {N} Jahr Haft und {N} Baht Geldstrafe.
+g133	Seit dem {N}. Juni {N} (CAAT-Mitteilung Nr. {N}): Melde jeden Flug mindestens {N} Tage vorher im UAS Portal an und schreib dann vor dem genehmigten Flug eine E-Mail an das Anti-Drohnen-Zentrum der Polizei (antidrone.police@gmail.com). In einigen Bezirken von {N} Grenzprovinzen bleiben Flüge verboten (Ubon Ratchathani, Si Sa Ket, Surin, Buri Ram, Sa Kaeo, Chanthaburi, Trat).
+g134	Wähle „Exception for Limited Recreational Operations“. Eine Registrierung gilt für alle deine Drohnen. Besucher, deren Drohne im Heimatland registriert ist und eine FAA-kompatible Remote ID sendet, reichen stattdessen eine kostenlose „Notice of Identification“ ein.
