@@ -32,6 +32,7 @@ window.FL = window.FL || {};
     let db;
     try { db = JSON.parse(localStorage.getItem(K)); } catch (e) { db = null; }
     if (!db) db = { users: {}, session: null, drones: [], certs: [], trips: [], favs: [], spots: [], photos: [], likes: [], comments: [], reports: [], profiles: {} };
+    if (!db.flights) db.flights = [];
     const persist = () => { try { localStorage.setItem(K, JSON.stringify(db)); } catch (e) { alert("Demo storage is full – remove some photos."); } };
     const id = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
     const me = () => db.session && db.users[db.session] ? { id: db.users[db.session].id, email: db.session, name: db.users[db.session].name } : null;
@@ -77,6 +78,10 @@ window.FL = window.FL || {};
       async listTrips() { const u = me(); return u ? db.trips.filter(d => d.user_id === u.id) : []; },
       async addTrip(t) { const u = need(); db.trips.push({ ...t, id: id(), user_id: u.id }); persist(); },
       async delTrip(tid) { db.trips = db.trips.filter(d => d.id !== tid); persist(); },
+      async listFlights() { const u = me(); return u ? db.flights.filter(f => f.user_id === u.id).sort((a, b) => (b.flown_on || "").localeCompare(a.flown_on || "")) : []; },
+      async addFlight(f) { const u = need(); db.flights.push({ ...f, id: id(), user_id: u.id }); persist(); },
+      async delFlight(fid) { db.flights = db.flights.filter(f => f.id !== fid); persist(); },
+      async getPremium() { return null; },
       async listFavs() { const u = me(); return u ? db.favs.filter(f => f.user_id === u.id).map(f => f.spot_id) : []; },
       async toggleFav(sid) { const u = need(); const i = db.favs.findIndex(f => f.user_id === u.id && f.spot_id === sid); if (i >= 0) db.favs.splice(i, 1); else db.favs.push({ user_id: u.id, spot_id: sid }); persist(); return i < 0; },
       async listSpots() { return db.spots.filter(s => !s.hidden).map(enrich); },
@@ -98,7 +103,7 @@ window.FL = window.FL || {};
       },
       async deleteAccount() {
         const u = need();
-        ["drones", "certs", "trips", "favs", "likes", "comments", "reports"].forEach(k => db[k] = db[k].filter(x => x.user_id !== u.id));
+        ["drones", "certs", "trips", "favs", "likes", "comments", "reports", "flights"].forEach(k => db[k] = (db[k] || []).filter(x => x.user_id !== u.id));
         const mine = db.spots.filter(s => s.user_id === u.id).map(s => s.id);
         db.spots = db.spots.filter(s => s.user_id !== u.id); db.photos = db.photos.filter(p => p.user_id !== u.id && !mine.includes(p.spot_id));
         delete db.profiles[u.id]; delete db.users[db.session]; db.session = null; persist(); emit(null);
@@ -161,6 +166,10 @@ window.FL = window.FL || {};
       async listTrips() { if (!current) return []; return ok(await sb.from("trips").select("*").eq("user_id", current.id).order("start_date")); },
       async addTrip(t) { const u = need(); ok(await sb.from("trips").insert({ ...t, start_date: t.start_date || null, end_date: t.end_date || null, drone_id: t.drone_id || null, user_id: u.id })); },
       async delTrip(id) { ok(await sb.from("trips").delete().eq("id", id)); },
+      async listFlights() { if (!current) return []; return ok(await sb.from("flights").select("*").eq("user_id", current.id).order("flown_on", { ascending: false })); },
+      async addFlight(f) { const u = need(); ok(await sb.from("flights").insert({ ...f, drone_id: f.drone_id || null, minutes: f.minutes || null, user_id: u.id })); },
+      async delFlight(id) { ok(await sb.from("flights").delete().eq("id", id)); },
+      async getPremium() { if (!current) return null; return ok(await sb.from("premium").select("*").eq("user_id", current.id).maybeSingle()); },
       async listFavs() { if (!current) return []; return ok(await sb.from("favorites").select("spot_id").eq("user_id", current.id)).map(r => r.spot_id); },
       async toggleFav(sid) { const u = need(); const has = ok(await sb.from("favorites").select("spot_id").eq("spot_id", sid).eq("user_id", u.id)).length;
         if (has) ok(await sb.from("favorites").delete().eq("spot_id", sid).eq("user_id", u.id)); else ok(await sb.from("favorites").insert({ spot_id: sid, user_id: u.id })); return !has; },
@@ -200,4 +209,30 @@ window.FL = window.FL || {};
   if (!FL.store.ready) FL.store.ready = Promise.resolve();
   FL.store.onChange = f => listeners.push(f);
   FL.store.live = live && !!window.supabase;
+
+  // ---------- Premium status ----------
+  // Real status comes from the "premium" table (written by the payment webhook). In demo mode (no database yet)
+  // anyone can switch on a preview to try the Premium tools; it is stored in this browser only.
+  const PK = "cid_premium_preview";
+  FL.premium = {
+    canPreview: () => !FL.store.live,
+    async get() {
+      await FL.store.ready;
+      if (!FL.store.live) { let on = false; try { on = localStorage.getItem(PK) === "1"; } catch (e) {} return { active: on, preview: on, plan: on ? "preview" : null, until: null }; }
+      if (!FL.store.user()) return { active: false };
+      try {
+        const r = await FL.store.getPremium(); if (!r) return { active: false };
+        const until = r.current_period_end ? new Date(r.current_period_end) : null;
+        return { active: r.status !== "expired" && (!until || until > new Date()), plan: r.plan, status: r.status, until: r.current_period_end, founder: r.founder };
+      } catch (e) { return { active: false }; }
+    },
+    setPreview(on) { try { if (on) localStorage.setItem(PK, "1"); else localStorage.removeItem(PK); } catch (e) {} },
+    // Card shown in place of a Premium tool for visitors without Premium
+    lock(title, text) {
+      const t = FL.t || (k => k), esc = FL.esc || (s => s);
+      return `<div class="pro-lock"><p class="pro-badge"><span aria-hidden="true">★</span> Premium</p><h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ""}
+        <div class="row-actions"><a class="btn" href="${FL.langRoot || ""}premium.html">${t("proUnlock")}</a>${FL.premium.canPreview() ? `<button class="btn ghost" type="button" data-pro-preview>${t("proPreview")}</button>` : ""}</div></div>`;
+    }
+  };
+  document.addEventListener("click", e => { const b = e.target.closest("[data-pro-preview]"); if (!b) return; FL.premium.setPreview(b.dataset.proPreview !== "off"); location.reload(); });
 })();

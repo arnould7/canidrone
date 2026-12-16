@@ -1,0 +1,105 @@
+1	Mit Premium freischalten
+2	Vorschau ansehen (Demo-Modus)
+3	Premium aktiv
+4	Premium-Vorschau (Demo-Modus)
+5	Vorschau beenden
+6	Bis
+7	Reise-Pass
+8	Jährlich
+9	Jährlich, Gründerpreis
+10	Geschenkt
+11	Premium holen
+12	Alarme, Reisemappe, Urlaubsplaner, Flugbuch und mehr. Ab €{N}.
+13	Mein Abo
+14	Alles von Premium ist in diesem Browser freigeschaltet, damit du es testen kannst. Es wird nichts bezahlt.
+15	Flugbuch
+16	Notiere jeden Flug: Datum, Ort, Drohne und Dauer.
+17	Datum
+18	Ort
+19	Dauer (Minuten)
+20	Notizen
+21	Flug hinzufügen
+22	Flüge
+23	Flugzeit
+24	Länder
+25	Exportieren (CSV)
+26	Noch kein Flug.
+27	Behalte deine Flüge, Länder und Flugstunden im Blick und exportiere sie.
+28	Deine Drohne
+29	Region
+30	Alle
+31	Europa
+32	Naher Osten
+33	Asien
+34	Afrika
+35	Nordamerika und Karibik
+36	Südamerika
+37	Ozeanien
+38	Länder anzeigen, in denen es verboten ist
+39	Berechnet mit den Nachweisen, die in deinem Konto gespeichert sind.
+40	Melde dich an und speichere deine Nachweise: Länder, in denen du schon alles erfüllst, stehen dann oben.
+41	Alle Reiseziele sehen
+42	Premium zeigt alle Länder, sortiert nach deiner Drohne und deinen Papieren.
+43	Drohnenwetter, nächste {N} Stunden
+44	Uhrzeit
+45	Wind in {N} m
+46	Böen
+47	Regen
+48	Sonnenaktivität (Kp)
+49	normal, GPS ohne Probleme
+50	hoch, GPS kann ungenauer sein
+51	Gut
+52	Vorsicht
+53	Lieber nicht
+54	Für eine kleine Drohne, die etwa {N} km/h Wind verträgt. Größere vertragen etwas mehr.
+55	Wind in der Höhe, Böen, Regen und GPS-Bedingungen Stunde für Stunde.
+56	Blatt für Zoll und Polizei
+57	Ein Blatt für Zoll oder Polizei in der Landessprache: deine Drohne, ihr Gewicht und deine Papiere.
+58	Blatt für
+59	Sprache des Blatts
+60	Drucken / als PDF speichern
+61	Dein Name
+62	Druck es aus oder behalte es auf dem Handy. Es ersetzt nicht die Schritte der Checkliste.
+63	Komplette Reisemappe (PDF)
+64	Deine ganze Reise in einem PDF: die Checkliste jedes Landes, die Zollblätter und die Akku-Regeln.
+65	Reisemappe Drohne
+66	Erstellt mit CanIDrone am
+67	Länder
+68	Land
+69	Akkus im Flugzeug
+70	Kapazität eines Akkus (Wh)
+71	Sie steht auf dem Akku. Wenn du nur mAh und V siehst: mAh × V ÷ {N}.
+72	oder mAh
+73	und Volt (V)
+74	Akkus, die du mitnimmst (mit dem in der Drohne)
+75	Im Handgepäck erlaubt, ohne Zustimmung der Airline
+76	Ersatzakkus nur ins Handgepäck, nie ins aufgegebene Gepäck, Pole abgedeckt (Beutel oder Klebeband). Die Drohne darf ohne Akku ins aufgegebene Gepäck oder in die Kabine.
+77	Zustimmung der Airline vor dem Flug nötig
+78	Frag deine Airline vor der Abreise. Höchstens {N} Ersatzakkus, nur in der Kabine, Pole abgedeckt.
+79	In Passagierflugzeugen verboten
+80	Akkus über {N} Wh dürfen nicht mit dir reisen. Verschicke sie als Gefahrgut oder miete Akkus vor Ort.
+81	Du nimmst viele Akkus mit: Sie müssen für den persönlichen Gebrauch sein. Klär das vor der Reise mit deiner Airline.
+82	Regeln, die die meisten Airlines anwenden (IATA). Manche sind strenger: Prüf auch deine.
+83	Gib die Kapazität deines Akkus ein.
+84	Prüf in Sekunden, ob die Akkus deiner Drohne mitfliegen dürfen, und wie viele.
+85	Fotos hinzufügen
+86	Route
+87	In Google Maps öffnen
+88	Wetter zum Fliegen
+89	Schreib einen Kommentar…
+90	Senden
+91	Verbotene Zone
+92	Unangemessener Inhalt
+93	Spam
+94	Falsche Angaben
+95	Kommentare ({N})
+96	Offizielle Zonenkarte
+97	Drohnenregeln: {C}
+98	← Top-Spots
+99	↗ Teilen
+100	☆ Merken
+101	♥ Gefällt mir
+102	⚑ Melden
+103	Löschen
+104	Notizen
+105	Datum

@@ -100,6 +100,25 @@
     const sunset = j.daily && j.daily.sunset && j.daily.sunset[0] ? j.daily.sunset[0].slice(11, 16) : "";
     return `<p class="wx">${v[0]} <strong>${v[1]}</strong><br><small>${Math.round(c.temperature_2m)}°C · ${T("wind", "vent")} ${Math.round(c.wind_speed_10m)} km/h · ${T("gusts", "rafales")} ${Math.round(c.wind_gusts_10m)} km/h${sunset ? ` · ${T("sunset", "coucher du soleil")} ${sunset}` : ""}</small><br><small class="muted">${T("Right now, indicative", "En ce moment, indicatif")} · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></small></p>`;
   }
+  // Premium: hour-by-hour drone weather (wind at 120 m, gusts, rain) + solar activity for GPS
+  let proState = null; const proGet = async () => proState || (proState = await FL.premium.get());
+  async function proWeather(lat, lng) {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lng.toFixed(3)}&hourly=wind_speed_120m,wind_gusts_10m,precipitation_probability&forecast_hours=12&timezone=auto&wind_speed_unit=kmh`);
+    if (!r.ok) throw new Error("wx"); const j = await r.json(), h = j.hourly;
+    let kp = null;
+    try { const k = await (await fetch("https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json")).json();
+      const now = Date.now(), rows = k.slice(1).filter(x => new Date(x[0].replace(" ", "T") + "Z").getTime() <= now); kp = rows.length ? +rows[rows.length - 1][1] : null; } catch (e) {}
+    const cells = h.time.map((tm, i) => {
+      const w = Math.round(h.wind_speed_120m[i]), g = Math.round(h.wind_gusts_10m[i]), p = h.precipitation_probability[i] ?? 0;
+      const v = g >= 38 || w >= 45 || p >= 60 ? "bad" : g >= 28 || w >= 36 || p >= 30 ? "limit" : "good";
+      return `<li class="wx-h wx-${v}"><b>${tm.slice(11, 13)}h</b><i title="${t("wx" + v[0].toUpperCase() + v.slice(1))}"></i><span>${w}<small>km/h</small></span><span class="g">${g}</span><span class="r">${p}%</span></li>`;
+    }).join("");
+    return `<p class="wx-legend"><span><span class="u">km/h</span> <span>${t("wxAlt")}</span></span><span><span aria-hidden="true">↯</span> <span>${t("wxGust")}</span></span><span><span aria-hidden="true">💧</span> <span>${t("wxRain")}</span></span></p>
+      <ul class="wx-hours">${cells}</ul>
+      <p class="wx-keys"><span class="wx-good"><i></i>${t("wxGood")}</span> <span class="wx-limit"><i></i>${t("wxLimit")}</span> <span class="wx-bad"><i></i>${t("wxBad")}</span></p>
+      ${kp !== null ? `<p class="small"><strong><span>${t("wxKp")}</span> : ${kp.toLocaleString(FL.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong> – <span>${kp >= 5 ? t("wxKpBad") : t("wxKpOk")}</span></p>` : ""}
+      <p class="note">${t("wxNote")}</p>`;
+  }
   const gmaps = (lat, lng) => `<a class="btn ghost sm" href="https://www.google.com/maps/search/?api=1&query=${lat.toFixed(5)},${lng.toFixed(5)}" target="_blank" rel="noopener">${T("Open in Google Maps", "Ouvrir dans Google Maps")} ↗</a>
     <a class="btn ghost sm" href="https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(5)},${lng.toFixed(5)}" target="_blank" rel="noopener">${T("Directions", "Itinéraire")} ↗</a>`;
   async function pointView(ll) {
@@ -192,6 +211,7 @@
       <div class="row-actions">${gmaps(s.lat, s.lng)}<button class="btn ghost sm" type="button" data-act="share">↗ ${T("Share", "Partager")}</button></div>
       <div class="share-box" hidden></div>
       <h3>${T("Weather for flying", "Météo pour voler")}</h3><div class="pt-wx"><p class="muted">${T("Loading…", "Chargement…")}</p></div>
+      <h3><span class="pro-star" aria-hidden="true">★</span> ${t("wxPro")}</h3><div class="pro-wx"><p class="muted">${T("Loading…", "Chargement…")}</p></div>
       ${c && c.slug ? `<div class="rules-box"><a href="${FL.langRoot}countries/${c.slug}.html">${t("countryRules")} ${esc(tr(c.name))} →</a>${c.map ? `<a href="${esc(c.map.url)}" target="_blank" rel="noopener">${t("officialMap")} ↗</a>` : ""}</div>` : ""}
       <h3>${t("comments")} (${comments.length})</h3>
       <ul class="comments">${comments.map(k => `<li><strong>${esc(k.author_name)}</strong> ${esc(k.body)}</li>`).join("")}</ul>
@@ -202,6 +222,11 @@
     const wEl = side.querySelector(".pt-wx");
     if (wEl) weather(s.lat, s.lng).then(h => { if (current && current.id === id) wEl.innerHTML = h; })
       .catch(() => { wEl.innerHTML = `<p class="muted">${T("Not available right now.", "Indisponible pour le moment.")}</p>`; });
+    const pEl = side.querySelector(".pro-wx");
+    if (pEl) proGet().then(pro => {
+      if (!pro.active) { pEl.innerHTML = FL.premium.lock(t("wxPro"), t("wxLockTxt")); return; }
+      return proWeather(s.lat, s.lng).then(h => { if (current && current.id === id) pEl.innerHTML = h; });
+    }).catch(() => { pEl.innerHTML = `<p class="muted">${T("Not available right now.", "Indisponible pour le moment.")}</p>`; });
   }
   const loginFirst = () => { if (!st.user()) { location.href = FL.langRoot + "account.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.hash); return true; } return false; };
 

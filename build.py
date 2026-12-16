@@ -566,6 +566,7 @@ def index_page(lang):
 <h2 id="check-title">{"Votre checklist" if fr else "Your checklist"}</h2>
 <div class="card" id="check" data-checker data-default="ES"></div>
 <p class="trip-cta">🧳 {"Plusieurs pays dans le même voyage ?" if fr else "Several countries on the same trip?"} <a href="trip.html">{"Faire une seule checklist" if fr else "Make one checklist"} →</a></p>
+<p class="trip-cta">🏖️ {"Pas encore de destination ?" if fr else "No destination yet?"} <a href="planner.html">{"Où partir avec ton drone" if fr else "Where to go with your drone"} →</a></p>
 <details class="all-countries" id="countries"><summary>{"Voir tous les pays" if fr else "See all countries"} ({len(ver)})</summary>
 <div class="grid">{links}</div>
 <p class="note">{"Chaque fiche est revérifiée régulièrement à partir des sources officielles." if fr else "Each country page is re-checked regularly against official sources."}</p></details>"""
@@ -702,6 +703,18 @@ def premium_page(lang):
                 body, scripts=("premium.js",), active="premium")
 
 
+def planner_page(lang):
+    fr = lang == "fr"
+    body = f"""<section class="hero"><p class="pr-kicker"><span aria-hidden="true">★</span> Premium</p>
+<h1>{"Où partir avec ton drone ?" if fr else "Where can you go with your drone?"}</h1>
+<p>{"Tous les pays du monde classés pour ton drone et tes papiers : ceux où tu n'as rien à faire, ceux où quelques démarches en ligne suffisent, et ceux à éviter." if fr else "Every country in the world ranked for your drone and your papers: where you have nothing to do, where a few online steps are enough, and where to avoid."}</p></section>
+<div class="card" id="planner-app"></div>"""
+    return page(lang, "planner.html", ("Où partir avec mon drone ? Planificateur de vacances | CanIDrone" if fr else "Where can I go with my drone? Holiday planner | CanIDrone"),
+                ("Trouve les pays où tu peux voler avec ton drone sans démarche, classés selon ton drone et tes certificats." if fr else
+                 "Find the countries where you can fly your drone with no paperwork, ranked for your drone and your certificates."),
+                body, scripts=("planner.js",), active="premium")
+
+
 DESCS = {
     "about.html": ("Who makes CanIDrone, where the drone rules come from and how they are checked.", "Qui fait CanIDrone, d'où viennent les règles drone et comment elles sont vérifiées."),
     "privacy.html": ("What CanIDrone collects, why, and how to download or delete your data.", "Ce que CanIDrone collecte, pourquoi, et comment télécharger ou supprimer vos données."),
@@ -809,12 +822,13 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "assets" / "vendor").mkdir(parents=True)
-    for f in ("style.css", "i18n.js", "config.js", "store.js", "checker.js", "worldmap.js", "spots.js", "account.js", "app.js", "premium.js"):
+    for f in ("style.css", "i18n.js", "config.js", "store.js", "checker.js", "worldmap.js", "spots.js", "account.js", "app.js", "premium.js", "planner.js"):
         shutil.copy(ROOT / "src" / f, OUT / "assets" / f)
     for f in (ROOT / "vendor").iterdir():
         shutil.copy(f, OUT / "assets" / "vendor" / f.name)
     shutil.copy(ROOT / "data" / "world.json", OUT / "assets" / "world.json")
     shutil.copy(ROOT / "data" / "globe.json", OUT / "assets" / "globe.json")
+    shutil.copy(ROOT / "data" / "customs_sheet.json", OUT / "assets" / "customs_sheet.json")
     shutil.copy(ROOT / "data" / "countries-50m.json", OUT / "assets" / "countries-50m.json")
     shutil.copy(ROOT / "data" / "cities.txt", OUT / "assets" / "cities.txt")
     (OUT / "assets" / "data.js").write_text("window.FLYLEGAL = " + json.dumps(
@@ -830,7 +844,7 @@ def main():
                              ("privacy.html", text_page(lang, "privacy.html", "Confidentialité" if lang == "fr" else "Privacy", PRIVACY[lang])),
                              ("terms.html", text_page(lang, "terms.html", "Conditions d'utilisation" if lang == "fr" else "Terms of use", TERMS[lang])),
                              ("legal.html", text_page(lang, "legal.html", "Mentions légales" if lang == "fr" else "Legal notice", LEGAL[lang])),
-                             ("contact.html", contact_page(lang)), ("trip.html", trip_page(lang)), ("premium.html", premium_page(lang))):
+                             ("contact.html", contact_page(lang)), ("trip.html", trip_page(lang)), ("premium.html", premium_page(lang)), ("planner.html", planner_page(lang))):
             (base / rel).write_text(loc(content, lang), encoding="utf-8")
             if rel not in ("account.html",):
                 urls.append(pre + rel.replace("index.html", ""))

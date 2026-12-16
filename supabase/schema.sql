@@ -169,3 +169,45 @@ create policy "delete own photo files" on storage.objects for delete to authenti
   using (bucket_id = 'spot-photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
 create policy "list own photo files" on storage.objects for select to authenticated
   using (bucket_id = 'spot-photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- ---------- Premium status + flight logbook (migration "premium_and_flights") ----------
+-- premium: written only by the payment webhook (service role); each user reads their own row
+create table if not exists premium (
+  user_id uuid primary key references auth.users on delete cascade,
+  plan text not null check (plan in ('pass','year','founder','gift')),
+  status text not null check (status in ('trialing','active','canceled','expired')),
+  current_period_end timestamptz,
+  founder boolean not null default false,
+  stripe_customer_id text check (char_length(stripe_customer_id) <= 100),
+  stripe_subscription_id text check (char_length(stripe_subscription_id) <= 100),
+  updated_at timestamptz default now()
+);
+alter table premium enable row level security;
+revoke all on premium from anon, authenticated;
+grant select on premium to authenticated;
+create policy "see own premium" on premium for select to authenticated using (user_id = (select auth.uid()));
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+create or replace function private.is_premium() returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from premium p where p.user_id = auth.uid() and p.status <> 'expired'
+                 and (p.current_period_end is null or p.current_period_end > now()));
+$$;
+revoke all on function private.is_premium() from public, anon;
+grant execute on function private.is_premium() to authenticated;
+create table if not exists flights (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users on delete cascade,
+  flown_on date not null, country_iso2 text check (char_length(country_iso2) <= 2), place text check (char_length(place) <= 80),
+  drone_id uuid references drones on delete set null, minutes int check (minutes between 1 and 600), notes text check (char_length(notes) <= 300),
+  created_at timestamptz default now()
+);
+create index if not exists flights_user_idx on flights (user_id);
+create index if not exists flights_drone_idx on flights (drone_id);
+alter table flights enable row level security;
+revoke all on flights from anon, authenticated;
+grant select, insert, update, delete on flights to authenticated;
+create policy "read own flights" on flights for select to authenticated using (user_id = (select auth.uid()));
+create policy "premium adds flights" on flights for insert to authenticated with check (user_id = (select auth.uid()) and (select private.is_premium()));
+create policy "premium edits flights" on flights for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()) and (select private.is_premium()));
+create policy "delete own flights" on flights for delete to authenticated using (user_id = (select auth.uid()));

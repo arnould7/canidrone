@@ -209,13 +209,103 @@ window.FL = window.FL || {};
         items.map(i => `<li class="st-${i.state}"><strong>${esc(i.title)}</strong><span>${i.body}</span>${stepHtml(i.step)}</li>`).join("") + `</ul>` +
         `<p class="legend-mini"><span class="st-todo">${T("to do", "à faire")}</span> <span class="st-warn">${T("be careful", "attention")}</span> <span class="st-ok">${T("nothing to do", "rien à faire")}</span> <span class="st-info">${T("good to know", "bon à savoir")}</span></p>` +
         (!fixed && href ? `<p class="more"><a class="btn" href="${href}">${t("fullDetails")} – ${esc(L(c.name))} →</a></p>` : "") +
-        `<p><button class="btn ghost sm print" type="button" data-print>🖨 ${T("Print / save as PDF", "Imprimer / enregistrer en PDF")}</button></p>`;
+        `<p class="row-actions"><button class="btn ghost sm print" type="button" data-print>🖨 ${T("Print / save as PDF", "Imprimer / enregistrer en PDF")}</button><button class="btn ghost sm pro-btn" type="button" data-sheet>🛂 <span>${t("csBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button><button class="btn ghost sm pro-btn" type="button" data-bat>🔋 <span>${t("btBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button></p>`;
       out.insertAdjacentHTML("afterbegin", `<p class="print-head"><strong>CanIDrone</strong> · ${esc(L(c.name))}${d.name ? " · " + esc(d.name) : ""} · ${new Date().toLocaleDateString(FL.lang)}</p>`);
       out.querySelector("[data-print]").onclick = () => window.print();
+      out.querySelector("[data-sheet]").onclick = () => FL.openSheet(iso, d);
+      out.querySelector("[data-bat]").onclick = () => FL.openBatteries();
     }
     f.addEventListener("change", update); update();
     root.flSet = iso => { if (f.country) { f.country.value = iso; update(); } };
   }
+  // ----- Premium: customs & police sheet in the local language, and the complete trip file -----
+  let sheetData = null;
+  const loadSheet = async () => sheetData || (sheetData = await (await fetch(FL.root + "assets/customs_sheet.json")).json());
+  const langName = code => { try { return new Intl.DisplayNames([document.documentElement.lang || FL.lang], { type: "language" }).of(code); } catch (e) { return code; } };
+  FL.modal = function (html) {
+    const m = document.createElement("div"); m.className = "fl-modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
+    m.innerHTML = `<div class="fl-modal-box"><button class="fl-modal-x" type="button" aria-label="${T("Close", "Fermer")}">×</button><div class="fl-modal-body">${html}</div></div>`;
+    const close = () => { m.remove(); document.body.classList.remove("modal-open"); document.removeEventListener("keydown", esc_); };
+    const esc_ = e => { if (e.key === "Escape") close(); };
+    m.addEventListener("click", e => { if (e.target === m || e.target.closest(".fl-modal-x")) close(); });
+    document.addEventListener("keydown", esc_); document.body.appendChild(m); document.body.classList.add("modal-open"); m.querySelector(".fl-modal-x").focus();
+    return m;
+  };
+  async function myPapers() {
+    const st = FL.store; await st.ready; const u = st.user(); if (!u) return { docs: [], name: "" };
+    let certs = [], prof = null; try { [certs, prof] = await Promise.all([st.listCerts(), st.getProfile().catch(() => null)]); } catch (e) {}
+    const today = new Date().toISOString().slice(0, 10);
+    return { docs: certs.filter(c => !c.expires || c.expires >= today).map(c => `${c.type}${c.number ? ": " + c.number : ""}${c.expires ? " (exp. " + c.expires + ")" : ""}`), name: (prof && prof.display_name) || u.name || "" };
+  }
+  function sheetBlock(lang, d, papers, name) {
+    const s = sheetData.strings[lang] || sheetData.strings.en, rtl = sheetData.rtl.includes(lang);
+    return `<section class="cs-block" lang="${lang}" dir="${rtl ? "rtl" : "ltr"}" translate="no"><h2>${esc(s.title)}</h2><p>${esc(s.hello)}</p>
+      <table class="cs-table"><tr><th>${esc(s.drone)}</th><td dir="ltr">${esc(d.name || "—")}</td></tr><tr><th>${esc(s.weight)}</th><td dir="ltr">${esc(String(d.w))} g</td></tr></table>
+      <p>${esc(s.rules)}</p>${papers.length ? `<h3>${esc(s.docs)}</h3><ul dir="ltr">${papers.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      <p>${esc(s.ask)}</p><p><strong>${esc(s.thanks)}</strong></p><p class="cs-name">${esc(s.name)} : <span dir="ltr">${esc(name || "")}</span></p></section>`;
+  }
+  const sheetFor = (iso, d, papers, name, lang) => {
+    const l = lang || sheetData.country[iso] || "en";
+    return `<div class="cs-sheet">${sheetBlock(l, d, papers, name)}${l !== "en" ? sheetBlock("en", d, papers, name) : ""}<p class="cs-foot" translate="no">CanIDrone · ${esc(L(byIso[iso].name))} · ${new Date().toLocaleDateString(FL.lang)}</p></div>`;
+  };
+  async function needPremium(title, text) {
+    const pro = await FL.premium.get(); if (pro.active) return true;
+    FL.modal(FL.premium.lock(title, text)); return false;
+  }
+  FL.openSheet = async function (iso, d) {
+    if (!(await needPremium(t("csBtn"), t("csLockTxt")))) return;
+    await loadSheet(); const p = await myPapers();
+    const def = sheetData.country[iso] || "en", langs = Object.keys(sheetData.strings).sort((a, b) => langName(a).localeCompare(langName(b), FL.lang));
+    const m = FL.modal(`<div class="cs-tools no-print"><h2><span aria-hidden="true">🛂</span> <span>${t("csFor")}</span> ${esc(L(byIso[iso].name))}</h2>
+      <div class="checker-form"><label>${t("csLang")}<select name="lang" translate="no">${langs.map(l => `<option value="${l}"${l === def ? " selected" : ""}>${esc(langName(l))}</option>`).join("")}</select></label>
+      <label>${t("csYourName")}<input name="name" maxlength="60" value="${esc(p.name)}" autocomplete="name"></label></div>
+      <p class="muted">${t("csTip")}</p><button class="btn" type="button" data-cs-print>🖨 ${t("csPrint")}</button></div><div class="cs-out print-area"></div>`);
+    const out = m.querySelector(".cs-out"), sel = m.querySelector("[name=lang]"), nm = m.querySelector("[name=name]");
+    const draw = () => { out.innerHTML = sheetFor(iso, d, p.docs, nm.value, sel.value); };
+    sel.onchange = draw; nm.oninput = draw; draw();
+    m.querySelector("[data-cs-print]").onclick = () => window.print();
+  };
+  FL.openDossier = async function (list, d, resIso, own) {
+    if (!(await needPremium(t("dsBtn"), t("dsLockTxt")))) return;
+    await loadSheet(); const p = await myPapers();
+    const icon = { stop: "⛔", todo: "❗", warn: "⚠️", info: "ℹ️", ok: "✅" };
+    const plain = h => { const x = document.createElement("div"); x.innerHTML = h; return x.textContent; };
+    const countries = list.map(iso => {
+      const items = FL.check(FL.countryFor(iso), d, resIso, own);
+      return `<section class="ds-country"><h2>${esc(L(byIso[iso].name))}</h2><ul class="ds-list">${items.map(i => `<li><span aria-hidden="true">${icon[i.state] || "•"}</span><div><strong>${esc(i.title)}</strong><p>${esc(plain(i.body))}</p>${i.step && i.step.url ? `<p class="ds-link">${esc(i.step.url)}</p>` : ""}</div></li>`).join("")}</ul>
+        ${sheetFor(iso, d, p.docs, p.name)}</section>`;
+    }).join("");
+    const m = FL.modal(`<div class="cs-tools no-print"><h2><span aria-hidden="true">📄</span> <span>${t("dsBtn")}</span></h2><button class="btn" type="button" data-cs-print>🖨 ${t("csPrint")}</button></div>
+      <div class="print-area ds"><section class="ds-cover"><p class="logo">CanI<span>Drone</span></p><h1>${t("dsCover")}</h1>
+      <p><strong><span>${t("dsCountries")}</span> :</strong> ${esc(list.map(i => L(byIso[i].name)).join(", "))}</p><p><strong><span>${t("dsDrone")}</span> :</strong> ${esc(d.name)} · ${esc(String(d.w))} g</p>
+      <p class="muted"><span>${t("dsMade")}</span> ${new Date().toLocaleDateString(FL.lang)}</p></section>${countries}</div>`);
+    m.querySelector("[data-cs-print]").onclick = () => window.print();
+  };
+
+  FL.openBatteries = async function () {
+    if (!(await needPremium(t("btBtn"), t("btLockTxt")))) return;
+    const m = FL.modal(`<h2><span aria-hidden="true">🔋</span> <span>${t("btBtn")}</span></h2>
+      <form class="checker-form bt-form" onsubmit="return false">
+        <label>${t("btWh")}<input name="wh" type="number" min="1" max="1000" step="0.1" inputmode="decimal"></label>
+        <div class="bt-calc"><label>${t("btMah")}<input name="mah" type="number" min="1" max="100000" inputmode="numeric"></label><label>${t("btV")}<input name="v" type="number" min="1" max="60" step="0.01" inputmode="decimal"></label></div>
+        <p class="hint">${t("btHelp")}</p>
+        <label>${t("btCount")}<input name="n" type="number" min="1" max="50" value="3" inputmode="numeric"></label>
+      </form><div class="bt-out" aria-live="polite"></div>
+      ${D.batterySrc ? `<p class="note"><span>${t("btSrc")}</span> <a href="${esc(D.batterySrc.url)}" target="_blank" rel="noopener">${esc(D.batterySrc.name)} ↗</a></p>` : ""}`);
+    const f = m.querySelector("form"), out = m.querySelector(".bt-out");
+    const draw = () => {
+      let wh = +f.wh.value; if (!wh && +f.mah.value && +f.v.value) wh = Math.round(+f.mah.value * +f.v.value / 100) / 10;
+      const n = Math.max(1, +f.n.value || 1);
+      if (!wh) { out.innerHTML = `<p class="muted">${t("btEnter")}</p>`; return; }
+      const [st, ti, tx] = wh <= 100 ? ["ok", "btOkT", "btOkX"] : wh <= 160 ? ["warn", "btMidT", "btMidX"] : ["stop", "btBadT", "btBadX"];
+      const fmt = x => x.toLocaleString(FL.lang, { maximumFractionDigits: 1 });
+      out.innerHTML = `<ul class="checklist"><li class="st-${st}"><strong>${fmt(wh)} Wh · ${t(ti)}</strong><span>${t(tx)}</span></li>
+        ${wh > 100 && wh <= 160 && n > 3 ? `<li class="st-stop"><strong>${t("btMidT")}</strong><span>${t("btMidX")}</span></li>` : ""}
+        ${wh <= 100 && n > 15 ? `<li class="st-warn"><strong>${t("btMany")}</strong></li>` : ""}</ul>`;
+    };
+    f.addEventListener("input", draw); draw();
+  };
+
   // ----- several countries on one trip: shared steps once, country-specific ones tagged -----
   async function renderTrip(root) {
     const st = FL.store; await st.ready;
@@ -254,9 +344,11 @@ window.FL = window.FL || {};
       out.innerHTML = `<h3>${T("Your trip", "Votre voyage")} · ${esc(d.name)}</h3><ul class="checklist">` +
         items.map(i => `<li class="st-${i.state}"><strong>${esc(i.title)}</strong><em class="where">📍 ${esc(names(i.where))}</em><span>${i.body}</span>${stepHtml(i.step)}</li>`).join("") + `</ul>` +
         `<p class="legend-mini"><span class="st-todo">${T("to do", "à faire")}</span> <span class="st-warn">${T("be careful", "attention")}</span> <span class="st-ok">${T("nothing to do", "rien à faire")}</span> <span class="st-info">${T("good to know", "bon à savoir")}</span></p>` +
-        `<p><button class="btn ghost sm print" type="button" data-print>🖨 ${T("Print / save as PDF", "Imprimer / enregistrer en PDF")}</button></p>`;
+        `<p class="row-actions"><button class="btn ghost sm print" type="button" data-print>🖨 ${T("Print / save as PDF", "Imprimer / enregistrer en PDF")}</button><button class="btn sm pro-btn" type="button" data-dossier>📄 <span>${t("dsBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button><button class="btn ghost sm pro-btn" type="button" data-bat>🔋 <span>${t("btBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button></p>`;
       out.insertAdjacentHTML("afterbegin", `<p class="print-head"><strong>CanIDrone</strong> · ${esc(list.map(i => L(byIso[i].name)).join(", "))} · ${esc(d.name)} · ${new Date().toLocaleDateString(FL.lang)}</p>`);
       out.querySelector("[data-print]").onclick = () => window.print();
+      out.querySelector("[data-dossier]").onclick = () => FL.openDossier(list.slice(), d, f.res.value, own);
+      out.querySelector("[data-bat]").onclick = () => FL.openBatteries();
       const u = new URL(location.href); u.searchParams.set("c", list.join(",")); history.replaceState(null, "", u);
     }
     f.pick.onchange = () => { const v = f.pick.value; if (v && !list.includes(v)) list.push(v); f.pick.value = ""; update(); };
