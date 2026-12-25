@@ -204,7 +204,7 @@
           </div>
           <button class="btn" type="submit">${t("addDrone")}</button>
         </form>
-        <p class="note">${fr ? "Poids constructeur. Les filtres et accessoires s'ajoutent : pesez votre drone en cas de doute." : "Manufacturer weights. Filters and accessories add weight: weigh your drone if in doubt."}</p></section>
+        <p class="note">${fr ? "Poids constructeur. Les filtres et accessoires s'ajoutent : pèse ton drone en cas de doute." : "Manufacturer weights. Filters and accessories add weight: weigh your drone if in doubt."}</p></section>
       <section class="card"><h2>${t("certs")}</h2>
         <ul class="items">${certs.map(c => { const d = daysTo(c.expires); return `<li><span><strong>${esc(certLabel(c.type))}</strong><small>${esc(c.number || "")}${c.expires ? ` · ${t("expires")} ${c.expires}` : ""}${d !== null && d <= 60 ? ` · <b class="${d < 0 ? "bad" : "warn"}">${d < 0 ? t("expired") : t("expSoon")}</b>` : ""}</small></span><button class="x" type="button" data-del-cert="${c.id}" aria-label="${t("delete")}">×</button></li>`; }).join("") || `<li class="muted">${t("none")}</li>`}</ul>
         <form class="inline" data-form="cert">

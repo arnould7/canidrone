@@ -50,13 +50,13 @@ window.FL = window.FL || {};
     const permit = by("customs").filter(i => i.kind !== "customs_check" && i.kind !== "customs_ban" && i.state !== "stop");
     const stops = items.filter(i => i.state === "stop");
     const ins = by("ins")[0], bat = by("battery")[0], map = by("map")[0], basic = by("basic")[0], cust = by("customs")[0];
-    const local = by("local"), prep = by("prep");
+    const local = by("local"), early = by("early"), prep = by("prep");
     const perFlight = paper.filter(i => /each flight|every flight|chaque vol/i.test(i.body));
-    const days = Math.max(0, ...paper.map(i => leadDays(i.step)));
+    const days = Math.max(0, ...paper.map(i => leadDays(i.step)), ...early.map(i => i.lead || 0));
     const dets = [];
     let n = 0;
     const step = (it, tick, extra = "") => {
-      const id = hash(it.title); n++;
+      const id = hash(it.kind === "early" ? it.body : it.title); n++;
       const kt = it.step && tick ? kit(it) : [];
       const dx = tick || it.state === "warn" ? detailFor(it, c, iso) : null; if (dx) dets.push(dx);
       const det = !dx ? "" : dx.kind === "mail" ? `<button type="button" class="btn ghost sm pro-btn free gd-det" data-det="${dets.length - 1}">✉️ <span>${T("Request ready to send", "Demande toute prête")}</span> <span class="pro-star" aria-hidden="true">★</span></button>`
@@ -64,7 +64,7 @@ window.FL = window.FL || {};
       return `<li class="gd-step st-${it.state}${tick && done[id] ? " gd-ok" : ""}">
         ${tick ? `<label class="gd-tick"><input type="checkbox" data-id="${id}"${done[id] ? " checked" : ""}><span class="sr">${T("Done", "Fait")}</span></label>` : `<span class="gd-dot" aria-hidden="true"></span>`}
         <div class="gd-body"><strong>${esc(it.title)}</strong><p>${it.body}</p>${tags(it.step)}
-        ${it.step && it.step.note ? `<p class="step-note">${esc(L(it.step.note))}</p>` : ""}
+        ${it.step && it.step.note ? `<p class="step-note">${esc(L(it.step.note))}</p>` : ""}${it.step && it.step.src === "guide" ? `<p class="step-src">${T("Price taken from a specialised guide: confirm it on the official site.", "Prix relevé sur un guide spécialisé : à confirmer sur le site officiel.")}</p>` : ""}
         ${kt.length ? `<p class="gd-kit"><span>${T("Have at hand:", "À avoir sous la main :")}</span> ${kt.map(esc).join(" · ")}</p>` : ""}
         ${extra}<div class="gd-act">${go(it.step)}${det}</div></div></li>`;
     };
@@ -74,11 +74,11 @@ window.FL = window.FL || {};
     // 1. before leaving: the paperwork, in the checklist order
     const before = stops.filter(i => i.kind === "paper").map(i => step(i, false)).join("") +
       paper.filter(i => i.state !== "stop").map(i => step(i, i.state === "todo" || i.state === "warn")).join("") +
-      permit.map(i => step(i, true)).join("") +
+      permit.map(i => step(i, true)).join("") + early.map(i => step(i, true)).join("") +
       (ins && ins.state !== "ok" ? step(ins, ins.state === "todo") : "") +
-      (okPaper.length ? `<li class="gd-step st-ok"><span class="gd-dot" aria-hidden="true"></span><div class="gd-body"><strong>${T("Nothing to do for:", "Rien à faire pour :")}</strong><p>${okPaper.map(i => esc(i.title)).join(" · ")}</p></div></li>` : "");
+      okPaper.map(i => step(i, false)).join("");
     const when1 = stops.length ? T("Read the red step first: drones are banned or very restricted here.", "Lis d'abord l'étape en rouge : les drones sont interdits ou très limités ici.")
-      : paper.some(i => i.state === "todo" || i.state === "warn")
+      : paper.some(i => i.state === "todo" || i.state === "warn") || early.length
       ? (days ? T(`Start at least ${lead(days + 7)} before you leave: the longest step takes about ${lead(days)}.`, `Commence au moins ${lead(days + 7)} avant le départ : l'étape la plus longue prend environ ${lead(days)}.`)
         : T("Start at least a week before you leave: each step takes minutes, but keep some margin.", "Commence au moins une semaine avant le départ : chaque étape prend quelques minutes, mais garde de la marge."))
       : T("Nothing to do online for this drone.", "Rien à faire en ligne pour ce drone.");
@@ -110,12 +110,15 @@ window.FL = window.FL || {};
       `<div class="gd-act"><a class="btn sm" href="${c.slug ? FL.langRoot + "countries/" + c.slug + ".html" : ""}#community">✍️ <span>${T("Share my experience", "Raconter mon expérience")}</span></a> <a class="btn ghost sm" href="${FL.langRoot}feed.html">🚁 <span>${T("Post a flight", "Poster un vol")}</span></a></div>`);
 
     const stop = stops.length ? `<p class="gd-stop">⛔ <span class="gd-stop-t">${T("With this drone, the safest is to travel without it.", "Avec ce drone, le plus sûr est de voyager sans lui.")}</span> <span>${T("Read the red steps below first.", "Lis d'abord les étapes en rouge ci-dessous.")}</span></p>` : "";
-    root.innerHTML = `<h2>${T("Step-by-step guide: from today to your flight", "Guide pas à pas : de maintenant jusqu'au vol")}</h2>
-      <p class="muted"><span>${T("For", "Pour")} ${esc(d.name || T("your drone", "ton drone"))}</span> · <span>${esc(L(c.name))}</span> · <span>${T("Change the drone in the checklist above, the guide follows.", "Change le drone dans la checklist au-dessus, le guide suit.")}</span></p>
+    root.innerHTML = `<p class="print-head"><strong>CanIDrone</strong> · ${esc(L(c.name))}${d.name ? " · " + esc(d.name) : ""} · ${new Date().toLocaleDateString(FL.lang)}</p>
+      <h2>${T("Your checklist, step by step", "Ta checklist, étape par étape")}</h2>
+      <p class="muted"><span>${T("For", "Pour")} ${esc(d.name || T("your drone", "ton drone"))}</span> · <span>${esc(L(c.name))}</span></p>
       ${stop}<p class="gd-progress" aria-live="polite"></p>
       <ol class="gd-phases">${ph("🗓", T("Before you leave", "Avant de partir"), when1, before)}${ph("🧳", T("Packing", "En faisant ta valise"), "", pack)}${ph("✈️", T("At the airport", "À l'aéroport"), "", air)}
       ${ph("🛂", T("On arrival", "À l'arrivée"), "", arr)}${ph("📍", T("On site, before each flight", "Sur place, avant chaque vol"), "", flight)}${ph("🚁", T("In flight", "En vol"), "", fly)}${ph("💬", T("After the trip", "Après le voyage"), "", after)}</ol>
-      <p class="note">${T("The guide follows the official sources listed at the bottom of the page. The 'have at hand' lists are practical advice, not official lists.", "Le guide suit les sources officielles listées en bas de page. Les listes « à avoir sous la main » sont des conseils pratiques, pas des listes officielles.")}</p>`;
+      <p class="note">${T("The guide follows the official sources listed at the bottom of the page. The 'have at hand' lists are practical advice, not official lists.", "Le guide suit les sources officielles listées en bas de page. Les listes « à avoir sous la main » sont des conseils pratiques, pas des listes officielles.")}</p>
+      <p class="row-actions"><button class="btn ghost sm print" type="button" data-print>🖨 ${T("Print / save as PDF", "Imprimer / enregistrer en PDF")}</button></p>`;
+    root.querySelector("[data-print]").onclick = () => window.print();
     const prog = root.querySelector(".gd-progress");
     const count = () => { const b = root.querySelectorAll(".gd-tick input"), k = [...b].filter(x => x.checked).length; prog.innerHTML = b.length ? `<span class="gd-bar"><i style="width:${Math.round(100 * k / b.length)}%"></i></span> <span>${T(`${k} of ${b.length} done`, `${k} sur ${b.length} faites`)}</span>` : ""; };
     root.querySelectorAll(".gd-tick input").forEach(x => x.onchange = () => {

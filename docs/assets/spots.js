@@ -28,7 +28,7 @@
     </div>
     <div class="place-hint" hidden>${t("placePin")} <button class="btn ghost" type="button" data-act="cancelplace">${t("cancel")}</button></div>
     <div class="spots-main"><div id="spotmap"></div><aside class="spots-side" aria-live="polite"></aside></div>
-    <p class="map-legend"><span class="lg lg-no"></span>${T("Forbidden", "Interdit")} <span class="lg lg-lim"></span>${T("Height limited", "Hauteur limitée")} · ${T("Official zones for France, Switzerland and Germany (layers button, top right). Tap anywhere on the map to see if you can fly there and the weather.", "Zones officielles pour la France, la Suisse et l'Allemagne (bouton des calques en haut à droite). Touchez n'importe où sur la carte pour savoir si on peut y voler et voir la météo.")}</p>
+    <p class="map-legend"><span class="lg lg-no"></span>${T("Forbidden", "Interdit")} <span class="lg lg-lim"></span>${T("Height limited", "Hauteur limitée")} · ${T("Official zones for France, Switzerland and Germany (layers button, top right). Tap anywhere on the map to see if you can fly there and the weather.", "Zones officielles pour la France, la Suisse et l'Allemagne (bouton des calques en haut à droite). Touche n'importe où sur la carte pour savoir si on peut y voler et voir la météo.")}</p>
     <p class="note">${t("zoneWarn")}</p>`;
   const side = host.querySelector(".spots-side"), filt = host.querySelector(".spots-filters"), hint = host.querySelector(".place-hint");
 
@@ -135,13 +135,13 @@
       <h3>${T("Weather for flying", "Météo pour voler")}</h3><div class="pt-wx"><p class="muted">${T("Loading…", "Chargement…")}</p></div>
       <div class="row-actions">${gmaps(ll.lat, ll.lng)}<button class="btn sm" type="button" data-act="addhere">+ ${t("addSpot")}</button></div>
       ${c && c.slug ? `<div class="rules-box"><a class="pro-btn" href="${FL.langRoot}here.html?lat=${s.lat}&lng=${s.lng}"><span aria-hidden="true">📍</span> <span>${t("hrLockT")}</span> <span class="pro-star" aria-hidden="true">★</span></a><a href="${FL.langRoot}countries/${c.slug}.html">${t("countryRules")} ${esc(tr(c.name))} →</a>${c.map ? `<a href="${esc(c.map.url)}" target="_blank" rel="noopener">${t("officialMap")} ↗</a>` : ""}</div>` : ""}
-      <p class="note">${T("Indicative only: always check the official map and temporary restrictions before flying.", "Indicatif : vérifiez toujours la carte officielle et les restrictions temporaires avant de voler.")}</p>`;
+      <p class="note">${T("Indicative only: always check the official map and temporary restrictions before flying.", "Indicatif : vérifie toujours la carte officielle et les restrictions temporaires avant de voler.")}</p>`;
     side.dataset.lat = ll.lat; side.dataset.lng = ll.lng;
     const zEl = side.querySelector(".pt-zone"), wEl = side.querySelector(".pt-wx");
     const offline = `<p class="muted">${T("Not available right now (no connection to the official service).", "Indisponible pour le moment (pas de connexion au service officiel).")}</p>`;
     if (cc === "FR" || (!cc && inBox([[41.2, -5.5], [51.2, 9.8]], ll.lat, ll.lng))) zoneFR(ll.lat, ll.lng).then(h => { zEl.innerHTML = h; }).catch(() => { zEl.innerHTML = offline; });
-    else if (cc === "CH" || cc === "DE") zEl.innerHTML = `<p class="muted">${T("The official zones of this country are shown on the map (coloured areas). Tap the official map for details.", "Les zones officielles de ce pays sont affichées sur la carte (zones colorées). Ouvrez la carte officielle pour le détail.")}</p>`;
-    else zEl.innerHTML = `<p class="muted">${T("We don't show this country's zones yet. Check its official map before flying.", "Nous n'affichons pas encore les zones de ce pays. Vérifiez sa carte officielle avant de voler.")}</p>`;
+    else if (cc === "CH" || cc === "DE") zEl.innerHTML = `<p class="muted">${T("The official zones of this country are shown on the map (coloured areas). Tap the official map for details.", "Les zones officielles de ce pays sont affichées sur la carte (zones colorées). Ouvre la carte officielle pour le détail.")}</p>`;
+    else zEl.innerHTML = `<p class="muted">${T("We don't show this country's zones yet. Check its official map before flying.", "Nous n'affichons pas encore les zones de ce pays. Vérifie sa carte officielle avant de voler.")}</p>`;
     weather(ll.lat, ll.lng).then(h => { wEl.innerHTML = h; }).catch(() => { wEl.innerHTML = offline; });
   }
 
@@ -340,7 +340,7 @@
   map.on("locationfound", e => {
     nearAt = e.latlng;
     if (meDot) meDot.remove();
-    meDot = L.circleMarker(e.latlng, { radius: 8, color: "#fff", weight: 3, fillColor: "#2b7de9", fillOpacity: 1, bubblingMouseEvents: false }).addTo(map).bindTooltip(T("You are here", "Vous êtes ici"));
+    meDot = L.circleMarker(e.latlng, { radius: 8, color: "#fff", weight: 3, fillColor: "#2b7de9", fillOpacity: 1, bubblingMouseEvents: false }).addTo(map).bindTooltip(T("You are here", "Tu es ici"));
     const close = spots.filter(passes).map(x => ({ x, d: map.distance(e.latlng, [x.lat, x.lng]) })).sort((a, b) => a.d - b.d)[0];
     if (close && close.d < 300000) map.fitBounds(L.latLngBounds([e.latlng, [close.x.lat, close.x.lng]]), { padding: [40, 40], maxZoom: 11 });
     else map.setView(e.latlng, 9);
