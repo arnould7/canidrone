@@ -1,7 +1,7 @@
 P="psql -h 127.0.0.1 -p 5544 -U postgres -q"
 $P -c "delete from auth.users" -c "truncate rule_reports, admin_log" -c "delete from site_settings" >/dev/null 2>&1
 $P <<'S'
-insert into auth.users(email,encrypted_password,email_confirmed_at,raw_user_meta_data) values('canidrone@gmail.com','motdepasse1',now(),'{"full_name":"Arnould"}'),('pilote2@example.com','motdepasse1',now(),'{"full_name":"Marie"}');
+insert into auth.users(email,encrypted_password,email_confirmed_at,raw_user_meta_data) values('canidrone@gmail.com','motdepasse1',now(),'{"full_name":"Arnould"}'),('pilote2@example.com','motdepasse1',now(),'{"full_name":"Marie"}'),('sanspseudo@example.com','motdepasse1',now(),'{"full_name":"Zoé"}');
 insert into pilots(user_id,handle,display_name,bio,home) select id,'marie_fpv','Marie','Pilote FPV','FR' from auth.users where email like 'pilote2%';
 insert into pilots(user_id,handle,display_name) select id,'arnould','Arnould' from auth.users where email like 'canidrone%';
 do $$ declare a uuid; m uuid; s uuid; f uuid; i int; begin

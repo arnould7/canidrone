@@ -1,14 +1,10 @@
-/* Interactive world map: hover = quick panel, click/tap = pinned panel with links. */
+/* Home page: country search, and the world map (hover = quick panel, click/tap = pinned panel with a link to the rules). */
 (function () {
   const el = document.getElementById("worldmap"); if (!el) return;
   const { t, L, esc } = FL;
   const idx = {}; FL.countryIndex.forEach(c => idx[c.iso2] = c);
-  // "My situation" view: each country coloured from the user's own checklist (their drone, certificates and country of residence)
-  let pmode = false, P = {};
-  const PCOL = { ready: "var(--m-ready)", few: "var(--m-easy)", steps: "var(--m-paperwork)", stop: "var(--m-restricted)" };
-  const pstatus = p => p.st === "ready" ? t("pReady") : p.st === "stop" ? t("pStop") : p.n === 1 ? t("pTodo1") : t("pTodoN").replace("{n}", p.n);
-  const color = c => !c ? "var(--m-none)" : pmode && P[c.iso2] ? PCOL[P[c.iso2].st] : c.tier === "verified" ? `var(--m-${c.verdict})` : c.cust === "ban" ? "var(--m-restricted)" : c.tier === "eu" ? "var(--m-eu)" : "var(--m-none)";
-  const status = c => pmode && c && P[c.iso2] ? pstatus(P[c.iso2]) : c.tier === "verified" ? t("verdict_" + c.verdict) : c.cust === "ban" ? t("verdict_restricted") : c.tier === "eu" ? t("tier_eu") : t("tier_basic");
+  const color = c => !c ? "var(--m-none)" : c.tier === "verified" ? `var(--m-${c.verdict})` : c.cust === "ban" ? "var(--m-restricted)" : c.tier === "eu" ? "var(--m-eu)" : "var(--m-none)";
+  const status = c => c.tier === "verified" ? t("verdict_" + c.verdict) : c.cust === "ban" ? t("verdict_restricted") : c.tier === "eu" ? t("tier_eu") : t("tier_basic");
 
   fetch(FL.root + "assets/world.json").then(r => r.json()).then(W => {
     const shapes = W.countries.map(c => {
@@ -19,10 +15,7 @@
     }).join("");
     el.innerHTML = `
       <div class="map-tools">
-        <div class="ms-field"><input type="search" placeholder="${t("searchCountry")}" aria-label="${t("searchCountry")}" autocomplete="off" aria-autocomplete="list" aria-controls="ms-sugg" enterkeyhint="search"><ul class="sb-sugg" id="ms-sugg" role="listbox" hidden></ul></div>
-        <div class="seg view-seg" role="group" aria-label="${t("mapView")}"><button type="button" data-view="general" aria-pressed="true">${t("viewGeneral")}</button><button type="button" data-view="mine" aria-pressed="false" aria-expanded="false" aria-controls="map-mine">${t("viewMine")}<i class="caret" aria-hidden="true"></i></button></div>
         <div class="zoom"><button type="button" data-z="1.5" aria-label="Zoom in">+</button><button type="button" data-z="0.667" aria-label="Zoom out">−</button></div>
-        <div class="map-personal" id="map-mine" hidden></div>
       </div>
       <svg viewBox="0 0 ${W.w} ${W.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World map of drone rules">${shapes}</svg>
       <canvas class="globe" hidden role="img" aria-label="3D globe of drone rules"></canvas>
@@ -30,84 +23,9 @@
       <div class="map-panel" hidden></div>
       <ul class="legend"></ul>`;
     const svg = el.querySelector("svg"), tip = el.querySelector(".map-tip"), panel = el.querySelector(".map-panel");
-    const bar = el.querySelector(".map-personal"), legend = el.querySelector(".legend"), seg = el.querySelector(".view-seg");
-    const drawLegend = () => {
-      const items = pmode ? [["--m-ready", t("pLegReady")], ["--m-easy", t("pLegFew")], ["--m-paperwork", t("pLegSteps")], ["--m-restricted", t("pLegStop")]]
-        : [["--m-easy", t("verdict_easy")], ["--m-paperwork", t("verdict_paperwork")], ["--m-restricted", t("verdict_restricted")]];
-      legend.innerHTML = items.map(([v, s]) => `<li><i style="background:var(${v})"></i>${esc(s)}</li>`).join("");
-    };
-    const recolor = () => { svg.querySelectorAll("[data-iso]").forEach(n => n.setAttribute("fill", color(idx[n.dataset.iso]))); drawLegend(); if (G) G.draw(); };
-    drawLegend();
-    let pinned = null, user = null, myDrones = [], own = {}, resIso = null, certCount = 0, loaded = null;
-    const acc = () => `<a href="${FL.langRoot}account.html">${t("account")} →</a>`;
-    async function loadMine() {
-      const st = FL.store; if (!st) return false; await st.ready; user = st.user(); if (!user) return false;
-      let certs = [], prof = null;
-      try { [certs, myDrones, prof] = await Promise.all([st.listCerts(), st.listDrones(), st.getProfile().catch(() => null)]); } catch (e) {}
-      own = FL.ownCerts(certs); certCount = Object.keys(own).length;
-      resIso = (prof && prof.residence) || (document.documentElement.lang === "pt-BR" ? "BR" : { fr: "FR", es: "ES", de: "DE", it: "IT", pt: "PT" }[FL.lang] || "GB");
-      return prof;
-    }
-    function droneOf(v) {
-      if (v && v.startsWith("u:")) { const d = myDrones.find(x => x.id === v.slice(2)); if (d) return { name: d.name, w: d.weight_g, cls: d.cls, cam: d.camera !== false }; }
-      const m = FL.drones.find(x => "m:" + x.id === v) || FL.drones.find(x => x.id === "dji-mini-4-pro") || FL.drones[0];
-      return { name: `${m.brand} ${m.model}`, w: m.w, cls: m.cls, cam: true };
-    }
-    let droneVal = null;
-    function compute() {
-      const d = droneOf(droneVal); P = {};
-      FL.countryIndex.forEach(ci => {
-        let items = []; try { items = FL.check(FL.countryFor(ci.iso2), d, resIso, own) || []; } catch (e) { return; }
-        const stop = items.some(x => x.state === "stop"), n = items.filter(x => x.state === "todo").length;
-        P[ci.iso2] = { n, st: stop || ci.verdict === "restricted" ? "stop" : n === 0 ? "ready" : ci.verdict === "easy" ? "few" : "steps" };
-      });
-    }
-    function drawBar() {
-      if (!pmode) { bar.innerHTML = ""; return; }
-      const opts = myDrones.map(d => `<option value="u:${esc(d.id)}">${esc(d.name)} (${+d.weight_g} g)</option>`).join("");
-      const models = FL.drones.map(m => `<option value="m:${esc(m.id)}">${esc(m.brand + " " + m.model)}</option>`).join("");
-      const hint = !certCount ? t("pHintCerts") : !myDrones.length ? t("pHintDrones") : t("pHint");
-      const empty = !certCount && !myDrones.length;
-      bar.innerHTML = (empty ? `<div class="p-callout"><p>${t("pNeedInfo")}</p><div class="row-actions"><a class="btn sm" href="${FL.langRoot}account.html">${t("pFill")}</a></div></div>` : "") + `<label class="p-drone">${t("pDrone")} <select>${opts ? `<optgroup label="${esc(t("myDrones"))}">${opts}</optgroup>` : ""}<optgroup label="${esc(t("models"))}">${models}</optgroup></select></label>
-        ${empty ? "" : `<small>${esc(hint)} ${acc()}</small>`}`;
-      const sel = bar.querySelector("select"); sel.value = droneVal; if (sel.value !== droneVal) { sel.selectedIndex = 0; droneVal = sel.value; }
-      sel.onchange = () => { droneVal = sel.value; try { localStorage.setItem("cid_map_drone", droneVal); } catch (e) {} compute(); recolor(); showBar(false); };
-      bar.insertAdjacentHTML("beforeend", X);
-    }
-    // The "My situation" window covers part of the map: it opens and closes with its button, and closes by itself once a drone is chosen or the map is touched
-    const X = `<button class="p-x" type="button" aria-label="${FL.lang === "fr" ? "Fermer" : "Close"}">×</button>`, mineBtn = seg.querySelector("[data-view=mine]");
-    const showBar = on => { bar.hidden = !on || !bar.innerHTML; mineBtn.setAttribute("aria-expanded", String(!bar.hidden)); };
-    async function setView(mine, save) {
-      seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.view === "mine") === mine)));
-      if (mine) {
-        if (!loaded) loaded = loadMine();
-        const prof = await loaded;
-        if (!user) { pmode = false; seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === "general"))); 
-          bar.innerHTML = `<div class="p-callout"><p>${t("pNeedAcc")}</p><div class="row-actions"><a class="btn sm" href="${FL.langRoot}account.html?signup=1">${t("signUp")}</a><a class="btn ghost sm" href="${FL.langRoot}account.html">${t("signIn")}</a></div></div>` + X;
-          showBar(true); return; }
-        if (!droneVal) { try { droneVal = localStorage.getItem("cid_map_drone"); } catch (e) {} if (!droneVal || (droneVal.startsWith("u:") && !myDrones.some(x => "u:" + x.id === droneVal))) droneVal = myDrones.length ? "u:" + myDrones[0].id : "m:dji-mini-4-pro"; }
-        pmode = true; compute();
-      } else pmode = false;
-      drawBar(); recolor(); unpin(); showBar(mine && save);
-      if (save) {
-        const v = mine ? "personal" : "general";
-        try { localStorage.setItem("cid_map_mode", v); } catch (e) {}
-        if (user && FL.store) FL.store.saveProfile({ map_view: v }).catch(() => {});
-      }
-    }
-    seg.querySelectorAll("button").forEach(b => b.onclick = () => {
-      const mine = b.dataset.view === "mine";
-      if (mine && !bar.hidden) return showBar(false);
-      if (mine && pmode) return showBar(true);
-      setView(mine, true);
-    });
-    bar.addEventListener("click", e => { if (!e.target.closest("a, select, label")) showBar(false); });
-    (async () => { // logged-in users get back the view they chose last time
-      let pref = null; try { pref = localStorage.getItem("cid_map_mode"); } catch (e) {}
-      loaded = loadMine(); const prof = await loaded;
-      if (prof && prof.map_view) pref = prof.map_view;
-      if (user && pref === "personal") setView(true, false);
-    })();
+    el.querySelector(".legend").innerHTML = [["--m-easy", t("verdict_easy")], ["--m-paperwork", t("verdict_paperwork")], ["--m-restricted", t("verdict_restricted")]]
+      .map(([v, x]) => `<li><i style="background:var(${v})"></i>${esc(x)}</li>`).join("");
+    let pinned = null;
     const R = el.clientWidth < 700 ? 0.9 : W.h / W.w; // taller view on phones
     let vb = [0, 0, W.w, W.w * R > W.h ? W.h : W.w * R];
     const setVB = () => svg.setAttribute("viewBox", vb.map(v => v.toFixed(1)).join(" "));
@@ -125,7 +43,7 @@
       const dotc = color(c);
       return `<div class="pc-head"><i style="background:${dotc}"></i><strong>${esc(name)}</strong>${pinned ? `<button class="x" type="button" aria-label="Close">×</button>` : ""}</div>
         <div class="pc-status">${esc(st)}</div>${sum}
-        ${pinned && c ? `<div class="pc-actions"><a class="btn" href="${FL.langRoot}countries/${c.slug}.html">${t("seeDetails")} →</a><button class="btn ghost" type="button" data-check="${iso}">${t("checklist")} ↓</button></div>` : ""}`;
+        ${pinned && c ? `<div class="pc-actions"><a class="btn" href="${FL.langRoot}countries/${c.slug}.html">${t("seeDetails")} →</a></div>` : ""}`;
     }
     const isTouch = matchMedia("(hover: none)").matches;
     svg.addEventListener("pointermove", e => {
@@ -142,7 +60,7 @@
     function unpin() { panel.hidden = true; pinned = null; svg.querySelectorAll(".on").forEach(n => n.classList.remove("on")); if (G) G.select(null); }
     function pin(iso) {
       if (iso === pinned && !panel.hidden) return unpin(); // same country again: close its panel
-      showBar(false); pinned = iso;
+      pinned = iso;
       svg.querySelectorAll(".on").forEach(n => n.classList.remove("on"));
       const n = svg.querySelector(`[data-iso="${iso}"]`); if (n) n.classList.add("on");
       panel.innerHTML = card(iso, true); panel.hidden = false; tip.hidden = true; FL.reveal(panel);
@@ -157,7 +75,7 @@
       vb[0] = Math.max(0, Math.min(W.w - vb[2], drag.vb[0] - dx * k)); vb[1] = Math.max(0, Math.min(W.h - vb[3], drag.vb[1] - dy * k)); setVB();
     });
     window.addEventListener("pointerup", e => {
-      if (drag && !moved) { const p = e.target.closest && e.target.closest(".cty"); if (p) pin(p.dataset.iso); else { unpin(); showBar(false); } }
+      if (drag && !moved) { const p = e.target.closest && e.target.closest(".cty"); if (p) pin(p.dataset.iso); else unpin(); }
       drag = null;
     });
     svg.addEventListener("wheel", e => {
@@ -169,8 +87,6 @@
     setVB();
     panel.addEventListener("click", e => {
       if (e.target.closest(".x")) unpin();
-      const b = e.target.closest("[data-check]");
-      if (b) { const ck = document.querySelector("[data-checker]"); if (ck && ck.flSet) { unpin(); ck.flSet(b.dataset.check); ck.scrollIntoView({ behavior: "smooth", block: "start" }); } }
     });
     // ----- 3D globe (default view): drag to turn, wheel/pinch to zoom, turns slowly by itself until touched -----
     // The globe is the only view; the flat map stays underneath only as a fallback if the globe can't load
@@ -266,7 +182,7 @@
       });
       const up = e => {
         if (!pts.has(e.pointerId)) return; const p = pos(e); pts.delete(e.pointerId);
-        if (!moved && !pts.size) { const iso = hit(p[0], p[1]); if (iso) pin(iso); else { unpin(); showBar(false); } }
+        if (!moved && !pts.size) { const iso = hit(p[0], p[1]); if (iso) pin(iso); else unpin(); }
         if (pts.size) { const ps = [...pts.values()]; start = { rot: rot.slice(), k, p: ps[0], d: 0 }; }
       };
       canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
@@ -277,70 +193,64 @@
         draw: redraw, resize,
         select(iso) { sel = iso; redraw(); },
         zoom(f) { stop(); k = Math.max(0.8, Math.min(8, k * f)); redraw(); },
-        goTo(iso) {
-          const x = byIso[iso]; if (!x) return; stop(); sel = iso;
-          const from = rot.slice(), to = [-x.c[0], -x.c[1], 0], k0 = k, k1 = Math.max(k, x.f ? 1.6 : 2.6);
-          let dl = ((to[0] - from[0]) % 360 + 540) % 360 - 180; const t0 = performance.now();
-          const step = now => { const u = Math.min(1, (now - t0) / 900), e2 = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-            rot = [from[0] + dl * e2, from[1] + (to[1] - from[1]) * e2, 0]; k = k0 + (k1 - k0) * e2; draw(); if (u < 1) requestAnimationFrame(step); };
-          requestAnimationFrame(step);
-        }
       };
     }
     setMode(true);
-    // ----- country search: suggestions while typing, accents ignored, typos tolerated, common names understood -----
-    const norm = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    const ALIAS = { US: "usa|us|etats unis|amerique|america|new york|hawaii|californie|california|floride|florida|las vegas", GB: "uk|angleterre|england|grande bretagne|great britain|ecosse|scotland|pays de galles|wales|londres|london",
-      NL: "hollande|holland|amsterdam", AE: "emirats|uae|eau|dubai|abu dhabi", KR: "coree|korea|seoul", CZ: "tchequie|czechia|prague", ID: "bali|indonesie|lombok|nusa penida",
-      ES: "canaries|tenerife|majorque|mallorca|ibiza|baleares|barcelone|barcelona|madrid|seville", FR: "corse|paris|bretagne|alpes", IT: "sicile|sicily|sardaigne|sardinia|rome|venise|venice|dolomites|toscane|tuscany",
-      GR: "crete|santorin|santorini|mykonos|athenes|athens|zakynthos", PT: "madere|madeira|acores|azores|lisbonne|lisbon|algarve", TH: "bangkok|phuket|koh samui", JP: "tokyo|kyoto|osaka",
-      MA: "marrakech|agadir", TR: "istanbul|cappadoce|cappadocia", HR: "dubrovnik|split", CH: "geneve|zurich", NO: "lofoten|oslo", IS: "reykjavik", MX: "cancun|tulum",
-      BR: "rio", AU: "sydney|melbourne", CA: "quebec|montreal|toronto|vancouver", ZA: "le cap|cape town", EG: "egypte|le caire|cairo", VN: "ha long|hanoi", PH: "palawan", MV: "maldive" };
-    const AL = []; Object.entries(ALIAS).forEach(([iso, v]) => v.split("|").forEach(a => AL.push([a, iso])));
-    // edit distance that also counts two swapped letters as one typo ("itlaie" -> "italie")
-    const lev = (a, b) => { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j;
-      for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
-        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
-      } return d[m][n]; };
-    const NL = window.FLYLEGAL.names || {};
-    const names = FL.countryIndex.map(c => ({ c, keys: [...new Set([norm(c.name.fr), norm(c.name.en), ...(NL[c.iso2] && NL[c.iso2][FL.lang] ? [norm(NL[c.iso2][FL.lang])] : [])])] }));
-    function findCountries(q) {
-      const k = norm(q); if (!k) return [];
-      const best = {};
-      const put = (c, score, via) => { if (!best[c.iso2] || score < best[c.iso2].score) best[c.iso2] = { c, score, via }; };
-      names.forEach(({ c, keys }) => keys.forEach(n => {
-        if (n === k) put(c, 0); else if (n.startsWith(k)) put(c, 1); else if (n.split(" ").some(w => w.startsWith(k))) put(c, 2);
-        else if (k.length >= 4 && lev(k, n.slice(0, k.length)) <= (k.length >= 7 ? 2 : 1)) put(c, 4);
-        else if (k.length >= 3 && n.includes(k)) put(c, 5);
-      }));
-      AL.forEach(([a, iso]) => { if (a.startsWith(k) && (k.length >= 2 || a === k)) { const c = idx[iso]; if (c) put(c, a === k ? 0.5 : 3, a); } });
-      let out = Object.values(best);
-      if (out.some(r => r.score <= 3)) out = out.filter(r => r.score < 4); // typo guesses only when nothing matches properly
-      return out.sort((a, b) => a.score - b.score || (b.c.tier === "verified") - (a.c.tier === "verified") || L(a.c.name).localeCompare(L(b.c.name), FL.lang)).slice(0, 7);
-    }
-    const qIn = el.querySelector(".ms-field input"), sugg = el.querySelector("#ms-sugg");
-    let res = [], act = -1;
-    function goTo(iso) {
-      const w = W.countries.find(x => x.iso2 === iso);
-      if (w) { const nw = 260; vb = [Math.max(0, Math.min(W.w - nw, w.cx - nw / 2)), Math.max(0, Math.min(W.h - nw * R, w.cy - nw * R / 2)), nw, nw * R]; setVB(); }
-      if (globeOn && G) G.goTo(iso);
-      pinned = null; pin(iso); sugg.hidden = true; qIn.value = L(idx[iso].name); qIn.blur();
-    }
-    function show() {
+  });
+
+  // ----- country search: suggestions while typing, opens the country page; accents ignored, typos tolerated, common names understood -----
+  const norm = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const ALIAS = { US: "usa|us|etats unis|amerique|america|new york|hawaii|californie|california|floride|florida|las vegas", GB: "uk|angleterre|england|grande bretagne|great britain|ecosse|scotland|pays de galles|wales|londres|london",
+    NL: "hollande|holland|amsterdam", AE: "emirats|uae|eau|dubai|abu dhabi", KR: "coree|korea|seoul", CZ: "tchequie|czechia|prague", ID: "bali|indonesie|lombok|nusa penida",
+    ES: "canaries|tenerife|majorque|mallorca|ibiza|baleares|barcelone|barcelona|madrid|seville", FR: "corse|paris|bretagne|alpes", IT: "sicile|sicily|sardaigne|sardinia|rome|venise|venice|dolomites|toscane|tuscany",
+    GR: "crete|santorin|santorini|mykonos|athenes|athens|zakynthos", PT: "madere|madeira|acores|azores|lisbonne|lisbon|algarve", TH: "bangkok|phuket|koh samui", JP: "tokyo|kyoto|osaka",
+    MA: "marrakech|agadir", TR: "istanbul|cappadoce|cappadocia", HR: "dubrovnik|split", CH: "geneve|zurich", NO: "lofoten|oslo", IS: "reykjavik", MX: "cancun|tulum",
+    BR: "rio", AU: "sydney|melbourne", CA: "quebec|montreal|toronto|vancouver", ZA: "le cap|cape town", EG: "egypte|le caire|cairo", VN: "ha long|hanoi", PH: "palawan", MV: "maldive" };
+  const AL = []; Object.entries(ALIAS).forEach(([iso, v]) => v.split("|").forEach(a => AL.push([a, iso])));
+  // edit distance that also counts two swapped letters as one typo ("itlaie" -> "italie")
+  const lev = (a, b) => { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    } return d[m][n]; };
+  const NL = window.FLYLEGAL.names || {};
+  const names = FL.countryIndex.map(c => ({ c, keys: [...new Set([norm(c.name.fr), norm(c.name.en), ...(NL[c.iso2] && NL[c.iso2][FL.lang] ? [norm(NL[c.iso2][FL.lang])] : [])])] }));
+  function findCountries(q) {
+    const k = norm(q); if (!k) return [];
+    const best = {};
+    const put = (c, score, via) => { if (!best[c.iso2] || score < best[c.iso2].score) best[c.iso2] = { c, score, via }; };
+    names.forEach(({ c, keys }) => keys.forEach(n => {
+      if (n === k) put(c, 0); else if (n.startsWith(k)) put(c, 1); else if (n.split(" ").some(w => w.startsWith(k))) put(c, 2);
+      else if (k.length >= 4 && lev(k, n.slice(0, k.length)) <= (k.length >= 7 ? 2 : 1)) put(c, 4);
+      else if (k.length >= 3 && n.includes(k)) put(c, 5);
+    }));
+    AL.forEach(([a, iso]) => { if (a.startsWith(k) && (k.length >= 2 || a === k)) { const c = idx[iso]; if (c) put(c, a === k ? 0.5 : 3, a); } });
+    let out = Object.values(best);
+    if (out.some(r => r.score <= 3)) out = out.filter(r => r.score < 4); // typo guesses only when nothing matches properly
+    return out.sort((a, b) => a.score - b.score || (b.c.tier === "verified") - (a.c.tier === "verified") || L(a.c.name).localeCompare(L(b.c.name), FL.lang)).slice(0, 7);
+  }
+  const form = document.getElementById("home-search");
+  if (form) {
+    const qIn = form.q, sugg = form.querySelector(".sb-sugg"); let res = [], act = -1;
+    const open = c => { qIn.value = L(c.name); sugg.hidden = true; location.href = `${FL.langRoot}countries/${c.slug}.html`; };
+    const show = () => {
       res = findCountries(qIn.value); act = res.length ? 0 : -1;
       if (!res.length) { sugg.hidden = qIn.value.trim().length < 2; sugg.innerHTML = `<li class="none">${FL.lang === "fr" ? "Aucun pays trouvé" : "No country found"}</li>`; return; }
       sugg.innerHTML = res.map((r, i) => `<li role="option" data-i="${i}" class="${i === act ? "on" : ""}"><span class="ic"><i class="dotc" style="background:${color(r.c)}"></i></span><span><strong>${esc(L(r.c.name))}</strong><small>${r.via ? (FL.lang === "fr" ? "pour « " : "for “") + esc(r.via) + (FL.lang === "fr" ? " »" : "”") + " · " : ""}${esc(status(r.c))}</small></span></li>`).join("");
       sugg.hidden = false;
-    }
+    };
     qIn.addEventListener("input", show);
     qIn.addEventListener("focus", () => { if (qIn.value) show(); });
     qIn.addEventListener("keydown", e => {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (!res.length) return; e.preventDefault(); act = (act + (e.key === "ArrowDown" ? 1 : -1) + res.length) % res.length; sugg.querySelectorAll("li").forEach((li, i) => li.classList.toggle("on", i === act)); }
-      else if (e.key === "Enter") { e.preventDefault(); if (!res.length) res = findCountries(qIn.value); if (res.length) goTo(res[Math.max(act, 0)].c.iso2); }
       else if (e.key === "Escape") sugg.hidden = true;
     });
-    qIn.addEventListener("blur", () => setTimeout(() => { sugg.hidden = true; }, 150));
-    sugg.addEventListener("pointerdown", e => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); goTo(res[+li.dataset.i].c.iso2); } });
-  });
+    qIn.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== qIn) sugg.hidden = true; }, 150));
+    sugg.addEventListener("pointerdown", e => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); open(res[+li.dataset.i].c); } });
+    form.addEventListener("submit", e => {
+      e.preventDefault(); if (!qIn.value.trim()) return qIn.focus();
+      if (!res.length) res = findCountries(qIn.value);
+      if (res.length) open(res[Math.max(act, 0)].c); else { qIn.focus(); show(); }
+    });
+  }
 })();

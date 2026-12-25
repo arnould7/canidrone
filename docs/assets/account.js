@@ -1,4 +1,4 @@
-/* Account page: sign in / sign up, profile, drones, certificates, trips, saved spots. */
+/* Account page: sign in / sign up, nickname, drones, certificates, saved spots. */
 (function () {
   const root = document.getElementById("account-app"); if (!root) return;
   const { t, L, esc } = FL; const st = FL.store; const fr = FL.lang === "fr";
@@ -165,7 +165,6 @@
     a.download = "canidrone-carnet-de-vol.csv"; document.body.appendChild(a); a.click(); a.remove();
   }
 
-  let jumped = false;
   // at = section that was just changed: the message is shown there and the page stays on it
   async function render(info, at) {
     await st.ready; const u = st.user();
@@ -174,7 +173,7 @@
     if (!info && params.get("confirmed")) info = t("confirmedOk");
     if (!info && params.get("email")) info = u.newEmail ? t("emailSentNew") : t("emailChanged");
     if (params.get("confirmed") || params.get("email")) history.replaceState(null, "", location.pathname);
-    const [p, drones, certs, trips, favIds, spots, pro, flights, pilot, admin, ban] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), st.listTrips(), st.listFavs(), st.listSpots(), FL.premium.get(), st.listFlights().catch(() => []), st.myPilot().catch(() => null), st.isAdmin().catch(() => false), st.myBan ? st.myBan().catch(() => null) : null]);
+    const [p, drones, certs, favIds, spots, pro, flights, pilot, admin, ban] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), st.listFavs(), st.listSpots(), FL.premium.get(), st.listFlights().catch(() => []), st.myPilot().catch(() => null), st.isAdmin().catch(() => false), st.myBan ? st.myBan().catch(() => null) : null]);
     const favSpots = spots.filter(s => favIds.includes(s.id));
     const soon = certs.filter(c => { const d = daysTo(c.expires); return d !== null && d <= 60; });
     const brands = [...new Set(FL.drones.map(d => d.brand))];
@@ -184,16 +183,16 @@
       ${soon.length ? `<p class="banner warn">⚠ ${soon.map(c => `${esc(certLabel(c.type))} – ${daysTo(c.expires) < 0 ? t("expired") : t("expSoon")} (${c.expires})`).join(" · ")}</p>` : ""}
       <div class="acc-head"><h1>${esc(p.display_name || u.name)}${pro.active ? ` <span class="pro-chip" title="Premium"><span aria-hidden="true">★</span> Premium</span>` : ""}</h1><button class="btn ghost" type="button" data-act="out">${t("signOut")}</button></div>
       ${admin ? `<p class="banner"><a href="${FL.langRoot}admin.html">🛠 ${fr ? "Admin : comptes, contenu, signalements, statistiques" : "Admin: accounts, content, reports, statistics"} →</a></p>` : ""}
-      ${ban ? `<p class="banner warn" role="status">⛔ ${fr ? "Ton compte ne peut plus publier (posts, spots, commentaires, profil pilote). Tu gardes l'accès à tes drones, certificats et voyages. Si tu penses que c'est une erreur, écris à canidrone@gmail.com." : "Your account can no longer publish (posts, spots, comments, pilot profile). You keep access to your drones, certificates and trips. If you think it is a mistake, write to canidrone@gmail.com."}</p>` : ""}
+      ${ban ? `<p class="banner warn" role="status">⛔ ${fr ? "Ton compte ne peut plus publier (retours, questions, commentaires, spots). Tu gardes l'accès à tes drones et certificats. Si tu penses que c'est une erreur, écris à canidrone@gmail.com." : "Your account can no longer publish (experiences, questions, comments, spots). You keep access to your drones and certificates. If you think it is a mistake, write to canidrone@gmail.com."}</p>` : ""}
       ${subSection(pro)}
       <section class="card"><h2>${t("profile")}</h2>
         <form class="inline" data-form="profile">
-          <label>${t("name")}<input name="display_name" value="${esc(p.display_name || u.name)}" maxlength="60"></label>
+          <label>${fr ? "Pseudo (affiché avec tes messages)" : "Nickname (shown with your messages)"}<input name="display_name" value="${esc((pilot && pilot.display_name) || p.display_name || u.name)}" required minlength="2" maxlength="40"></label>
           <label>${t("residence")}<select name="residence">${ctyOpts(p.residence)}</select></label>
           <button class="btn" type="submit">${t("save")}</button>
         </form></section>
       <section class="card"><h2>${t("myDrones")}</h2>
-        <ul class="items">${drones.map(d => `<li><span><strong>${esc(d.name)}</strong><small>${d.weight_g} g · ${d.camera === false ? (fr ? "sans caméra" : "no camera") : (fr ? "caméra" : "camera")}</small></span><a class="btn ghost sm" href="${FL.langRoot}index.html?d=${d.id}#check">${t("checklist")}</a><button class="x" type="button" data-del-drone="${d.id}" aria-label="${t("delete")}">×</button></li>`).join("") || `<li class="muted">${t("none")}</li>`}</ul>
+        <ul class="items">${drones.map(d => `<li><span><strong>${esc(d.name)}</strong><small>${d.weight_g} g · ${d.camera === false ? (fr ? "sans caméra" : "no camera") : (fr ? "caméra" : "camera")}</small></span><button class="x" type="button" data-del-drone="${d.id}" aria-label="${t("delete")}">×</button></li>`).join("") || `<li class="muted">${t("none")}</li>`}</ul>
         <form class="inline" data-form="drone">
           <label>${t("pickModel")}<select name="model" required><option value="">${t("pickModel")}</option>${brands.map(b => `<optgroup label="${esc(b)}">${FL.drones.filter(d => d.brand === b).map(d => `<option value="${d.id}">${esc(d.brand + " " + d.model)}</option>`).join("")}</optgroup>`).join("")}<option value="manual">${t("manual")}</option></select></label>
           <div class="manual" hidden>
@@ -212,21 +211,9 @@
           <label>${t("expires")}<input name="expires" type="date"></label>
           <button class="btn" type="submit">${t("addCert")}</button>
         </form></section>
-      <section class="card"><h2>${t("trips")}</h2>
-        <ul class="items">${trips.map(tp => { const c = FL.countryIndex.find(x => x.iso2 === tp.country_iso2); const d = drones.find(x => x.id === tp.drone_id); return `<li><span><strong>${esc(c ? L(c.name) : tp.country_iso2)}</strong><small>${tp.start_date || ""}${tp.end_date ? " → " + tp.end_date : ""}${d ? " · " + esc(d.name) : ""}</small></span><a class="btn ghost sm" href="${FL.langRoot}index.html?c=${tp.country_iso2}${d ? "&d=" + d.id : ""}#check">${t("checklist")}</a><button class="x" type="button" data-del-trip="${tp.id}" aria-label="${t("delete")}">×</button></li>`; }).join("") || `<li class="muted">${t("none")}</li>`}</ul>
-        <form class="inline" data-form="trip">
-          <label>${t("where")}<select name="country" required>${ctyOpts("")}</select></label>
-          <label>${t("from")}<input name="start" type="date"></label><label>${t("to")}<input name="end" type="date"></label>
-          <label>${t("drone")}<select name="drone"><option value="">—</option>${drones.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join("")}</select></label>
-          <button class="btn" type="submit">${t("addTrip")}</button>
-        </form></section>
       ${logbookSection(pro, flights, drones)}
-      <section class="card"><h2>${t("favs")}</h2>
-        <ul class="items">${favSpots.map(s => `<li><span><strong>${esc(s.title)}</strong><small>${esc(s.place_name || "")}</small></span><a class="btn ghost sm" href="${FL.langRoot}spots.html#spot-${s.id}">→</a></li>`).join("") || `<li class="muted">${t("none")}</li>`}</ul></section>
-      <section class="card" id="pilot"><h2><span aria-hidden="true">🪪</span> ${fr ? "Mon profil pilote public" : "My public pilot profile"}</h2>
-        <p class="muted">${fr ? "Ce que les autres pilotes voient sur tes posts : ton nom, tes drones et ton passeport drone (un tampon par pays où tu as volé)." : "What other pilots see on your posts: your name, your drones and your drone passport (a stamp for each country you flew in)."}</p>
-        ${pilot ? `<p><a class="btn ghost sm" href="${FL.social.profileUrl(pilot.handle)}">${fr ? "Voir mon profil public" : "See my public profile"} →</a></p>` : ""}
-        ${FL.social.pilotForm(pilot, u, drones.length ? `<fieldset class="sc-show"><legend>${fr ? "Drones à afficher sur mon profil" : "Drones to show on my profile"}</legend>${drones.map(d => `<label class="chk"><input type="checkbox" name="showdrone" value="${esc(d.name)}"${!pilot || (pilot.drones || []).includes(d.name) ? " checked" : ""}> <span translate="no">${esc(d.name)}</span></label>`).join("")}</fieldset>` : "")}</section>
+      ${favSpots.length ? `<section class="card"><h2>${t("favs")}</h2>
+        <ul class="items">${favSpots.map(s => `<li><span><strong>${esc(s.title)}</strong><small>${esc(s.place_name || "")}</small></span><a class="btn ghost sm" href="${FL.langRoot}spots.html#spot-${s.id}">→</a></li>`).join("") || `<li class="muted">${t("none")}</li>`}</ul></section>` : ""}
       <section class="card"><h2>${t("security")}</h2>
         <p><span>${t("email")}</span> : <strong>${esc(u.email)}</strong></p>
         ${u.newEmail ? `<p class="note"><span>${t("emailPending")}</span> <strong>${esc(u.newEmail)}</strong></p>` : ""}
@@ -242,18 +229,14 @@
         </form>
         <p class="sec-msg" role="status" hidden></p></section>
       <section class="card"><h2>${fr ? "Mes données" : "My data"}</h2>
-        <p class="muted">${fr ? "Télécharge tout ce que ton compte contient (profil, drones, certificats, voyages, spots, commentaires) dans un fichier." : "Download everything your account holds (profile, drones, certificates, trips, spots, comments) as one file."}</p>
+        <p class="muted">${fr ? "Télécharge tout ce que ton compte contient (profil, drones, certificats, messages, spots) dans un fichier." : "Download everything your account holds (profile, drones, certificates, messages, spots) as one file."}</p>
         <button class="btn ghost" type="button" data-act="export">⤓ ${fr ? "Télécharger mes données" : "Download my data"}</button></section>
       <div class="del-zone"><button class="btn danger" type="button" data-act="delete">${t("deleteAccount")}</button></div>`;
 
     FL.markFields(root);
-    const pf = root.querySelector("[data-pilot-form]");
-    FL.social.bindPilotForm(pf, true);
-    pf.addEventListener("pilot:saved", () => render(t("saved"), "pilot"));
-    if (location.hash === "#pilot" && !jumped) { jumped = true; setTimeout(() => { const x = root.querySelector("#pilot"); if (x) x.scrollIntoView(); }, 50); }
     const df = root.querySelector("[data-form=drone]");
     if (at) {
-      const sec = at === "pilot" ? root.querySelector("#pilot") : (root.querySelector(`[data-form=${at}]`) || root).closest("section");
+      const sec = (root.querySelector(`[data-form=${at}]`) || root).closest("section");
       if (sec) { if (info) sec.querySelector("h2").insertAdjacentHTML("afterend", `<p class="ok-msg" role="status">✓ ${esc(info)}</p>`); const r = sec.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * 0.7) sec.scrollIntoView({ block: "start" }); }
     }
     df.model.onchange = () => { const man = df.model.value === "manual"; df.querySelector(".manual").hidden = !man; df.name.required = man; df.w.required = man; };
@@ -272,13 +255,12 @@
     // errors are shown next to the button instead of leaving the click without effect
     const btn = f.querySelector("[type=submit]"), old = f.querySelector(".err"); if (old) old.remove(); btn.disabled = true;
     try {
-      if (k === "profile") await st.saveProfile({ display_name: f.display_name.value, residence: f.residence.value || null });
+      if (k === "profile") { await st.saveProfile({ display_name: f.display_name.value.trim(), residence: f.residence.value || null }); if (await st.myPilot()) await FL.social.saveNick(f.display_name.value); }
       if (k === "drone") {
         if (f.model.value === "manual") await st.addDrone({ name: f.name.value, model_id: null, weight_g: +f.w.value, cls: null, camera: f.cam.value === "1" });
         else { const m = FL.drones.find(d => d.id === f.model.value); await st.addDrone({ name: m.brand + " " + m.model, model_id: m.id, weight_g: m.w, cls: m.cls, camera: true }); }
       }
       if (k === "cert") await st.addCert({ type: f.type.value, number: f.number.value, expires: f.expires.value });
-      if (k === "trip") await st.addTrip({ country_iso2: f.country.value, start_date: f.start.value, end_date: f.end.value, drone_id: f.drone.value });
       if (k === "flight") await st.addFlight({ flown_on: f.date.value, country_iso2: f.country.value || null, place: f.place.value.trim(), drone_id: f.drone.value || null, minutes: f.minutes.value ? +f.minutes.value : null, notes: f.notes.value.trim() });
     } catch (er) { btn.disabled = false; btn.insertAdjacentHTML("beforebegin", `<p class="err" role="alert">${esc(errText(er))}</p>`); return; }
     render(t("saved"), k);
@@ -291,7 +273,7 @@
     if (b.dataset.act === "delete") {
       zone.innerHTML = `<div class="del-confirm" role="alertdialog" aria-labelledby="del-t">
         <p id="del-t"><strong>${fr ? "Supprimer ton compte ?" : "Delete your account?"}</strong></p>
-        <p>${fr ? "Ton compte, tes drones, certificats, voyages, spots, posts, photos et commentaires seront supprimés définitivement. C'est irréversible." : "Your account, drones, certificates, trips, spots, posts, photos and comments will be permanently deleted. This cannot be undone."}</p>
+        <p>${fr ? "Ton compte, tes drones, certificats, messages, spots et photos seront supprimés définitivement. C'est irréversible." : "Your account, drones, certificates, messages, spots and photos will be permanently deleted. This cannot be undone."}</p>
         <div class="row-actions"><button class="btn ghost" type="button" data-act="cancel-delete">${fr ? "Annuler" : "Cancel"}</button><button class="btn danger" type="button" data-act="confirm-delete">${fr ? "Oui, tout supprimer" : "Yes, delete everything"}</button></div></div>`;
       zone.querySelector("[data-act=cancel-delete]").focus();
     }
@@ -299,7 +281,6 @@
     if (b.dataset.act === "confirm-delete") { b.disabled = true; await st.deleteAccount(); loginView(); }
     if (b.dataset.delDrone) { b.disabled = true; try { await st.delDrone(b.dataset.delDrone); } catch (er) { errText(er); } render("", "drone"); }
     if (b.dataset.delCert) { b.disabled = true; try { await st.delCert(b.dataset.delCert); } catch (er) { errText(er); } render("", "cert"); }
-    if (b.dataset.delTrip) { b.disabled = true; try { await st.delTrip(b.dataset.delTrip); } catch (er) { errText(er); } render("", "trip"); }
     if (b.dataset.delFlight) { b.disabled = true; try { await st.delFlight(b.dataset.delFlight); } catch (er) { errText(er); } render("", "flight"); }
     if (b.dataset.act === "lbexport") { const [fl, dr] = await Promise.all([st.listFlights(), st.listDrones()]); exportFlights(fl, dr); }
   });

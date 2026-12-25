@@ -1,9 +1,11 @@
 # CanIDrone
 
-Drone rules worldwide for travellers (English + French): an interactive world map, a checklist
-per country × drone with a step-by-step guide from today to the flight, user accounts (drones, certificates,
-trips, saved spots), a community map of drone spots, and a community: experience reports and questions per country,
-a flight feed, public pilot profiles with a drone passport.
+Drone rules worldwide for travellers (7 languages): choose a country, get its rules and a step-by-step checklist
+for your drone, plus the experiences and questions of other pilots on each country page. "Where to go" ranks the countries for a drone.
+Accounts keep drones and certificates. The spot map exists but is out of the menu (footer link, noindex) until there are enough spots.
+
+Removed on purpose on 25/12/2026 to keep the site simple: one page per drone × country (near-duplicates), flight feed, pilot profiles,
+followers, drone passport, "My trips", weather (Open-Meteo is free only for sites without ads), "My situation" on the map. The database tables still exist.
 
 | Path | What |
 | --- | --- |
@@ -13,14 +15,14 @@ a flight feed, public pilot profiles with a drone passport.
 | `src/` | Stylesheet and scripts (checker, guide, community, map, spots, account, data layer) |
 | `data/guide_detail.json` | Premium screen-by-screen detail of official forms, key `ISO:step` (filled in waves) |
 | `vendor/` | Leaflet and Supabase client |
-| `supabase/schema.sql` | Database, security rules, photo storage, community (pilots, posts, reactions, follows, stamps, reports) |
+| `supabase/schema.sql` | Database, security rules, photo storage, pilots' messages (pilots, posts, reactions, reports); follows, stamps, trips, flights: no longer used by the site |
 | `build.py` | Generates the site into `docs/` (`python3 build.py`) |
 | `agent/` | Instructions and journal for the daily AI agent |
 | `SETUP.md` | Step-by-step setup (French) |
 
 Hosting: GitHub Pages, branch `main`, folder `/docs`. Without Supabase config the site runs in demo mode.
 
-- `tools/make_travel.py` → `data/travel.json`: customs warnings and temporary restrictions (hand-checked against France Diplomatie and GOV.UK), emergency numbers (libphonenumber), UK travel-advice links and main cities for the flying weather.
+- `tools/make_travel.py` → `data/travel.json`: customs warnings and temporary restrictions (hand-checked against France Diplomatie and GOV.UK), emergency numbers (libphonenumber) and UK travel-advice links.
 
 ## Languages (en, fr + es, de, it, pt)
 

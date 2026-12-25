@@ -110,7 +110,7 @@ window.FL = window.FL || {};
         const proOn = u.premium_status && u.premium_status !== "expired" && (!u.premium_until || new Date(u.premium_until) > new Date());
         return `<div class="card adm-row" data-u="${esc(u.id)}">
           <p class="adm-line"><b translate="no">${esc(u.email)}</b> ${u.is_admin ? chip("c-admin", "Admin") : ""}${u.banned ? chip("c-stop", T("Blocked", "Bloqué")) : ""}${proOn ? chip("c-pro", `★ ${esc(PLAN[u.premium_plan] || u.premium_plan)}`) : ""}${u.confirmed ? "" : chip("c-warn", T("Email not confirmed", "E-mail non confirmé"))}${u.provider && u.provider !== "email" ? chip("", esc(u.provider)) : ""}</p>
-          <p class="muted small">${u.handle ? `<a href="${FL.social ? FL.social.profileUrl(u.handle) : "#"}" target="_blank" rel="noopener" translate="no">@${esc(u.handle)}</a> · ` : ""}<span translate="no">${esc(u.display_name || "")}</span> · ${T("joined", "inscrit le")} ${esc(day(u.created_at))} · ${T("last sign-in", "dernière connexion")} ${esc(dt(u.last_sign_in_at))} · ${u.posts} posts · ${u.spots} spots${proOn && u.premium_until ? ` · Premium ${T("until", "jusqu'au")} ${esc(day(u.premium_until))}` : ""}</p>
+          <p class="muted small">${u.handle ? `<span translate="no">@${esc(u.handle)}</span> · ` : ""}<span translate="no">${esc(u.display_name || "")}</span> · ${T("joined", "inscrit le")} ${esc(day(u.created_at))} · ${T("last sign-in", "dernière connexion")} ${esc(dt(u.last_sign_in_at))} · ${u.posts} posts · ${u.spots} spots${proOn && u.premium_until ? ` · Premium ${T("until", "jusqu'au")} ${esc(day(u.premium_until))}` : ""}</p>
           ${u.banned && u.ban_reason ? `<p class="small">⛔ <span translate="no">${esc(u.ban_reason)}</span></p>` : ""}
           <div class="row-actions">
             <button class="btn ghost sm" type="button" data-a="content">🗂 ${T("Their content", "Son contenu")}</button>
@@ -165,7 +165,7 @@ window.FL = window.FL || {};
       rows = rows.concat(got); if (got.length) oldest = got[got.length - 1].created_at; more.hidden = got.length < 50; draw();
     }
     const view = x => type === "spot" ? `${FL.langRoot}spots.html#spot-${encodeURIComponent(x.id)}` : type === "comment" ? `${FL.langRoot}spots.html#spot-${encodeURIComponent(x.spot_id)}`
-      : (x.kind === "flight" && x.handle) ? FL.social.profileUrl(x.handle) : x.country && idx[x.country] ? `${FL.langRoot}countries/${idx[x.country].slug}.html#community` : (x.handle ? FL.social.profileUrl(x.handle) : "#");
+      : x.country && idx[x.country] ? `${FL.langRoot}countries/${idx[x.country].slug}.html#community` : "";
     function draw() {
       list.innerHTML = rows.length ? rows.map(x => {
         const title = type === "spot" ? x.title : type === "comment" ? `💬 ${T("on", "sur")} ${x.spot_title || "spot"}` : (x.title || "");

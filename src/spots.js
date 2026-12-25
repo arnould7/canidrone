@@ -28,7 +28,7 @@
     </div>
     <div class="place-hint" hidden>${t("placePin")} <button class="btn ghost" type="button" data-act="cancelplace">${t("cancel")}</button></div>
     <div class="spots-main"><div id="spotmap"></div><aside class="spots-side" aria-live="polite"></aside></div>
-    <p class="map-legend"><span class="lg lg-no"></span>${T("Forbidden", "Interdit")} <span class="lg lg-lim"></span>${T("Height limited", "Hauteur limitée")} · ${T("Official zones for France, Switzerland and Germany (layers button, top right). Tap anywhere on the map to see if you can fly there and the weather.", "Zones officielles pour la France, la Suisse et l'Allemagne (bouton des calques en haut à droite). Touche n'importe où sur la carte pour savoir si on peut y voler et voir la météo.")}</p>
+    <p class="map-legend"><span class="lg lg-no"></span>${T("Forbidden", "Interdit")} <span class="lg lg-lim"></span>${T("Height limited", "Hauteur limitée")} · ${T("Official zones for France, Switzerland and Germany (layers button, top right). Tap anywhere on the map to see if you can fly there.", "Zones officielles pour la France, la Suisse et l'Allemagne (bouton des calques en haut à droite). Touche n'importe où sur la carte pour savoir si on peut y voler.")}</p>
     <p class="note">${t("zoneWarn")}</p>`;
   const side = host.querySelector(".spots-side"), filt = host.querySelector(".spots-filters"), hint = host.querySelector(".place-hint");
 
@@ -74,7 +74,7 @@
   plan.on("tileerror", () => { if (++tileErr >= 3 && !tileOk) useBackup(); });
   setTimeout(() => { if (!tileOk && map.hasLayer(plan)) useBackup(); }, 5000);
 
-  // ----- tap anywhere on the map: drone zone at that point, flying weather, Google Maps link -----
+  // ----- tap anywhere on the map: drone zone at that point, Google Maps link -----
   let ptMarker = null;
   const nearestCity = (lat, lng) => {
     if (!CITIES || !CITIES.length) return null;
@@ -91,35 +91,6 @@
     fs.sort((a, b) => a.h - b.h); const w = fs[0];
     return `<p class="zone ${w.h === 0 ? "z-no" : "z-lim"}">${w.h === 0 ? "🔴" : "🟠"} <strong>${w.h === 0 ? T("Flying forbidden here", "Vol interdit ici") : T(`Max height ${w.h} m here`, `Hauteur max ${w.h} m ici`)}</strong>${w.rem ? `<br><small>${esc(w.rem)}</small>` : ""}</p>`;
   }
-  async function weather(lat, lng) {
-    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lng.toFixed(3)}&current=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m,weather_code&daily=sunset&timezone=auto&forecast_days=1&wind_speed_unit=kmh`);
-    if (!r.ok) throw new Error("wx"); const j = await r.json(), c = j.current;
-    const rain = c.precipitation > 0.2 || c.weather_code >= 51, fog = c.weather_code === 45 || c.weather_code === 48;
-    const v = rain || fog || c.wind_gusts_10m >= 38 ? ["🔴", rain ? T("Not great: rain", "Pas idéal : pluie") : fog ? T("Not great: fog", "Pas idéal : brouillard") : T("Too windy for most drones", "Trop de vent pour la plupart des drones")]
-      : c.wind_gusts_10m >= 28 ? ["🟠", T("Careful, gusts", "Prudence, rafales")] : ["🟢", T("Good weather to fly", "Bonne météo pour voler")];
-    const sunset = j.daily && j.daily.sunset && j.daily.sunset[0] ? j.daily.sunset[0].slice(11, 16) : "";
-    return `<p class="wx">${v[0]} <strong>${v[1]}</strong><br><small>${Math.round(c.temperature_2m)}°C · ${T("wind", "vent")} ${Math.round(c.wind_speed_10m)} km/h · ${T("gusts", "rafales")} ${Math.round(c.wind_gusts_10m)} km/h${sunset ? ` · ${T("sunset", "coucher du soleil")} ${sunset}` : ""}</small><br><small class="muted">${T("Right now, indicative", "En ce moment, indicatif")} · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></small></p>`;
-  }
-  // Premium: hour-by-hour drone weather (wind at 120 m, gusts, rain) + solar activity for GPS
-  let proState = null; const proGet = async () => proState || (proState = await FL.premium.get());
-  async function proWeather(lat, lng) {
-    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lng.toFixed(3)}&hourly=wind_speed_120m,wind_gusts_10m,precipitation_probability&forecast_hours=12&timezone=auto&wind_speed_unit=kmh`);
-    if (!r.ok) throw new Error("wx"); const j = await r.json(), h = j.hourly;
-    let kp = null;
-    try { const k = await (await fetch("https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json")).json();
-      const now = Date.now(), rows = k.slice(1).filter(x => new Date(x[0].replace(" ", "T") + "Z").getTime() <= now); kp = rows.length ? +rows[rows.length - 1][1] : null; } catch (e) {}
-    const cells = h.time.map((tm, i) => {
-      const w = Math.round(h.wind_speed_120m[i]), g = Math.round(h.wind_gusts_10m[i]), p = h.precipitation_probability[i] ?? 0;
-      const v = g >= 38 || w >= 45 || p >= 60 ? "bad" : g >= 28 || w >= 36 || p >= 30 ? "limit" : "good";
-      return `<li class="wx-h wx-${v}"><b>${tm.slice(11, 13)}h</b><i title="${t("wx" + v[0].toUpperCase() + v.slice(1))}"></i><span>${w}<small>km/h</small></span><span class="g">${g}</span><span class="r">${p}%</span></li>`;
-    }).join("");
-    return `<p class="wx-legend"><span><span class="u">km/h</span> <span>${t("wxAlt")}</span></span><span><span aria-hidden="true">↯</span> <span>${t("wxGust")}</span></span><span><span aria-hidden="true">💧</span> <span>${t("wxRain")}</span></span></p>
-      <ul class="wx-hours">${cells}</ul>
-      <p class="wx-keys"><span class="wx-good"><i></i>${t("wxGood")}</span> <span class="wx-limit"><i></i>${t("wxLimit")}</span> <span class="wx-bad"><i></i>${t("wxBad")}</span></p>
-      ${kp !== null ? `<p class="small"><strong><span>${t("wxKp")}</span> : ${kp.toLocaleString(FL.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong> – <span>${kp >= 5 ? t("wxKpBad") : t("wxKpOk")}</span></p>` : ""}
-      <p class="note">${t("wxNote")}</p>
-      ${FL.sunBlock ? `<h4 class="sun-h"><span aria-hidden="true">☀️</span> <span>${t("hrLight")}</span></h4>${FL.sunBlock(lat, lng, new Date(), j.utc_offset_seconds)}` : ""}`;
-  }
   const gmaps = (lat, lng) => `<a class="btn ghost sm" href="https://www.google.com/maps/search/?api=1&query=${lat.toFixed(5)},${lng.toFixed(5)}" target="_blank" rel="noopener">${T("Open in Google Maps", "Ouvrir dans Google Maps")} ↗</a>
     <a class="btn ghost sm" href="https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(5)},${lng.toFixed(5)}" target="_blank" rel="noopener">${T("Directions", "Itinéraire")} ↗</a>`;
   async function pointView(ll) {
@@ -133,17 +104,15 @@
       <h2>${T("This place", "Cet endroit")}</h2>
       <p class="muted">${city ? `${T("Near", "Près de")} ${esc(FL.lang === "fr" && city.fr ? city.fr : city.n)}${c && c.name ? ` (${esc(tr(c.name))})` : ""} · ` : ""}${ll.lat.toFixed(4)}, ${ll.lng.toFixed(4)}</p>
       <h3>${T("Can I fly here?", "Peut-on voler ici ?")}</h3><div class="pt-zone"><p class="muted">${T("Checking…", "Vérification…")}</p></div>
-      <h3>${T("Weather for flying", "Météo pour voler")}</h3><div class="pt-wx"><p class="muted">${T("Loading…", "Chargement…")}</p></div>
       <div class="row-actions">${gmaps(ll.lat, ll.lng)}<button class="btn sm" type="button" data-act="addhere">+ ${t("addSpot")}</button></div>
       ${c && c.slug ? `<div class="rules-box"><a class="pro-btn" href="${FL.langRoot}here.html?lat=${ll.lat}&lng=${ll.lng}"><span aria-hidden="true">📍</span> <span>${t("hrLockT")}</span> <span class="pro-star" aria-hidden="true">★</span></a><a href="${FL.langRoot}countries/${c.slug}.html">${t("countryRules")} ${esc(tr(c.name))} →</a>${c.map ? `<a href="${esc(c.map.url)}" target="_blank" rel="noopener">${t("officialMap")} ↗</a>` : ""}</div>` : ""}
       <p class="note">${T("Indicative only: always check the official map and temporary restrictions before flying.", "Indicatif : vérifie toujours la carte officielle et les restrictions temporaires avant de voler.")}</p>`;
     side.dataset.lat = ll.lat; side.dataset.lng = ll.lng; FL.reveal(side);
-    const zEl = side.querySelector(".pt-zone"), wEl = side.querySelector(".pt-wx");
+    const zEl = side.querySelector(".pt-zone");
     const offline = `<p class="muted">${T("Not available right now (no connection to the official service).", "Indisponible pour le moment (pas de connexion au service officiel).")}</p>`;
     if (cc === "FR" || (!cc && inBox([[41.2, -5.5], [51.2, 9.8]], ll.lat, ll.lng))) zoneFR(ll.lat, ll.lng).then(h => { zEl.innerHTML = h; }).catch(() => { zEl.innerHTML = offline; });
     else if (cc === "CH" || cc === "DE") zEl.innerHTML = `<p class="muted">${T("The official zones of this country are shown on the map (coloured areas). Tap the official map for details.", "Les zones officielles de ce pays sont affichées sur la carte (zones colorées). Ouvre la carte officielle pour le détail.")}</p>`;
     else zEl.innerHTML = `<p class="muted">${T("We don't show this country's zones yet. Check its official map before flying.", "Nous n'affichons pas encore les zones de ce pays. Vérifie sa carte officielle avant de voler.")}</p>`;
-    weather(ll.lat, ll.lng).then(h => { wEl.innerHTML = h; }).catch(() => { wEl.innerHTML = offline; });
   }
 
   const stars = n => "★".repeat(n || 0) + "☆".repeat(5 - (n || 0));
@@ -213,8 +182,6 @@
       ${yt ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${yt}" title="Video" allowfullscreen loading="lazy"></iframe></div>` : s.video_url ? `<p><a class="btn ghost" href="${esc(s.video_url)}" target="_blank" rel="noopener">▶ Video</a></p>` : ""}
       <div class="row-actions">${gmaps(s.lat, s.lng)}<button class="btn ghost sm" type="button" data-act="share">↗ ${T("Share", "Partager")}</button></div>
       <div class="share-box" hidden></div>
-      <h3>${T("Weather for flying", "Météo pour voler")}</h3><div class="pt-wx"><p class="muted">${T("Loading…", "Chargement…")}</p></div>
-      ${FL.premium.on ? `<h3><span class="pro-star" aria-hidden="true">★</span> ${t("wxPro")}</h3><div class="pro-wx"><p class="muted">${T("Loading…", "Chargement…")}</p></div>` : ""}
       ${c && c.slug ? `<div class="rules-box"><a class="pro-btn" href="${FL.langRoot}here.html?lat=${s.lat}&lng=${s.lng}"><span aria-hidden="true">📍</span> <span>${t("hrLockT")}</span> <span class="pro-star" aria-hidden="true">★</span></a><a href="${FL.langRoot}countries/${c.slug}.html">${t("countryRules")} ${esc(tr(c.name))} →</a>${c.map ? `<a href="${esc(c.map.url)}" target="_blank" rel="noopener">${t("officialMap")} ↗</a>` : ""}</div>` : ""}
       <h3>${t("comments")} (${comments.length})</h3>
       <ul class="comments">${comments.map(k => `<li><strong>${esc(k.author_name)}</strong> ${esc(k.body)}</li>`).join("")}</ul>
@@ -223,14 +190,6 @@
         ${["illegal", "inappropriate", "spam", "wrong"].map(r => `<button class="btn ghost" type="button" data-report="${r}">${{ illegal: FL.lang === "fr" ? "Zone interdite" : "Forbidden zone", inappropriate: FL.lang === "fr" ? "Contenu inapproprié" : "Inappropriate", spam: "Spam", wrong: FL.lang === "fr" ? "Mauvaise info" : "Wrong info" }[r]}</button>`).join("")}
       </details>`;
     if (shown !== id) { shown = id; FL.reveal(side); }
-    const wEl = side.querySelector(".pt-wx");
-    if (wEl) weather(s.lat, s.lng).then(h => { if (current && current.id === id) wEl.innerHTML = h; })
-      .catch(() => { wEl.innerHTML = `<p class="muted">${T("Not available right now.", "Indisponible pour le moment.")}</p>`; });
-    const pEl = side.querySelector(".pro-wx");
-    if (pEl) proGet().then(pro => {
-      if (!pro.active) { pEl.innerHTML = FL.premium.lock(t("wxPro"), t("wxLockTxt")); return; }
-      return proWeather(s.lat, s.lng).then(h => { if (current && current.id === id) pEl.innerHTML = h; });
-    }).catch(() => { pEl.innerHTML = `<p class="muted">${T("Not available right now.", "Indisponible pour le moment.")}</p>`; });
   }
   const loginFirst = () => { if (!st.user()) { location.href = FL.langRoot + "account.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.hash); return true; } return false; };
 

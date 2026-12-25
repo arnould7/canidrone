@@ -100,14 +100,12 @@ window.FL = window.FL || {};
     // 5. before each flight
     const flight = perFlight.map(i => step({ state: "todo", title: T("Flight authorisation, before each flight", "Autorisation de vol, avant chaque vol"),
         body: esc(T("This country asks for one before each flight, on the site of this step:", "Ce pays en demande une avant chaque vol, sur le site de cette étape :")) + `</p><p class="gd-ref">${esc(i.title)}` }, false)).join("") +
-      (map ? step(map, false) : "") + local.map(i => step(i, false)).join("") +
-      own(T("Check the wind and the light", "Regarde le vent et la lumière"), T("Wind at the drone's height, gusts, rain and sunset time for the exact place.", "Vent à la hauteur du drone, rafales, pluie et heure du coucher du soleil pour l'endroit exact."), "info", false,
-        `<div class="gd-act"><a class="btn ghost sm pro-btn" href="${FL.langRoot}here.html">📍 <span>${FL.t("hrLockT")}</span> <span class="pro-star" aria-hidden="true">★</span></a></div>`);
+      (map ? step(map, false) : "") + local.map(i => step(i, false)).join("");
     // 6. in flight
     const fly = basic ? step(basic, false) : own(T("The basic rules almost everywhere", "Les règles de base presque partout"), T("Keep the drone in sight, never over crowds, far from airports, military sites and people who did not agree. Respect the country's maximum height (often 120 m).", "Garde le drone en vue, jamais au-dessus d'une foule, loin des aéroports, des sites militaires et des gens qui ne sont pas d'accord. Respecte la hauteur maximale du pays (souvent 120 m)."), "info", false);
     // 7. after: tell the community
-    const after = own(T("Tell the next pilots how it went", "Raconte aux prochains pilotes comment ça s'est passé"), T("Customs, police, the best spots: your experience is what others look for before leaving. Each country you fly in adds a stamp to your drone passport.", "Douane, police, meilleurs spots : ton expérience, c'est ce que les autres cherchent avant de partir. Chaque pays où tu voles ajoute un tampon à ton passeport drone."), "info", false,
-      `<div class="gd-act"><a class="btn sm" href="${c.slug ? FL.langRoot + "countries/" + c.slug + ".html" : ""}#community">✍️ <span>${T("Share my experience", "Raconter mon expérience")}</span></a> <a class="btn ghost sm" href="${FL.langRoot}feed.html">🚁 <span>${T("Post a flight", "Poster un vol")}</span></a></div>`);
+    const after = own(T("Tell the next pilots how it went", "Raconte aux prochains pilotes comment ça s'est passé"), T("Customs, police, paperwork: your experience is what others look for before leaving.", "Douane, police, démarches : ton expérience, c'est ce que les autres cherchent avant de partir."), "info", false,
+      `<div class="gd-act"><a class="btn sm" href="${c.slug ? FL.langRoot + "countries/" + c.slug + ".html" : ""}#community">✍️ <span>${T("Share my experience", "Raconter mon expérience")}</span></a></div>`);
 
     const stop = stops.length ? `<p class="gd-stop">⛔ <span class="gd-stop-t">${T("With this drone, the safest is to travel without it.", "Avec ce drone, le plus sûr est de voyager sans lui.")}</span> <span>${T("Read the red steps below first.", "Lis d'abord les étapes en rouge ci-dessous.")}</span></p>` : "";
     root.innerHTML = `<p class="print-head"><strong>CanIDrone</strong> · ${esc(L(c.name))}${d.name ? " · " + esc(d.name) : ""} · ${new Date().toLocaleDateString(FL.lang)}</p>

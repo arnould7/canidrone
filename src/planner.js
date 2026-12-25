@@ -13,7 +13,7 @@
   const region = {}; Object.entries(REG).forEach(([k, v]) => v.split(" ").forEach(i => region[i] = k));
   const flag = iso => /^[A-Z]{2}$/.test(iso) ? String.fromCodePoint(...[...iso].map(c => 127397 + c.charCodeAt(0))) : "";
   const ORDER = ["ready", "few", "steps", "stop"], LEG = { ready: "pLegReady", few: "pLegFew", steps: "pLegSteps", stop: "pLegStop" };
-  const FREE_SHOWN = 3;
+  const FREE_SHOWN = 3, MAX = 12;
   let myDrones = [], own = {}, resIso = "", user = null, pro = { active: false }, reg = "all", showStop = false, droneVal = "";
 
   function droneOf(v) {
@@ -43,8 +43,11 @@
     const visible = list.filter(r => showStop || r.st !== "stop");
     let body;
     if (pro.active) {
-      body = ORDER.filter(k => (showStop || k !== "stop") && counts[k]).map(k => `<h3 class="pl-group"><i class="dot st-${k}"></i>${t(LEG[k])} <span class="muted">(${counts[k]})</span></h3>
-        <ul class="pl-list">${visible.filter(r => r.st === k).map(row).join("")}</ul>`).join("");
+      // the first group is open, 12 countries at a time: the full list of the world is never thrown at the visitor
+      const keys = ORDER.filter(k => (showStop || k !== "stop") && counts[k]);
+      body = keys.map((k, i) => { const rows = visible.filter(r => r.st === k);
+        return `<details class="pl-det"${i ? "" : " open"}><summary><i class="dot st-${k}"></i>${t(LEG[k])} <span class="muted">(${counts[k]})</span></summary>
+        <ul class="pl-list">${rows.slice(0, MAX).map(row).join("")}</ul>${rows.length > MAX ? `<p class="pl-all"><button class="btn ghost sm" type="button" data-all="${k}">${FL.lang === "fr" ? "Voir tous les pays" : "See all countries"} (${rows.length})</button></p>` : ""}</details>`; }).join("");
     } else {
       const first = visible.slice(0, FREE_SHOWN);
       body = `<ul class="pl-list">${first.map(row).join("")}</ul><div class="pl-more"><ul class="pl-list pl-blur" aria-hidden="true">${visible.slice(FREE_SHOWN, FREE_SHOWN + 4).map(row).join("")}</ul>
@@ -62,6 +65,7 @@
       own = FL.ownCerts(certs); resIso = (prof && prof.residence) || "";
     }
     if (!resIso) resIso = document.documentElement.lang === "pt-BR" ? "BR" : { fr: "FR", es: "ES", de: "DE", it: "IT", pt: "PT" }[FL.lang] || "GB";
+    if (!user || !resIso) { try { const r = localStorage.getItem("cid_res"); if (r && FL.countryIndex.some(c => c.iso2 === r)) resIso = r; } catch (e) {} }
     pro = FL.premium.free("planner") ? { active: true } : await FL.premium.get();
     let saved = ""; try { saved = localStorage.getItem("cid_map_drone") || ""; } catch (e) {}
     droneVal = (saved && (saved.startsWith("m:") ? FL.drones.some(m => "m:" + m.id === saved) : myDrones.some(d => "u:" + d.id === saved))) ? saved : myDrones.length ? "u:" + myDrones[0].id : "m:dji-mini-4-pro";
@@ -77,10 +81,12 @@
       <div class="pl-out" aria-live="polite"></div>`;
     out = root.querySelector(".pl-out");
     const f = root.querySelector("form"); f.drone.value = droneVal; f.res.value = resIso;
-    f.addEventListener("change", () => { droneVal = f.drone.value; resIso = f.res.value; try { localStorage.setItem("cid_map_drone", droneVal); } catch (e) {} draw(); });
+    f.addEventListener("change", () => { droneVal = f.drone.value; resIso = f.res.value; try { localStorage.setItem("cid_map_drone", droneVal); localStorage.setItem("cid_res", resIso); } catch (e) {} draw(); });
     root.querySelector("[name=stop]").addEventListener("change", e => { showStop = e.target.checked; draw(); });
     root.querySelector(".pl-regions").addEventListener("click", e => { const b = e.target.closest("[data-reg]"); if (!b) return; reg = b.dataset.reg;
       root.querySelectorAll("[data-reg]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); draw(); });
+    out.addEventListener("click", e => { const b = e.target.closest("[data-all]"); if (!b) return;
+      const ul = b.closest("details").querySelector("ul"); ul.innerHTML = rank().filter(r => r.st === b.dataset.all).map(row).join(""); b.parentElement.remove(); });
     draw();
   })();
 })();

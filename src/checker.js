@@ -192,7 +192,13 @@ window.FL = window.FL || {};
     const qs = new URLSearchParams(location.search);
     if (!fixed && qs.get("c") && byIso[qs.get("c")]) f.country.value = qs.get("c");
     if (qs.get("d") && mine.some(d => d.id === qs.get("d"))) f.drone.value = "u:" + qs.get("d");
-    const pre = root.dataset.drone || qs.get("m");
+    // the last drone and country of residence chosen on this device are kept from one country page to the next
+    try {
+      const v = localStorage.getItem("cid_map_drone"), r = localStorage.getItem("cid_res");
+      if (v && [...f.drone.options].some(o => o.value === v)) f.drone.value = v;
+      if (r && byIso[r] && !(prof && prof.residence)) f.res.value = r;
+    } catch (e) {}
+    const pre = qs.get("m");
     if (pre && D.drones.some(d => d.id === pre)) f.drone.value = "m:" + pre;
     function current() {
       const v = f.drone.value;
@@ -220,8 +226,7 @@ window.FL = window.FL || {};
       out.querySelector("[data-print]").onclick = () => window.print();
       tell();
     }
-    f.addEventListener("change", update); update();
-    root.flSet = iso => { if (f.country) { f.country.value = iso; update(); } };
+    f.addEventListener("change", () => { try { localStorage.setItem("cid_map_drone", f.drone.value); localStorage.setItem("cid_res", f.res.value); } catch (e) {} update(); }); update();
   }
   // ----- Premium: customs & police sheet in the local language, and the complete trip file -----
   let sheetData = null;
