@@ -36,9 +36,6 @@
         ${st.live ? "" : `<p class="note">${t("demoBanner")}</p>`}
       </div>`;
     FL.markFields(root);
-    const pf = root.querySelector("[data-pilot-form]");
-    if (pf) { FL.social.bindPilotForm(pf, true); pf.addEventListener("pilot:saved", () => render(t("saved"))); }
-    if (location.hash === "#pilot") setTimeout(() => { const x = root.querySelector("#pilot"); if (x) x.scrollIntoView(); }, 50);
     const form = root.querySelector("form");
     root.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
       root.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
@@ -168,7 +165,9 @@
     a.download = "canidrone-carnet-de-vol.csv"; document.body.appendChild(a); a.click(); a.remove();
   }
 
-  async function render(info) {
+  let jumped = false;
+  // at = section that was just changed: the message is shown there and the page stays on it
+  async function render(info, at) {
     await st.ready; const u = st.user();
     if (!u) return loginView("", params.get("confirmed") ? t("confirmedOk") : "", params.get("signup") ? "up" : "in");
     if (st.recovery || params.get("reset")) return newPasswordView();
@@ -181,7 +180,7 @@
     const brands = [...new Set(FL.drones.map(d => d.brand))];
     root.innerHTML = `
       ${st.live ? "" : `<p class="banner">${t("demoBanner")}</p>`}
-      ${info ? `<p class="banner ok" role="status">${esc(info)}</p>` : ""}
+      ${info && !at ? `<p class="banner ok" role="status">${esc(info)}</p>` : ""}
       ${soon.length ? `<p class="banner warn">⚠ ${soon.map(c => `${esc(certLabel(c.type))} – ${daysTo(c.expires) < 0 ? t("expired") : t("expSoon")} (${c.expires})`).join(" · ")}</p>` : ""}
       <div class="acc-head"><h1>${esc(p.display_name || u.name)}${pro.active ? ` <span class="pro-chip" title="Premium"><span aria-hidden="true">★</span> Premium</span>` : ""}</h1><button class="btn ghost" type="button" data-act="out">${t("signOut")}</button></div>
       ${admin ? `<p class="banner"><a href="${FL.langRoot}admin.html">🛠 ${fr ? "Admin : comptes, contenu, signalements, statistiques" : "Admin: accounts, content, reports, statistics"} →</a></p>` : ""}
@@ -248,7 +247,15 @@
       <div class="del-zone"><button class="btn danger" type="button" data-act="delete">${t("deleteAccount")}</button></div>`;
 
     FL.markFields(root);
+    const pf = root.querySelector("[data-pilot-form]");
+    FL.social.bindPilotForm(pf, true);
+    pf.addEventListener("pilot:saved", () => render(t("saved"), "pilot"));
+    if (location.hash === "#pilot" && !jumped) { jumped = true; setTimeout(() => { const x = root.querySelector("#pilot"); if (x) x.scrollIntoView(); }, 50); }
     const df = root.querySelector("[data-form=drone]");
+    if (at) {
+      const sec = at === "pilot" ? root.querySelector("#pilot") : (root.querySelector(`[data-form=${at}]`) || root).closest("section");
+      if (sec) { if (info) sec.querySelector("h2").insertAdjacentHTML("afterend", `<p class="ok-msg" role="status">✓ ${esc(info)}</p>`); const r = sec.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * 0.7) sec.scrollIntoView({ block: "start" }); }
+    }
     df.model.onchange = () => { const man = df.model.value === "manual"; df.querySelector(".manual").hidden = !man; df.name.required = man; df.w.required = man; };
   }
 
@@ -262,16 +269,19 @@
         await st.updatePassword(f.pw.value); f.reset(); return show(t("pwChanged"));
       } catch (er) { return show(errText(er), true); }
     }
-    if (k === "profile") { await st.saveProfile({ display_name: f.display_name.value, residence: f.residence.value }); }
-    if (k === "drone") {
-      if (f.model.value === "manual") { if (!f.name.value || !f.w.value) return; await st.addDrone({ name: f.name.value, model_id: null, weight_g: +f.w.value, cls: null, camera: f.cam.value === "1" }); }
-      else if (f.model.value) { const m = FL.drones.find(d => d.id === f.model.value); await st.addDrone({ name: m.brand + " " + m.model, model_id: m.id, weight_g: m.w, cls: m.cls, camera: true }); }
-      else return;
-    }
-    if (k === "cert") await st.addCert({ type: f.type.value, number: f.number.value, expires: f.expires.value });
-    if (k === "trip") await st.addTrip({ country_iso2: f.country.value, start_date: f.start.value, end_date: f.end.value, drone_id: f.drone.value });
-    if (k === "flight") { try { await st.addFlight({ flown_on: f.date.value, country_iso2: f.country.value || null, place: f.place.value.trim(), drone_id: f.drone.value || null, minutes: f.minutes.value ? +f.minutes.value : null, notes: f.notes.value.trim() }); } catch (er) { alert(errText(er)); } render(); return; }
-    render();
+    // errors are shown next to the button instead of leaving the click without effect
+    const btn = f.querySelector("[type=submit]"), old = f.querySelector(".err"); if (old) old.remove(); btn.disabled = true;
+    try {
+      if (k === "profile") await st.saveProfile({ display_name: f.display_name.value, residence: f.residence.value || null });
+      if (k === "drone") {
+        if (f.model.value === "manual") await st.addDrone({ name: f.name.value, model_id: null, weight_g: +f.w.value, cls: null, camera: f.cam.value === "1" });
+        else { const m = FL.drones.find(d => d.id === f.model.value); await st.addDrone({ name: m.brand + " " + m.model, model_id: m.id, weight_g: m.w, cls: m.cls, camera: true }); }
+      }
+      if (k === "cert") await st.addCert({ type: f.type.value, number: f.number.value, expires: f.expires.value });
+      if (k === "trip") await st.addTrip({ country_iso2: f.country.value, start_date: f.start.value, end_date: f.end.value, drone_id: f.drone.value });
+      if (k === "flight") await st.addFlight({ flown_on: f.date.value, country_iso2: f.country.value || null, place: f.place.value.trim(), drone_id: f.drone.value || null, minutes: f.minutes.value ? +f.minutes.value : null, notes: f.notes.value.trim() });
+    } catch (er) { btn.disabled = false; btn.insertAdjacentHTML("beforebegin", `<p class="err" role="alert">${esc(errText(er))}</p>`); return; }
+    render(t("saved"), k);
   });
   root.addEventListener("click", async e => {
     const b = e.target.closest("button"); if (!b) return;
@@ -287,10 +297,10 @@
     }
     if (b.dataset.act === "cancel-delete") { zone.innerHTML = `<button class="btn danger" type="button" data-act="delete">${t("deleteAccount")}</button>`; }
     if (b.dataset.act === "confirm-delete") { b.disabled = true; await st.deleteAccount(); loginView(); }
-    if (b.dataset.delDrone) { await st.delDrone(b.dataset.delDrone); render(); }
-    if (b.dataset.delCert) { await st.delCert(b.dataset.delCert); render(); }
-    if (b.dataset.delTrip) { await st.delTrip(b.dataset.delTrip); render(); }
-    if (b.dataset.delFlight) { await st.delFlight(b.dataset.delFlight); render(); }
+    if (b.dataset.delDrone) { b.disabled = true; try { await st.delDrone(b.dataset.delDrone); } catch (er) { errText(er); } render("", "drone"); }
+    if (b.dataset.delCert) { b.disabled = true; try { await st.delCert(b.dataset.delCert); } catch (er) { errText(er); } render("", "cert"); }
+    if (b.dataset.delTrip) { b.disabled = true; try { await st.delTrip(b.dataset.delTrip); } catch (er) { errText(er); } render("", "trip"); }
+    if (b.dataset.delFlight) { b.disabled = true; try { await st.delFlight(b.dataset.delFlight); } catch (er) { errText(er); } render("", "flight"); }
     if (b.dataset.act === "lbexport") { const [fl, dr] = await Promise.all([st.listFlights(), st.listDrones()]); exportFlights(fl, dr); }
   });
   render();

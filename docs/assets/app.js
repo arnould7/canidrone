@@ -112,3 +112,21 @@
     });
   });
 })();
+
+// A link to something inside a closed block opens that block first
+(function () {
+  const open = () => { let x = null; try { x = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {} const d = x && x.closest("details:not([open])"); if (d) { d.open = true; x.scrollIntoView(); } };
+  addEventListener("hashchange", open); open();
+})();
+
+// Safety net: a click whose action failed always says so (instead of "nothing happens")
+(function () {
+  let last = 0; addEventListener("click", () => { last = Date.now(); }, true); addEventListener("submit", () => { last = Date.now(); }, true);
+  addEventListener("unhandledrejection", () => {
+    if (Date.now() - last > 15000) return;
+    document.querySelectorAll(".fl-toast").forEach(x => x.remove());
+    const d = document.createElement("p"); d.className = "fl-toast"; d.setAttribute("role", "alert");
+    d.textContent = FL.lang === "fr" ? "Un problème est survenu, réessaie." : "Something went wrong, try again.";
+    document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
+  });
+})();

@@ -506,6 +506,14 @@ def trip_link(ci, lang):
             f'<a href="../trip.html?c={ci["iso2"]}">{"Faire une seule checklist" if fr else "Make one checklist"} →</a></p>')
 
 
+def more_block(html, lang, what=True):
+    """The long read of a page (rules in detail, plane, weather, questions, sources), closed at first so the checklist stands out."""
+    fr = lang == "fr"
+    sub = ("Règles en détail, assurance, avion, météo, contacts, questions et sources" if fr else "Rules in detail, insurance, plane, weather, contacts, questions and sources")
+    return (f'<details class="all-countries more-info" id="more"><summary><span>{"En savoir plus" if fr else "Learn more"}</span></summary>'
+            + (f'<p class="muted more-sub">{sub}</p>' if what else "") + html + "</details>")
+
+
 def country_page(ci, lang):
     fr = lang == "fr"
     name = L(ci["name"], lang)
@@ -535,7 +543,8 @@ def country_page(ci, lang):
 <p style="margin-top:10px">{e(L(c["summary"], lang))}</p></section>
 {customs_block(iso, lang)}
 {checker}
-<h2>{"L'essentiel" if fr else "At a glance"}</h2>
+{community_block(ci, lang)}
+""" + more_block(f"""<h2>{"L'essentiel" if fr else "At a glance"}</h2>
 <table><tr><th>{"Qui fait les règles" if fr else "Who makes the rules"}</th><td>{e(c["authority"])}</td></tr>
 <tr><th>{"Où s'inscrire" if fr else "Where to sign up"}</th><td>{link(c["register_portal"])}</td></tr>
 <tr><th>{"Carte des zones interdites" if fr else "Map of forbidden zones"}</th><td>{link(c["map"])}</td></tr>
@@ -543,13 +552,12 @@ def country_page(ci, lang):
 <h2>{"Faut-il une assurance ? (selon le poids du drone)" if fr else "Do I need insurance? (by drone weight)"}</h2>
 <table><tr><th>{"Poids du drone" if fr else "Drone weight"}</th><th>{"Assurance RC" if fr else "Liability insurance"}</th></tr>{ins_rows(c, lang)}</table>
 <h2>{"Ce qui est spécial dans ce pays" if fr else "What's special in this country"}</h2><ul>{extras}</ul>
-{community_block(ci, lang)}
 {travel_sections(ci, lang)}
 {drone_links(ci, lang)}
 {eu_block if c["regime"] == "eu" else ""}
 {faq}
 {gloss}
-<h2>{"Sources officielles" if fr else "Official sources"}</h2><ul class="sources">{"".join(f"<li>{link(s)}</li>" for s in srcs)}</ul>
+<h2>{"Sources officielles" if fr else "Official sources"}</h2><ul class="sources">{"".join(f"<li>{link(s)}</li>" for s in srcs)}</ul>""", lang) + f"""
 <p class="note">{"Vérifié le" if fr else "Checked on"} {CHECKED}.</p>
 {report_btn(ci, lang, rel)}"""
     elif ci["tier"] == "eu":
@@ -558,16 +566,16 @@ def country_page(ci, lang):
 <p><span class="verdict"><i style="background:var(--m-eu)"></i>{"Règles UE – détails nationaux pas encore vérifiés" if fr else "EU rules apply – national details not verified yet"}</span></p></section>
 {customs_block(iso, lang)}
 {checker}
-<h2>{"Où faire les démarches" if fr else "Where to do the paperwork"}</h2>
+{community_block(ci, lang)}
+""" + more_block(f"""<h2>{"Où faire les démarches" if fr else "Where to do the paperwork"}</h2>
 <p>{"L'inscription comme exploitant et l'examen A1/A3 se font dans ton pays de résidence. Si tu habites ici, retrouve le site officiel de ce pays dans la liste de l'EASA (l'agence européenne de la sécurité aérienne)." if fr else "The operator sign-up and the A1/A3 test are done in the country where you live. If you live here, find this country's official site in the EASA list (the European aviation safety agency)."}</p>
 <p><a class="btn sm go" href="{EUA["url"]}" target="_blank" rel="noopener">{"Aller sur le site officiel" if fr else "Go to the official site"} – {e(EUA["name"])} ↗</a></p>
 {eu_block}
-{community_block(ci, lang)}
 <p class="note">{"Les règles nationales (assurance, zones, âge minimum) n'ont pas encore été vérifiées pour ce pays. Consulte l'autorité nationale de l'aviation civile avant de voler." if fr else "National rules (insurance, zones, minimum age) have not been verified for this country yet. Check with the national civil aviation authority before flying."}</p>
 {travel_sections(ci, lang)}
 {faq}
 {gloss}
-<h2>{"Sources" if fr else "Sources"}</h2><ul class="sources">{"".join(f"<li>{link(s)}</li>" for s in EU["sources"] + extra_src)}</ul>
+<h2>{"Sources" if fr else "Sources"}</h2><ul class="sources">{"".join(f"<li>{link(s)}</li>" for s in EU["sources"] + extra_src)}</ul>""", lang) + f"""
 {report_btn(ci, lang, rel)}"""
     else:
         if cust and cust["lvl"] == "ban":
@@ -584,12 +592,12 @@ def country_page(ci, lang):
 {customs_block(iso, lang)}
 <p>{intro}</p>
 {checker}
-{dji_block(lang)}
 {community_block(ci, lang)}
+""" + more_block(f"""{dji_block(lang)}
 {travel_sections(ci, lang)}
 {faq}
 {gloss}
-<h2>{"Sources" if fr else "Sources"}</h2><ul class="sources">{"".join(f"<li>{link(s)}</li>" for s in extra_src)}</ul>
+<h2>{"Sources" if fr else "Sources"}</h2><ul class="sources">{"".join(f"<li>{link(s)}</li>" for s in extra_src)}</ul>""", lang) + f"""
 {report_btn(ci, lang, rel)}"""
     return page(lang, rel, title, desc, body, head=ld, scripts=("guide.js", "social.js"))
 
@@ -614,8 +622,8 @@ def drone_page(ci, d, lang):
 {customs_block(ci["iso2"], lang)}
 {check_card(ci, lang, d['id'])}
 <p><a class="btn" href="../{ci['slug']}.html">{"Toutes les règles drone –" if fr else "All drone rules –"} {e(name)} →</a></p>
-{faq}
-<h2>{"Autres drones" if fr else "Other drones"}</h2><div class="grid">{others}</div>
+""" + more_block(f"""{faq}
+<h2>{"Autres drones" if fr else "Other drones"}</h2><div class="grid">{others}</div>""", lang, False) + f"""
 <p class="note">{"Vérifié le" if fr else "Checked on"} {CHECKED}.</p>"""
     return page(lang, rel, title, desc, body, head=ld, scripts=("guide.js",))
 

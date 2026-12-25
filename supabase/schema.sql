@@ -120,7 +120,7 @@ grant select on spots, spot_photos, likes, comments, spot_list to anon;
 -- logged-in users: everything, still limited by the row rules below
 grant select, insert, update, delete on profiles, drones, certs, trips, spots, spot_photos, likes, favorites, comments to authenticated;
 grant select on spot_list to authenticated;
-grant insert, update on reports to authenticated;
+grant select, insert, update on reports to authenticated; -- select is needed to report a spot (upsert) and for the admin page; the policies only show your own reports, or all of them to an admin
 
 -- ---------- row level security ----------
 alter table profiles enable row level security;

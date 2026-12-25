@@ -8,7 +8,7 @@
   let nearAt = null, meDot = null, CITIES = null, citiesP = null;
   const TYPES = ["beach", "coast", "mountain", "city", "lake", "forest", "desert", "heritage", "other"];
   const LEGAL = { allowed: "#0b6e4f", check: "#c27c00", restricted: "#b42318" };
-  let spots = [], favs = [], markers = {}, current = null, placing = false, tempPin = null;
+  let spots = [], favs = [], markers = {}, current = null, pane = "list", shown = null, placing = false, tempPin = null;
 
   host.innerHTML = `
     <div class="spots-bar">
@@ -123,7 +123,8 @@
   const gmaps = (lat, lng) => `<a class="btn ghost sm" href="https://www.google.com/maps/search/?api=1&query=${lat.toFixed(5)},${lng.toFixed(5)}" target="_blank" rel="noopener">${T("Open in Google Maps", "Ouvrir dans Google Maps")} ↗</a>
     <a class="btn ghost sm" href="https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(5)},${lng.toFixed(5)}" target="_blank" rel="noopener">${T("Directions", "Itinéraire")} ↗</a>`;
   async function pointView(ll) {
-    current = null; nearAt = null;
+    current = null; nearAt = null; pane = "point";
+    if (location.hash) history.replaceState(null, "", location.pathname);
     if (ptMarker) ptMarker.remove();
     ptMarker = L.circleMarker(ll, { radius: 7, color: "#111827", weight: 3, fillColor: "#fff", fillOpacity: 1, bubblingMouseEvents: false }).addTo(map);
     await loadCities();
@@ -134,9 +135,9 @@
       <h3>${T("Can I fly here?", "Peut-on voler ici ?")}</h3><div class="pt-zone"><p class="muted">${T("Checking…", "Vérification…")}</p></div>
       <h3>${T("Weather for flying", "Météo pour voler")}</h3><div class="pt-wx"><p class="muted">${T("Loading…", "Chargement…")}</p></div>
       <div class="row-actions">${gmaps(ll.lat, ll.lng)}<button class="btn sm" type="button" data-act="addhere">+ ${t("addSpot")}</button></div>
-      ${c && c.slug ? `<div class="rules-box"><a class="pro-btn" href="${FL.langRoot}here.html?lat=${s.lat}&lng=${s.lng}"><span aria-hidden="true">📍</span> <span>${t("hrLockT")}</span> <span class="pro-star" aria-hidden="true">★</span></a><a href="${FL.langRoot}countries/${c.slug}.html">${t("countryRules")} ${esc(tr(c.name))} →</a>${c.map ? `<a href="${esc(c.map.url)}" target="_blank" rel="noopener">${t("officialMap")} ↗</a>` : ""}</div>` : ""}
+      ${c && c.slug ? `<div class="rules-box"><a class="pro-btn" href="${FL.langRoot}here.html?lat=${ll.lat}&lng=${ll.lng}"><span aria-hidden="true">📍</span> <span>${t("hrLockT")}</span> <span class="pro-star" aria-hidden="true">★</span></a><a href="${FL.langRoot}countries/${c.slug}.html">${t("countryRules")} ${esc(tr(c.name))} →</a>${c.map ? `<a href="${esc(c.map.url)}" target="_blank" rel="noopener">${t("officialMap")} ↗</a>` : ""}</div>` : ""}
       <p class="note">${T("Indicative only: always check the official map and temporary restrictions before flying.", "Indicatif : vérifie toujours la carte officielle et les restrictions temporaires avant de voler.")}</p>`;
-    side.dataset.lat = ll.lat; side.dataset.lng = ll.lng;
+    side.dataset.lat = ll.lat; side.dataset.lng = ll.lng; FL.reveal(side);
     const zEl = side.querySelector(".pt-zone"), wEl = side.querySelector(".pt-wx");
     const offline = `<p class="muted">${T("Not available right now (no connection to the official service).", "Indisponible pour le moment (pas de connexion au service officiel).")}</p>`;
     if (cc === "FR" || (!cc && inBox([[41.2, -5.5], [51.2, 9.8]], ll.lat, ll.lng))) zoneFR(ll.lat, ll.lng).then(h => { zEl.innerHTML = h; }).catch(() => { zEl.innerHTML = offline; });
@@ -165,7 +166,7 @@
         <span><strong>${esc(s.title)}</strong><small>${esc(s.place_name || "")}${extra ? " · <b>" + extra + "</b>" : ""}</small><small>${stars(s.rating)} · ♥ ${s.like_count || 0}${s.sample ? " · " + t("sample") : ""}</small></span>
       </button></li>`;
   function listView() {
-    current = null; history.replaceState(null, "", location.pathname);
+    current = null; shown = null; pane = "list"; if (ptMarker) { ptMarker.remove(); ptMarker = null; } history.replaceState(null, "", location.pathname);
     const nf = activeFilters();
     const fb = host.querySelector("[data-act=filters]");
     fb.textContent = t("filters") + (nf ? ` · ${nf}` : ""); fb.classList.toggle("ghost", !nf);
@@ -188,7 +189,8 @@
 
   async function openSpot(id) {
     const s = await st.getSpot(id); if (!s) return listView();
-    current = s; history.replaceState(null, "", "#spot-" + id);
+    current = s; pane = "spot"; if (ptMarker) { ptMarker.remove(); ptMarker = null; }
+    history.replaceState(null, "", "#spot-" + id);
     map.panTo([s.lat, s.lng]);
     const [liked, comments] = await Promise.all([st.hasLiked(id), st.listComments(id)]);
     const fav = favs.includes(id);
@@ -203,7 +205,7 @@
       <div class="row-actions">
         <button class="btn ${liked ? "" : "ghost"}" type="button" data-act="like">♥ ${liked ? t("liked") : t("like")} · ${s.like_count || 0}</button>
         <button class="btn ${fav ? "" : "ghost"}" type="button" data-act="fav">${fav ? "★ " + t("faved") : "☆ " + t("fav")}</button>
-        <label class="btn ghost file">${t("addPhotos")}<input type="file" accept="image/*" multiple data-act="photos" hidden></label>
+        ${st.user() && st.user().id === s.user_id ? `<label class="btn ghost file">${t("addPhotos")}<input type="file" accept="image/*" multiple data-act="photos" hidden></label>` : ""}
       </div>
       ${s.description ? `<p>${esc(s.description)}</p>` : ""}
       ${s.access ? `<p><strong>${t("access")} :</strong> ${esc(s.access)}</p>` : ""}
@@ -220,6 +222,7 @@
       <details class="report"><summary>⚑ ${t("report")}</summary>
         ${["illegal", "inappropriate", "spam", "wrong"].map(r => `<button class="btn ghost" type="button" data-report="${r}">${{ illegal: FL.lang === "fr" ? "Zone interdite" : "Forbidden zone", inappropriate: FL.lang === "fr" ? "Contenu inapproprié" : "Inappropriate", spam: "Spam", wrong: FL.lang === "fr" ? "Mauvaise info" : "Wrong info" }[r]}</button>`).join("")}
       </details>`;
+    if (shown !== id) { shown = id; FL.reveal(side); }
     const wEl = side.querySelector(".pt-wx");
     if (wEl) weather(s.lat, s.lng).then(h => { if (current && current.id === id) wEl.innerHTML = h; })
       .catch(() => { wEl.innerHTML = `<p class="muted">${T("Not available right now.", "Indisponible pour le moment.")}</p>`; });
@@ -234,14 +237,14 @@
   side.addEventListener("click", async e => {
     const o = e.target.closest("[data-open]"); if (o) return openSpot(o.dataset.open);
     const a = e.target.closest("[data-act]"); const rep = e.target.closest("[data-report]");
-    if (rep && current) { if (loginFirst()) return; await st.report(current.id, rep.dataset.report); rep.closest("details").innerHTML = `<p class="muted">${t("reported")}</p>`; return; }
+    if (rep && current) { if (loginFirst()) return; try { await st.report(current.id, rep.dataset.report); } catch (err) { return alertMsg(err); } rep.closest("details").innerHTML = `<p class="muted">${t("reported")}</p>`; return; }
     if (a && a.dataset.act === "clearnear") { nearAt = null; if (meDot) { meDot.remove(); meDot = null; } return listView(); }
     if (a && a.dataset.act === "resetfilters") return resetFilters();
     if (a && a.dataset.act === "share" && current) {
       const url = location.origin + location.pathname + "#spot-" + current.id, title = current.title + " – CanIDrone";
       const text = T(`Drone spot: ${current.title} (${current.place_name || ""})`, `Spot drone : ${current.title} (${current.place_name || ""})`);
       if (navigator.share) { navigator.share({ title, text, url }).catch(() => {}); return; }
-      const box = side.querySelector(".share-box"); box.hidden = false;
+      const box = side.querySelector(".share-box"); if (!box.hidden) { box.hidden = true; return; } box.hidden = false;
       box.innerHTML = `<a class="btn ghost sm" href="https://wa.me/?text=${encodeURIComponent(text + " " + url)}" target="_blank" rel="noopener">WhatsApp</a>
         <a class="btn ghost sm" href="mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(text + "\n" + url)}">E-mail</a>
         <button class="btn ghost sm" type="button" data-act="copylink">${T("Copy link", "Copier le lien")}</button>`;
@@ -255,18 +258,26 @@
     if (a && a.dataset.act === "addhere") { if (loginFirst()) return; placing = true; host.classList.add("placing"); if (ptMarker) { ptMarker.remove(); ptMarker = null; } map.fire("click", { latlng: L.latLng(+side.dataset.lat, +side.dataset.lng) }); return; }
     if (!a || !current && a.dataset.act !== "list") return;
     if (a.dataset.act === "list") { if (ptMarker) { ptMarker.remove(); ptMarker = null; } return listView(); }
-    if (a.dataset.act === "like") { if (loginFirst()) return; await st.like(current.id); await reload(); openSpot(current.id); }
-    if (a.dataset.act === "fav") { if (loginFirst()) return; await st.toggleFav(current.id); favs = await st.listFavs(); openSpot(current.id); }
+    if (loginFirst()) return;
+    try {
+      if (a.dataset.act === "like") { await st.like(current.id); await reload(); openSpot(current.id); }
+      if (a.dataset.act === "fav") { await st.toggleFav(current.id); favs = await st.listFavs(); openSpot(current.id); }
+    } catch (err) { alertMsg(err); }
   });
   side.addEventListener("change", async e => {
-    if (e.target.dataset.act === "photos" && current) { if (loginFirst()) return; await st.addPhotos(current.id, e.target.files); await reload(); openSpot(current.id); }
+    if (e.target.dataset.act === "photos" && current) { if (loginFirst()) return; try { await st.addPhotos(current.id, e.target.files); await reload(); openSpot(current.id); } catch (err) { alertMsg(err); } }
   });
   side.addEventListener("submit", async e => {
     e.preventDefault(); if (!current || loginFirst()) return;
     try { await st.comment(current.id, e.target.body.value); openSpot(current.id); } catch (err) { alertMsg(err); }
   });
-  function alertMsg(err) { const m = err.message === "moderation" ? (FL.lang === "fr" ? "Ce texte n'est pas accepté." : "This text is not allowed.")
-    : err.message === "banned" ? (FL.lang === "fr" ? "Ton compte ne peut plus publier. Si tu penses que c'est une erreur, écris à canidrone@gmail.com." : "Your account can no longer publish. If you think it is a mistake, write to canidrone@gmail.com.") : err.message; side.insertAdjacentHTML("afterbegin", `<p class="err">${esc(m)}</p>`); }
+  function alertMsg(err, before) {
+    const m = err.message === "moderation" ? T("This text is not allowed.", "Ce texte n'est pas accepté.")
+      : err.message === "banned" ? T("Your account can no longer publish. If you think it is a mistake, write to canidrone@gmail.com.", "Ton compte ne peut plus publier. Si tu penses que c'est une erreur, écris à canidrone@gmail.com.")
+      : T("Something went wrong, try again.", "Un problème est survenu, réessaie.");
+    console.warn("spots:", err.message); side.querySelectorAll(":scope > .err").forEach(x => x.remove());
+    if (before) before.insertAdjacentHTML("beforebegin", `<p class="err" role="alert">${esc(m)}</p>`); else { side.insertAdjacentHTML("afterbegin", `<p class="err" role="alert">${esc(m)}</p>`); side.firstElementChild.scrollIntoView({ block: "nearest" }); }
+  }
 
   // ----- search: built-in list of cities, countries and spots (works offline), then OpenStreetMap as a last resort -----
   const form = host.querySelector(".sb-search"), qIn = form.q, sugg = form.querySelector(".sb-sugg");
@@ -333,6 +344,7 @@
       const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=${FL.lang}&q=${encodeURIComponent(q)}`).then(r => r.json());
       if (r[0]) { nearAt = null; const bb = r[0].boundingbox.map(Number); map.fitBounds([[bb[0], bb[2]], [bb[1], bb[3]]], { maxZoom: 13 }); return; }
     } catch (err) { /* offline or blocked */ }
+    current = null; pane = "msg";
     side.innerHTML = `<button class="back" type="button" data-act="list">← ${t("topSpots")}</button><p class="err">${T(`No result for “${esc(q)}”.`, `Aucun résultat pour « ${esc(q)} ».`)}</p><p class="muted">${T("Try a nearby town, a region or a country.", "Essaie une ville proche, une région ou un pays.")}</p>`;
   });
 
@@ -347,7 +359,7 @@
     listView();
   });
   map.on("locationerror", e => {
-    const denied = e.code === 1;
+    const denied = e.code === 1; current = null; pane = "msg";
     side.innerHTML = `<button class="back" type="button" data-act="list">← ${t("topSpots")}</button><h2>${t("nearMe")}</h2>
       <p class="err">${denied ? T("Your position is blocked.", "Ta position est bloquée.") : T("We couldn't find your position.", "Impossible de trouver ta position.")}</p>
       <p class="muted">${denied ? T("Allow location for this site in your browser (the icon next to the address bar), then try again. Or type your town in the search bar.", "Autorise la localisation pour ce site dans ton navigateur (l'icône à côté de l'adresse), puis réessaie. Ou tape ta ville dans la barre de recherche.") : T("Check that location is turned on, or type your town in the search bar.", "Vérifie que la localisation est activée, ou tape ta ville dans la barre de recherche.")}</p>`;
@@ -355,23 +367,24 @@
   });
   function locate() {
     if (!navigator.geolocation) return map.fire("locationerror", { code: 2 });
+    current = null; pane = "msg";
     side.innerHTML = `<h2>${t("nearMe")}</h2><p class="muted">${T("Finding your position…", "Recherche de ta position…")}</p>`;
     map.locate({ setView: false, timeout: 10000, maximumAge: 60000, enableHighAccuracy: false });
   }
 
   // ----- filters -----
-  function resetFilters() { filt.querySelectorAll("select").forEach(x => x.selectedIndex = 0); drawMarkers(); if (!current) listView(); }
+  function resetFilters() { filt.querySelectorAll("select").forEach(x => x.selectedIndex = 0); drawMarkers(); listView(); }
   host.querySelector(".spots-bar").addEventListener("click", e => {
     const a = e.target.closest("[data-act]"); if (!a) return;
     if (a.dataset.act === "filters") { filt.hidden = !filt.hidden; a.setAttribute("aria-expanded", String(!filt.hidden)); if (!filt.hidden) filt.querySelector("select").focus(); }
     if (a.dataset.act === "near") locate();
-    if (a.dataset.act === "add") { if (loginFirst()) return; placing = true; hint.hidden = false; host.classList.add("placing"); }
+    if (a.dataset.act === "add") { if (loginFirst()) return; if (placing) return stopPlacing(); placing = true; hint.hidden = false; host.classList.add("placing"); }
   });
   filt.addEventListener("click", e => { if (e.target.closest("[data-act=resetfilters]")) resetFilters(); });
   hint.addEventListener("click", e => { if (e.target.closest("[data-act=cancelplace]")) stopPlacing(); });
   function stopPlacing() { placing = false; hint.hidden = true; host.classList.remove("placing"); if (tempPin) { tempPin.remove(); tempPin = null; } }
   filt.addEventListener("change", () => { drawMarkers(); listView(); });
-  map.on("moveend", () => { if (!current) listView(); });
+  map.on("moveend", () => { if (pane === "list") listView(); }); // moving the map only refreshes the list, it never closes an open sheet
 
   // ----- add spot -----
   const dlg = document.createElement("dialog"); dlg.className = "spot-dialog"; document.body.appendChild(dlg);
@@ -404,15 +417,17 @@
     FL.markFields(dlg);
     dlg.showModal();
   });
-  dlg.addEventListener("close", async () => {
-    if (dlg.returnValue !== "ok" || !tempPin) return stopPlacing();
-    const f = dlg.querySelector("form"); const ll = tempPin.getLatLng();
+  // the form stays open (with what was typed) until the spot is really saved
+  dlg.addEventListener("submit", async e => {
+    if (!e.submitter || e.submitter.value !== "ok") return; e.preventDefault(); if (!tempPin) return dlg.close();
+    const f = e.target, ll = tempPin.getLatLng(), btn = e.submitter; btn.disabled = true; dlg.querySelectorAll(".err").forEach(x => x.remove());
     try {
-      const id = await st.createSpot({ title: f.title.value, type: f.type.value, legal: f.legal.value, rating: +f.rating.value, country_iso2: f.country.value || null,
+      const id = await st.createSpot({ title: f.elements.title.value, type: f.type.value, legal: f.legal.value, rating: +f.rating.value, country_iso2: f.country.value || null,
         place_name: f.place.value, description: f.description.value, access: f.access.value, best_time: f.best_time.value, video_url: f.video_url.value, lat: ll.lat, lng: ll.lng }, f.photos.files);
-      stopPlacing(); await reload(); openSpot(id);
-    } catch (err) { stopPlacing(); alertMsg(err); }
+      dlg.close(); await reload(); openSpot(id);
+    } catch (err) { btn.disabled = false; alertMsg(err, btn.closest(".dlg-actions")); }
   });
+  dlg.addEventListener("close", stopPlacing);
 
   async function reload() { spots = await st.listSpots(); drawMarkers(); }
   (async () => {

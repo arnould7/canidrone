@@ -75,6 +75,8 @@ window.FL = window.FL || {};
   const lang = ["fr", "es", "de", "it", "pt"].includes(lg) ? lg : "en";
   FL.lang = lang;
   FL.t = k => ((S[lang] || {})[k] ?? S.en[k] ?? k);
+  // On a phone a map's sheet opens under the map: scroll just enough to show that it opened
+  FL.reveal = el => { const top = el.getBoundingClientRect().top; if (top > innerHeight - 180) scrollBy({ top: top - innerHeight * 0.55, behavior: "smooth" }); };
   FL.L = o => (o == null ? "" : typeof o === "string" ? o : (o[lang] ?? o.en ?? ""));
   // Marks every field of a form: red * when required (or data-req), "(optional)" otherwise. Adds a "* required" legend.
   FL.markFields = (root) => {

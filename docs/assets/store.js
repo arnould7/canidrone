@@ -370,14 +370,17 @@ window.FL = window.FL || {};
       async hasLiked(sid) { if (!current) return false; return ok(await sb.from("likes").select("spot_id").eq("spot_id", sid).eq("user_id", current.id)).length > 0; },
       async listComments(sid) { return ok(await sb.from("comments").select("*").eq("spot_id", sid).eq("hidden", false).order("created_at")); },
       async comment(sid, body) { const u = need(); checkText(body); await okPub(await sb.from("comments").insert({ spot_id: sid, user_id: u.id, author_name: u.name, body: clean(body).slice(0, 500) })); },
-      async report(sid, reason) { const u = need(); await sb.from("reports").upsert({ spot_id: sid, user_id: u.id, reason }, { onConflict: "spot_id,user_id" }); },
+      async report(sid, reason) { const u = need(); ok(await sb.from("reports").upsert({ spot_id: sid, user_id: u.id, reason }, { onConflict: "spot_id,user_id" })); },
       // ----- community -----
       async myPilot() { if (!current) return null; return ok(await sb.from("pilots").select("*").eq("user_id", current.id).maybeSingle()); },
       async savePilot(p) {
         const u = need(); const h = String(p.handle || "").toLowerCase();
         if (!/^[a-z0-9_]{3,20}$/.test(h)) throw new Error("handle");
         checkText(p.display_name, p.bio);
-        const r = await sb.from("pilots").upsert({ user_id: u.id, handle: h, display_name: clean(p.display_name).slice(0, 40) || h, bio: clean(p.bio).slice(0, 300), home: p.home || null, drones: (p.drones || []).slice(0, 10) }).select("*").single();
+        const row = { handle: h, display_name: clean(p.display_name).slice(0, 40) || h, bio: clean(p.bio).slice(0, 300), home: p.home || null, drones: (p.drones || []).slice(0, 10) };
+        // insert the first time, update after: an upsert would also rewrite user_id, which the database refuses
+        const had = ok(await sb.from("pilots").select("user_id").eq("user_id", u.id).maybeSingle());
+        const r = await (had ? sb.from("pilots").update(row).eq("user_id", u.id) : sb.from("pilots").insert({ user_id: u.id, ...row })).select("*").single();
         if (r.error) { if (r.error.code === "23505") throw new Error("taken"); if (/row-level/i.test(r.error.message) && await banned()) throw new Error("banned"); fail(r.error); }
         return r.data;
       },
@@ -410,7 +413,7 @@ window.FL = window.FL || {};
       async follow(uid) { const u = need(); if (uid === u.id) return false; const has = ok(await sb.from("follows").select("followee").eq("follower", u.id).eq("followee", uid)).length;
         if (has) ok(await sb.from("follows").delete().eq("follower", u.id).eq("followee", uid)); else ok(await sb.from("follows").insert({ follower: u.id, followee: uid })); return !has; },
       async listFollowing() { if (!current) return []; return ok(await sb.from("follows").select("followee").eq("follower", current.id)).map(r => r.followee); },
-      async reportPost(pid, reason) { const u = need(); await sb.from("post_reports").insert({ post_id: pid, user_id: u.id, reason }); },
+      async reportPost(pid, reason) { const u = need(); const r = await sb.from("post_reports").insert({ post_id: pid, user_id: u.id, reason }); if (r.error && r.error.code !== "23505") fail(r.error); },
       async listStamps(uid) { return ok(await sb.from("stamps").select("*").eq("user_id", uid).order("first_on")); },
       // ----- moderation: the database checks that the signed-in account is an admin -----
       async isAdmin() { if (!current) return false; const r = await sb.rpc("am_i_admin"); return !r.error && r.data === true; },
@@ -481,7 +484,7 @@ window.FL = window.FL || {};
         const r = await sb.from("rule_reports").insert({ iso: x.iso || null, page: String(x.page || "").slice(0, 300), message: String(x.message || "").slice(0, 2000), source_url: x.source_url || null, email: x.email || null });
         if (r.error) { if (/\brate\b/.test(r.error.message)) throw new Error("rate"); fail(r.error); }
       },
-      async addStamp(country, first_on) { const u = need(); await sb.from("stamps").insert({ user_id: u.id, country, first_on: first_on || undefined }); },
+      async addStamp(country, first_on) { const u = need(); const r = await sb.from("stamps").insert({ user_id: u.id, country, first_on: first_on || undefined }); if (r.error && r.error.code !== "23505") fail(r.error); },
       async delStamp(country) { const u = need(); ok(await sb.from("stamps").delete().eq("user_id", u.id).eq("country", country)); },
       async deleteAccount() {
         const u = need();

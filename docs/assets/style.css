@@ -364,6 +364,9 @@ td, th, h1, h2, h3, .verdict, .step-card, .alert, .faq summary { overflow-wrap: 
 .all-countries > summary::before { content: "▸"; transition: transform .15s; }
 .all-countries[open] > summary::before { transform: rotate(90deg); }
 .all-countries .grid { margin-top: 14px; }
+.more-info > summary { font-size: 17px; }
+.more-info .more-sub { margin: 10px 0 0; }
+.more-info:not([open]) + .note { margin-top: 0; }
 
 /* ---------- Premium page ---------- */
 nav a .nav-star { color: #d99a00; }
@@ -550,7 +553,11 @@ body.modal-open { overflow: hidden; }
 @media (prefers-color-scheme: dark) { .p-callout { background: #3a2d0a; border-color: #6b5214; } .p-callout p { color: #f3c769; } }
 .map-tools { flex-wrap: wrap; }
 .map-tools .map-personal { flex: 1 1 100%; order: 3; margin: 0; background: var(--card); border-radius: 12px; padding: 8px 10px; box-shadow: 0 4px 14px rgba(15, 23, 42, .12); }
-.map-tools .map-personal:has(.p-callout:only-child) { padding: 0; background: none; box-shadow: none; }
+.map-tools .map-personal { position: relative; padding-right: 38px; }
+.map-tools .map-personal:not(:has(.p-drone)) { padding: 0; background: none; box-shadow: none; }
+.view-seg .caret { display: inline-block; width: 6px; height: 6px; margin: 0 1px 3px 8px; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); transition: transform .15s; }
+.view-seg [aria-expanded="true"] .caret { transform: rotate(225deg); margin-bottom: 0; }
+.map-tools .map-personal .p-drone + .p-x, .map-tools .map-personal small + .p-x { color: var(--muted); }
 .map-tools .p-callout { box-shadow: 0 4px 14px rgba(15, 23, 42, .12); }
 .map-tools .map-personal .p-callout + .p-drone { margin-top: 8px; }
 .p-callout { position: relative; padding-right: 34px; }
@@ -753,3 +760,10 @@ a.adm-stat:hover { border-color: var(--brand); }
 .bt-out { margin-top: 14px; }
 .one .guide { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
 .one .checker-out:empty { display: none; }
+
+.fl-toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 2000; margin: 0; max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 12px; background: #7a1c1c; color: #fff; font-weight: 600; box-shadow: 0 8px 24px rgba(15, 23, 42, .3); }
+/* "My situation" window: a small panel under its button, not a band across the map */
+.map-tools .map-personal { position: absolute; top: calc(100% + 8px); left: 328px; width: min(460px, calc(100% - 328px)); box-sizing: border-box; z-index: 5; }
+@media (max-width: 900px) { .map-tools .map-personal { left: 0; width: 100%; } }
+.card > h2:first-child { margin-top: 0; }
+.inline input[type="date"], .inline input[type="month"] { height: 44px; box-sizing: border-box; }

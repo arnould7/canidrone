@@ -20,9 +20,9 @@
     el.innerHTML = `
       <div class="map-tools">
         <div class="ms-field"><input type="search" placeholder="${t("searchCountry")}" aria-label="${t("searchCountry")}" autocomplete="off" aria-autocomplete="list" aria-controls="ms-sugg" enterkeyhint="search"><ul class="sb-sugg" id="ms-sugg" role="listbox" hidden></ul></div>
-        <div class="seg view-seg" role="group" aria-label="${t("mapView")}"><button type="button" data-view="general" aria-pressed="true">${t("viewGeneral")}</button><button type="button" data-view="mine" aria-pressed="false">${t("viewMine")}</button></div>
+        <div class="seg view-seg" role="group" aria-label="${t("mapView")}"><button type="button" data-view="general" aria-pressed="true">${t("viewGeneral")}</button><button type="button" data-view="mine" aria-pressed="false" aria-expanded="false" aria-controls="map-mine">${t("viewMine")}<i class="caret" aria-hidden="true"></i></button></div>
         <div class="zoom"><button type="button" data-z="1.5" aria-label="Zoom in">+</button><button type="button" data-z="0.667" aria-label="Zoom out">−</button></div>
-        <div class="map-personal" aria-live="polite"></div>
+        <div class="map-personal" id="map-mine" hidden></div>
       </div>
       <svg viewBox="0 0 ${W.w} ${W.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World map of drone rules">${shapes}</svg>
       <canvas class="globe" hidden role="img" aria-label="3D globe of drone rules"></canvas>
@@ -38,7 +38,7 @@
     };
     const recolor = () => { svg.querySelectorAll("[data-iso]").forEach(n => n.setAttribute("fill", color(idx[n.dataset.iso]))); drawLegend(); if (G) G.draw(); };
     drawLegend();
-    let user = null, myDrones = [], own = {}, resIso = null, certCount = 0, loaded = null;
+    let pinned = null, user = null, myDrones = [], own = {}, resIso = null, certCount = 0, loaded = null;
     const acc = () => `<a href="${FL.langRoot}account.html">${t("account")} →</a>`;
     async function loadMine() {
       const st = FL.store; if (!st) return false; await st.ready; user = st.user(); if (!user) return false;
@@ -63,37 +63,45 @@
       });
     }
     function drawBar() {
-      if (!pmode) { bar.innerHTML = ""; bar.hidden = true; return; }
+      if (!pmode) { bar.innerHTML = ""; return; }
       const opts = myDrones.map(d => `<option value="u:${esc(d.id)}">${esc(d.name)} (${+d.weight_g} g)</option>`).join("");
       const models = FL.drones.map(m => `<option value="m:${esc(m.id)}">${esc(m.brand + " " + m.model)}</option>`).join("");
       const hint = !certCount ? t("pHintCerts") : !myDrones.length ? t("pHintDrones") : t("pHint");
-      bar.hidden = false;
       const empty = !certCount && !myDrones.length;
-      bar.innerHTML = (empty ? `<div class="p-callout"><button class="p-x" type="button" aria-label="×">×</button><p>${t("pNeedInfo")}</p><div class="row-actions"><a class="btn sm" href="${FL.langRoot}account.html">${t("pFill")}</a></div></div>` : "") + `<label class="p-drone">${t("pDrone")} <select>${opts ? `<optgroup label="${esc(t("myDrones"))}">${opts}</optgroup>` : ""}<optgroup label="${esc(t("models"))}">${models}</optgroup></select></label>
+      bar.innerHTML = (empty ? `<div class="p-callout"><p>${t("pNeedInfo")}</p><div class="row-actions"><a class="btn sm" href="${FL.langRoot}account.html">${t("pFill")}</a></div></div>` : "") + `<label class="p-drone">${t("pDrone")} <select>${opts ? `<optgroup label="${esc(t("myDrones"))}">${opts}</optgroup>` : ""}<optgroup label="${esc(t("models"))}">${models}</optgroup></select></label>
         ${empty ? "" : `<small>${esc(hint)} ${acc()}</small>`}`;
       const sel = bar.querySelector("select"); sel.value = droneVal; if (sel.value !== droneVal) { sel.selectedIndex = 0; droneVal = sel.value; }
-      sel.onchange = () => { droneVal = sel.value; try { localStorage.setItem("cid_map_drone", droneVal); } catch (e) {} compute(); recolor(); };
+      sel.onchange = () => { droneVal = sel.value; try { localStorage.setItem("cid_map_drone", droneVal); } catch (e) {} compute(); recolor(); showBar(false); };
+      bar.insertAdjacentHTML("beforeend", X);
     }
+    // The "My situation" window covers part of the map: it opens and closes with its button, and closes by itself once a drone is chosen or the map is touched
+    const X = `<button class="p-x" type="button" aria-label="${FL.lang === "fr" ? "Fermer" : "Close"}">×</button>`, mineBtn = seg.querySelector("[data-view=mine]");
+    const showBar = on => { bar.hidden = !on || !bar.innerHTML; mineBtn.setAttribute("aria-expanded", String(!bar.hidden)); };
     async function setView(mine, save) {
       seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.view === "mine") === mine)));
       if (mine) {
         if (!loaded) loaded = loadMine();
         const prof = await loaded;
-        if (!user) { pmode = false; seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === "general"))); bar.hidden = false;
-          bar.innerHTML = `<div class="p-callout"><button class="p-x" type="button" aria-label="×">×</button><p>${t("pNeedAcc")}</p><div class="row-actions"><a class="btn sm" href="${FL.langRoot}account.html?signup=1">${t("signUp")}</a><a class="btn ghost sm" href="${FL.langRoot}account.html">${t("signIn")}</a></div></div>`;
-          bar.scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
+        if (!user) { pmode = false; seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === "general"))); 
+          bar.innerHTML = `<div class="p-callout"><p>${t("pNeedAcc")}</p><div class="row-actions"><a class="btn sm" href="${FL.langRoot}account.html?signup=1">${t("signUp")}</a><a class="btn ghost sm" href="${FL.langRoot}account.html">${t("signIn")}</a></div></div>` + X;
+          showBar(true); return; }
         if (!droneVal) { try { droneVal = localStorage.getItem("cid_map_drone"); } catch (e) {} if (!droneVal || (droneVal.startsWith("u:") && !myDrones.some(x => "u:" + x.id === droneVal))) droneVal = myDrones.length ? "u:" + myDrones[0].id : "m:dji-mini-4-pro"; }
         pmode = true; compute();
       } else pmode = false;
-      drawBar(); recolor(); panel.hidden = true; if (G) G.select(null);
+      drawBar(); recolor(); unpin(); showBar(mine && save);
       if (save) {
         const v = mine ? "personal" : "general";
         try { localStorage.setItem("cid_map_mode", v); } catch (e) {}
         if (user && FL.store) FL.store.saveProfile({ map_view: v }).catch(() => {});
       }
     }
-    seg.querySelectorAll("button").forEach(b => b.onclick = () => setView(b.dataset.view === "mine", true));
-    bar.addEventListener("click", e => { if (e.target.closest(".p-x")) { e.target.closest(".p-callout").remove(); if (!bar.children.length) bar.hidden = true; } });
+    seg.querySelectorAll("button").forEach(b => b.onclick = () => {
+      const mine = b.dataset.view === "mine";
+      if (mine && !bar.hidden) return showBar(false);
+      if (mine && pmode) return showBar(true);
+      setView(mine, true);
+    });
+    bar.addEventListener("click", e => { if (!e.target.closest("a, select, label")) showBar(false); });
     (async () => { // logged-in users get back the view they chose last time
       let pref = null; try { pref = localStorage.getItem("cid_map_mode"); } catch (e) {}
       loaded = loadMine(); const prof = await loaded;
@@ -131,10 +139,13 @@
       tip.style.transform = `translate(${x}px,${y}px)`;
     });
     svg.addEventListener("pointerleave", () => tip.hidden = true);
+    function unpin() { panel.hidden = true; pinned = null; svg.querySelectorAll(".on").forEach(n => n.classList.remove("on")); if (G) G.select(null); }
     function pin(iso) {
+      if (iso === pinned && !panel.hidden) return unpin(); // same country again: close its panel
+      showBar(false); pinned = iso;
       svg.querySelectorAll(".on").forEach(n => n.classList.remove("on"));
       const n = svg.querySelector(`[data-iso="${iso}"]`); if (n) n.classList.add("on");
-      panel.innerHTML = card(iso, true); panel.hidden = false; tip.hidden = true;
+      panel.innerHTML = card(iso, true); panel.hidden = false; tip.hidden = true; FL.reveal(panel);
       if (G) G.select(iso);
     }
     let drag = null, moved = false;
@@ -146,7 +157,7 @@
       vb[0] = Math.max(0, Math.min(W.w - vb[2], drag.vb[0] - dx * k)); vb[1] = Math.max(0, Math.min(W.h - vb[3], drag.vb[1] - dy * k)); setVB();
     });
     window.addEventListener("pointerup", e => {
-      if (drag && !moved) { const p = e.target.closest && e.target.closest(".cty"); if (p) pin(p.dataset.iso); }
+      if (drag && !moved) { const p = e.target.closest && e.target.closest(".cty"); if (p) pin(p.dataset.iso); else { unpin(); showBar(false); } }
       drag = null;
     });
     svg.addEventListener("wheel", e => {
@@ -157,9 +168,9 @@
     if (el.clientWidth < 700) { const de = W.countries.find(x => x.iso2 === "DE"); const w0 = 230; vb = [Math.max(0, de.cx - w0 * .55), Math.max(0, de.cy - w0 * R * .45), w0, w0 * R]; }
     setVB();
     panel.addEventListener("click", e => {
-      if (e.target.closest(".x")) { panel.hidden = true; svg.querySelectorAll(".on").forEach(n => n.classList.remove("on")); if (G) G.select(null); }
+      if (e.target.closest(".x")) unpin();
       const b = e.target.closest("[data-check]");
-      if (b) { const ck = document.querySelector("[data-checker]"); if (ck && ck.flSet) { ck.flSet(b.dataset.check); ck.scrollIntoView({ behavior: "smooth", block: "start" }); } }
+      if (b) { const ck = document.querySelector("[data-checker]"); if (ck && ck.flSet) { unpin(); ck.flSet(b.dataset.check); ck.scrollIntoView({ behavior: "smooth", block: "start" }); } }
     });
     // ----- 3D globe (default view): drag to turn, wheel/pinch to zoom, turns slowly by itself until touched -----
     // The globe is the only view; the flat map stays underneath only as a fallback if the globe can't load
@@ -255,7 +266,7 @@
       });
       const up = e => {
         if (!pts.has(e.pointerId)) return; const p = pos(e); pts.delete(e.pointerId);
-        if (!moved && !pts.size) { const iso = hit(p[0], p[1]); if (iso) pin(iso); }
+        if (!moved && !pts.size) { const iso = hit(p[0], p[1]); if (iso) pin(iso); else { unpin(); showBar(false); } }
         if (pts.size) { const ps = [...pts.values()]; start = { rot: rot.slice(), k, p: ps[0], d: 0 }; }
       };
       canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
@@ -314,7 +325,7 @@
       const w = W.countries.find(x => x.iso2 === iso);
       if (w) { const nw = 260; vb = [Math.max(0, Math.min(W.w - nw, w.cx - nw / 2)), Math.max(0, Math.min(W.h - nw * R, w.cy - nw * R / 2)), nw, nw * R]; setVB(); }
       if (globeOn && G) G.goTo(iso);
-      pin(iso); sugg.hidden = true; qIn.value = L(idx[iso].name); qIn.blur();
+      pinned = null; pin(iso); sugg.hidden = true; qIn.value = L(idx[iso].name); qIn.blur();
     }
     function show() {
       res = findCountries(qIn.value); act = res.length ? 0 : -1;
