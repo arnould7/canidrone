@@ -505,8 +505,10 @@ window.FL = window.FL || {};
   // anyone can switch on a preview to try the Premium tools; it is stored in this browser only.
   const PK = "cid_premium_preview";
   FL.premium = {
+    on: cfg.premium !== false, // false = Premium is hidden everywhere (config.js)
     canPreview: () => !FL.store.live,
     async get() {
+      if (!FL.premium.on) return { active: false };
       await FL.store.ready;
       if (!FL.store.live) { let on = false; try { on = localStorage.getItem(PK) === "1"; } catch (e) {} if (on) return { active: true, preview: true, plan: "preview", until: null }; }
       if (!FL.store.user()) return { active: false };
@@ -524,5 +526,6 @@ window.FL = window.FL || {};
         <div class="row-actions"><a class="btn" href="${FL.langRoot || ""}premium.html">${t("proUnlock")}</a>${FL.premium.canPreview() ? `<button class="btn ghost" type="button" data-pro-preview>${t("proPreview")}</button>` : ""}</div></div>`;
     }
   };
+  if (!FL.premium.on) document.documentElement.classList.add("no-pro"); // hides the buttons of the Premium tools (style.css)
   document.addEventListener("click", e => { const b = e.target.closest("[data-pro-preview]"); if (!b) return; FL.premium.setPreview(b.dataset.proPreview !== "off"); location.reload(); });
 })();

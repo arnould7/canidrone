@@ -134,7 +134,7 @@
       <h3>${T("Can I fly here?", "Peut-on voler ici ?")}</h3><div class="pt-zone"><p class="muted">${T("Checking…", "Vérification…")}</p></div>
       <h3>${T("Weather for flying", "Météo pour voler")}</h3><div class="pt-wx"><p class="muted">${T("Loading…", "Chargement…")}</p></div>
       <div class="row-actions">${gmaps(ll.lat, ll.lng)}<button class="btn sm" type="button" data-act="addhere">+ ${t("addSpot")}</button></div>
-      ${c && c.slug ? `<div class="rules-box"><a href="${FL.langRoot}here.html?lat=${s.lat}&lng=${s.lng}"><span aria-hidden="true">📍</span> <span>${t("hrLockT")}</span> <span class="pro-star" aria-hidden="true">★</span></a><a href="${FL.langRoot}countries/${c.slug}.html">${t("countryRules")} ${esc(tr(c.name))} →</a>${c.map ? `<a href="${esc(c.map.url)}" target="_blank" rel="noopener">${t("officialMap")} ↗</a>` : ""}</div>` : ""}
+      ${c && c.slug ? `<div class="rules-box"><a class="pro-btn" href="${FL.langRoot}here.html?lat=${s.lat}&lng=${s.lng}"><span aria-hidden="true">📍</span> <span>${t("hrLockT")}</span> <span class="pro-star" aria-hidden="true">★</span></a><a href="${FL.langRoot}countries/${c.slug}.html">${t("countryRules")} ${esc(tr(c.name))} →</a>${c.map ? `<a href="${esc(c.map.url)}" target="_blank" rel="noopener">${t("officialMap")} ↗</a>` : ""}</div>` : ""}
       <p class="note">${T("Indicative only: always check the official map and temporary restrictions before flying.", "Indicatif : vérifiez toujours la carte officielle et les restrictions temporaires avant de voler.")}</p>`;
     side.dataset.lat = ll.lat; side.dataset.lng = ll.lng;
     const zEl = side.querySelector(".pt-zone"), wEl = side.querySelector(".pt-wx");
@@ -212,8 +212,8 @@
       <div class="row-actions">${gmaps(s.lat, s.lng)}<button class="btn ghost sm" type="button" data-act="share">↗ ${T("Share", "Partager")}</button></div>
       <div class="share-box" hidden></div>
       <h3>${T("Weather for flying", "Météo pour voler")}</h3><div class="pt-wx"><p class="muted">${T("Loading…", "Chargement…")}</p></div>
-      <h3><span class="pro-star" aria-hidden="true">★</span> ${t("wxPro")}</h3><div class="pro-wx"><p class="muted">${T("Loading…", "Chargement…")}</p></div>
-      ${c && c.slug ? `<div class="rules-box"><a href="${FL.langRoot}here.html?lat=${s.lat}&lng=${s.lng}"><span aria-hidden="true">📍</span> <span>${t("hrLockT")}</span> <span class="pro-star" aria-hidden="true">★</span></a><a href="${FL.langRoot}countries/${c.slug}.html">${t("countryRules")} ${esc(tr(c.name))} →</a>${c.map ? `<a href="${esc(c.map.url)}" target="_blank" rel="noopener">${t("officialMap")} ↗</a>` : ""}</div>` : ""}
+      ${FL.premium.on ? `<h3><span class="pro-star" aria-hidden="true">★</span> ${t("wxPro")}</h3><div class="pro-wx"><p class="muted">${T("Loading…", "Chargement…")}</p></div>` : ""}
+      ${c && c.slug ? `<div class="rules-box"><a class="pro-btn" href="${FL.langRoot}here.html?lat=${s.lat}&lng=${s.lng}"><span aria-hidden="true">📍</span> <span>${t("hrLockT")}</span> <span class="pro-star" aria-hidden="true">★</span></a><a href="${FL.langRoot}countries/${c.slug}.html">${t("countryRules")} ${esc(tr(c.name))} →</a>${c.map ? `<a href="${esc(c.map.url)}" target="_blank" rel="noopener">${t("officialMap")} ↗</a>` : ""}</div>` : ""}
       <h3>${t("comments")} (${comments.length})</h3>
       <ul class="comments">${comments.map(k => `<li><strong>${esc(k.author_name)}</strong> ${esc(k.body)}</li>`).join("")}</ul>
       <form class="comment-form"><input name="body" maxlength="500" placeholder="${t("addComment")}" required><button class="btn" type="submit">${t("send")}</button></form>

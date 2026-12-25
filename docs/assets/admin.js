@@ -29,7 +29,7 @@ window.FL = window.FL || {};
     + (/_(post|spot|comment)$/.test(a) ? ` · ${{ post: "post", spot: "spot", comment: T("spot comment", "commentaire de spot") }[a.split("_").pop()]}` : "");
   const TABS = [["stats", "📊", T("Dashboard", "Tableau de bord")], ["users", "👤", T("Accounts", "Comptes")], ["content", "🗂", T("Content", "Contenu")],
     ["reports", "🛡", T("Reports", "Signalements")], ["rules", "⚑", T("Rule errors", "Erreurs signalées")], ["banner", "📣", T("Banner", "Bandeau")],
-    ["agent", "🤖", T("AI agent", "Agent IA")], ["premium", "★", "Premium"], ["log", "📜", T("Log", "Journal")]];
+    ["agent", "🤖", T("AI agent", "Agent IA")], ["premium", "★", "Premium"], ["log", "📜", T("Log", "Journal")]].filter(x => x[0] !== "premium" || FL.premium.on);
   let filterUser = null; // { id, label } when the content tab shows one account only
 
   function modal(html) { return FL.modal(`<div class="adm-modal">${html}</div>`); }
@@ -84,8 +84,8 @@ window.FL = window.FL || {};
         ${card(s.comments, T("spot comments", "commentaires de spots"))}
         ${card(s.reports_open, T("reported, to review", "signalés, à examiner"), "", "#reports")}
         ${card(s.rule_reports_new, T("rule errors to handle", "erreurs de règles à traiter"), "", "#rules")}
-        ${card(pro, T("Premium members", "membres Premium"), Object.entries(s.premium || {}).map(([k, n]) => `${esc(PLAN[k] || k)} ${n}`).join(" · ") + (s.trialing ? ` · ${s.trialing} ${T("in trial", "en essai")}` : ""), "#premium")}
-        ${card(Math.max(0, 100 - s.founders), T("founder places left", "places fondateur restantes"), `${s.founders}/100 ${T("taken", "prises")}`, "#premium")}
+        ${!FL.premium.on ? "" : card(pro, T("Premium members", "membres Premium"), Object.entries(s.premium || {}).map(([k, n]) => `${esc(PLAN[k] || k)} ${n}`).join(" · ") + (s.trialing ? ` · ${s.trialing} ${T("in trial", "en essai")}` : ""), "#premium")}
+        ${!FL.premium.on ? "" : card(Math.max(0, 100 - s.founders), T("founder places left", "places fondateur restantes"), `${s.founders}/100 ${T("taken", "prises")}`, "#premium")}
         ${card(s.bans, T("accounts blocked from publishing", "comptes bloqués (publication)"), "", "#users")}
       </div>
       <section class="card"><h2>${T("Sign-ups, last 30 days", "Inscriptions, 30 derniers jours")}</h2>
@@ -115,7 +115,7 @@ window.FL = window.FL || {};
           <div class="row-actions">
             <button class="btn ghost sm" type="button" data-a="content">🗂 ${T("Their content", "Son contenu")}</button>
             ${u.is_admin ? "" : u.banned ? `<button class="btn sm" type="button" data-a="unban">✅ ${T("Unblock", "Débloquer")}</button>` : `<button class="btn ghost sm" type="button" data-a="ban">⛔ ${T("Block publishing", "Bloquer la publication")}</button>`}
-            <label class="adm-pro"><select data-a="pro" aria-label="${T("Give Premium", "Offrir le Premium")}"><option value="">★ ${T("Give Premium…", "Offrir le Premium…")}</option><option value="30">${T("1 month", "1 mois")}</option><option value="365">${T("1 year", "1 an")}</option><option value="0">${T("No end date", "Sans fin")}</option></select></label>
+            <label class="adm-pro pro-btn"><select data-a="pro" aria-label="${T("Give Premium", "Offrir le Premium")}"><option value="">★ ${T("Give Premium…", "Offrir le Premium…")}</option><option value="30">${T("1 month", "1 mois")}</option><option value="365">${T("1 year", "1 an")}</option><option value="0">${T("No end date", "Sans fin")}</option></select></label>
             ${proOn ? `<button class="btn ghost sm" type="button" data-a="unpro">${T("Remove Premium", "Retirer le Premium")}</button>` : ""}
             ${u.is_admin ? "" : `<button class="btn danger sm" type="button" data-a="del">🗑 ${T("Delete the account", "Supprimer le compte")}</button>`}
           </div></div>`;

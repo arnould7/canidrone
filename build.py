@@ -24,6 +24,7 @@ TRAVEL = json.loads((ROOT / "data" / "travel.json").read_text(encoding="utf-8"))
 import hashlib
 BUILD = hashlib.sha1(b"".join(f.read_bytes() for f in sorted([*(ROOT / "src").glob("*"), *(ROOT / "data").glob("*.json")]) if f.is_file())).hexdigest()[:8]
 CUSTOMS = TRAVEL["customs"]
+PREMIUM_ON = not re.search(r"^\s*premium:\s*false", (ROOT / "src" / "config.js").read_text(encoding="utf-8"), re.M)  # False = no Premium page, menu link or tool
 POPULAR = ["dji-mini-4-pro", "dji-mini-5-pro", "dji-mini-3", "dji-mini-4k", "dji-neo", "dji-flip", "dji-air-3s", "dji-avata-2", "dji-mavic-4-pro", "dji-mavic-3-pro"]
 GLOSS = DATA.get("glossary", [])
 EU_MEMBERS = set(DATA["eu_members"])
@@ -110,7 +111,7 @@ def page(lang, rel, title, desc, body, scripts=(), active="", head=""):
     label = lambda k: ('<span class="nav-star" aria-hidden="true">★</span> ' if k == "premium" else "") + t[k]  # noqa: E731
     nav = "".join(f'<a href="{langroot}{h}" aria-label="{t[k]}"{" class=on" if active == k else ""}{" data-nav-account" if k == "account" else ""}>'
                   + (f'<span class="nav-l">{label(k)}</span><span class="nav-s{" nav-star" if k == "premium" else ""}" aria-hidden="true">{short[k]}</span>' if k in short else t[k]) + '</a>'
-                  for k, h in (("map", "index.html"), ("spots", "spots.html"), ("community", "feed.html"), ("premium", "premium.html"), ("account", "account.html")))
+                  for k, h in (("map", "index.html"), ("spots", "spots.html"), ("community", "feed.html"), ("premium", "premium.html"), ("account", "account.html")) if k != "premium" or PREMIUM_ON)
     tags = ['<script src="{r}assets/config.js?v={BUILD}"></script>',
             '<script>if(window.FLYLEGAL_CONFIG&&FLYLEGAL_CONFIG.supabaseUrl)document.write(\'<script src="{r}assets/vendor/supabase.js"><\\/script>\')</script>',
             *([f'<script src="{{r}}assets/lang/{lang}.js?v={BUILD}"></script>'] if lang in NEW_LANGS else []),
@@ -642,9 +643,7 @@ def index_page(lang):
 <h2 id="check-title">{"Votre checklist" if fr else "Your checklist"}</h2>
 <div class="card" id="check" data-checker data-default="ES"></div>
 <p class="trip-cta">🧳 {"Plusieurs pays dans le même voyage ?" if fr else "Several countries on the same trip?"} <a href="trip.html">{"Faire une seule checklist" if fr else "Make one checklist"} →</a></p>
-<p class="trip-cta">🏖️ {"Pas encore de destination ?" if fr else "No destination yet?"} <a href="planner.html">{"Où partir avec ton drone" if fr else "Where to go with your drone"} →</a></p>
-<p class="trip-cta"><span aria-hidden="true">📍</span> <a href="here.html">{"Puis-je voler ici ?" if fr else "Can I fly here?"}</a></p>
-<details class="all-countries" id="countries"><summary>{"Voir tous les pays" if fr else "See all countries"} ({len(ver)})</summary>
+{premium_links(lang)}<details class="all-countries" id="countries"><summary>{"Voir tous les pays" if fr else "See all countries"} ({len(ver)})</summary>
 <div class="grid">{links}</div>
 <p class="note">{"Chaque fiche est revérifiée régulièrement à partir des sources officielles." if fr else "Each country page is re-checked regularly against official sources."}</p></details>"""
     return page(lang, "index.html", "CanIDrone – " + ("Règles drone dans le monde pour les voyageurs" if fr else "Drone rules worldwide for travellers"),
@@ -710,6 +709,16 @@ def account_page(lang):
 # False = free launch: the page presents Premium as "coming soon" and sells nothing.
 # Before switching to True: connect Stripe and move the site off GitHub Pages (its terms exclude online shops).
 PREMIUM_OPEN = False
+def premium_links(lang):
+    """Links to the Premium tools on the home page."""
+    if not PREMIUM_ON:
+        return ""
+    fr = lang == "fr"
+    return f"""<p class="trip-cta">🏖️ {"Pas encore de destination ?" if fr else "No destination yet?"} <a href="planner.html">{"Où partir avec ton drone" if fr else "Where to go with your drone"} →</a></p>
+<p class="trip-cta"><span aria-hidden="true">📍</span> <a href="here.html">{"Puis-je voler ici ?" if fr else "Can I fly here?"}</a></p>
+"""
+
+
 PREMIUM_FEATURES = [
     ("🔔", "Rule-change alerts", "Alertes de changement de règles",
      "We tell you as soon as a rule changes in a country of your trips or favourites.", "On te prévient dès qu'une règle change dans un pays de tes voyages ou de tes favoris."),
@@ -1001,7 +1010,7 @@ def main():
                              ("privacy.html", text_page(lang, "privacy.html", "Confidentialité" if lang == "fr" else "Privacy", PRIVACY[lang])),
                              ("terms.html", text_page(lang, "terms.html", "Conditions d'utilisation" if lang == "fr" else "Terms of use", TERMS[lang])),
                              ("legal.html", text_page(lang, "legal.html", "Mentions légales" if lang == "fr" else "Legal notice", LEGAL[lang])),
-                             ("contact.html", contact_page(lang)), ("trip.html", trip_page(lang)), ("premium.html", premium_page(lang)), ("planner.html", planner_page(lang)), ("here.html", here_page(lang)),
+                             ("contact.html", contact_page(lang)), ("trip.html", trip_page(lang)), *((("premium.html", premium_page(lang)), ("planner.html", planner_page(lang)), ("here.html", here_page(lang))) if PREMIUM_ON else ()),
                              ("feed.html", feed_page(lang)), ("pilot.html", pilot_page(lang)), ("moderation.html", moderation_page(lang)), ("admin.html", admin_page(lang))):
             (base / rel).write_text(loc(content, lang), encoding="utf-8")
             if rel not in ("account.html", "pilot.html", "moderation.html", "admin.html"):

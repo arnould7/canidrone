@@ -132,6 +132,7 @@
   const planName = pro => pro.preview ? t("proPreviewOn") : t("proPlan_" + (pro.founder ? "founder" : pro.plan || "year"));
   const fmtDate = d => d ? new Date(d).toLocaleDateString(FL.lang === "pt" && document.documentElement.lang === "pt-BR" ? "pt-BR" : FL.lang) : "";
   function subSection(pro) {
+    if (!FL.premium.on) return "";
     if (pro.active) return `<section class="card sub-card on"><h2>${t("mySub")}</h2>
       <p class="sub-plan"><span class="pro-chip"><span aria-hidden="true">★</span> ${pro.preview ? t("proPreviewOn") : t("proActive")}</span>${pro.preview ? "" : ` <strong>${esc(planName(pro))}</strong>`}</p>
       ${pro.preview ? `<p class="muted">${t("proPreviewTxt")}</p><button class="btn ghost sm" type="button" data-pro-preview="off">${t("proPreviewOff")}</button>`
@@ -140,6 +141,7 @@
       <div class="row-actions"><a class="btn" href="${FL.langRoot}premium.html"><span aria-hidden="true">★</span> <span>${t("proGet")}</span></a>${FL.premium.canPreview() ? `<button class="btn ghost" type="button" data-pro-preview>${t("proPreview")}</button>` : ""}</div></section>`;
   }
   function logbookSection(pro, flights, drones) {
+    if (!FL.premium.on) return "";
     if (!pro.active) return `<section class="card"><h2>${t("logbook")}</h2>${FL.premium.lock(t("logbook"), t("lbLockTxt"))}</section>`;
     const mins = flights.reduce((n, f) => n + (+f.minutes || 0), 0), countries = new Set(flights.map(f => f.country_iso2).filter(Boolean)).size;
     const hm = mins >= 60 ? `${Math.floor(mins / 60)} h ${String(mins % 60).padStart(2, "0")}` : `${mins} min`;
