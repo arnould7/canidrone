@@ -16,6 +16,16 @@
       "change": "World map (235 countries, 17 verified), EN/FR, accounts, drones DB, trips, certificates, community spot map.",
       "sources": [],
       "result": null
+    },
+    {
+      "date": "2026-12-25",
+      "action": "freshness",
+      "page": "all",
+      "change": "Rules compared with their sources: 97 wrong GOV.UK links replaced or removed, 74 country pages with a changed rule or text, new 'rules unclear' level (17 countries), warning on 60 pages not confirmed by the aviation authority, check date per country. 39 countries keep the old date: their official document could not be re-read.",
+      "sources": [
+        "listed on each country page"
+      ],
+      "result": null
     }
   ]
 }

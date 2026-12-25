@@ -28,7 +28,7 @@ PREMIUM_ON = not re.search(r"^\s*premium:\s*false", (ROOT / "src" / "config.js")
 GLOSS = DATA.get("glossary", [])
 EU_MEMBERS = set(DATA["eu_members"])
 ADSENSE = "pub-6458485704727344"  # AdSense publisher id (public): proves to Google that the site is ours (meta tag + ads.txt); no ad script yet
-CHECKED = SITE["checked"]
+CHECKED = SITE["checked"]  # default; a country can carry its own "checked" date
 YEAR = CHECKED[:4]
 LANGS = ("en", "fr", "es", "de", "it", "pt", "br")
 NEW_LANGS = ("es", "de", "it", "pt", "br")
@@ -43,6 +43,7 @@ def slugify(s):
 
 # ---------- country index (every country on the map) ----------
 by_iso = {c["iso2"]: c for c in VERIFIED}
+LASTMOD = {f'{c["slug"]}.html': c.get("checked", CHECKED) for c in VERIFIED}
 INDEX = []
 for w in WORLD["countries"]:
     iso = w["iso2"]
@@ -75,16 +76,20 @@ for c in INDEX:
 
 TX = {
     "en": {"map": "Rules map", "go": "Where to go", "premium": "Premium", "account": "Account", "about": "About", "privacy": "Privacy", "terms": "Terms", "legal": "Legal notice", "contact": "Contact", "skip": "Skip to content",
-           "foot": f"Rules last checked on {CHECKED} against official sources. Drone rules change: always confirm with the national authority before you fly. CanIDrone is an independent guide, not a government website, and not legal advice.",
+           "foot": f"Each country page shows its sources and the date of its last check. Drone rules change: always confirm with the national authority before you fly. CanIDrone is an independent guide, not a government website, and not legal advice.",
            "other": "FR"},
     "fr": {"map": "Carte des règles", "go": "Où partir", "premium": "Premium", "account": "Compte", "about": "À propos", "privacy": "Confidentialité", "terms": "Conditions", "legal": "Mentions légales", "contact": "Contact", "skip": "Aller au contenu",
-           "foot": f"Règles vérifiées le {CHECKED} sur les sources officielles. Les règles changent : confirme toujours auprès de l'autorité nationale avant de voler. CanIDrone est un guide indépendant, pas un site gouvernemental, et ne donne pas de conseil juridique.",
+           "foot": f"Chaque page pays indique ses sources et la date de sa dernière vérification. Les règles changent : confirme toujours auprès de l'autorité nationale avant de voler. CanIDrone est un guide indépendant, pas un site gouvernemental, et ne donne pas de conseil juridique.",
            "other": "EN"},
 }
-VERDICT_COLOR = {"easy": "var(--m-easy)", "paperwork": "var(--m-paperwork)", "restricted": "var(--m-restricted)"}
+VERDICT_COLOR = {"easy": "var(--m-easy)", "paperwork": "var(--m-paperwork)", "restricted": "var(--m-restricted)", "unclear": "var(--m-unclear)"}
 VERDICT_TXT = {"easy": {"en": "Allowed – everything can be done online before you go", "fr": "Autorisé – tout se fait en ligne avant de partir"},
                "paperwork": {"en": "Allowed – with extra steps (insurance, filming permit or local approval)", "fr": "Autorisé – avec démarches en plus (assurance, permis de filmer ou autorisation sur place)"},
-               "restricted": {"en": "Restricted or banned for tourists", "fr": "Restreint ou interdit aux touristes"}}
+               "restricted": {"en": "Restricted or banned for tourists", "fr": "Restreint ou interdit aux touristes"},
+               "unclear": {"en": "Rules unclear – ask for written permission before you go", "fr": "Règles pas claires – demande un accord écrit avant de partir"}}
+# countries.json "unconfirmed": true = no rule published by the civil aviation authority was checked for this country
+UNCONFIRMED_TXT = {"en": "Not confirmed by the civil aviation authority. This page relies on travel advice or other indirect sources, not on the authority's own rules. Get its written answer before you pack your drone.",
+                   "fr": "Non confirmé par l'aviation civile du pays. Cette page s'appuie sur des conseils aux voyageurs ou d'autres sources indirectes, pas sur les règles de l'aviation civile elle-même. Demande-lui une réponse écrite avant d'emporter ton drone."}
 
 
 def L(o, lang):
@@ -409,7 +414,7 @@ def faq_items(ci, lang):
     cust = CUSTOMS.get(iso)
     q = []
     if c:
-        ans = " · ".join(x for x in [L(VERDICT_TXT[c["verdict"]], lang), L(c["summary"], lang)] if x)
+        ans = " · ".join(x for x in [L(VERDICT_TXT[c["verdict"]], lang), L(c["summary"], lang), L(UNCONFIRMED_TXT, lang) if c.get("unconfirmed") else ""] if x)
     elif cust and cust["lvl"] == "ban":
         ans = cust.get(lang, cust["en"])
     else:
@@ -495,12 +500,13 @@ def country_page(ci, lang):
     if ci["tier"] == "verified":
         c = by_iso[iso]
         v = c["verdict"]
+        unconf = f'<p class="unconf" role="note">⚠️ {e(L(UNCONFIRMED_TXT, lang))}</p>' if c.get("unconfirmed") else ""
         extras = "".join(f"<li>{e(L(x['text'], lang))}</li>" for x in c.get("extras", []))
         srcs = c["sources"] + (EU["sources"] if c["regime"] == "eu" else []) + extra_src
         body = f"""{crumbs}
 <section class="hero">{h1}
 <p><span class="verdict"><i style="background:{VERDICT_COLOR[v]}"></i>{e(L(VERDICT_TXT[v], lang))}</span></p>
-<p style="margin-top:10px">{e(L(c["summary"], lang))}</p></section>
+<p style="margin-top:10px">{e(L(c["summary"], lang))}</p>{unconf}</section>
 {customs_block(iso, lang)}
 {checker}
 {community_block(ci, lang)}
@@ -516,8 +522,8 @@ def country_page(ci, lang):
 {eu_block if c["regime"] == "eu" else ""}
 {faq}
 {gloss}
-<h2>{"Sources officielles" if fr else "Official sources"}</h2><ul class="sources">{"".join(f"<li>{link(s)}</li>" for s in srcs)}</ul>""", lang) + f"""
-<p class="note">{"Vérifié le" if fr else "Checked on"} {CHECKED}.</p>
+<h2>{"Sources" if fr else "Sources"}</h2><ul class="sources">{"".join(f"<li>{link(s)}</li>" for s in srcs)}</ul>""", lang) + f"""
+<p class="note">{"Vérifié le" if fr else "Checked on"} {c.get("checked", CHECKED)}.</p>
 {report_btn(ci, lang, rel)}"""
     elif ci["tier"] == "eu":
         body = f"""{crumbs}
@@ -590,7 +596,7 @@ def index_page(lang):
 <p class="trip-cta">🧳 {"Plusieurs pays dans le même voyage ?" if fr else "Several countries on the same trip?"} <a href="trip.html">{"Faire une seule checklist" if fr else "Make one checklist"} →</a></p>
 <details class="all-countries" id="countries"><summary>{"Voir tous les pays" if fr else "See all countries"} ({len(ver)})</summary>
 <div class="grid">{links}</div>
-<p class="note">{"Chaque fiche est revérifiée régulièrement à partir des sources officielles." if fr else "Each country page is re-checked regularly against official sources."}</p></details>"""
+<p class="note">{"Chaque fiche liste ses sources, et signale quand l'aviation civile du pays ne confirme pas les règles." if fr else "Each country page lists its sources, and says when the country's civil aviation authority has not confirmed the rules."}</p></details>"""
     return page(lang, "index.html", "CanIDrone – " + ("Règles drone dans le monde pour les voyageurs" if fr else "Drone rules worldwide for travellers"),
                 "Les règles drone de chaque pays et la liste de ce qu'il faut faire pour ton drone : démarches, assurance, douane et batteries en avion." if fr else
                 "Every country's drone rules and the list of what to do for your drone: paperwork, insurance, customs and batteries on the plane.",
@@ -940,7 +946,7 @@ def main():
         (I18N_DIR / "static_missing.json").write_text(json.dumps(miss, ensure_ascii=False, indent=0), encoding="utf-8")
         print("static templates missing:", len(miss))
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-                                     "".join(f"  <url><loc>{SITE['base_url']}{u}</loc><lastmod>{CHECKED}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
+                                     "".join(f"  <url><loc>{SITE['base_url']}{u}</loc><lastmod>{LASTMOD.get(u.rsplit("/", 1)[-1], CHECKED)}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
     (OUT / "404.html").write_text(not_found_page(), encoding="utf-8")
     from urllib.parse import urlparse
     base = urlparse(SITE["base_url"]).path
