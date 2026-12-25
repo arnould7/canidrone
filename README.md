@@ -2,19 +2,19 @@
 
 Drone rules worldwide for travellers (7 languages): choose a country, get its rules and a step-by-step checklist
 for your drone, plus the experiences and questions of other pilots on each country page. "Where to go" ranks the countries for a drone.
-Accounts keep drones and certificates. The spot map exists but is out of the menu (footer link, noindex) until there are enough spots.
+Accounts keep drones and certificates.
 
 Removed on purpose on 25/12/2026 to keep the site simple: one page per drone × country (near-duplicates), flight feed, pilot profiles,
-followers, drone passport, "My trips", weather (Open-Meteo is free only for sites without ads), "My situation" on the map. The database tables still exist.
+followers, drone passport, spot map, "My trips", weather (Open-Meteo is free only for sites without ads), "My situation" on the map. The database tables still exist.
 
 | Path | What |
 | --- | --- |
 | `data/countries.json` | Verified country rules (bilingual), EU common rules |
 | `data/drones.json` | Drone models (weight, EU class) |
 | `data/world.json` | Map shapes and country names (made by `tools/make_world.js`) |
-| `src/` | Stylesheet and scripts (checker, guide, community, map, spots, account, data layer) |
+| `src/` | Stylesheet and scripts (checker, guide, pilots' messages, map, account, data layer) |
 | `data/guide_detail.json` | Premium screen-by-screen detail of official forms, key `ISO:step` (filled in waves) |
-| `vendor/` | Leaflet and Supabase client |
+| `vendor/` | Supabase client, globe (d3-geo); Leaflet only for the paused Premium page |
 | `supabase/schema.sql` | Database, security rules, photo storage, pilots' messages (pilots, posts, reactions, reports); follows, stamps, trips, flights: no longer used by the site |
 | `build.py` | Generates the site into `docs/` (`python3 build.py`) |
 | `agent/` | Instructions and journal for the daily AI agent |

@@ -1,4 +1,4 @@
-/* Account page: sign in / sign up, nickname, drones, certificates, saved spots. */
+/* Account page: sign in / sign up, nickname, drones, certificates. */
 (function () {
   const root = document.getElementById("account-app"); if (!root) return;
   const { t, L, esc } = FL; const st = FL.store; const fr = FL.lang === "fr";
@@ -116,12 +116,10 @@
   }
 
   async function exportData(u) {
-    const [profile, drones, certs, trips, favs, spots, flights] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), st.listTrips(), st.listFavs(), st.listSpots(), st.listFlights().catch(() => [])]);
-    const mySpots = spots.filter(x => x.user_id === u.id), comments = [];
-    for (const x of spots.slice(0, 500)) { try { (await st.listComments(x.id)).filter(c => c.user_id === u.id).forEach(c => comments.push({ ...c, spot_title: x.title })); } catch (e) {} }
+    const [profile, drones, certs, trips, flights] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), st.listTrips(), st.listFlights().catch(() => [])]);
     const pilot = await st.myPilot().catch(() => null);
     const community = pilot ? { pilot_profile: pilot, posts: await st.listPosts({ user_id: u.id, limit: 1000 }).catch(() => []), stamps: await st.listStamps(u.id).catch(() => []), following: await st.listFollowing().catch(() => []) } : null;
-    const data = { exported_at: new Date().toISOString(), site: "CanIDrone", account: { email: u.email, name: u.name }, profile, drones, certificates: certs, trips, flights, saved_spots: favs, my_spots: mySpots, my_comments: comments, community };
+    const data = { exported_at: new Date().toISOString(), site: "CanIDrone", account: { email: u.email, name: u.name }, profile, drones, certificates: certs, trips, flights, community };
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     a.download = "canidrone-mes-donnees.json"; document.body.appendChild(a); a.click(); a.remove();
   }
@@ -173,8 +171,7 @@
     if (!info && params.get("confirmed")) info = t("confirmedOk");
     if (!info && params.get("email")) info = u.newEmail ? t("emailSentNew") : t("emailChanged");
     if (params.get("confirmed") || params.get("email")) history.replaceState(null, "", location.pathname);
-    const [p, drones, certs, favIds, spots, pro, flights, pilot, admin, ban] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), st.listFavs(), st.listSpots(), FL.premium.get(), st.listFlights().catch(() => []), st.myPilot().catch(() => null), st.isAdmin().catch(() => false), st.myBan ? st.myBan().catch(() => null) : null]);
-    const favSpots = spots.filter(s => favIds.includes(s.id));
+    const [p, drones, certs, pro, flights, pilot, admin, ban] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), FL.premium.get(), st.listFlights().catch(() => []), st.myPilot().catch(() => null), st.isAdmin().catch(() => false), st.myBan ? st.myBan().catch(() => null) : null]);
     const soon = certs.filter(c => { const d = daysTo(c.expires); return d !== null && d <= 60; });
     const brands = [...new Set(FL.drones.map(d => d.brand))];
     root.innerHTML = `
@@ -183,7 +180,7 @@
       ${soon.length ? `<p class="banner warn">⚠ ${soon.map(c => `${esc(certLabel(c.type))} – ${daysTo(c.expires) < 0 ? t("expired") : t("expSoon")} (${c.expires})`).join(" · ")}</p>` : ""}
       <div class="acc-head"><h1>${esc(p.display_name || u.name)}${pro.active ? ` <span class="pro-chip" title="Premium"><span aria-hidden="true">★</span> Premium</span>` : ""}</h1><button class="btn ghost" type="button" data-act="out">${t("signOut")}</button></div>
       ${admin ? `<p class="banner"><a href="${FL.langRoot}admin.html">🛠 ${fr ? "Admin : comptes, contenu, signalements, statistiques" : "Admin: accounts, content, reports, statistics"} →</a></p>` : ""}
-      ${ban ? `<p class="banner warn" role="status">⛔ ${fr ? "Ton compte ne peut plus publier (retours, questions, commentaires, spots). Tu gardes l'accès à tes drones et certificats. Si tu penses que c'est une erreur, écris à canidrone@gmail.com." : "Your account can no longer publish (experiences, questions, comments, spots). You keep access to your drones and certificates. If you think it is a mistake, write to canidrone@gmail.com."}</p>` : ""}
+      ${ban ? `<p class="banner warn" role="status">⛔ ${fr ? "Ton compte ne peut plus publier (retours, questions, commentaires). Tu gardes l'accès à tes drones et certificats. Si tu penses que c'est une erreur, écris à canidrone@gmail.com." : "Your account can no longer publish (experiences, questions, comments). You keep access to your drones and certificates. If you think it is a mistake, write to canidrone@gmail.com."}</p>` : ""}
       ${subSection(pro)}
       <section class="card"><h2>${t("profile")}</h2>
         <form class="inline" data-form="profile">
@@ -212,8 +209,6 @@
           <button class="btn" type="submit">${t("addCert")}</button>
         </form></section>
       ${logbookSection(pro, flights, drones)}
-      ${favSpots.length ? `<section class="card"><h2>${t("favs")}</h2>
-        <ul class="items">${favSpots.map(s => `<li><span><strong>${esc(s.title)}</strong><small>${esc(s.place_name || "")}</small></span><a class="btn ghost sm" href="${FL.langRoot}spots.html#spot-${s.id}">→</a></li>`).join("") || `<li class="muted">${t("none")}</li>`}</ul></section>` : ""}
       <section class="card"><h2>${t("security")}</h2>
         <p><span>${t("email")}</span> : <strong>${esc(u.email)}</strong></p>
         ${u.newEmail ? `<p class="note"><span>${t("emailPending")}</span> <strong>${esc(u.newEmail)}</strong></p>` : ""}
@@ -229,7 +224,7 @@
         </form>
         <p class="sec-msg" role="status" hidden></p></section>
       <section class="card"><h2>${fr ? "Mes données" : "My data"}</h2>
-        <p class="muted">${fr ? "Télécharge tout ce que ton compte contient (profil, drones, certificats, messages, spots) dans un fichier." : "Download everything your account holds (profile, drones, certificates, messages, spots) as one file."}</p>
+        <p class="muted">${fr ? "Télécharge tout ce que ton compte contient (profil, drones, certificats, messages) dans un fichier." : "Download everything your account holds (profile, drones, certificates, messages) as one file."}</p>
         <button class="btn ghost" type="button" data-act="export">⤓ ${fr ? "Télécharger mes données" : "Download my data"}</button></section>
       <div class="del-zone"><button class="btn danger" type="button" data-act="delete">${t("deleteAccount")}</button></div>`;
 
@@ -273,7 +268,7 @@
     if (b.dataset.act === "delete") {
       zone.innerHTML = `<div class="del-confirm" role="alertdialog" aria-labelledby="del-t">
         <p id="del-t"><strong>${fr ? "Supprimer ton compte ?" : "Delete your account?"}</strong></p>
-        <p>${fr ? "Ton compte, tes drones, certificats, messages, spots et photos seront supprimés définitivement. C'est irréversible." : "Your account, drones, certificates, messages, spots and photos will be permanently deleted. This cannot be undone."}</p>
+        <p>${fr ? "Ton compte, tes drones, certificats et messages seront supprimés définitivement. C'est irréversible." : "Your account, drones, certificates and messages will be permanently deleted. This cannot be undone."}</p>
         <div class="row-actions"><button class="btn ghost" type="button" data-act="cancel-delete">${fr ? "Annuler" : "Cancel"}</button><button class="btn danger" type="button" data-act="confirm-delete">${fr ? "Oui, tout supprimer" : "Yes, delete everything"}</button></div></div>`;
       zone.querySelector("[data-act=cancel-delete]").focus();
     }

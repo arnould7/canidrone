@@ -74,10 +74,10 @@ for c in INDEX:
         c["cust"] = CUSTOMS[c["iso2"]]["lvl"]
 
 TX = {
-    "en": {"map": "Rules map", "go": "Where to go", "spots": "Spots", "premium": "Premium", "account": "Account", "about": "About", "privacy": "Privacy", "terms": "Terms", "legal": "Legal notice", "contact": "Contact", "skip": "Skip to content",
+    "en": {"map": "Rules map", "go": "Where to go", "premium": "Premium", "account": "Account", "about": "About", "privacy": "Privacy", "terms": "Terms", "legal": "Legal notice", "contact": "Contact", "skip": "Skip to content",
            "foot": f"Rules last checked on {CHECKED} against official sources. Drone rules change: always confirm with the national authority before you fly. CanIDrone is an independent guide, not a government website, and not legal advice.",
            "other": "FR"},
-    "fr": {"map": "Carte des règles", "go": "Où partir", "spots": "Spots", "premium": "Premium", "account": "Compte", "about": "À propos", "privacy": "Confidentialité", "terms": "Conditions", "legal": "Mentions légales", "contact": "Contact", "skip": "Aller au contenu",
+    "fr": {"map": "Carte des règles", "go": "Où partir", "premium": "Premium", "account": "Compte", "about": "À propos", "privacy": "Confidentialité", "terms": "Conditions", "legal": "Mentions légales", "contact": "Contact", "skip": "Aller au contenu",
            "foot": f"Règles vérifiées le {CHECKED} sur les sources officielles. Les règles changent : confirme toujours auprès de l'autorité nationale avant de voler. CanIDrone est un guide indépendant, pas un site gouvernemental, et ne donne pas de conseil juridique.",
            "other": "EN"},
 }
@@ -150,7 +150,7 @@ def page(lang, rel, title, desc, body, scripts=(), active="", head=""):
 {body}
 </main>
 <footer><div class="wrap"><p>{e(t["foot"])}</p>
-<p><a href="{langroot}about.html">{t["about"]}</a> · <a href="{langroot}contact.html">{t["contact"]}</a> · <a href="{langroot}legal.html">{t["legal"]}</a> · <a href="{langroot}privacy.html">{t["privacy"]}</a> · <a href="{langroot}terms.html">{t["terms"]}</a> · <a href="{langroot}spots.html">{t["spots"]}</a></p></div></footer>
+<p><a href="{langroot}about.html">{t["about"]}</a> · <a href="{langroot}contact.html">{t["contact"]}</a> · <a href="{langroot}legal.html">{t["legal"]}</a> · <a href="{langroot}privacy.html">{t["privacy"]}</a> · <a href="{langroot}terms.html">{t["terms"]}</a></p></div></footer>
 {chr(10).join(x.format(r=root, BUILD=BUILD) for x in tags)}
 </body>
 </html>
@@ -597,16 +597,6 @@ def index_page(lang):
                 body, scripts=("worldmap.js",), active="map")
 
 
-def spots_page(lang):
-    fr = lang == "fr"
-    body = f"""<section class="hero"><h1>{"Spots drone" if fr else "Drone spots"}</h1>
-<p>{"Les plus beaux lieux partagés par les pilotes : photos, vidéos, accès et statut légal." if fr else "The best places shared by pilots: photos, videos, access and legal status."}</p></section>
-<div id="spots-app"></div>"""
-    return page(lang, "spots.html", ("Carte des spots drone | CanIDrone" if fr else "Drone spots map | CanIDrone"),
-                "Carte communautaire des spots drone avec photos et vidéos." if fr else "Community map of drone spots with photos and videos.",
-                body, scripts=("vendor/leaflet.js", "spots.js"), head='<meta name="robots" content="noindex">')  # not in the menu nor in Google until there are enough spots
-
-
 def moderation_page(lang):
     # old address of the moderation page: it now lives in the admin page
     fr = lang == "fr"
@@ -783,7 +773,7 @@ def here_page(lang):
 DESCS = {
     "about.html": ("Who makes CanIDrone, where the drone rules come from and how they are checked.", "Qui fait CanIDrone, d'où viennent les règles drone et comment elles sont vérifiées."),
     "privacy.html": ("What CanIDrone collects, why, and how to download or delete your data.", "Ce que CanIDrone collecte, pourquoi, et comment télécharger ou supprimer tes données."),
-    "terms.html": ("Terms of use of CanIDrone: information only, your responsibility as a pilot, rules for shared spots.", "Conditions d'utilisation de CanIDrone : information uniquement, ta responsabilité de pilote, règles des spots partagés."),
+    "terms.html": ("Terms of use of CanIDrone: information only, your responsibility as a pilot, rules for your messages.", "Conditions d'utilisation de CanIDrone : information uniquement, ta responsabilité de pilote, règles pour tes messages."),
     "legal.html": ("Legal notice of CanIDrone: publisher, hosting and credits.", "Mentions légales de CanIDrone : éditeur, hébergement et crédits."),
 }
 
@@ -804,28 +794,26 @@ ABOUT = {
            "CanIDrone est un guide indépendant. Ce n'est pas un site gouvernemental et il ne donne pas de conseil juridique. Les règles changent et des restrictions locales s'appliquent : confirme toujours auprès de l'autorité du pays visité.",
            "Certains liens peuvent être affiliés : si tu achètes via ces liens, CanIDrone peut toucher une petite commission, sans surcoût pour toi."]}
 PRIVACY = {
-    "en": ["<strong>What we collect.</strong> If you create an account: your email, name, the drones, certificates and saved spots you enter, and what you publish: experiences, questions, answers, comments, likes, spots and photos.",
-           "<strong>Why.</strong> Only to provide the service: personalised checklists, pilots' experiences and the spot map. No sale of data, no advertising profile.",
-           "<strong>Where.</strong> Data is stored with our database provider (Supabase). What you publish is public, with the name you chose: experiences, questions, answers, comments, spots and photos.",
+    "en": ["<strong>What we collect.</strong> If you create an account: your email, name, the drones and certificates you enter, and what you publish: experiences, questions, answers, comments and likes.",
+           "<strong>Why.</strong> Only to provide the service: personalised checklists and pilots' experiences. No sale of data, no advertising profile.",
+           "<strong>Where.</strong> Data is stored with our database provider (Supabase). What you publish is public, with the name you chose: experiences, questions, answers and comments.",
            "<strong>Error reports.</strong> If you report an error on a page: your message, the link you give and your email if you leave it, kept while we handle the message. To limit spam, we keep an encoded fingerprint (hash) of your connection, not your IP address itself.",
            "<strong>Your rights (GDPR).</strong> You can see and edit your data in your account, download all of it as one file (\"Download my data\"), and delete your account and all your data at any time with the button at the bottom of the account page. For any request: canidrone@gmail.com.",
-           "<strong>Cookies.</strong> Only what is needed to keep you signed in and remember your choices. If ads or cookie-based statistics are added, a banner will ask for your consent first. The spot map loads tiles from OpenStreetMap, Esri and OpenTopoMap, and official drone zones from the authorities' map services."],
-    "fr": ["<strong>Ce que nous collectons.</strong> Si tu crées un compte : ton e-mail, ton nom, les drones, certificats et spots enregistrés que tu saisis, et ce que tu publies : retours d'expérience, questions, réponses, commentaires, j'aime, spots et photos.",
-           "<strong>Pourquoi.</strong> Uniquement pour fournir le service : checklists personnalisées, retours de pilotes et carte des spots. Aucune revente de données, aucun profil publicitaire.",
-           "<strong>Où.</strong> Les données sont stockées chez notre hébergeur de base de données (Supabase). Ce que tu publies est public, avec le pseudo que tu as choisi : retours, questions, réponses, commentaires, spots et photos.",
+           "<strong>Cookies.</strong> Only what is needed to keep you signed in and remember your choices. If ads or cookie-based statistics are added, a banner will ask for your consent first."],
+    "fr": ["<strong>Ce que nous collectons.</strong> Si tu crées un compte : ton e-mail, ton nom, les drones et certificats que tu saisis, et ce que tu publies : retours d'expérience, questions, réponses, commentaires et j'aime.",
+           "<strong>Pourquoi.</strong> Uniquement pour fournir le service : checklists personnalisées et retours de pilotes. Aucune revente de données, aucun profil publicitaire.",
+           "<strong>Où.</strong> Les données sont stockées chez notre hébergeur de base de données (Supabase). Ce que tu publies est public, avec le pseudo que tu as choisi : retours, questions, réponses et commentaires.",
            "<strong>Signalements d'erreur.</strong> Si tu signales une erreur sur une page : ton message, le lien que tu donnes et ton e-mail si tu le laisses, conservés le temps de traiter le message. Pour limiter le spam, nous gardons une empreinte codée (hash) de ta connexion, pas ton adresse IP elle-même.",
            "<strong>Tes droits (RGPD).</strong> Tu peux consulter et modifier tes données dans ton compte, toutes les télécharger dans un fichier (« Télécharger mes données »), et supprimer ton compte et toutes tes données à tout moment avec le bouton en bas de la page compte. Pour toute demande : canidrone@gmail.com.",
-           "<strong>Cookies.</strong> Seulement ce qui est nécessaire pour rester connecté et retenir tes choix. Si de la publicité ou des statistiques avec cookies sont ajoutées, une bannière te demandera d'abord ton accord. La carte des spots charge les fonds d'OpenStreetMap, Esri et OpenTopoMap, et les zones drone officielles des services de cartes des autorités."]}
+           "<strong>Cookies.</strong> Seulement ce qui est nécessaire pour rester connecté et retenir tes choix. Si de la publicité ou des statistiques avec cookies sont ajoutées, une bannière te demandera d'abord ton accord."]}
 TERMS = {
     "en": ["CanIDrone provides information, not legal advice. You remain responsible for every flight and for checking the official rules and zone maps.",
-           "A spot shared on CanIDrone is not a flight permission. Do not publish spots in prohibited areas, photos showing identifiable people without consent, or illegal flights.",
+           "What other pilots write on CanIDrone is not a flight permission: always check the official rules. Do not publish illegal flights.",
            "Content that breaks these rules is hidden automatically after several reports and may be removed. Accounts that break them may be blocked from publishing or closed.",
-           "By publishing photos you confirm you own them and allow CanIDrone to display them on the site.",
            "In your experiences and answers, share only what you lived yourself and flights that respected the local rules. No personal details about other people, no insults, no advertising."],
     "fr": ["CanIDrone fournit des informations, pas des conseils juridiques. Tu restes responsable de chaque vol et de la vérification des règles et cartes officielles.",
-           "Un spot partagé sur CanIDrone n'est pas une autorisation de vol. Ne publie pas de spots en zone interdite, de photos montrant des personnes identifiables sans leur accord, ni de vols illégaux.",
+           "Ce que les autres pilotes écrivent sur CanIDrone n'est pas une autorisation de vol : vérifie toujours les règles officielles. Ne publie pas de vols illégaux.",
            "Les contenus qui enfreignent ces règles sont masqués automatiquement après plusieurs signalements et peuvent être supprimés. Les comptes qui les enfreignent peuvent être bloqués pour la publication ou fermés.",
-           "En publiant des photos, tu confirmes en être l'auteur et autorises CanIDrone à les afficher sur le site.",
            "Dans tes retours et réponses, partage seulement ce que tu as vécu toi-même et des vols qui respectaient les règles locales. Pas d'infos personnelles sur d'autres gens, pas d'insultes, pas de publicité."]}
 
 
@@ -837,14 +825,14 @@ LEGAL = {
            "<strong>Hébergement du site.</strong> GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.",
            "<strong>Données des comptes.</strong> Supabase, Inc. (base de données et authentification), supabase.com.",
            "<strong>Informations.</strong> CanIDrone est un guide indépendant, sans lien avec les autorités de l'aviation civile. Les informations sont données à titre indicatif et ne constituent pas un conseil juridique.",
-           "<strong>Cartes et données.</strong> Fonds de carte © contributeurs OpenStreetMap (ODbL), imagerie © Esri, relief © OpenTopoMap (CC-BY-SA), frontières Natural Earth, villes GeoNames (CC BY 4.0), zones drone © DGAC/IGN, © OFAC/swisstopo, © dipul/DFS."],
+           "<strong>Cartes et données.</strong> Le globe utilise les frontières de Natural Earth (domaine public)."],
     "en": ["<strong>Publisher.</strong> Arnould Mesnard, sole trader (EI), 28 allée des Épines, 78160 Marly-le-Roi, France. SIREN 989 211 487. "
            f'Contact: <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.',
            "<strong>Publication director.</strong> Arnould Mesnard.",
            "<strong>Hosting.</strong> GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States.",
            "<strong>Account data.</strong> Supabase, Inc. (database and authentication), supabase.com.",
            "<strong>Information.</strong> CanIDrone is an independent guide, not affiliated with any civil aviation authority. Information is indicative and is not legal advice.",
-           "<strong>Maps and data.</strong> Base maps © OpenStreetMap contributors (ODbL), imagery © Esri, relief © OpenTopoMap (CC-BY-SA), borders Natural Earth, cities GeoNames (CC BY 4.0), drone zones © DGAC/IGN, © FOCA/swisstopo, © dipul/DFS."]}
+           "<strong>Maps and data.</strong> The globe uses the borders of Natural Earth (public domain)."]}
 
 
 def mailto(subject, body=""):
@@ -872,10 +860,10 @@ def not_found_page():
     body = f"""<section class="hero"><h1>Oups, cette page n'existe pas</h1>
 <p>This page doesn't exist. Le lien est peut-être cassé ou la page a changé de nom.</p></section>
 <div class="card"><p><a class="btn" href="{base}fr/index.html">Carte des règles (FR)</a> <a class="btn ghost" href="{base}index.html">Rules map (EN)</a></p></div>
-<script>(function(){{var m=location.pathname.match(/^(.*[/]countries[/][^/]+)[/][^/]+[.]html$/);if(m)location.replace(m[1]+".html")}})()</script>"""
+<script>(function(){{var m=location.pathname.match(/^(.*[/]countries[/][^/]+)[/][^/]+[.]html$/);if(m)location.replace(m[1]+".html");else if(/[/](spots|feed|pilot)[.]html$/.test(location.pathname))location.replace("index.html")}})()</script>"""
     html = page("fr", "404.html", "Page introuvable | CanIDrone", "Page introuvable", body, head='<meta name="robots" content="noindex">')
     html = re.sub(r'<link rel="alternate" hreflang="[^"]+" href="[^"]+">', "", html)
-    return html.replace('data-root="../"', f'data-root="{base}"').replace('data-langroot=""', f'data-langroot="{base}fr/"').replace('href="../assets', f'href="{base}assets').replace('src="../assets', f'src="{base}assets').replace('href="../manifest', f'href="{base}manifest').replace('href="index.html"', f'href="{base}fr/index.html"').replace('href="spots.html"', f'href="{base}fr/spots.html"').replace('href="planner.html"', f'href="{base}fr/planner.html"').replace('href="premium.html"', f'href="{base}fr/premium.html"').replace('href="account.html"', f'href="{base}fr/account.html"').replace('href="about.html"', f'href="{base}fr/about.html"').replace('href="contact.html"', f'href="{base}fr/contact.html"').replace('href="legal.html"', f'href="{base}fr/legal.html"').replace('href="privacy.html"', f'href="{base}fr/privacy.html"').replace('href="terms.html"', f'href="{base}fr/terms.html"').replace('href="../404.html"', f'href="{base}404.html"')
+    return html.replace('data-root="../"', f'data-root="{base}"').replace('data-langroot=""', f'data-langroot="{base}fr/"').replace('href="../assets', f'href="{base}assets').replace('src="../assets', f'src="{base}assets').replace('href="../manifest', f'href="{base}manifest').replace('href="index.html"', f'href="{base}fr/index.html"').replace('href="planner.html"', f'href="{base}fr/planner.html"').replace('href="premium.html"', f'href="{base}fr/premium.html"').replace('href="account.html"', f'href="{base}fr/account.html"').replace('href="about.html"', f'href="{base}fr/about.html"').replace('href="contact.html"', f'href="{base}fr/contact.html"').replace('href="legal.html"', f'href="{base}fr/legal.html"').replace('href="privacy.html"', f'href="{base}fr/privacy.html"').replace('href="terms.html"', f'href="{base}fr/terms.html"').replace('href="../404.html"', f'href="{base}404.html"')
 
 
 for _l in NEW_LANGS:  # rendered in English, translated afterwards
@@ -892,12 +880,13 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "assets" / "vendor").mkdir(parents=True)
-    for f in ("style.css", "i18n.js", "config.js", "store.js", "checker.js", "worldmap.js", "spots.js", "account.js", "app.js", "planner.js", "guide.js", "social.js", "admin.js", *(("premium.js", "here.js", "sun.js") if PREMIUM_ON else ())):
+    for f in ("style.css", "i18n.js", "config.js", "store.js", "checker.js", "worldmap.js", "account.js", "app.js", "planner.js", "guide.js", "social.js", "admin.js", *(("premium.js", "here.js", "sun.js") if PREMIUM_ON else ())):
         shutil.copy(ROOT / "src" / f, OUT / "assets" / f)
     # the agent's journal, shown in the admin page (the repository is public anyway)
     shutil.copy(ROOT / "agent" / "journal.json", OUT / "assets" / "agent_journal.json")
     for f in (ROOT / "vendor").iterdir():
-        shutil.copy(f, OUT / "assets" / "vendor" / f.name)
+        if PREMIUM_ON or not f.name.startswith(("leaflet", "topojson")):  # only "Can I fly here?" (Premium) draws a flat map
+            shutil.copy(f, OUT / "assets" / "vendor" / f.name)
     shutil.copy(ROOT / "data" / "world.json", OUT / "assets" / "world.json")
     shutil.copy(ROOT / "data" / "globe.json", OUT / "assets" / "globe.json")
     shutil.copy(ROOT / "data" / "customs_sheet.json", OUT / "assets" / "customs_sheet.json")
@@ -914,8 +903,9 @@ def main():
     gd["_alias"] = {f'{cc["iso2"]}:{k}': by_url[sp["url"]] for cc in (VERIFIED.values() if isinstance(VERIFIED, dict) else VERIFIED)
                     for k, sp in (cc.get("steps") or {}).items() if f'{cc["iso2"]}:{k}' not in gd and sp["url"] in by_url}
     (OUT / "assets" / "guide_detail.json").write_text(json.dumps(gd, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    shutil.copy(ROOT / "data" / "countries-50m.json", OUT / "assets" / "countries-50m.json")
-    shutil.copy(ROOT / "data" / "cities.txt", OUT / "assets" / "cities.txt")
+    if PREMIUM_ON:
+        shutil.copy(ROOT / "data" / "countries-50m.json", OUT / "assets" / "countries-50m.json")
+        shutil.copy(ROOT / "data" / "cities.txt", OUT / "assets" / "cities.txt")
     (OUT / "assets" / "data.js").write_text("window.FLYLEGAL = " + json.dumps(
         {"countries": VERIFIED, "index": INDEX, "drones": DRONES, "eu": sorted(EU_MEMBERS), "euAuthorities": EUA, "customs": CUSTOMS, "batterySrc": TRAVEL["battery_src"][0], "names": NAMES_I18N}, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     urls = []
@@ -924,7 +914,7 @@ def main():
         base = OUT / ("" if lang == "en" else lang)
         (base / "countries").mkdir(parents=True, exist_ok=True)
         pre = "" if lang == "en" else lang + "/"
-        for rel, content in (("index.html", index_page(lang)), ("spots.html", spots_page(lang)), ("account.html", account_page(lang)),
+        for rel, content in (("index.html", index_page(lang)), ("account.html", account_page(lang)),
                              ("about.html", text_page(lang, "about.html", "À propos de CanIDrone" if lang == "fr" else "About CanIDrone", ABOUT[lang])),
                              ("privacy.html", text_page(lang, "privacy.html", "Confidentialité" if lang == "fr" else "Privacy", PRIVACY[lang])),
                              ("terms.html", text_page(lang, "terms.html", "Conditions d'utilisation" if lang == "fr" else "Terms of use", TERMS[lang])),
@@ -932,7 +922,7 @@ def main():
                              ("contact.html", contact_page(lang)), ("trip.html", trip_page(lang)), ("planner.html", planner_page(lang)), *((("premium.html", premium_page(lang)), ("here.html", here_page(lang))) if PREMIUM_ON else ()),
                              ("moderation.html", moderation_page(lang)), ("admin.html", admin_page(lang))):
             (base / rel).write_text(loc(content, lang), encoding="utf-8")
-            if rel not in ("account.html", "spots.html", "moderation.html", "admin.html"):
+            if rel not in ("account.html", "moderation.html", "admin.html"):
                 urls.append(pre + rel.replace("index.html", ""))
         for ci in INDEX:
             (base / "countries" / f"{ci['slug']}.html").write_text(loc(country_page(ci, lang), lang), encoding="utf-8")

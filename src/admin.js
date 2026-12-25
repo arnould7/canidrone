@@ -77,11 +77,8 @@ window.FL = window.FL || {};
     const card = (n, label, sub, href) => `<${href ? `a href="${href}"` : "div"} class="adm-stat"><b>${n}</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ""}</${href ? "a" : "div"}>`;
     body.innerHTML = `<div class="adm-stats">
         ${card(s.users, T("accounts", "comptes"), `${s.confirmed} ${T("confirmed", "confirmés")} · ${s.active7} ${T("active this week", "actifs cette semaine")}`, "#users")}
-        ${card(s.pilots, T("public pilot profiles", "profils pilotes publics"))}
-        ${card(posts, T("posts", "posts"), Object.entries(s.posts || {}).map(([k, n]) => `${esc(KIND[k] || k)} ${n}`).join(" · ") + (s.posts_hidden ? ` · ${s.posts_hidden} ${T("hidden", "masqués")}` : ""), "#content")}
-        ${card(s.spots, "spots", s.spots_hidden ? `${s.spots_hidden} ${T("hidden", "masqués")}` : "", "#content")}
-        ${card(s.photos, "photos")}
-        ${card(s.comments, T("spot comments", "commentaires de spots"))}
+        ${card(s.pilots, T("accounts with a nickname", "comptes avec un pseudo"))}
+        ${card(posts, T("messages", "messages"), Object.entries(s.posts || {}).map(([k, n]) => `${esc(KIND[k] || k)} ${n}`).join(" · ") + (s.posts_hidden ? ` · ${s.posts_hidden} ${T("hidden", "masqués")}` : ""), "#content")}
         ${card(s.reports_open, T("reported, to review", "signalés, à examiner"), "", "#reports")}
         ${card(s.rule_reports_new, T("rule errors to handle", "erreurs de règles à traiter"), "", "#rules")}
         ${!FL.premium.on ? "" : card(pro, T("Premium members", "membres Premium"), Object.entries(s.premium || {}).map(([k, n]) => `${esc(PLAN[k] || k)} ${n}`).join(" · ") + (s.trialing ? ` · ${s.trialing} ${T("in trial", "en essai")}` : ""), "#premium")}
@@ -110,7 +107,7 @@ window.FL = window.FL || {};
         const proOn = u.premium_status && u.premium_status !== "expired" && (!u.premium_until || new Date(u.premium_until) > new Date());
         return `<div class="card adm-row" data-u="${esc(u.id)}">
           <p class="adm-line"><b translate="no">${esc(u.email)}</b> ${u.is_admin ? chip("c-admin", "Admin") : ""}${u.banned ? chip("c-stop", T("Blocked", "Bloqué")) : ""}${proOn ? chip("c-pro", `★ ${esc(PLAN[u.premium_plan] || u.premium_plan)}`) : ""}${u.confirmed ? "" : chip("c-warn", T("Email not confirmed", "E-mail non confirmé"))}${u.provider && u.provider !== "email" ? chip("", esc(u.provider)) : ""}</p>
-          <p class="muted small">${u.handle ? `<span translate="no">@${esc(u.handle)}</span> · ` : ""}<span translate="no">${esc(u.display_name || "")}</span> · ${T("joined", "inscrit le")} ${esc(day(u.created_at))} · ${T("last sign-in", "dernière connexion")} ${esc(dt(u.last_sign_in_at))} · ${u.posts} posts · ${u.spots} spots${proOn && u.premium_until ? ` · Premium ${T("until", "jusqu'au")} ${esc(day(u.premium_until))}` : ""}</p>
+          <p class="muted small">${u.handle ? `<span translate="no">@${esc(u.handle)}</span> · ` : ""}<span translate="no">${esc(u.display_name || "")}</span> · ${T("joined", "inscrit le")} ${esc(day(u.created_at))} · ${T("last sign-in", "dernière connexion")} ${esc(dt(u.last_sign_in_at))} · ${u.posts} ${T("messages", "messages")}${proOn && u.premium_until ? ` · Premium ${T("until", "jusqu'au")} ${esc(day(u.premium_until))}` : ""}</p>
           ${u.banned && u.ban_reason ? `<p class="small">⛔ <span translate="no">${esc(u.ban_reason)}</span></p>` : ""}
           <div class="row-actions">
             <button class="btn ghost sm" type="button" data-a="content">🗂 ${T("Their content", "Son contenu")}</button>
@@ -124,7 +121,7 @@ window.FL = window.FL || {};
         const u = rows.find(x => x.id === row.dataset.u), again = async f => { try { await f(); rows = []; const n = off; off = 0; for (let i = 0; i <= n; i += 50) { rows = rows.concat(await st().admUsers(q, i)); } off = n; draw(); } catch (e) { fail(row, e); } };
         row.querySelector('[data-a="content"]').onclick = () => { filterUser = { id: u.id, label: u.handle ? "@" + u.handle : u.email }; location.hash = "content"; };
         const ban = row.querySelector('[data-a="ban"]'); if (ban) ban.onclick = async () => {
-          const why = await confirmBox(T("Block publishing", "Bloquer la publication"), T("The account keeps its drones, certificates and trips, but can no longer post, comment, add spots or edit its pilot profile.", "Le compte garde ses drones, certificats et voyages, mais ne peut plus poster, commenter, ajouter de spot ni modifier son profil pilote."),
+          const why = await confirmBox(T("Block publishing", "Bloquer la publication"), T("The account keeps its drones and certificates, but can no longer post or comment.", "Le compte garde ses drones et certificats, mais ne peut plus poster ni commenter."),
             T("Block", "Bloquer"), true, `<label>${T("Reason (shown only to you)", "Raison (visible par toi seulement)")}<textarea data-val maxlength="300" rows="2"></textarea></label>`);
           if (why !== null) again(() => st().admBan(u.id, why));
         };
@@ -137,7 +134,7 @@ window.FL = window.FL || {};
         const unpro = row.querySelector('[data-a="unpro"]'); if (unpro) unpro.onclick = async () => { if (await confirmBox(T("Remove Premium", "Retirer le Premium"), esc(u.email), T("Remove", "Retirer"), true) !== null) again(() => st().admRemovePremium(u.id)); };
         const del = row.querySelector('[data-a="del"]'); if (del) del.onclick = async () => {
           const ok = await confirmBox(T("Delete the account for good", "Supprimer le compte définitivement"),
-            T("Everything goes: account, drones, certificates, trips, posts, spots, photos. It cannot be undone. Type the email address to confirm.", "Tout part : compte, drones, certificats, voyages, posts, spots, photos. C'est irréversible. Tape l'adresse e-mail pour confirmer."),
+            T("Everything goes: account, drones, certificates, messages. It cannot be undone. Type the email address to confirm.", "Tout part : compte, drones, certificats, messages. C'est irréversible. Tape l'adresse e-mail pour confirmer."),
             T("Delete", "Supprimer"), true, `<label>${T("Email of the account", "E-mail du compte")}<input data-val data-must="${esc(u.email)}" autocomplete="off"></label>`);
           if (ok !== null) again(() => st().admDeleteUser(u.id));
         };
@@ -148,37 +145,35 @@ window.FL = window.FL || {};
 
   // ----- all content -----
   async function content(body) {
-    let type = "post", status = "all", country = "", rows = [], oldest = null;
+    const type = "post"; let status = "all", country = "", rows = [], oldest = null;
     const head = () => `<form class="adm-filters" data-f onsubmit="return false">
-        <select name="type" aria-label="${T("Type", "Type")}"><option value="post">${T("Community posts", "Posts de la communauté")}</option><option value="spot">Spots</option><option value="comment">${T("Spot comments", "Commentaires de spots")}</option></select>
         <select name="status" aria-label="${T("Status", "Statut")}"><option value="all">${T("Visible and hidden", "Visibles et masqués")}</option><option value="visible">${T("Visible", "Visibles")}</option><option value="hidden">${T("Hidden", "Masqués")}</option></select>
         <select name="country" aria-label="${T("Country", "Pays")}">${ctyOpts(country)}</select></form>
       ${filterUser ? `<p class="adm-filter-user">${T("Only", "Seulement")} <b translate="no">${esc(filterUser.label)}</b> <button class="btn ghost sm" type="button" data-clear>✕ ${T("Everyone", "Tout le monde")}</button></p>` : ""}
       <div data-list></div><p><button class="btn ghost" type="button" data-more hidden>${T("Show more", "Voir plus")}</button></p>`;
     body.innerHTML = head();
     const f = body.querySelector("[data-f]"), list = body.querySelector("[data-list]"), more = body.querySelector("[data-more]");
-    f.onchange = () => { type = f.type.value; status = f.status.value; country = f.country.value; f.country.disabled = type === "comment"; rows = []; oldest = null; load(); };
+    f.onchange = () => { status = f.status.value; country = f.country.value; rows = []; oldest = null; load(); };
     const clr = body.querySelector("[data-clear]"); if (clr) clr.onclick = () => { filterUser = null; content(body); };
     more.onclick = () => load();
     async function load() {
       const got = await st().admContent({ type, status, country, user_id: filterUser && filterUser.id, before: oldest });
       rows = rows.concat(got); if (got.length) oldest = got[got.length - 1].created_at; more.hidden = got.length < 50; draw();
     }
-    const view = x => type === "spot" ? `${FL.langRoot}spots.html#spot-${encodeURIComponent(x.id)}` : type === "comment" ? `${FL.langRoot}spots.html#spot-${encodeURIComponent(x.spot_id)}`
-      : x.country && idx[x.country] ? `${FL.langRoot}countries/${idx[x.country].slug}.html#community` : "";
+    const view = x => x.country && idx[x.country] ? `${FL.langRoot}countries/${idx[x.country].slug}.html#community` : "";
     function draw() {
       list.innerHTML = rows.length ? rows.map(x => {
-        const title = type === "spot" ? x.title : type === "comment" ? `💬 ${T("on", "sur")} ${x.spot_title || "spot"}` : (x.title || "");
-        const text = type === "spot" ? [x.place_name, x.description].filter(Boolean).join(" · ") : x.body || "";
-        const pics = (type === "spot" ? x.photo_urls || [] : x.photo_url ? [x.photo_url] : []).slice(0, 4);
-        const iso = x.country || x.country_iso2;
+        const title = x.title || "";
+        const text = x.body || "";
+        const pics = x.photo_url ? [x.photo_url] : [];
+        const iso = x.country;
         return `<div class="card adm-item" data-id="${esc(x.id)}">
-          <p class="adm-line">${x.hidden ? chip("c-stop", T("Hidden", "Masqué")) : chip("c-ok", T("Visible", "Visible"))} ${type === "post" ? `<b>${esc(KIND[x.kind] || x.kind)}</b>` : ""} ${iso ? `${flag(iso)} ${esc(cname(iso))}` : ""}
+          <p class="adm-line">${x.hidden ? chip("c-stop", T("Hidden", "Masqué")) : chip("c-ok", T("Visible", "Visible"))} <b>${esc(KIND[x.kind] || x.kind)}</b> ${iso ? `${flag(iso)} ${esc(cname(iso))}` : ""}
             · <span translate="no">${x.handle ? "@" + esc(x.handle) : esc(x.display_name || "?")}</span> · ${esc(dt(x.created_at))}${x.reports ? ` · ${chip("c-warn", `${x.reports} ${x.reports > 1 ? T("reports", "signalements") : T("report", "signalement")}`)}` : ""}</p>
           ${title ? `<h3 translate="no">${esc(title)}</h3>` : ""}${text ? `<p class="adm-text" translate="no">${esc(text.length > 400 ? text.slice(0, 400) + "…" : text)}</p>` : ""}
           ${x.media_url ? `<p class="small"><a href="${esc(x.media_url)}" target="_blank" rel="noopener noreferrer" translate="no">${esc(x.media_url)}</a></p>` : ""}
           ${pics.length ? `<div class="adm-pics">${pics.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" loading="lazy"></a>`).join("")}</div>` : ""}
-          <div class="row-actions"><a class="btn ghost sm" href="${esc(view(x))}" target="_blank" rel="noopener">↗ ${T("See on the site", "Voir sur le site")}</a>
+          <div class="row-actions">${view(x) ? `<a class="btn ghost sm" href="${esc(view(x))}" target="_blank" rel="noopener">↗ ${T("See on the site", "Voir sur le site")}</a>` : ""}
             ${x.hidden ? `<button class="btn sm" type="button" data-a="show">✅ ${T("Make visible", "Remettre visible")}</button>` : `<button class="btn ghost sm" type="button" data-a="hide">🙈 ${T("Hide", "Masquer")}</button>`}
             <button class="btn danger sm" type="button" data-a="del">🗑 ${T("Delete", "Supprimer")}</button></div></div>`;
       }).join("") : `<p class="sc-empty">${T("Nothing here.", "Rien ici.")}</p>`;
@@ -188,7 +183,7 @@ window.FL = window.FL || {};
         if (hide) hide.onclick = async () => { try { await st().admHide(type, x.id); set(true); } catch (e) { fail(el, e); } };
         if (show) show.onclick = async () => { try { await st().modRestore(type, x.id); set(false); } catch (e) { fail(el, e); } };
         el.querySelector('[data-a="del"]').onclick = async () => {
-          if (await confirmBox(T("Delete for good?", "Supprimer définitivement ?"), type === "post" ? T("Its replies and comments go too.", "Ses réponses et commentaires partent aussi.") : type === "spot" ? T("Its photos and comments go too.", "Ses photos et commentaires partent aussi.") : "", T("Delete", "Supprimer"), true) === null) return;
+          if (await confirmBox(T("Delete for good?", "Supprimer définitivement ?"), T("Its replies and comments go too.", "Ses réponses et commentaires partent aussi."), T("Delete", "Supprimer"), true) === null) return;
           try { await st().modDelete(type, x.id); rows = rows.filter(r => r.id !== x.id); draw(); } catch (e) { fail(el, e); }
         };
       });
@@ -196,7 +191,7 @@ window.FL = window.FL || {};
     await load();
   }
 
-  // ----- reports (posts and spots reported by visitors) -----
+  // ----- messages reported by visitors -----
   async function reports(body) {
     body.innerHTML = `<div data-moderation data-embed="1"></div>`;
     await FL.social.renderModeration(body.firstElementChild);

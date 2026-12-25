@@ -1,0 +1,12 @@
+{
+"v0": "Data is stored with our database provider (Supabase). What you publish is public, with the name you chose: experiences, questions, answers and comments.",
+"v1": "If you create an account: your email, name, the drones and certificates you enter, and what you publish: experiences, questions, answers, comments and likes.",
+"v2": "Only to provide the service: personalised checklists and pilots' experiences. No sale of data, no advertising profile.",
+"v3": "Only what is needed to keep you signed in and remember your choices. If ads or cookie-based statistics are added, a banner will ask for your consent first.",
+"v4": "Terms of use of CanIDrone: information only, your responsibility as a pilot, rules for your messages.",
+"v5": "The globe uses the borders of Natural Earth (public domain).",
+"v6": "What other pilots write on CanIDrone is not a flight permission: always check the official rules. Do not publish illegal flights.",
+"v7": "Your account can no longer publish (experiences, questions, comments). You keep access to your drones and certificates. If you think it is a mistake, write to canidrone@gmail.com.",
+"v8": "Download everything your account holds (profile, drones, certificates, messages) as one file.",
+"v9": "Your account, drones, certificates and messages will be permanently deleted. This cannot be undone."
+}

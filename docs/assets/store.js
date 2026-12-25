@@ -47,25 +47,7 @@ window.FL = window.FL || {};
     const alog = (action, target, detail) => { db.alog.push({ id: db.alog.length + 1, admin_email: me().email, action, target: String(target || ""), detail: detail ? String(detail).slice(0, 500) : null, created_at: new Date().toISOString() }); };
     const uidMail = uid => (Object.entries(db.users).find(([, v]) => v.id === uid) || [""])[0];
     const proOn = uid => { const r = db.premium[uid]; return !!r && r.status !== "expired" && (!r.current_period_end || new Date(r.current_period_end) > new Date()); };
-    // Example spots for the demo mode (no real accounts yet). Legal status stays "check" unless drones are clearly banned there.
-    [["Étretat cliffs", 49.7105, 0.2045, "coast", "FR", "Normandy, France", "check", 5], ["Lagos – Ponta da Piedade", 37.0809, -8.6693, "coast", "PT", "Algarve, Portugal", "check", 4],
-     ["Lake Bled viewpoint", 46.3626, 14.0938, "lake", "SI", "Bled, Slovenia", "check", 5], ["Dolomites – Seceda", 46.6000, 11.7240, "mountain", "IT", "South Tyrol, Italy", "check", 4],
-     ["Mont-Saint-Michel bay", 48.6361, -1.5115, "heritage", "FR", "Normandy, France", "check", 5], ["Dune du Pilat", 44.5893, -1.2131, "beach", "FR", "Gironde, France", "check", 4],
-     ["Gorges du Verdon", 43.7480, 6.3270, "mountain", "FR", "Provence, France", "check", 5], ["Paris – Eiffel Tower", 48.8584, 2.2945, "city", "FR", "Paris, France", "restricted", 3],
-     ["Navagio beach", 37.8597, 20.6247, "beach", "GR", "Zakynthos, Greece", "check", 5], ["Lago di Braies", 46.6945, 12.0855, "lake", "IT", "South Tyrol, Italy", "check", 5],
-     ["Cinque Terre – Manarola", 44.1070, 9.7290, "coast", "IT", "Liguria, Italy", "check", 4], ["Benagil cave coast", 37.0874, -8.4258, "coast", "PT", "Algarve, Portugal", "check", 4],
-     ["Ronda bridge", 36.7413, -5.1667, "heritage", "ES", "Andalusia, Spain", "check", 4], ["Plitvice lakes", 44.8654, 15.5820, "lake", "HR", "Lika, Croatia", "check", 4],
-     ["Lauterbrunnen valley", 46.5935, 7.9091, "mountain", "CH", "Bernese Oberland, Switzerland", "check", 5], ["Reynisfjara beach", 63.4044, -19.0447, "beach", "IS", "South Iceland", "check", 4],
-     ["Lofoten – Reine", 67.9325, 13.0890, "coast", "NO", "Lofoten, Norway", "check", 5], ["Cappadocia valleys", 38.6431, 34.8289, "desert", "TR", "Nevşehir, Türkiye", "check", 4],
-     ["Yosemite valley", 37.7456, -119.5936, "forest", "US", "California, USA", "restricted", 3], ["Kelingking beach", -8.7505, 115.4740, "beach", "ID", "Nusa Penida, Indonesia", "check", 4],
-     ["Merzouga dunes", 31.0990, -4.0127, "desert", "MA", "Drâa-Tafilalet, Morocco", "restricted", 4], ["Black Forest – Titisee", 47.9000, 8.1500, "forest", "DE", "Baden-Württemberg, Germany", "check", 3]]
-      .forEach(([title, lat, lng, type, iso, place, legal, rating], i) => {
-        if (db.spots.some(s => s.id === "sample" + i)) return;
-        db.spots.push({ id: "sample" + i, sample: true, user_id: "demo", author_name: "CanIDrone", title, lat, lng, type, country_iso2: iso, place_name: place,
-          legal, rating, description: "", access: "", best_time: "", video_url: "", hidden: false, created_at: "2026-12-15" });
-      });
     persist();
-    const enrich = s => ({ ...s, like_count: db.likes.filter(l => l.spot_id === s.id).length, photo_urls: db.photos.filter(p => p.spot_id === s.id).map(p => p.url) });
     return {
       mode: "demo",
       user: () => me(),
@@ -92,26 +74,7 @@ window.FL = window.FL || {};
       async addFlight(f) { const u = need(); db.flights.push({ ...f, id: id(), user_id: u.id }); persist(); },
       async delFlight(fid) { db.flights = db.flights.filter(f => f.id !== fid); persist(); },
       async getPremium() { const u = me(); return u && db.premium[u.id] ? db.premium[u.id] : null; },
-      async listFavs() { const u = me(); return u ? db.favs.filter(f => f.user_id === u.id).map(f => f.spot_id) : []; },
-      async toggleFav(sid) { const u = need(); const i = db.favs.findIndex(f => f.user_id === u.id && f.spot_id === sid); if (i >= 0) db.favs.splice(i, 1); else db.favs.push({ user_id: u.id, spot_id: sid }); persist(); return i < 0; },
-      async listSpots() { return db.spots.filter(s => !s.hidden).map(enrich); },
-      async getSpot(sid) { const s = db.spots.find(x => x.id === sid); return s ? enrich(s) : null; },
-      async createSpot(s, files) {
-        const u = pub(); checkText(s.title, s.description, s.access);
-        const sp = { ...s, title: clean(s.title), description: clean(s.description), id: id(), user_id: u.id, author_name: u.name, hidden: false, created_at: new Date().toISOString() };
-        db.spots.push(sp); persist(); if (files && files.length) await this.addPhotos(sp.id, files); return sp.id;
-      },
-      async addPhotos(sid, files) { const u = pub(); for (const f of [...files].slice(0, 6)) { const b = await resize(f, 900, 0.7); db.photos.push({ id: id(), spot_id: sid, user_id: u.id, url: await blobToDataURL(b) }); } persist(); },
-      async like(sid) { const u = need(); const i = db.likes.findIndex(l => l.user_id === u.id && l.spot_id === sid); if (i >= 0) db.likes.splice(i, 1); else db.likes.push({ user_id: u.id, spot_id: sid }); persist(); return i < 0; },
-      async hasLiked(sid) { const u = me(); return !!(u && db.likes.some(l => l.user_id === u.id && l.spot_id === sid)); },
-      async listComments(sid) { return db.comments.filter(c => c.spot_id === sid && !c.hidden); },
-      async comment(sid, body) { const u = pub(); checkText(body); db.comments.push({ id: id(), spot_id: sid, user_id: u.id, author_name: u.name, body: clean(body).slice(0, 500), created_at: new Date().toISOString() }); persist(); },
-      async report(sid, reason) {
-        const u = need(); if (!db.reports.some(r => r.spot_id === sid && r.user_id === u.id)) db.reports.push({ spot_id: sid, user_id: u.id, reason });
-        if (db.reports.filter(r => r.spot_id === sid && !r.cleared).length >= 5) { const s = db.spots.find(x => x.id === sid); if (s) s.hidden = true; }
-        persist();
-      },
-      // ----- community -----
+      // ----- pilots' messages -----
       async myPilot() { const u = me(); return u ? db.pilots[u.id] || null : null; },
       async savePilot(p) {
         const u = pub(); const h = String(p.handle || "").toLowerCase();
@@ -182,10 +145,8 @@ window.FL = window.FL || {};
         if (!(await this.isAdmin())) throw new Error("admin");
         const open = r => !r.cleared, name = uid => db.pilots[uid] || { handle: "?", display_name: (Object.entries(db.users).find(([, v]) => v.id === uid) || [""])[0] };
         const pIds = new Set(db.preports.filter(open).map(r => r.post_id)); db.posts.forEach(x => x.hidden && pIds.add(x.id));
-        const sIds = new Set(db.reports.filter(open).map(r => r.spot_id)); db.spots.forEach(x => x.hidden && sIds.add(x.id));
         return {
-          posts: db.posts.filter(x => pIds.has(x.id)).map(x => ({ ...x, handle: name(x.user_id).handle, display_name: name(x.user_id).display_name, photo_url: x.photo || null, reports: db.preports.filter(r => r.post_id === x.id && open(r)) })),
-          spots: db.spots.filter(x => sIds.has(x.id)).map(x => ({ ...enrich(x), reports: db.reports.filter(r => r.spot_id === x.id && open(r)) }))
+          posts: db.posts.filter(x => pIds.has(x.id)).map(x => ({ ...x, handle: name(x.user_id).handle, display_name: name(x.user_id).display_name, photo_url: x.photo || null, reports: db.preports.filter(r => r.post_id === x.id && open(r)) }))
         };
       },
       async modRestore(kind, tid) {
@@ -240,7 +201,7 @@ window.FL = window.FL || {};
       async admPremiumList() { adm(); return Object.entries(db.premium).map(([uid, r]) => ({ ...r, user_id: uid, email: uidMail(uid), handle: db.pilots[uid] ? db.pilots[uid].handle : null })).sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || "")); },
       async admContent(q = {}) {
         adm(); const who = uid => db.pilots[uid] ? { handle: db.pilots[uid].handle, display_name: db.pilots[uid].display_name } : { handle: null, display_name: (db.users[uidMail(uid)] || {}).name || uidMail(uid) || "?" };
-        let rows = q.type === "spot" ? db.spots.slice() : q.type === "comment" ? db.comments.slice() : db.posts.slice();
+        let rows = db.posts.slice();
         if (q.status === "hidden") rows = rows.filter(x => x.hidden); else if (q.status === "visible") rows = rows.filter(x => !x.hidden);
         if (q.country) rows = rows.filter(x => (x.country || x.country_iso2) === q.country);
         if (q.user_id) rows = rows.filter(x => x.user_id === q.user_id);
@@ -347,31 +308,7 @@ window.FL = window.FL || {};
       async addFlight(f) { const u = need(); ok(await sb.from("flights").insert({ ...f, drone_id: f.drone_id || null, minutes: f.minutes || null, user_id: u.id })); },
       async delFlight(id) { ok(await sb.from("flights").delete().eq("id", id)); },
       async getPremium() { if (!current) return null; return ok(await sb.from("premium").select("*").eq("user_id", current.id).maybeSingle()); },
-      async listFavs() { if (!current) return []; return ok(await sb.from("favorites").select("spot_id").eq("user_id", current.id)).map(r => r.spot_id); },
-      async toggleFav(sid) { const u = need(); const has = ok(await sb.from("favorites").select("spot_id").eq("spot_id", sid).eq("user_id", u.id)).length;
-        if (has) ok(await sb.from("favorites").delete().eq("spot_id", sid).eq("user_id", u.id)); else ok(await sb.from("favorites").insert({ spot_id: sid, user_id: u.id })); return !has; },
-      async listSpots() { return ok(await sb.from("spot_list").select("*").limit(2000)).map(s => ({ ...s, photo_urls: (s.photo_paths || []).map(pub) })); },
-      async getSpot(id) { const s = ok(await sb.from("spot_list").select("*").eq("id", id).maybeSingle()); return s ? { ...s, photo_urls: (s.photo_paths || []).map(pub) } : null; },
-      async createSpot(s, files) {
-        const u = need(); checkText(s.title, s.description, s.access);
-        const row = await okPub(await sb.from("spots").insert({ ...s, title: clean(s.title), description: clean(s.description), user_id: u.id, author_name: u.name }).select("id").single());
-        if (files && files.length) await api.addPhotos(row.id, files); return row.id;
-      },
-      async addPhotos(sid, files) {
-        const u = need();
-        for (const f of [...files].slice(0, 6)) {
-          const b = await resize(f, 1600, 0.82); const path = `${u.id}/${sid}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
-          await okPub(await sb.storage.from("spot-photos").upload(path, b, { contentType: "image/jpeg" }));
-          await okPub(await sb.from("spot_photos").insert({ spot_id: sid, user_id: u.id, path }));
-        }
-      },
-      async like(sid) { const u = need(); const has = ok(await sb.from("likes").select("spot_id").eq("spot_id", sid).eq("user_id", u.id)).length;
-        if (has) ok(await sb.from("likes").delete().eq("spot_id", sid).eq("user_id", u.id)); else ok(await sb.from("likes").insert({ spot_id: sid, user_id: u.id })); return !has; },
-      async hasLiked(sid) { if (!current) return false; return ok(await sb.from("likes").select("spot_id").eq("spot_id", sid).eq("user_id", current.id)).length > 0; },
-      async listComments(sid) { return ok(await sb.from("comments").select("*").eq("spot_id", sid).eq("hidden", false).order("created_at")); },
-      async comment(sid, body) { const u = need(); checkText(body); await okPub(await sb.from("comments").insert({ spot_id: sid, user_id: u.id, author_name: u.name, body: clean(body).slice(0, 500) })); },
-      async report(sid, reason) { const u = need(); ok(await sb.from("reports").upsert({ spot_id: sid, user_id: u.id, reason }, { onConflict: "spot_id,user_id" })); },
-      // ----- community -----
+      // ----- pilots' messages -----
       async myPilot() { if (!current) return null; return ok(await sb.from("pilots").select("*").eq("user_id", current.id).maybeSingle()); },
       async savePilot(p) {
         const u = need(); const h = String(p.handle || "").toLowerCase();
@@ -423,13 +360,8 @@ window.FL = window.FL || {};
         const pIds = [...new Set(prs.map(r => r.post_id).concat(hidden))];
         const posts = pIds.length ? ok(await sb.from("posts").select("*").in("id", pIds)) : [];
         const pil = posts.length ? ok(await sb.from("pilots").select("user_id, handle, display_name").in("user_id", [...new Set(posts.map(x => x.user_id))])) : [];
-        const srs = ok(await sb.from("reports").select("spot_id, reason, created_at").eq("cleared", false).limit(1000));
-        const hs = ok(await sb.from("spots").select("id").eq("hidden", true).limit(500)).map(x => x.id);
-        const sIds = [...new Set(srs.map(r => r.spot_id).concat(hs))];
-        const spots = sIds.length ? ok(await sb.from("spots").select("*").in("id", sIds)) : [];
         return {
-          posts: posts.map(x => { const a = pil.find(y => y.user_id === x.user_id) || {}; return { ...x, handle: a.handle || "?", display_name: a.display_name || "?", photo_url: x.photo_path ? pub(x.photo_path) : null, reports: prs.filter(r => r.post_id === x.id) }; }),
-          spots: spots.map(x => ({ ...x, photo_urls: [], reports: srs.filter(r => r.spot_id === x.id) }))
+          posts: posts.map(x => { const a = pil.find(y => y.user_id === x.user_id) || {}; return { ...x, handle: a.handle || "?", display_name: a.display_name || "?", photo_url: x.photo_path ? pub(x.photo_path) : null, reports: prs.filter(r => r.post_id === x.id) }; })
         };
       },
       async modRestore(kind, tid) { await rpc("mod_restore", { kind, target: tid }); },
