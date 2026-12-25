@@ -23,7 +23,7 @@
       <div class="map-panel" hidden></div>
       <ul class="legend"></ul>`;
     const svg = el.querySelector("svg"), tip = el.querySelector(".map-tip"), panel = el.querySelector(".map-panel");
-    el.querySelector(".legend").innerHTML = [["--m-easy", t("verdict_easy")], ["--m-paperwork", t("verdict_paperwork")], ["--m-restricted", t("verdict_restricted")]]
+    el.querySelector(".legend").innerHTML = [["--m-easy", t("verdict_easy")], ["--m-paperwork", t("verdict_paperwork")], ["--m-restricted", t("verdict_restricted")], ["--m-unclear", t("verdict_unclear")]]
       .map(([v, x]) => `<li><i style="background:var(${v})"></i>${esc(x)}</li>`).join("");
     let pinned = null;
     const R = el.clientWidth < 700 ? 0.9 : W.h / W.w; // taller view on phones
@@ -110,7 +110,7 @@
       const proj = d3.geoOrthographic().clipAngle(90).precision(0.5), path = d3.geoPath(proj, ctx), grat = d3.geoGraticule10();
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       let w = 0, h = 0, base = 1, k = 1, rot = [-10, -28, 0], sel = null, hov = null, auto = !reduce, raf = 0, CV = {};
-      const readColors = () => { const cs = getComputedStyle(el); ["--m-ready", "--m-easy", "--m-paperwork", "--m-restricted", "--m-eu", "--m-none", "--ocean", "--card", "--ink", "--line"].forEach(v => CV[v] = cs.getPropertyValue(v).trim()); };
+      const readColors = () => { const cs = getComputedStyle(el); ["--m-ready", "--m-easy", "--m-paperwork", "--m-restricted", "--m-unclear", "--m-eu", "--m-none", "--ocean", "--card", "--ink", "--line"].forEach(v => CV[v] = cs.getPropertyValue(v).trim()); };
       const css = v => v.startsWith("var(") ? CV[v.slice(4, -1)] : v;
       readColors(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); draw(); });
       function resize() {
