@@ -1,0 +1,10 @@
+{
+"w0": "If you create an account: your email, name, the drones and certificates you enter, and what you publish: experiences, photos, questions, answers, comments and likes.",
+"w1": "Data is stored with our database provider (Supabase). What you publish is public, with the name you chose: experiences, photos, questions, answers and comments.",
+"w2": "By publishing photos you confirm you own them and allow CanIDrone to display them on the site. No photos showing identifiable people without their consent.",
+"w3": "Photo (optional)",
+"w4": "The GPS position is removed from the photo.",
+"w5": "Sending…",
+"w6": "This photo cannot be read. Try a JPG or PNG file.",
+"w7": "Photo"
+}

@@ -1,0 +1,8 @@
+w0	Se você cria uma conta: seu e-mail, seu nome, os drones e certificados que você informa, e o que publica: experiências, fotos, perguntas, respostas, comentários e curtidas.
+w1	Os dados ficam no nosso provedor de banco de dados (Supabase). O que você publica é público, com o nome que escolheu: experiências, fotos, perguntas, respostas e comentários.
+w2	Ao publicar fotos, você confirma que são suas e autoriza o CanIDrone a exibi-las no site. Sem fotos de pessoas identificáveis sem o consentimento delas.
+w3	Foto (opcional)
+w4	A posição GPS é removida da foto.
+w5	Enviando…
+w6	Não foi possível ler esta foto. Tente um arquivo JPG ou PNG.
+w7	Foto

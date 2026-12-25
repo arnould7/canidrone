@@ -794,15 +794,15 @@ ABOUT = {
            "CanIDrone est un guide indépendant. Ce n'est pas un site gouvernemental et il ne donne pas de conseil juridique. Les règles changent et des restrictions locales s'appliquent : confirme toujours auprès de l'autorité du pays visité.",
            "Certains liens peuvent être affiliés : si tu achètes via ces liens, CanIDrone peut toucher une petite commission, sans surcoût pour toi."]}
 PRIVACY = {
-    "en": ["<strong>What we collect.</strong> If you create an account: your email, name, the drones and certificates you enter, and what you publish: experiences, questions, answers, comments and likes.",
+    "en": ["<strong>What we collect.</strong> If you create an account: your email, name, the drones and certificates you enter, and what you publish: experiences, photos, questions, answers, comments and likes.",
            "<strong>Why.</strong> Only to provide the service: personalised checklists and pilots' experiences. No sale of data, no advertising profile.",
-           "<strong>Where.</strong> Data is stored with our database provider (Supabase). What you publish is public, with the name you chose: experiences, questions, answers and comments.",
+           "<strong>Where.</strong> Data is stored with our database provider (Supabase). What you publish is public, with the name you chose: experiences, photos, questions, answers and comments.",
            "<strong>Error reports.</strong> If you report an error on a page: your message, the link you give and your email if you leave it, kept while we handle the message. To limit spam, we keep an encoded fingerprint (hash) of your connection, not your IP address itself.",
            "<strong>Your rights (GDPR).</strong> You can see and edit your data in your account, download all of it as one file (\"Download my data\"), and delete your account and all your data at any time with the button at the bottom of the account page. For any request: canidrone@gmail.com.",
            "<strong>Cookies.</strong> Only what is needed to keep you signed in and remember your choices. If ads or cookie-based statistics are added, a banner will ask for your consent first."],
-    "fr": ["<strong>Ce que nous collectons.</strong> Si tu crées un compte : ton e-mail, ton nom, les drones et certificats que tu saisis, et ce que tu publies : retours d'expérience, questions, réponses, commentaires et j'aime.",
+    "fr": ["<strong>Ce que nous collectons.</strong> Si tu crées un compte : ton e-mail, ton nom, les drones et certificats que tu saisis, et ce que tu publies : retours d'expérience, photos, questions, réponses, commentaires et j'aime.",
            "<strong>Pourquoi.</strong> Uniquement pour fournir le service : checklists personnalisées et retours de pilotes. Aucune revente de données, aucun profil publicitaire.",
-           "<strong>Où.</strong> Les données sont stockées chez notre hébergeur de base de données (Supabase). Ce que tu publies est public, avec le pseudo que tu as choisi : retours, questions, réponses et commentaires.",
+           "<strong>Où.</strong> Les données sont stockées chez notre hébergeur de base de données (Supabase). Ce que tu publies est public, avec le pseudo que tu as choisi : retours, photos, questions, réponses et commentaires.",
            "<strong>Signalements d'erreur.</strong> Si tu signales une erreur sur une page : ton message, le lien que tu donnes et ton e-mail si tu le laisses, conservés le temps de traiter le message. Pour limiter le spam, nous gardons une empreinte codée (hash) de ta connexion, pas ton adresse IP elle-même.",
            "<strong>Tes droits (RGPD).</strong> Tu peux consulter et modifier tes données dans ton compte, toutes les télécharger dans un fichier (« Télécharger mes données »), et supprimer ton compte et toutes tes données à tout moment avec le bouton en bas de la page compte. Pour toute demande : canidrone@gmail.com.",
            "<strong>Cookies.</strong> Seulement ce qui est nécessaire pour rester connecté et retenir tes choix. Si de la publicité ou des statistiques avec cookies sont ajoutées, une bannière te demandera d'abord ton accord."]}
@@ -810,10 +810,12 @@ TERMS = {
     "en": ["CanIDrone provides information, not legal advice. You remain responsible for every flight and for checking the official rules and zone maps.",
            "What other pilots write on CanIDrone is not a flight permission: always check the official rules. Do not publish illegal flights.",
            "Content that breaks these rules is hidden automatically after several reports and may be removed. Accounts that break them may be blocked from publishing or closed.",
+           "By publishing photos you confirm you own them and allow CanIDrone to display them on the site. No photos showing identifiable people without their consent.",
            "In your experiences and answers, share only what you lived yourself and flights that respected the local rules. No personal details about other people, no insults, no advertising."],
     "fr": ["CanIDrone fournit des informations, pas des conseils juridiques. Tu restes responsable de chaque vol et de la vérification des règles et cartes officielles.",
            "Ce que les autres pilotes écrivent sur CanIDrone n'est pas une autorisation de vol : vérifie toujours les règles officielles. Ne publie pas de vols illégaux.",
            "Les contenus qui enfreignent ces règles sont masqués automatiquement après plusieurs signalements et peuvent être supprimés. Les comptes qui les enfreignent peuvent être bloqués pour la publication ou fermés.",
+           "En publiant des photos, tu confirmes en être l'auteur et autorises CanIDrone à les afficher sur le site. Pas de photos montrant des personnes identifiables sans leur accord.",
            "Dans tes retours et réponses, partage seulement ce que tu as vécu toi-même et des vols qui respectaient les règles locales. Pas d'infos personnelles sur d'autres gens, pas d'insultes, pas de publicité."]}
 
 

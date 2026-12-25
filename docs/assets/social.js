@@ -23,7 +23,7 @@ window.FL = window.FL || {};
   const ERR = { login: T("Sign in first.", "Connecte-toi d'abord."), moderation: T("Your text contains words that are not allowed.", "Ton texte contient des mots interdits."),
     rate: T("You posted a lot in the last hour: try again later.", "Tu as beaucoup posté dans la dernière heure : réessaie plus tard."), nick: T("Choose a nickname of 2 to 40 characters.", "Choisis un pseudo de 2 à 40 caractères."),
     banned: T("Your account can no longer publish. If you think it is a mistake, write to canidrone@gmail.com.", "Ton compte ne peut plus publier. Si tu penses que c'est une erreur, écris à canidrone@gmail.com."),
-    pilot: T("Choose your nickname first.", "Choisis d'abord ton pseudo.") };
+    image: T("This photo cannot be read. Try a JPG or PNG file.", "Cette photo est illisible. Essaie un fichier JPG ou PNG."), pilot: T("Choose your nickname first.", "Choisis d'abord ton pseudo.") };
   const P = x => (FL.trPlain ? FL.trPlain(x) : x); // alerts and prompts are not part of the page: translate them here
   const errText = er => ERR[er && er.message] || T("Something went wrong, try again.", "Un problème est survenu, réessaie.");
   const avatar = p => `<span class="sc-av" aria-hidden="true">${esc(((p.display_name || p.handle || "?").trim()[0] || "?").toUpperCase())}</span>`;
@@ -60,7 +60,7 @@ window.FL = window.FL || {};
 
   // ----- one post -----
   const media = p => {
-    let out = p.photo_url ? `<img class="sc-photo" src="${esc(p.photo_url)}" alt="" loading="lazy">` : "";
+    let out = p.photo_url ? `<img class="sc-photo" src="${esc(p.photo_url)}" alt="${T("Photo", "Photo")}" loading="lazy">` : "";
     if (p.media_url && /^https:\/\//.test(p.media_url)) { let host = ""; try { host = new URL(p.media_url).hostname.replace(/^www\./, ""); } catch (e) {} out += `<a class="sc-video" href="${esc(p.media_url)}" target="_blank" rel="noopener nofollow ugc">▶ <span>${T("Watch the video", "Voir la vidéo")}</span> · ${esc(host)} ↗</a>`; }
     return out;
   };
@@ -127,7 +127,9 @@ window.FL = window.FL || {};
       ${await droneField()}
       <label>${T("At customs", "À la douane")}<select name="customs">${Object.entries(CUSTOMS).map(([k, v]) => `<option value="${k}">${esc(v[1])}</option>`).join("")}</select></label>
       <label class="sc-wide">${T("Your experience", "Ton expérience")}<textarea name="body" rows="5" maxlength="3000" required placeholder="${T("Customs, police, paperwork, where you could fly, tips for the next pilots…", "Douane, police, démarches, où tu as pu voler, conseils pour les prochains pilotes…")}"></textarea></label>
-      <p class="hint sc-wide">${T("Share what you saw yourself. No personal details about other people.", "Partage ce que tu as vécu toi-même. Pas d'infos personnelles sur d'autres gens.")}</p>
+      <label class="sc-wide">${T("Photo (optional)", "Photo (facultatif)")}<input type="file" name="photo" accept="image/*"></label>
+      <p class="sc-wide sc-prev" hidden></p>
+      <p class="hint sc-wide">${T("Share what you saw yourself. No personal details about other people.", "Partage ce que tu as vécu toi-même. Pas d'infos personnelles sur d'autres gens.")} <span>${T("The GPS position is removed from the photo.", "La position GPS est retirée de la photo.")}</span></p>
       <button class="btn" type="submit">${T("Publish", "Publier")}</button></form>`;
   }
   const qForm = () => `<form class="checker-form sc-form" data-sc-form="question" onsubmit="return false">
@@ -136,12 +138,12 @@ window.FL = window.FL || {};
       <button class="btn" type="submit">${T("Ask", "Poser la question")}</button></form>`;
   async function submitForm(f, iso) {
     const k = f.dataset.scForm; if (!(await ensurePilot())) return false;
-    const btn = f.querySelector("[type=submit]"); btn.disabled = true;
+    const btn = f.querySelector("[type=submit]"), label = btn.textContent, photo = f.photo && f.photo.files[0]; btn.disabled = true; if (photo) btn.textContent = T("Sending…", "Envoi…");
     try {
       const v = n => f[n] ? f[n].value.trim() : "";
-      await st().createPost({ kind: k, country: iso, title: v("title"), body: v("body"), drone: v("drone"), customs: v("customs") || null, trip_month: v("trip_month") ? v("trip_month") + "-01" : null });
+      await st().createPost({ kind: k, country: iso, title: v("title"), body: v("body"), drone: v("drone"), customs: v("customs") || null, trip_month: v("trip_month") ? v("trip_month") + "-01" : null }, photo);
       return true;
-    } catch (x) { alert(P(errText(x))); return false; } finally { btn.disabled = false; }
+    } catch (x) { alert(P(errText(x))); return false; } finally { btn.disabled = false; btn.textContent = label; }
   }
 
   // ----- country page: experiences and questions -----
@@ -171,6 +173,13 @@ window.FL = window.FL || {};
         slot.innerHTML = tab === "exp" ? await expForm(iso) : qForm();
         const f = slot.querySelector("form");
         f.onsubmit = async ev => { ev.preventDefault(); if (await submitForm(f, iso)) draw(); };
+        if (f.photo) f.photo.onchange = () => { // shows the chosen photo, with a button to take it off
+          const box = f.querySelector(".sc-prev"), file = f.photo.files[0]; box.hidden = !file; box.innerHTML = ""; if (!file) return;
+          const img = new Image(), x = document.createElement("button"); img.alt = ""; img.src = URL.createObjectURL(file); img.onload = () => URL.revokeObjectURL(img.src);
+          img.onerror = () => { f.photo.value = ""; box.textContent = ERR.image; };
+          x.type = "button"; x.className = "x"; x.textContent = "×"; x.setAttribute("aria-label", T("Remove", "Retirer")); x.onclick = () => { f.photo.value = ""; f.photo.onchange(); };
+          box.append(img, x);
+        };
         f.querySelector("input,textarea").focus();
       };
       const so = pane.querySelector("[data-sort]"); if (so) so.onchange = () => { sort = so.value; draw(); };
