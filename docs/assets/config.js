@@ -6,7 +6,7 @@ window.FLYLEGAL_CONFIG = {
   supabaseAnonKey: "sb_publishable_WxWQFXd107XI-SVgZ-dI2A_JLWwVvzA",
   // Switch to true once the Google provider is enabled in Supabase: the "Continue with Google" button then appears.
   google: false,
-  // The Premium subscription and its tools. false = nothing about Premium is shown anywhere (menu, account, countries, spots, admin).
+  // The Premium subscription. false = no subscription anywhere; four tools are then free for everyone (list "FREE" in store.js), the other ones stay hidden.
   // build.py reads this value too: change it here, then run python3 build.py.
   premium: false,
   // Switch to true when ads or cookie-based statistics are added: the cookie banner then appears automatically.

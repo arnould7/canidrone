@@ -59,8 +59,8 @@ window.FL = window.FL || {};
       const id = hash(it.title); n++;
       const kt = it.step && tick ? kit(it) : [];
       const dx = tick || it.state === "warn" ? detailFor(it, c, iso) : null; if (dx) dets.push(dx);
-      const det = !dx ? "" : dx.kind === "mail" ? `<button type="button" class="btn ghost sm pro-btn gd-det" data-det="${dets.length - 1}">✉️ <span>${T("Request ready to send", "Demande toute prête")}</span> <span class="pro-star" aria-hidden="true">★</span></button>`
-        : `<button type="button" class="btn ghost sm pro-btn gd-det" data-det="${dets.length - 1}">📋 <span>${T("Screen by screen", "Écran par écran")}</span> <span class="pro-star" aria-hidden="true">★</span></button>`;
+      const det = !dx ? "" : dx.kind === "mail" ? `<button type="button" class="btn ghost sm pro-btn free gd-det" data-det="${dets.length - 1}">✉️ <span>${T("Request ready to send", "Demande toute prête")}</span> <span class="pro-star" aria-hidden="true">★</span></button>`
+        : `<button type="button" class="btn ghost sm pro-btn free gd-det" data-det="${dets.length - 1}">📋 <span>${T("Screen by screen", "Écran par écran")}</span> <span class="pro-star" aria-hidden="true">★</span></button>`;
       return `<li class="gd-step st-${it.state}${tick && done[id] ? " gd-ok" : ""}">
         ${tick ? `<label class="gd-tick"><input type="checkbox" data-id="${id}"${done[id] ? " checked" : ""}><span class="sr">${T("Done", "Fait")}</span></label>` : `<span class="gd-dot" aria-hidden="true"></span>`}
         <div class="gd-body"><strong>${esc(it.title)}</strong><p>${it.body}</p>${tags(it.step)}
@@ -90,10 +90,10 @@ window.FL = window.FL || {};
         own(T("Stick your number on the drone", "Colle ton numéro sur le drone"), T("Once you have your registration number, write it or stick it on the outside of the drone, where it can be read.", "Une fois ton numéro reçu, écris-le ou colle-le à l'extérieur du drone, là où on peut le lire.")) : "") +
       prep.map(i => step(i, true)).join("") +
       (ins && ins.state !== "ok" ? own(T("Take your insurance certificate", "Emporte ton attestation d'assurance"), T("On your phone or on paper: it must say that it covers drones.", "Sur ton téléphone ou sur papier : elle doit dire qu'elle couvre les drones.")) : "") +
-      (!FL.premium.on ? "" : own(T("Print the customs and police sheet in the local language", "Imprime la fiche douane et police dans la langue du pays"), T("It explains in the local language that you are a tourist with a leisure drone and lists your papers.", "Elle explique dans la langue du pays que tu es un touriste avec un drone de loisir et liste tes papiers."), "info", true,
-        `<div class="gd-act"><button type="button" class="btn ghost sm pro-btn" data-gd-sheet>🛂 <span>${FL.t("csBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button></div>`));
+      (stops.length || (!FL.premium.on && !FL.premium.free("sheet")) ? "" : own(T("Print the customs and police sheet in the local language", "Imprime la fiche douane et police dans la langue du pays"), T("It explains in the local language that you are a tourist with a leisure drone and lists your papers.", "Elle explique dans la langue du pays que tu es un touriste avec un drone de loisir et liste tes papiers."), "info", true,
+        `<div class="gd-act"><button type="button" class="btn ghost sm pro-btn free" data-gd-sheet>🛂 <span>${FL.t("csBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button></div>`));
     // 3. airport
-    const air = (bat ? step(bat, true, `<div class="gd-act"><button type="button" class="btn ghost sm pro-btn" data-gd-bat>🔋 <span>${FL.t("btBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button></div>`) : "") +
+    const air = (bat ? step(bat, true, `<div class="gd-act"><button type="button" class="btn ghost sm pro-btn free" data-gd-bat>🔋 <span>${FL.t("btBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button></div>`) : "") +
       own(T("Drone and batteries in your cabin bag", "Drone et batteries dans ton bagage cabine"), T("Easiest: everything in the cabin. Some airlines refuse the drone in the hold, and spare batteries are never allowed there.", "Le plus simple : tout en cabine. Certaines compagnies refusent le drone en soute, et les batteries de rechange n'y sont jamais acceptées."), "info", false);
     // 4. arrival
     const arr = cust ? step(cust, false) : own(T("Customs: no special drone rule found", "Douane : pas de règle drone spéciale relevée"), T("The drone goes through like normal luggage. Keep your papers at hand in case you are asked about it.", "Le drone passe comme un bagage normal. Garde tes papiers à portée de main au cas où on te pose des questions."), "ok", false);
@@ -195,7 +195,7 @@ window.FL = window.FL || {};
 
   async function openDetail(dx, ev) {
     const pro = await FL.premium.get();
-    if (!pro.active) {
+    if (!pro.active && !FL.premium.free("guide")) {
       FL.modal(dx.kind === "mail" ? FL.premium.lock(T("Request ready to send", "Demande toute prête"), T("The email to the authority written for you in its language, filled in with your drone and your trip, with the list of documents to attach.", "L'e-mail à l'autorité rédigé pour toi dans sa langue, rempli avec ton drone et ton voyage, avec la liste des pièces à joindre."))
         : FL.premium.lock(T("Screen-by-screen guide", "Guide écran par écran"), T("Every screen of the official form, what to type in each field, and the traps that get applications refused.", "Chaque écran du formulaire officiel, quoi mettre dans chaque champ, et les pièges qui font refuser une demande.")));
       return;
@@ -203,7 +203,7 @@ window.FL = window.FL || {};
     if (dx.kind === "mail") return FL.openRequest(dx, ev);
     const x = dx.kind === "eu" ? euDetail(dx) : dx.x; if (!x) return;
     const day = new Date(x.checked).toLocaleDateString(document.documentElement.lang || FL.lang, { day: "numeric", month: "long", year: "numeric" });
-    FL.modal(`<div class="gd-detail-box"><p class="pro-badge"><span aria-hidden="true">★</span> Premium</p><h2>${esc(L(x.title))}</h2>${x.intro ? `<p class="gd-intro">${esc(L(x.intro))}</p>` : ""}
+    FL.modal(`<div class="gd-detail-box">${FL.premium.on ? `<p class="pro-badge"><span aria-hidden="true">★</span> Premium</p>` : ""}<h2>${esc(L(x.title))}</h2>${x.intro ? `<p class="gd-intro">${esc(L(x.intro))}</p>` : ""}
       <ol class="gd-detail">${x.screens.map(s => `<li><strong>${esc(L(s.t))}</strong>${s.f ? `<ul>${s.f.map(f => `<li>${esc(L(f))}</li>`).join("")}</ul>` : ""}${s.tip ? `<p class="gd-tip"><span aria-hidden="true">💡</span> <span>${esc(L(s.tip))}</span></p>` : ""}</li>`).join("")}</ol>
       ${x.traps && x.traps.length ? `<h3>⚠️ <span>${T("Traps to avoid", "Pièges à éviter")}</span></h3><ul class="gd-traps">${x.traps.map(f => `<li>${esc(L(f))}</li>`).join("")}</ul>` : ""}
       <p class="gd-go"><a class="btn sm go" href="${esc(x.url)}" target="_blank" rel="noopener">${T("Official site", "Site officiel")} ↗</a></p>
@@ -308,7 +308,7 @@ window.FL = window.FL || {};
     const c = dx.c, iso = c.iso2, d = ev.d || {}, to = recipient(dx);
     let lg = sheet.country[iso]; if (!EM[lg]) lg = "en";
     let saved = {}; try { saved = JSON.parse(localStorage.getItem("cid_req") || "{}"); } catch (e) {}
-    const m = FL.modal(`<div class="gd-detail-box"><p class="pro-badge"><span aria-hidden="true">★</span> Premium</p>
+    const m = FL.modal(`<div class="gd-detail-box">${FL.premium.on ? `<p class="pro-badge"><span aria-hidden="true">★</span> Premium</p>` : ""}
       <h2>✉️ <span>${T("Request ready to send", "Demande toute prête")}</span> · <span>${esc(L(c.name))}</span></h2>
       <p class="gd-intro">${T("Fill in the boxes, check the text, then send it from your own mailbox. Nothing is sent by CanIDrone and nothing you type is saved on our servers.", "Remplis les cases, relis le texte, puis envoie-le depuis ta propre messagerie. CanIDrone n'envoie rien et ce que tu tapes n'est pas enregistré sur nos serveurs.")}</p>
       <form class="checker-form rq-form" onsubmit="return false">

@@ -24,7 +24,7 @@ TRAVEL = json.loads((ROOT / "data" / "travel.json").read_text(encoding="utf-8"))
 import hashlib
 BUILD = hashlib.sha1(b"".join(f.read_bytes() for f in sorted([*(ROOT / "src").glob("*"), *(ROOT / "data").glob("*.json")]) if f.is_file())).hexdigest()[:8]
 CUSTOMS = TRAVEL["customs"]
-PREMIUM_ON = not re.search(r"^\s*premium:\s*false", (ROOT / "src" / "config.js").read_text(encoding="utf-8"), re.M)  # False = no Premium page, menu link or tool
+PREMIUM_ON = not re.search(r"^\s*premium:\s*false", (ROOT / "src" / "config.js").read_text(encoding="utf-8"), re.M)  # False = no subscription: no Premium page or menu link, the holiday planner is free
 POPULAR = ["dji-mini-4-pro", "dji-mini-5-pro", "dji-mini-3", "dji-mini-4k", "dji-neo", "dji-flip", "dji-air-3s", "dji-avata-2", "dji-mavic-4-pro", "dji-mavic-3-pro"]
 GLOSS = DATA.get("glossary", [])
 EU_MEMBERS = set(DATA["eu_members"])
@@ -710,13 +710,13 @@ def account_page(lang):
 # Before switching to True: connect Stripe and move the site off GitHub Pages (its terms exclude online shops).
 PREMIUM_OPEN = False
 def premium_links(lang):
-    """Links to the Premium tools on the home page."""
-    if not PREMIUM_ON:
-        return ""
+    """Home page links to the holiday planner (free) and to "Can I fly here?" (only with the subscription: the spots map already tells it)."""
     fr = lang == "fr"
-    return f"""<p class="trip-cta">🏖️ {"Pas encore de destination ?" if fr else "No destination yet?"} <a href="planner.html">{"Où partir avec ton drone" if fr else "Where to go with your drone"} →</a></p>
-<p class="trip-cta"><span aria-hidden="true">📍</span> <a href="here.html">{"Puis-je voler ici ?" if fr else "Can I fly here?"}</a></p>
+    planner = f"""<p class="trip-cta">🏖️ {"Pas encore de destination ?" if fr else "No destination yet?"} <a href="planner.html">{"Où partir avec ton drone" if fr else "Where to go with your drone"} →</a></p>
 """
+    here = f"""<p class="trip-cta"><span aria-hidden="true">📍</span> <a href="here.html">{"Puis-je voler ici ?" if fr else "Can I fly here?"}</a></p>
+"""
+    return planner + (here if PREMIUM_ON else "")
 
 
 PREMIUM_FEATURES = [
@@ -840,14 +840,14 @@ def premium_page(lang):
 
 def planner_page(lang):
     fr = lang == "fr"
-    body = f"""<section class="hero"><p class="pr-kicker"><span aria-hidden="true">★</span> Premium</p>
+    body = f"""<section class="hero">{'<p class="pr-kicker"><span aria-hidden="true">★</span> Premium</p>' if PREMIUM_ON else ""}
 <h1>{"Où partir avec ton drone ?" if fr else "Where can you go with your drone?"}</h1>
 <p>{"Tous les pays du monde classés pour ton drone et tes papiers : ceux où tu n'as rien à faire, ceux où quelques démarches en ligne suffisent, et ceux à éviter." if fr else "Every country in the world ranked for your drone and your papers: where you have nothing to do, where a few online steps are enough, and where to avoid."}</p></section>
 <div class="card" id="planner-app"></div>"""
     return page(lang, "planner.html", ("Où partir avec mon drone ? Planificateur de vacances | CanIDrone" if fr else "Where can I go with my drone? Holiday planner | CanIDrone"),
                 ("Trouve les pays où tu peux voler avec ton drone sans démarche, classés selon ton drone et tes certificats." if fr else
                  "Find the countries where you can fly your drone with no paperwork, ranked for your drone and your certificates."),
-                body, scripts=("planner.js",), active="premium")
+                body, scripts=("planner.js",), active="premium" if PREMIUM_ON else "map")
 
 
 def here_page(lang):
@@ -1010,7 +1010,7 @@ def main():
                              ("privacy.html", text_page(lang, "privacy.html", "Confidentialité" if lang == "fr" else "Privacy", PRIVACY[lang])),
                              ("terms.html", text_page(lang, "terms.html", "Conditions d'utilisation" if lang == "fr" else "Terms of use", TERMS[lang])),
                              ("legal.html", text_page(lang, "legal.html", "Mentions légales" if lang == "fr" else "Legal notice", LEGAL[lang])),
-                             ("contact.html", contact_page(lang)), ("trip.html", trip_page(lang)), *((("premium.html", premium_page(lang)), ("planner.html", planner_page(lang)), ("here.html", here_page(lang))) if PREMIUM_ON else ()),
+                             ("contact.html", contact_page(lang)), ("trip.html", trip_page(lang)), ("planner.html", planner_page(lang)), *((("premium.html", premium_page(lang)), ("here.html", here_page(lang))) if PREMIUM_ON else ()),
                              ("feed.html", feed_page(lang)), ("pilot.html", pilot_page(lang)), ("moderation.html", moderation_page(lang)), ("admin.html", admin_page(lang))):
             (base / rel).write_text(loc(content, lang), encoding="utf-8")
             if rel not in ("account.html", "pilot.html", "moderation.html", "admin.html"):

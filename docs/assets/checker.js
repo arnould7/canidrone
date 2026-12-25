@@ -207,15 +207,15 @@ window.FL = window.FL || {};
       if (!manual) info.innerHTML = `${esc(d.name)} · ${d.approx ? "≈ " : ""}${String(d.w).replace(".", FL.lang === "fr" ? "," : ".")} g${d.note ? ` · <span class="muted">${esc(FL.lang === "fr" ? "Poids proche de 250 g : les filtres et accessoires peuvent le faire dépasser." : d.note)}</span>` : ""}`;
       const items = FL.check(c, d, f.res.value, own);
       const href = c.slug ? `${FL.langRoot}countries/${c.slug}.html` : "";
+      const extra = fixed && !document.querySelector("[data-guide]"); // elsewhere these tools are in the step of the guide where they are useful
       out.innerHTML = `<h3>${t("checklistFor")} ${esc(L(c.name))}${d.name ? ` · ${esc(d.name)}` : ""}</h3><ul class="checklist">` +
         items.map(i => `<li class="st-${i.state}"><strong>${esc(i.title)}</strong><span>${i.body}</span>${stepHtml(i.step)}</li>`).join("") + `</ul>` +
         `<p class="legend-mini"><span class="st-todo">${T("to do", "à faire")}</span> <span class="st-warn">${T("be careful", "attention")}</span> <span class="st-ok">${T("nothing to do", "rien à faire")}</span> <span class="st-info">${T("good to know", "bon à savoir")}</span></p>` +
         (!fixed && href ? `<p class="more"><a class="btn" href="${href}">${t("fullDetails")} – ${esc(L(c.name))} →</a></p>` : "") +
-        `<p class="row-actions"><button class="btn ghost sm print" type="button" data-print>🖨 ${T("Print / save as PDF", "Imprimer / enregistrer en PDF")}</button><button class="btn ghost sm pro-btn" type="button" data-sheet>🛂 <span>${t("csBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button><button class="btn ghost sm pro-btn" type="button" data-bat>🔋 <span>${t("btBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button></p>`;
+        `<p class="row-actions"><button class="btn ghost sm print" type="button" data-print>🖨 ${T("Print / save as PDF", "Imprimer / enregistrer en PDF")}</button>${extra ? `<button class="btn ghost sm pro-btn free" type="button" data-sheet>🛂 <span>${t("csBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button><button class="btn ghost sm pro-btn free" type="button" data-bat>🔋 <span>${t("btBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button>` : ""}</p>`;
       out.insertAdjacentHTML("afterbegin", `<p class="print-head"><strong>CanIDrone</strong> · ${esc(L(c.name))}${d.name ? " · " + esc(d.name) : ""} · ${new Date().toLocaleDateString(FL.lang)}</p>`);
       out.querySelector("[data-print]").onclick = () => window.print();
-      out.querySelector("[data-sheet]").onclick = () => FL.openSheet(iso, d);
-      out.querySelector("[data-bat]").onclick = () => FL.openBatteries();
+      if (extra) { out.querySelector("[data-sheet]").onclick = () => FL.openSheet(iso, d); out.querySelector("[data-bat]").onclick = () => FL.openBatteries(); }
       document.dispatchEvent(new CustomEvent("fl:check", { detail: { iso, c, d, res: f.res.value, own, items, user: !!user } }));
     }
     f.addEventListener("change", update); update();
@@ -251,12 +251,13 @@ window.FL = window.FL || {};
     const l = lang || sheetData.country[iso] || "en";
     return `<div class="cs-sheet">${sheetBlock(l, d, papers, name)}${l !== "en" ? sheetBlock("en", d, papers, name) : ""}<p class="cs-foot" translate="no">CanIDrone · ${esc(L(byIso[iso].name))} · ${new Date().toLocaleDateString(FL.lang)}</p></div>`;
   };
-  async function needPremium(title, text) {
+  async function needPremium(title, text, tool) {
+    if (FL.premium.free(tool)) return true;
     const pro = await FL.premium.get(); if (pro.active) return true;
     FL.modal(FL.premium.lock(title, text)); return false;
   }
   FL.openSheet = async function (iso, d) {
-    if (!(await needPremium(t("csBtn"), t("csLockTxt")))) return;
+    if (!(await needPremium(t("csBtn"), t("csLockTxt"), "sheet"))) return;
     await loadSheet(); const p = await myPapers();
     const def = sheetData.country[iso] || "en", langs = Object.keys(sheetData.strings).sort((a, b) => langName(a).localeCompare(langName(b), FL.lang));
     const m = FL.modal(`<div class="cs-tools no-print"><h2><span aria-hidden="true">🛂</span> <span>${t("csFor")}</span> ${esc(L(byIso[iso].name))}</h2>
@@ -286,7 +287,7 @@ window.FL = window.FL || {};
   };
 
   FL.openBatteries = async function () {
-    if (!(await needPremium(t("btBtn"), t("btLockTxt")))) return;
+    if (!(await needPremium(t("btBtn"), t("btLockTxt"), "batteries"))) return;
     const m = FL.modal(`<h2><span aria-hidden="true">🔋</span> <span>${t("btBtn")}</span></h2>
       <form class="checker-form bt-form" onsubmit="return false">
         <label>${t("btWh")}<input name="wh" type="number" min="1" max="1000" step="0.1" inputmode="decimal"></label>
@@ -368,7 +369,7 @@ window.FL = window.FL || {};
       out.innerHTML = `<h3>${T("Your trip", "Votre voyage")} · ${esc(d.name)}</h3><ul class="checklist">` +
         items.map(i => `<li class="st-${i.state}"><strong>${esc(i.title)}</strong><em class="where">📍 ${esc(names(i.where))}</em><span>${i.body}</span>${stepHtml(i.step)}</li>`).join("") + `</ul>` +
         `<p class="legend-mini"><span class="st-todo">${T("to do", "à faire")}</span> <span class="st-warn">${T("be careful", "attention")}</span> <span class="st-ok">${T("nothing to do", "rien à faire")}</span> <span class="st-info">${T("good to know", "bon à savoir")}</span></p>` +
-        `<p class="row-actions"><button class="btn ghost sm print" type="button" data-print>🖨 ${T("Print / save as PDF", "Imprimer / enregistrer en PDF")}</button><button class="btn sm pro-btn" type="button" data-dossier>📄 <span>${t("dsBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button><button class="btn ghost sm pro-btn" type="button" data-bat>🔋 <span>${t("btBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button></p>`;
+        `<p class="row-actions"><button class="btn ghost sm print" type="button" data-print>🖨 ${T("Print / save as PDF", "Imprimer / enregistrer en PDF")}</button><button class="btn sm pro-btn" type="button" data-dossier>📄 <span>${t("dsBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button><button class="btn ghost sm pro-btn free" type="button" data-bat>🔋 <span>${t("btBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button></p>`;
       out.insertAdjacentHTML("afterbegin", `<p class="print-head"><strong>CanIDrone</strong> · ${esc(list.map(i => L(byIso[i].name)).join(", "))} · ${esc(d.name)} · ${new Date().toLocaleDateString(FL.lang)}</p>`);
       out.querySelector("[data-print]").onclick = () => window.print();
       out.querySelector("[data-dossier]").onclick = () => FL.openDossier(list.slice(), d, f.res.value, own);

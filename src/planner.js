@@ -62,7 +62,7 @@
       own = FL.ownCerts(certs); resIso = (prof && prof.residence) || "";
     }
     if (!resIso) resIso = document.documentElement.lang === "pt-BR" ? "BR" : { fr: "FR", es: "ES", de: "DE", it: "IT", pt: "PT" }[FL.lang] || "GB";
-    pro = await FL.premium.get();
+    pro = FL.premium.free("planner") ? { active: true } : await FL.premium.get();
     let saved = ""; try { saved = localStorage.getItem("cid_map_drone") || ""; } catch (e) {}
     droneVal = (saved && (saved.startsWith("m:") ? FL.drones.some(m => "m:" + m.id === saved) : myDrones.some(d => "u:" + d.id === saved))) ? saved : myDrones.length ? "u:" + myDrones[0].id : "m:dji-mini-4-pro";
     const sorted = FL.countryIndex.slice().sort((a, b) => L(a.name).localeCompare(L(b.name), FL.lang));

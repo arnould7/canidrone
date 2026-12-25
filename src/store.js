@@ -504,8 +504,10 @@ window.FL = window.FL || {};
   // Real status comes from the "premium" table (written by the payment webhook). In demo mode (no database yet)
   // anyone can switch on a preview to try the Premium tools; it is stored in this browser only.
   const PK = "cid_premium_preview";
+  const FREE = ["guide", "sheet", "batteries", "planner"]; // tools open to everyone while there is no subscription
   FL.premium = {
-    on: cfg.premium !== false, // false = Premium is hidden everywhere (config.js)
+    on: cfg.premium !== false, // false = no subscription on the site (config.js)
+    free: k => cfg.premium === false && FREE.includes(k),
     canPreview: () => !FL.store.live,
     async get() {
       if (!FL.premium.on) return { active: false };
