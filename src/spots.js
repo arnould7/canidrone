@@ -418,7 +418,7 @@
   (async () => {
     await st.ready; favs = await st.listFavs(); await reload();
     const m = location.hash.match(/^#spot-(.+)/);
-    if (m) openSpot(m[1]); else if (spots.length) listView();
+    if (m) openSpot(m[1]); else listView();
     setTimeout(() => map.invalidateSize(), 200);
   })();
 })();

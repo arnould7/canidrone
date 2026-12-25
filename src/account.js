@@ -11,6 +11,7 @@
   const certLabel = x => (fr && CERT_FR[x]) || x;
   const daysTo = d => d ? Math.round((new Date(d + "T12:00:00") - new Date()) / 864e5) : null;
 
+  const GOOGLE = !!(window.FLYLEGAL_CONFIG || {}).google;
   const ERR = { exists: "errExists", login: "errLogin", unconfirmed: "errUnconfirmed", weak: "errWeak", rate: "errRate", bademail: "errBadEmail", same: "errSame", demo: "errDemo", match: "errMatch" };
   const errText = er => { const m = (er && er.message) || String(er || ""); if (!ERR[m]) console.warn("account:", m); return ERR[m] ? t(ERR[m]) : t("errGeneric"); };
   const params = new URLSearchParams(location.search);
@@ -20,8 +21,8 @@
       <div class="auth card">
         ${info ? `<p class="ok-msg" role="status">${esc(info)}</p>` : ""}
         <div class="tabs"><button type="button" class="on" data-tab="in">${t("signIn")}</button><button type="button" data-tab="up">${t("signUp")}</button></div>
-        <button class="btn google" type="button" data-act="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-3.9-13.5-9.5l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>${t("google")}</button>
-        <div class="or"><span>${fr ? "ou" : "or"}</span></div>
+        ${!st.live || GOOGLE ? `<button class="btn google" type="button" data-act="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-3.9-13.5-9.5l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>${t("google")}</button>
+        <div class="or"><span>${fr ? "ou" : "or"}</span></div>` : ""}
         <form class="auth-form" data-mode="in">
           <label class="up-only" hidden>${t("name")}<input name="name" autocomplete="name" maxlength="60"></label>
           <label>${t("email")}<input name="email" type="email" required autocomplete="email"></label>
@@ -47,7 +48,8 @@
       form.pw.autocomplete = up ? "new-password" : "current-password";
     });
     if (mode === "up") root.querySelector("[data-tab=up]").click();
-    root.querySelector("[data-act=google]").onclick = async () => { try { await st.signInGoogle(); } catch (e) { loginView(st.live ? errText(e) : t("googleDemo")); } };
+    const gb = root.querySelector("[data-act=google]");
+    if (gb) gb.onclick = async () => { try { await st.signInGoogle(); } catch (e) { loginView(st.live ? errText(e) : t("googleDemo")); } };
     root.querySelector("[data-act=forgot]").onclick = () => forgotView(form.email.value);
     const rs = root.querySelector("[data-act=resend]");
     if (rs) rs.onclick = async () => { rs.disabled = true; try { await st.resendConfirm(form.email.value); loginView("", t("resent")); } catch (er) { loginView(errText(er)); } };

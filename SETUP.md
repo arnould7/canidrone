@@ -2,9 +2,9 @@
 
 ## 1. Le site sur GitHub Pages (gratuit)
 
-1. Le dépôt `arnould7/flylegal` contient tout le site.
+1. Le dépôt `arnould7/canidrone` contient tout le site.
 2. Sur GitHub : **Settings → Pages → Build and deployment** : Source = *Deploy from a branch*, Branch = `main`, dossier `/docs`, puis **Save**.
-3. Quelques minutes plus tard, le site est en ligne sur **https://arnould7.github.io/flylegal/**.
+3. Quelques minutes plus tard, le site est en ligne sur **https://canidrone.com/**.
 
 Sans base de données, le site marche déjà en **mode démo** : comptes et spots restent dans le navigateur de chaque visiteur.
 
@@ -21,8 +21,8 @@ Sans base de données, le site marche déjà en **mode démo** : comptes et spot
 
    Donne-les à Claude, ou colle-les toi-même dans `src/config.js`, puis relance `python3 build.py`. La clé *anon* est faite pour être publique : la sécurité vient des règles de la base. **Ne donne jamais la clé `service_role`.**
 4. **Authentication → URL Configuration** :
-   - Site URL : `https://arnould7.github.io/flylegal/` ;
-   - Redirect URLs : ajoute `https://arnould7.github.io/flylegal/**`.
+   - Site URL : `https://canidrone.com/` ;
+   - Redirect URLs : ajoute `https://canidrone.com/**`.
 
 ## 3. La connexion avec Google
 

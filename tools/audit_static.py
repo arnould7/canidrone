@@ -3,6 +3,7 @@ import re, sys, json, collections
 from pathlib import Path
 from urllib.parse import urlparse, unquote
 D = Path(__file__).resolve().parent.parent / "docs"
+BASE_URL = json.loads((D.parent / "data" / "countries.json").read_text(encoding="utf-8"))["site"]["base_url"]
 pages = sorted(D.rglob("*.html"))
 issues = collections.defaultdict(list)
 HREF = re.compile(r'(?:href|src)="([^"]+)"')
@@ -31,9 +32,8 @@ for p in pages:
         if tgt.is_dir(): tgt = tgt / "index.html"
         if not tgt.exists(): issues["broken internal link"].append(f"{rel} -> {u}")
     for u in re.findall(r'hreflang="[^"]+" href="([^"]+)"', s):
-        base = "https://arnould7.github.io/canidrone/"
-        if u.startswith(base):
-            path = u[len(base):] or "index.html"
+        if u.startswith(BASE_URL):
+            path = u[len(BASE_URL):] or "index.html"
             if path.endswith("/"): path += "index.html"
             if not (D / path).exists(): issues["hreflang target missing"].append(f"{rel} -> {u}")
 print("pages:", len(pages))

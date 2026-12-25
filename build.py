@@ -706,7 +706,10 @@ def account_page(lang):
                 '<div id="account-app"></div>', scripts=("social.js", "account.js"), active="account")
 
 
-# ---------- Premium (offer page; payments open once the domain is bought and the site moves to Cloudflare) ----------
+# ---------- Premium (offer page) ----------
+# False = free launch: the page presents Premium as "coming soon" and sells nothing.
+# Before switching to True: connect Stripe and move the site off GitHub Pages (its terms exclude online shops).
+PREMIUM_OPEN = False
 PREMIUM_FEATURES = [
     ("🔔", "Rule-change alerts", "Alertes de changement de règles",
      "We tell you as soon as a rule changes in a country of your trips or favourites.", "On te prévient dès qu'une règle change dans un pays de tes voyages ou de tes favoris."),
@@ -777,19 +780,28 @@ def premium_page(lang):
               "Le paiement passe par Stripe, utilisé par des millions d'entreprises. CanIDrone ne voit jamais ton numéro de carte.")),
 ]
     faq_html = "".join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faq)
+    buy = lambda plan, cls, txt: (f'<button class="btn {cls}" type="button" data-plan="{plan}">{txt}</button>' if PREMIUM_OPEN else  # noqa: E731
+                                  f'<p class="plan-soon">{T("Coming soon", "Bientôt disponible")}</p>')
+    notice = "" if PREMIUM_OPEN else ('<p class="pay-soon">' + T("Premium opens soon. Until then, the rules, the checklists, the spots and the community are open and free.",
+                                                                 "Le Premium ouvre bientôt. En attendant, les règles, les checklists, les spots et la communauté sont ouverts et gratuits.") + "</p>")
+    final = (f"""<p>{T("7 days free, then €9.99 a year at the founder price.", "7 jours gratuits, puis 9,99 € par an au prix fondateur.")}</p>
+{buy("year", "", T("Try 7 days free", "Essayer 7 jours gratuits"))}""" if PREMIUM_OPEN else
+             f"""<p>{T("Start with the free checklist for your drone.", "Commence par la checklist gratuite pour ton drone.")}</p>
+<a class="btn" href="index.html">{T("Make my checklist", "Faire ma checklist")}</a>""")
     body = f"""<section class="hero premium-hero">
   <p class="pr-kicker"><span aria-hidden="true">★</span> CanIDrone Premium</p>
   <h1>{T("Fly abroad without the stress", "Voyage avec ton drone sans stress")}</h1>
   <p class="tagline">{T("Alerts, trip file and flying tools, so you never get caught out by a rule again.", "Alertes, dossier de voyage et outils de vol, pour ne plus jamais te faire surprendre par une règle.")}</p>
   <p class="pr-founder"><span aria-hidden="true">🚀</span> {T("Founder price: €9.99 a year for life, for the first 100 members", "Prix fondateur : 9,99 € par an à vie pour les 100 premiers membres")}</p>
 </section>
+{notice}
 <div class="plans">
   <article class="plan">
     <h2>{T("Trip Pass", "Pass Voyage")}</h2>
     <p class="plan-for">{T("Perfect for one trip", "Idéal pour un voyage")}</p>
     <p class="price"><strong>{eur("4.99")}</strong> <span>{T("once", "une fois")}</span></p>
     <ul class="plan-pts"><li>{T("All of Premium for 30 days", "Tout le Premium pendant 30 jours")}</li><li>{T("One payment, never renewed", "Un seul paiement, jamais renouvelé")}</li></ul>
-    <button class="btn ghost wide" type="button" data-plan="pass">{T("Get the Trip Pass", "Prendre le Pass Voyage")}</button>
+    {buy("pass", "ghost wide", T("Get the Trip Pass", "Prendre le Pass Voyage"))}
   </article>
   <article class="plan best">
     <p class="plan-tag">{T("Best value", "Meilleure offre")}</p>
@@ -798,10 +810,9 @@ def premium_page(lang):
     <p class="price"><s>{eur("14.99")}</s> <strong>{eur("9.99")}</strong> <span>{T("a year", "par an")}</span></p>
     <p class="plan-small">{T("That's €0.83 a month. Founder price kept for life.", "Soit 0,83 € par mois. Prix fondateur garanti à vie.")}</p>
     <ul class="plan-pts"><li>{T("All of Premium, all year", "Tout le Premium toute l'année")}</li><li>{T("7 days free, cancel in two clicks", "7 jours gratuits, annulable en deux clics")}</li></ul>
-    <button class="btn wide" type="button" data-plan="year">{T("Try 7 days free", "Essayer 7 jours gratuits")}</button>
+    {buy("year", "wide", T("Try 7 days free", "Essayer 7 jours gratuits"))}
   </article>
 </div>
-<p class="pay-soon" role="status" hidden>{T("Payment opens very soon.", "Le paiement ouvre très bientôt.")}</p>
 <h2 class="pr-h2">{T("Everything in Premium", "Tout ce qu'il y a dans le Premium")}</h2>
 <ul class="pr-feats">{feats}</ul>
 <h2 class="pr-h2">{T("Free or Premium", "Gratuit ou Premium")}</h2>
@@ -811,8 +822,7 @@ def premium_page(lang):
 <h2 class="pr-h2">{T("Questions", "Questions")}</h2>
 <div class="faq">{faq_html}</div>
 <section class="pr-final"><h2>{T("Ready for your next trip?", "Prêt pour ton prochain voyage ?")}</h2>
-<p>{T("7 days free, then €9.99 a year at the founder price.", "7 jours gratuits, puis 9,99 € par an au prix fondateur.")}</p>
-<button class="btn" type="button" data-plan="year">{T("Try 7 days free", "Essayer 7 jours gratuits")}</button></section>"""
+{final}</section>"""
     return page(lang, "premium.html", T("CanIDrone Premium – alerts and tools for flying abroad", "CanIDrone Premium – alertes et outils pour voler à l'étranger"),
                 T("Rule-change alerts, trip countdown, customs sheet in the local language, offline trip file and more. Trip Pass €4.99 or €9.99 a year.",
                   "Alertes de règles, compte à rebours voyage, fiche douane traduite, dossier hors ligne et plus. Pass Voyage 4,99 € ou 9,99 € par an."),
@@ -1031,6 +1041,9 @@ def main():
     shutil.copy(ROOT / "src" / "sw.js", OUT / "sw.js")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE['base_url']}sitemap.xml\n", encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
+    host = urlparse(SITE["base_url"]).hostname
+    if not host.endswith(".github.io"):
+        (OUT / "CNAME").write_text(host + "\n", encoding="utf-8")  # custom domain for GitHub Pages
     print(f"Built {len(INDEX)} countries × {len(LANGS)} languages ({sum(c['tier'] == 'verified' for c in INDEX)} verified) into {OUT}")
 
 
