@@ -1458,7 +1458,7 @@
           }
         }
       },
-      "checked": "2026-12-25"
+      "checked": "2026-12-28"
     },
     {
       "slug": "morocco",
@@ -1559,8 +1559,8 @@
       ],
       "sources": [
         {
-          "title": "GCAA – Safety Decision 2026-03 (official)",
-          "url": "https://www.gcaa.gov.ae/en/epublication/EPublications/Safety%20Decisions/2026/SAFETY%20DECISION%202026-03%20-%20TEMPORARY%20SUSPENSION%20OF%20OPERATION%20OF%20UNMANNED%20AIRCRAFT%20SYSTEMS%20(DRONES),%20AND%20LIGHT%20SPORT%20AIRCRAFT%20WITHIN%20UAE%20AIRSPACE%20-%20ISSUE%2001.pdf"
+          "title": "GCAA – Safety Decision 2026-03, issue 3 of 27 April 2026 (official)",
+          "url": "https://www.gcaa.gov.ae/en/epublication/EPublications/Safety%20Decisions/2026/2035-SAFETY%20DECISION%202026-03%20-%20TEMPORARY%20SUSPENSION%20OF%20UNMANNED%20AIRCRAFT%20SYSTEMS%20DRONES%20LIGHT%20SPORT%20AIRCRAFT%20AND%20BALLOON%20-%20ISSUE%2003.pdf"
         },
         {
           "title": "The National – Dubai bans leisure drone flights for New Year (28 December 2026)",
@@ -1571,7 +1571,7 @@
           "url": "https://dronesuae.com/en/uae-regulations/"
         }
       ],
-      "checked": "2026-12-25"
+      "checked": "2026-12-28"
     },
     {
       "slug": "australia",
@@ -3996,7 +3996,8 @@
           }
         }
       ],
-      "steps": {}
+      "steps": {},
+      "checked": "2026-12-28"
     },
     {
       "slug": "philippines",
@@ -6756,7 +6757,7 @@
       ],
       "steps": {},
       "unconfirmed": true,
-      "checked": "2026-12-25"
+      "checked": "2026-12-28"
     },
     {
       "slug": "fiji",
@@ -7649,7 +7650,7 @@
         }
       ],
       "steps": {},
-      "checked": "2026-12-25"
+      "checked": "2026-12-28"
     },
     {
       "slug": "liberia",
@@ -8459,7 +8460,7 @@
       ],
       "steps": {},
       "unconfirmed": true,
-      "checked": "2026-12-25"
+      "checked": "2026-12-28"
     },
     {
       "slug": "paraguay",
