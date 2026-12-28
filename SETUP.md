@@ -62,5 +62,6 @@ Compte canidrone@gmail.com, propriété `https://canidrone.com/`. La preuve est 
 
 - **Visites** : `src/visit.js` ajoute 1 dans la table `visits` de Supabase (migration `visit_counter`). Des totaux seulement, sans cookie ni adresse IP. À voir dans l'espace admin, « Tableau de bord ». Un lien partagé avec `?via=tiktok` compte comme venant de TikTok (lettres minuscules, chiffres et tirets).
 - **Règles qui viennent de changer** : `data/changes.json`, la plus récente en premier. Le texte est celui de la fiche du pays (`at`), donc corriger la fiche d'abord. Titres à traduire dans `i18n/raw/`.
+- **Date « Vérifié le »** : à chaque correction ou relecture d'un pays, mettre le jour de la relecture dans son `checked` (`data/countries.json`). C'est cette date qui s'affiche sur la fiche et dans « Les dernières vérifications » de la page d'accueil. Ne la changer que si les sources ont vraiment été relues. Avant de publier : `python3 tools/check_dates.py` signale un pays modifié dont la date n'a pas bougé.
 - **Compagnies aériennes** : une page par compagnie de `data/airlines.json` dont la cabine et la soute sont connues.
 - **Carte pour les autres sites** : `embed.html` (petite carte) et `drone-laws-map.html` (code à copier, image). Après un changement de couleur d'un pays : `python3 tools/make_press_map.py`, puis `python3 build.py`.
