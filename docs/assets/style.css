@@ -384,7 +384,14 @@ input[readonly], textarea[readonly] { background: transparent; }
 .rq-l { display: grid; gap: 7px; font-size: 15px; } .rq-body { font-size: 15px; } .bt-calc { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .cs-sheet { display: grid; gap: 28px; } .cs-block { padding: 26px; background: #fff; color: #1c1330; border: 2px solid #1c1330; } .cs-block > * + * { margin-top: 12px; } .cs-table { width: 100%; border-collapse: collapse; } .cs-table th, .cs-table td { padding: 8px 0; border-top: 1px solid #1c133044; text-align: start; }
 .fl-toast { position: fixed; left: 50%; bottom: calc(var(--tab) + 20px); z-index: 60; width: max-content; max-width: min(520px, 100% - 32px); padding: 14px 20px; border-radius: 6px; background: var(--ink); color: var(--on); font-weight: 700; transform: translate(-50%, 0); transition: transform 300ms var(--out), opacity 300ms ease; } @starting-style { .fl-toast { transform: translate(-50%, 24px); opacity: 0; } }
-.consent { position: fixed; inset: auto 16px calc(var(--tab) + 16px); z-index: 40; display: grid; gap: 14px; max-width: 520px; padding: 20px; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; }
+
+/* ---------- ads ---------- */
+/* the place of the ad is kept free from the start, at its exact size (src/ads.js uses the same width limit) */
+.ad { display: grid; justify-items: center; gap: 8px; padding-bottom: clamp(52px, 7vw, 92px); } .high + .ad { padding: 48px 0 4px; }
+.ad-l { visibility: hidden; color: var(--soft); font-size: 13px; line-height: 1.35; } .ad-on .ad-l { visibility: visible; }
+.ad-box { width: 300px; height: 250px; }
+@media (min-width: 800px) { .ad-box { width: 728px; height: 90px; } }
+@media (scripting: none) { .ad { display: none; } }
 
 /* ---------- less motion ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -397,7 +404,7 @@ input[readonly], textarea[readonly] { background: transparent; }
 @media print {
   :root { --ink: #000; --soft: #333; --paper: #fff; --raise: #fff; --on: #fff; --mag: #000; --line: #0005; --tab: 0px; }
   body { font-size: 11pt; padding: 0; } .wrap { width: 100%; }
-  .top, .end, .skip, .site-banner, .consent, .fl-toast, .community, .high, .trip-cta, .ans-map, .ans [data-checker], .crumbs, .gd-progress, .btn, .globe-box, .tool .checker-form, .no-print, .pl-tools, .fl-modal-bar { display: none !important; }
+  .top, .end, .skip, .site-banner, .ad, .fl-toast, .community, .high, .trip-cta, .ans-map, .ans [data-checker], .crumbs, .gd-progress, .btn, .globe-box, .tool .checker-form, .no-print, .pl-tools, .fl-modal-bar { display: none !important; }
   .print-head { display: block; margin-bottom: 8pt; } .ans, .tool { background: none; border-color: #000; } .ans-in > * { width: 100%; } .big { font-size: 26pt; } .log { padding: 10pt 0; } .stage { grid-template-columns: 1fr; gap: 6pt; padding: 10pt 0; } .stage::before { display: none; } .gd-step { break-inside: avoid; } .gd-steps { gap: 8pt; } .tool > .wrap { display: block; min-height: 0; padding: 0; }
   .gd-body a[href^=http]::after, #contacts a[href^=http]::after { content: " (" attr(href) ")"; font-size: 8.5pt; overflow-wrap: anywhere; }
   [data-trip], #trip-out, #planner-out { min-height: 0; } .ans { padding-bottom: 12pt; } .stage-h { break-after: avoid; } .stage-h + .gd-steps { break-before: avoid; } .trip-chips button, .tool-t > p, .trip-chips .sw, .globe-box { display: none !important; }

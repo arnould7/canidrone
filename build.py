@@ -61,7 +61,11 @@ for _c in DATA["countries"]:
 PREMIUM_ON = not re.search(r"^\s*premium:\s*false", (ROOT / "src" / "config.js").read_text(encoding="utf-8"), re.M)  # False = no subscription: no Premium page or menu link, the holiday planner is free
 GLOSS = DATA.get("glossary", [])
 EU_MEMBERS = set(DATA["eu_members"])
-ADSENSE = "pub-6458485704727344"  # AdSense publisher id (public): proves to Google that the site is ours (meta tag + ads.txt); no ad script yet
+_cfg = lambda k: re.search(rf'^\s*{k}:\s*"?([\w-]*)', (ROOT / "src" / "config.js").read_text(encoding="utf-8"), re.M).group(1)  # noqa: E731
+ADSENSE = _cfg("adsenseId")  # AdSense publisher number (public): proves to Google that the site is ours (meta tag + ads.txt)
+ADS_ON = _cfg("ads") == "true"
+if not re.fullmatch(r"pub-\d{16}", ADSENSE) or ADS_ON and not re.fullmatch(r"\d{10}", _cfg("adSlot")):
+    sys.exit("src/config.js: adsenseId must look like pub-1234567890123456 and, with ads on, adSlot needs its 10 digits")
 CHECKED = SITE["checked"]  # default; a country can carry its own "checked" date
 YEAR = CHECKED[:4]
 LANGS = ("en", "fr", "es", "de", "it", "pt", "br")
@@ -169,6 +173,7 @@ def page(lang, rel, title, desc, body, scripts=(), active="", head="", data=""):
     nav = "".join(f'<a href="{langroot}{h}"{" aria-current=page" if active == k else ""}{" data-nav-account" if k == "account" else ""}>{ic(i)}'
                   f'<span class="nav-l">{t[k]}</span><span class="nav-s">{short.get(k, t[k])}</span></a>'
                   for k, h, i in (("map", "index.html", "globe"), ("go", "planner.html", "palmtree"), ("trip", "trip.html", "route"), ("premium", "premium.html", "star"), ("account", "account.html", "user-round")) if k != "premium" or PREMIUM_ON)
+    scripts = (*scripts, *(["ads.js"] if re.search(r'class="ad"|data-ad-choices', body) else []))
     js = ["config.js", *([f"lang/{lang}.js"] if lang in NEW_LANGS else []), "i18n.js", f"data/core-{lang}.js", *([f"data/rules-{lang}.js"] if data == "rules" else []), "ui.js", "store.js", *scripts, "app.js"]
     tags = "".join(f'<script defer src="{root}assets/{x}?v={BUILD}"></script>\n' for x in js)
     extra_css = f'<link rel="stylesheet" href="{root}assets/vendor/leaflet.css">' if "vendor/leaflet.js" in scripts else ""
@@ -207,6 +212,13 @@ def page(lang, rel, title, desc, body, scripts=(), active="", head="", data=""):
 </body>
 </html>
 """.replace("%R%", root).replace("%B%", BUILD)
+
+
+def ad_block(lang, need=""):
+    """One ad (src/ads.js), 2 at most per page and never near the answer, a box to tick or a button. Google imposes the wording above it.
+    Not on: country pages without verified rules, account, contact, legal pages, 404 and offline. need: shown only once this selector exists."""
+    word = "Publicités" if lang == "fr" else "Advertisements"
+    return f'<div class="ad" data-ad{f" data-need={chr(34)}{need}{chr(34)} hidden" if need else ""}><p class="ad-l">{word}</p><div class="ad-box"></div></div>' if ADS_ON else ""
 
 
 def ins_rows(c, lang):
@@ -718,6 +730,7 @@ def country_page(ci, lang):
               f'<table class="t"><tr><th>{T("Drone weight", "Poids du drone")}</th><th>{T("Liability insurance", "Assurance RC")}</th></tr>{ins_rows(c, lang)}</table><p>{e(L(c["insurance"]["text"], lang))}</p>') if c and c["insurance"]["rule"] == "min_weight" else ""
     eu_block = acc("europe", T("The basic European rules", "Les règles européennes de base"), f'<p>{e(L(EU["summary"], lang))}</p><ul>' + "".join(f"<li>{e(L(r, lang))}</li>" for r in EU["rules"]) + "</ul>") \
         if ci["tier"] == "eu" or c and c["regime"] == "eu" else ""
+    high = height_block(c, lang) if c else ""
     body = f"""{country_data(ci, lang)}
 <section class="ans {fld}" data-answer><img class="ans-map" src="%R%assets/maps/{iso.lower()}.svg?v=%B%" alt="" width="1000" height="900" fetchpriority="high"><div class="wrap ans-in">
 <p class="crumbs"><a href="../index.html">{ic("arrow-left")}<span>{TX[lang]["map"]}</span></a></p>
@@ -725,10 +738,11 @@ def country_page(ci, lang):
 <p class="for-me" data-for>{for_line(lang)}</p><p class="why">{why}</p>
 <div data-checker data-country="{iso}"></div></div></section>
 {guide_block(ci, lang)}
-{height_block(c, lang) if c else ""}
+{high}{ad_block(lang) if high else ""}
 <div class="wrap"><div class="trip-cta"><p>{T("Several countries on the same trip?", "Plusieurs pays dans le même voyage ?")}</p><a class="btn ghost" href="../trip.html?c={iso}">{T("Make one checklist", "Faire une seule checklist")}</a></div></div>
 {community_block(ci, lang)}
-<section class="facts" id="more"><div class="wrap"><div class="accs"><h2>{T("Learn more", "En savoir plus")}</h2>{ins}{plane_block(lang)}{temp_block(iso, lang)}{eu_block}{faq}{gloss}</div>{facts_block(ci, lang, rel)}</div></section>"""
+<section class="facts" id="more"><div class="wrap"><div class="accs"><h2>{T("Learn more", "En savoir plus")}</h2>{ins}{plane_block(lang)}{temp_block(iso, lang)}{eu_block}{faq}{gloss}</div>{facts_block(ci, lang, rel)}</div></section>
+{ad_block(lang) if c else ""}"""
     return page(lang, rel, title, desc, body, head=ld, scripts=("checker.js", "guide.js", "social.js"))
 
 
@@ -737,7 +751,8 @@ def trip_page(lang):
     body = f"""<section class="tool"><div class="wrap"><div class="tool-t"><h1>{"Checklist pour plusieurs pays" if fr else "Checklist for several countries"}</h1>
 <p>{"Ajoute tous les pays de ton voyage : on regroupe ce qui se fait une seule fois (par exemple l'inscription européenne) et on te montre ce qui est propre à chaque pays." if fr else "Add every country on your trip: we group what you only do once (for example the European sign-up) and show what is specific to each country."}</p>
 <div id="trip" data-trip></div></div><div class="globe-box" id="trip-globe"></div></div></section>
-<section class="log"><div class="wrap" id="trip-out"></div></section>"""
+<section class="log"><div class="wrap" id="trip-out"></div></section>
+{ad_block(lang, "#trip-out .stage")}"""
     return page(lang, "trip.html", ("Checklist drone multi-pays | CanIDrone" if fr else "Multi-country drone checklist | CanIDrone"),
                 ("Une seule checklist drone pour un voyage dans plusieurs pays : démarches communes et règles de chaque pays." if fr else
                  "One drone checklist for a trip through several countries: shared paperwork and each country's rules."), body, scripts=("checker.js", "guide.js", "globe.js", "trip.js"), active="trip", data="rules")
@@ -782,7 +797,7 @@ def index_page(lang):
 <div class="b"><h2>{T("Several countries on the same trip?", "Plusieurs pays dans le même voyage ?")}</h2><p>{T("Put them in a single checklist.", "Mets-les dans une seule checklist.")}</p><a class="btn" href="trip.html">{T("Make one checklist", "Faire une seule checklist")}</a></div></section>
 <section class="band"><div class="wrap"><h2>{T("Checked against the authorities' own pages", "Vérifié sur les pages des autorités elles-mêmes")}</h2><p class="sub">{T("Each country page lists its sources, and says when the country's civil aviation authority has not confirmed the rules.", "Chaque fiche liste ses sources, et signale quand l'aviation civile du pays ne confirme pas les règles.")} {T("The latest checks:", "Les dernières vérifications :")}</p>
 <table class="last">{rows}</table></div></section>
-<section class="band" id="countries" style="padding-top:0"><div class="wrap"><h2>{T("All countries and territories", "Tous les pays et territoires")} ({len(ver)})</h2><div class="chips" role="group" aria-label="{T("Filter the list", "Filtrer la liste")}">{chips}</div>
+{ad_block(lang)}<section class="band" id="countries" style="padding-top:0"><div class="wrap"><h2>{T("All countries and territories", "Tous les pays et territoires")} ({len(ver)})</h2><div class="chips" role="group" aria-label="{T("Filter the list", "Filtrer la liste")}">{chips}</div>
 <ul class="names">{links}</ul></div></section>"""
     return page(lang, "index.html", "CanIDrone – " + ("Règles drone dans le monde pour les voyageurs" if fr else "Drone rules worldwide for travellers"),
                 "Les règles drone de chaque pays et la liste de ce qu'il faut faire pour ton drone : démarches, assurance, douane et batteries en avion." if fr else
@@ -944,7 +959,8 @@ def planner_page(lang):
 <h1>{"Où partir avec ton drone ?" if fr else "Where can you go with your drone?"}</h1>
 <p>{"Tous les pays du monde classés pour ton drone et tes papiers : ceux où tu n'as rien à faire, ceux où quelques démarches en ligne suffisent, et ceux à éviter." if fr else "Every country in the world ranked for your drone and your papers: where you have nothing to do, where a few online steps are enough, and where to avoid."}</p>
 <div class="pl-form-slot" id="planner-app"></div></div><div class="globe-box" id="planner-globe"></div></div></section>
-<div class="wrap pl-out" id="planner-out" aria-live="polite"></div>"""
+<div class="wrap pl-out" id="planner-out" aria-live="polite"></div>
+{ad_block(lang, "#planner-out .pl-row")}"""
     return page(lang, "planner.html", ("Où partir avec mon drone ? Planificateur de vacances | CanIDrone" if fr else "Where can I go with my drone? Holiday planner | CanIDrone"),
                 ("Trouve les pays où tu peux voler avec ton drone sans démarche, classés selon ton drone et tes certificats." if fr else
                  "Find the countries where you can fly your drone with no paperwork, ranked for your drone and your certificates."),
@@ -1004,6 +1020,20 @@ PRIVACY = {
            "<strong>Signalements d'erreur.</strong> Si tu signales une erreur sur une page : ton message, le lien que tu donnes et ton e-mail si tu le laisses, conservés le temps de traiter le message. Pour limiter le spam, nous gardons une empreinte codée (hash) de ta connexion, pas ton adresse IP elle-même.",
            "<strong>Tes droits (RGPD).</strong> Tu peux consulter et modifier tes données dans ton compte, toutes les télécharger dans un fichier (« Télécharger mes données »), et supprimer ton compte et toutes tes données à tout moment avec le bouton en bas de la page compte. Pour toute demande : canidrone@gmail.com.",
            "<strong>Cookies.</strong> Seulement ce qui est nécessaire pour rester connecté et retenir tes choix. Si de la publicité ou des statistiques avec cookies sont ajoutées, une bannière te demandera d'abord ton accord."]}
+if ADS_ON:  # what Google asks a site with AdSense to tell its visitors (support.google.com/adsense/answer/1348695)
+    _choice = lambda a, b: f' <button type="button" class="btn ghost sm" data-ad-choices>{a}</button> <span role="status"><span data-ad-nochoice hidden>{b}</span></span>'  # noqa: E731
+    PRIVACY["en"][1] = "<strong>Why.</strong> Only to provide the service: personalised checklists and pilots' experiences. We do not sell your data. Your account, your drones and your papers are never given to Google for ads."
+    PRIVACY["en"][-1:] = [
+        "<strong>Ads.</strong> The site is free thanks to ads shown by Google AdSense. Google and its partners use cookies to choose ads based on your visits to this site and to other sites. Where the law requires it, as in Europe, Google asks for your agreement first, and you can refuse.</p><p>"
+        'Everywhere, you can turn off personalised ads in <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google\'s ad settings</a>, or those of other companies on <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">aboutads.info</a>. Google explains <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">what it does with this data</a>.</p><p class="row-actions">'
+        + _choice("Change my ad choices", "Google has no choice to offer you here. If you are in Europe, an ad blocker may be hiding it."),
+        "<strong>Cookies.</strong> Ours only keep you signed in and remember your choices. Google's are for ads, as explained above."]
+    PRIVACY["fr"][1] = "<strong>Pourquoi.</strong> Uniquement pour fournir le service : checklists personnalisées et retours de pilotes. Nous ne vendons pas tes données. Ton compte, tes drones et tes papiers ne sont jamais donnés à Google pour la publicité."
+    PRIVACY["fr"][-1:] = [
+        "<strong>Publicité.</strong> Le site est gratuit grâce aux publicités affichées par Google AdSense. Google et ses partenaires utilisent des cookies pour choisir les publicités selon tes visites sur ce site et sur d'autres. Là où la loi l'exige, comme en Europe, Google te demande d'abord ton accord, et tu peux refuser.</p><p>"
+        'Partout, tu peux désactiver les publicités personnalisées dans <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">les paramètres de Google</a>, ou celles d\'autres entreprises sur <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">aboutads.info</a>. Google explique <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">ce qu\'il fait de ces données</a>.</p><p class="row-actions">'
+        + _choice("Changer mes choix de publicité", "Google n'a aucun choix à te proposer ici. Si tu es en Europe, un bloqueur de publicité le cache peut-être."),
+        "<strong>Cookies.</strong> Les nôtres servent seulement à te garder connecté et à retenir tes choix. Ceux de Google servent à la publicité, comme expliqué plus haut."]
 TERMS = {
     "en": ["CanIDrone provides information, not legal advice. You remain responsible for every flight and for checking the official rules and zone maps.",
            "What other pilots write on CanIDrone is not a flight permission: always check the official rules. Do not publish illegal flights.",
@@ -1136,7 +1166,7 @@ def main():
     (A / "vendor").mkdir(parents=True)
     for d in ("data", "lang"):
         (A / d).mkdir()
-    for f in ("style.css", "i18n.js", "ui.js", "config.js", "store.js", "checker.js", "globe.js", "worldmap.js", "account.js", "app.js", "planner.js", "trip.js", "guide.js", "social.js", "admin.js", *(("premium.js", "here.js", "sun.js") if PREMIUM_ON else ())):
+    for f in ("style.css", "i18n.js", "ui.js", "config.js", "store.js", "checker.js", "globe.js", "worldmap.js", "account.js", "app.js", "planner.js", "trip.js", "guide.js", "social.js", "admin.js", *(("ads.js",) if ADS_ON else ()), *(("premium.js", "here.js", "sun.js") if PREMIUM_ON else ())):
         shutil.copy(ROOT / "src" / f, A / f)
     # the agent's journal, shown in the admin page (the repository is public anyway)
     shutil.copy(ROOT / "agent" / "journal.json", A / "agent_journal.json")

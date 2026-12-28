@@ -39,6 +39,17 @@ Sans base de données, le site marche déjà en **mode démo** : comptes et spot
 ## 4. Plus tard
 
 - **Nom de domaine** : une fois acheté, ajoute-le dans GitHub Pages (*Custom domain*), puis mets à jour `site.base_url` dans `data/countries.json` et les URL dans Supabase.
-- **Publicité (AdSense) et premium (Stripe)** : à activer après le nom de domaine.
+- **Premium (Stripe)** : plus tard.
 - **Connexion Apple** : demande un compte développeur Apple (environ 99 $ par an).
-- **Mentions légales** : la loi française demande d'indiquer l'éditeur du site (nom, contact). À ajouter avant de faire de la pub.
+
+## 5. Publicité (Google AdSense)
+
+Tout est prêt dans le site, mais éteint (`ads: false` dans `src/config.js`). Dans cet ordre, sur <https://adsense.google.com> avec le compte CanIDrone :
+
+1. **Sites → canidrone.com** : valider la propriété avec « Extrait ads.txt » (le fichier est déjà en ligne), puis « Demander un examen ». Attendre l'état « Prêt ».
+2. **Confidentialité et messages → Réglementations européennes** : créer et publier le message pour canidrone.com, avec l'adresse `https://canidrone.com/privacy.html`. Choisir un message avec « Refuser » aussi visible que « Accepter ». Obligatoire avant d'allumer les pubs : c'est lui qui demande l'accord des visiteurs en Europe.
+3. **Annonces → Par bloc d'annonces → Annonces display** : créer un seul bloc et copier son numéro à 10 chiffres (`data-ad-slot`). Le site choisit lui-même la taille.
+4. **Annonces automatiques** : les laisser désactivées. Sinon Google ajoute ses propres pubs, dont des plein écran.
+5. Dans `src/config.js` : mettre le numéro dans `adSlot`, passer `ads` à `true`, puis lancer `python3 build.py` et publier.
+
+Ne jamais cliquer sur ses propres pubs, même pour tester : Google ferme les comptes pour ça.

@@ -83,6 +83,7 @@ Flat. Depth is an ink line of 2 px, never a shadow. A window sits on a dimmed pa
 - **Globe** (`src/globe.js`): drag with momentum, pinch, + and −. Zoomed in, it stays inside its first circle. A small state inside a large one only answers right on its dot.
 - **Windows** (`FL.modal`): a real `<dialog>`; the page behind keeps its layout.
 - **Motion**: `--out` for entrances, 160 ms for a press, under 300 ms for the interface, 380 ms for a phone sheet. Moves with a purpose: feedback, where something came from, a change of state. Reduced motion goes straight to the result.
+- **Ads** (`ad_block` in `build.py`, `src/ads.js`): two at most on a country page (after the height drawing, after the sources), one on the home, planner and trip pages, none elsewhere. 728 × 90 on a computer, 300 × 250 on a phone, in a place kept free at that exact size. Never before the answer, in the checklist, in a window or over the page, and at least 80 px from a button. Google imposes the wording above them. No ad, no gap: the block goes away while it is off screen.
 - **Paper**: every checklist prints in black and white, with the addresses of the links.
 
 ## Do's and Don'ts
