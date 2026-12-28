@@ -84,3 +84,10 @@
     FL.toast(FL.lang === "fr" ? "Un problème est survenu, réessaie." : "Something went wrong, try again.");
   });
 })();
+
+// "Copy the code" (drone-laws-map.html)
+(function () {
+  const b = document.querySelector("[data-copy]"), t = document.querySelector("[data-code]"); if (!b || !t) return;
+  t.onfocus = () => t.select();
+  b.onclick = async () => { try { await navigator.clipboard.writeText(t.value); document.querySelector("[data-copied]").hidden = false; } catch (e) { t.focus(); t.select(); } };
+})();

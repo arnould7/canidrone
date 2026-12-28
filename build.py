@@ -188,7 +188,7 @@ def page(lang, rel, title, desc, body, scripts=(), active="", head="", data="", 
                   f'<span class="nav-l">{t[k]}</span><span class="nav-s">{short.get(k, t[k])}</span></a>'
                   for k, h, i in (("map", "index.html", "globe"), ("go", "planner.html", "palmtree"), ("trip", "trip.html", "route"), ("premium", "premium.html", "star"), ("account", "account.html", "user-round")) if k != "premium" or PREMIUM_ON)
     scripts = (*scripts, *(["ads.js"] if re.search(r'class="ad"|data-ad-choices', body) else []))
-    js = ["config.js", *([f"lang/{lang}.js"] if lang in NEW_LANGS else []), "i18n.js", f"data/core-{lang}.js", *([f"data/rules-{lang}.js"] if data == "rules" else []), "ui.js", "store.js", *scripts, "app.js"]
+    js = ["config.js", "visit.js", *([f"lang/{lang}.js"] if lang in NEW_LANGS else []), "i18n.js", f"data/core-{lang}.js", *([f"data/rules-{lang}.js"] if data == "rules" else []), "ui.js", "store.js", *scripts, "app.js"]
     tags = "".join(f'<script defer src="{root}assets/{x}?v={BUILD}"></script>\n' for x in js)
     extra_css = f'<link rel="stylesheet" href="{root}assets/vendor/leaflet.css">' if "vendor/leaflet.js" in scripts else ""
     return f"""<!DOCTYPE html>
@@ -220,7 +220,7 @@ def page(lang, rel, title, desc, body, scripts=(), active="", head="", data="", 
 <main id="main">
 {body.replace("%R%", root).replace("%B%", BUILD)}
 </main>
-<footer class="end"><div class="wrap"><nav aria-label="{"Guides" if lang == "fr" else "Guides"}"><a href="{langroot}drone-laws-by-country.html">{"Réglementation drone par pays" if lang == "fr" else "Drone laws by country"}</a><a href="{langroot}countries-where-drones-are-banned.html">{"Pays où les drones sont interdits" if lang == "fr" else "Countries where drones are banned"}</a><a href="{langroot}drone-on-a-plane.html">{"Prendre l’avion avec un drone" if lang == "fr" else "Taking a drone on a plane"}</a></nav><p>{e(t["foot"])}</p>
+<footer class="end"><div class="wrap"><nav aria-label="{"Guides" if lang == "fr" else "Guides"}"><a href="{langroot}drone-laws-by-country.html">{"Réglementation drone par pays" if lang == "fr" else "Drone laws by country"}</a><a href="{langroot}countries-where-drones-are-banned.html">{"Pays où les drones sont interdits" if lang == "fr" else "Countries where drones are banned"}</a><a href="{langroot}drone-on-a-plane.html">{"Prendre l’avion avec un drone" if lang == "fr" else "Taking a drone on a plane"}</a><a href="{langroot}drone-law-changes.html">{"Les règles qui viennent de changer" if lang == "fr" else "The rules that just changed"}</a><a href="{langroot}drone-laws-map.html">{"La carte pour ton site" if lang == "fr" else "The map for your site"}</a></nav><p>{e(t["foot"])}</p>
 <nav aria-label="{"Pied de page" if lang == "fr" else "Footer"}"><a href="{langroot}about.html">{t["about"]}</a><a href="{langroot}contact.html">{t["contact"]}</a><a href="{langroot}legal.html">{t["legal"]}</a><a href="{langroot}privacy.html">{t["privacy"]}</a><a href="{langroot}terms.html">{t["terms"]}</a></nav></div></footer>
 </body>
 </html>
@@ -903,7 +903,7 @@ def index_page(lang):
 <div class="b"><h2>{T("Several countries on the same trip?", "Plusieurs pays dans le même voyage ?")}</h2><p>{T("Put them in a single checklist.", "Mets-les dans une seule checklist.")}</p><a class="btn" href="trip.html">{T("Make one checklist", "Faire une seule checklist")}</a></div></section>
 <section class="band"><div class="wrap"><h2>{T("Checked against the authorities' own pages", "Vérifié sur les pages des autorités elles-mêmes")}</h2><p class="sub">{T("Each country page lists its sources, and says when the country's civil aviation authority has not confirmed the rules.", "Chaque fiche liste ses sources, et signale quand l'aviation civile du pays ne confirme pas les règles.")} {T("The latest checks:", "Les dernières vérifications :")}</p>
 <table class="last">{rows}</table></div></section>
-{ad_block(lang)}<section class="band" id="countries" style="padding-top:0"><div class="wrap"><h2>{T("All countries and territories", "Tous les pays et territoires")} ({len(ver)})</h2><p class="sub"><a href="drone-laws-by-country.html">{T("Compare them in one table", "Les comparer dans un tableau")}</a></p><div class="chips" role="group" aria-label="{T("Filter the list", "Filtrer la liste")}">{chips}</div>
+{ad_block(lang)}<section class="band" id="countries" style="padding-top:0"><div class="wrap"><h2>{T("All countries and territories", "Tous les pays et territoires")} ({len(ver)})</h2><p class="sub"><a href="drone-laws-by-country.html">{T("Compare them in one table", "Les comparer dans un tableau")}</a> · <a href="drone-law-changes.html">{T("The rules that just changed", "Les règles qui viennent de changer")}</a></p><div class="chips" role="group" aria-label="{T("Filter the list", "Filtrer la liste")}">{chips}</div>
 <ul class="names">{links}</ul></div></section>"""
     return page(lang, "index.html", "CanIDrone : réglementation drone par pays pour les voyageurs" if fr else "CanIDrone: can I fly my drone there? Drone laws by country",
                 "Les règles drone de chaque pays et la liste de ce qu'il faut faire pour ton drone : démarches, assurance, douane et batteries en avion." if fr else
@@ -1177,6 +1177,7 @@ def flight_page(lang):
     n = len(air["airlines"])
     inner = (f'<section class="plane">{plane_rules(lang)}</section><section><h2>{T(f"The rules of {n} airlines", f"Les règles de {n} compagnies")}</h2><p class="sub">{T("Read on their own pages. The link opens the official page of each airline: check it again before you fly.", "Lues sur leurs propres pages. Le lien ouvre la page officielle de chaque compagnie : revérifie avant de partir.")} {T("Checked on", "Vérifié le")} <time datetime="{air["checked"]}">{air["checked"]}</time></p>'
              f'<div class="t-scroll" tabindex="0" role="region" aria-label="{T("Airlines", "Compagnies aériennes")}"><table class="t laws air"><thead><tr>{"".join(f"<th scope=col>{h}</th>" for h in heads)}</tr></thead><tbody>{rows}</tbody></table></div></section>'
+             f'<section><h2>{T("Airline by airline", "Compagnie par compagnie")}</h2><p class="sub">{T("One page for each airline that is clear about the cabin and the hold.", "Une page pour chaque compagnie qui est claire sur la cabine et la soute.")}</p><ul class="air-list">{"".join(f"<li><a href=airlines/{x['slug']}.html translate=no>{e(x['name'])}</a></li>" for x in AIR_PAGES)}</ul></section>'
              f'<section><h2>{T("The plane is only half of it", "L’avion n’est que la moitié du chemin")}</h2><p class="sub">{T("A drone accepted on board can still be seized at customs. Check the rules of the country too.", "Un drone accepté à bord peut quand même être saisi à la douane. Vérifie aussi les règles du pays.")}</p><p class="row-actions"><a class="btn" href="index.html">{T("Choose my destination", "Choisir ma destination")}</a> <a class="btn ghost" href="countries-where-drones-are-banned.html">{T("Countries where drones are banned", "Les pays où les drones sont interdits")}</a></p></section>')
     return list_page(lang, "drone-on-a-plane.html", T(f"Can you take a drone on a plane? Battery rules of {n} airlines", f"Drone en avion : les règles batteries de {n} compagnies"),
                      T(f"Yes: batteries in the cabin, never in the hold, with their terminals protected. The limits in watt-hours and the rules of {n} airlines, with their official pages.",
@@ -1184,6 +1185,163 @@ def flight_page(lang):
                      T("Can you take a drone on a plane?", "Peut-on prendre l’avion avec un drone ?"),
                      T("Yes. Keep all the batteries with you in the cabin, never in the hold, with their terminals covered. Almost every leisure drone is under the 100 Wh limit and needs no approval.",
                        "Oui. Garde toutes les batteries avec toi en cabine, jamais en soute, bornes couvertes. Presque tous les drones de loisir sont sous la limite de 100 Wh et n’ont besoin d’aucun accord."), inner)
+
+
+CHANGES = json.loads((ROOT / "data" / "changes.json").read_text(encoding="utf-8"))  # rules that changed lately, newest first; the text is the one of the country page
+FEED_LINK = '<link rel="alternate" type="application/atom+xml" title="CanIDrone" href="changes.xml">'
+
+
+def change_text(ch):
+    o = BY_ISO_V[ch["iso"]]
+    for k in ch["at"].split("/"):
+        o = o[int(k)] if k.isdigit() else o[k]
+    return o
+
+
+BY_ISO_V = {c["iso2"]: c for c in VERIFIED}
+TODAY = max(CHECKED, *(c.get("checked", CHECKED) for c in VERIFIED))
+
+
+def changes_page(lang):
+    """The rules that changed lately, with their date and source."""
+    fr = lang == "fr"
+    T = lambda en, frs: frs if fr else en  # noqa: E731
+    def item(ch):
+        c = BY_ISO_V[ch["iso"]]
+        return (f'<li><p class="chg-d"><time datetime="{ch["date"]}">{ch["date"]}</time></p><div><h3><a href="countries/{c["slug"]}.html"><i class="sw sw-{field(c, answer(c)[0])[2:]}" aria-hidden="true"></i><span>{e(L(c["name"], lang))}</span></a></h3>'
+                f'<p class="chg-t">{e(ch["fr"] if fr else ch["en"])}</p><p>{e(L(change_text(ch), lang))}</p>'
+                f'<p class="note">{T("Source:", "Source :")} <span translate="no">{link(c["sources"][ch.get("src", 0)])}</span></p></div></li>')
+    soon, done = [x for x in CHANGES if x["date"] > TODAY], [x for x in CHANGES if x["date"] <= TODAY]
+    part = lambda t, xs: f'<section><h2>{t}</h2><ol class="chg">{"".join(item(x) for x in xs)}</ol></section>' if xs else ""  # noqa: E731
+    inner = (part(T("Coming soon", "Bientôt"), soon) + part(T("Already in force", "Déjà en vigueur"), done) +
+             f'<section><h2>{T("Get the next changes", "Recevoir les prochains changements")}</h2><p class="sub">{T("We look for new rules every week. This page has a feed for news readers, free to use on your own site with a link to this page.", "On cherche les nouvelles règles chaque semaine. Cette page a un flux pour les lecteurs d’actualités, libre d’utilisation sur ton site avec un lien vers cette page.")}</p>'
+             f'<p class="row-actions"><a class="btn" href="index.html">{T("Choose my destination", "Choisir ma destination")}</a> <a class="btn ghost" href="changes.xml">{T("Open the feed", "Ouvrir le flux")}</a></p></section>')
+    out = list_page(lang, "drone-law-changes.html", T(f"New drone laws {YEAR}: the rules that just changed, by country", f"Nouvelles lois drone {YEAR} : les règles qui viennent de changer"),
+                    T("Drone rules that changed lately, country by country, with the date and the source: Türkiye, the United Arab Emirates, Thailand, Oman, Cambodia and more.",
+                      "Les règles drone qui ont changé récemment, pays par pays, avec la date et la source : Turquie, Émirats arabes unis, Thaïlande, Oman, Cambodge et d’autres."),
+                    T("Drone rules that just changed", "Les règles drone qui viennent de changer"),
+                    T("A guide written before one of these dates may still give the old rule. Open a country to get the steps for your own drone.",
+                      "Un guide écrit avant l’une de ces dates donne peut-être encore l’ancienne règle. Ouvre un pays pour avoir les étapes pour ton propre drone."), inner)
+    return out.replace("</head>", FEED_LINK + "</head>", 1)
+
+
+def changes_feed(lang):
+    base = SITE["base_url"] + ("" if lang == "en" else lang + "/")
+    tr = lambda en, frs: frs if lang == "fr" else en if lang == "en" else TR[lang].tr_plain(en) or en  # noqa: E731
+    name = lambda c: L(c["name"], lang) if lang in ("en", "fr") else NAMES_I18N[c["iso2"]][lang]  # noqa: E731
+    full = lambda d: d + "-01-01"[len(d) - 4:] if len(d) < 10 else d  # noqa: E731
+    rows = "".join(f'<entry><title>{e(name(c))}{" : " if lang == "fr" else ": "}{e(tr(x["en"], x["fr"]))}</title><link href="{base}countries/{c["slug"]}.html"/><id>{SITE["base_url"]}countries/{c["slug"]}.html#{x["date"]}</id>'
+                   f'<published>{full(x["date"])}T00:00:00Z</published><updated>{c.get("checked", CHECKED)}T00:00:00Z</updated><summary>{e(tr(change_text(x)["en"], change_text(x)["fr"]))}</summary></entry>\n'
+                   for x in CHANGES for c in [BY_ISO_V[x["iso"]]])
+    return (f'<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="{HTML_LANG.get(lang, lang)}">\n<title>CanIDrone – {e(tr("Drone rules that just changed", "Les règles drone qui viennent de changer"))}</title>\n'
+            f'<link href="{base}drone-law-changes.html"/><link rel="self" href="{base}changes.xml"/><id>{base}drone-law-changes.html</id><updated>{TODAY}T00:00:00Z</updated><author><name>CanIDrone</name></author>\n{rows}</feed>\n')
+
+
+# ---------- one page per airline: only those whose own page is clear about the cabin AND the hold ----------
+AIR = json.loads((ROOT / "data" / "airlines.json").read_text(encoding="utf-8"))
+AIR_TOKEN = "Qzxair"  # stands for the name while the page is translated (some names hold a country: Air China)
+AIR_PAGES = [{**a, "slug": slugify(a["name"])} for a in AIR["airlines"] if a["cabin"] != "?" and a["hold"] != "?"]
+AIR_SAY = {("y", "y"): ("Yes: in the cabin or in the hold.", "Oui : en cabine ou en soute."), ("y", "nb"): ("Yes: in the cabin, or in the hold without its battery.", "Oui : en cabine, ou en soute sans sa batterie."),
+           ("y", "n"): ("Yes, but only in the cabin.", "Oui, mais seulement en cabine."), ("n", "y"): ("Yes, but only in the hold.", "Oui, mais seulement en soute."),
+           ("n", "nb"): ("Yes, but only in the hold, without its battery.", "Oui, mais seulement en soute, sans sa batterie.")}
+
+
+def airline_page(lang, a):
+    fr = lang == "fr"
+    T = lambda en, frs: frs if fr else en  # noqa: E731
+    t = lambda k: e(ui_txt(k, lang))  # noqa: E731
+    yn = {"y": "alYes", "n": "alNo", "nb": "alNoBat"}
+    big = t("alNoBig") if a["ap"] == "n" else " · ".join(x for x in (t("alMax").replace("{n}", str(a["s160"])) if a["s160"] else "", t("alApproval") if a["ap"] == "y" else "") if x) or t("alUnk")
+    say = AIR_SAY[(a["cabin"], a["hold"])][fr]
+    rows = ((t("alCabin"), t(yn[a["cabin"]])), (t("alHold"), t(yn[a["hold"]])), (t("alSpare"), t("alMax").replace("{n}", str(a["s100"])) if a["s100"] else t("alPersonal")), (t("alBig"), big))
+    notes = "".join(f"<li>{t('fl_' + f)}</li>" for f in a["flags"])
+    wh = sorted((d["wh"], f'{d["brand"]} {d["model"]}') for d in DRONES if d.get("wh") and d["brand"] == "DJI" and not re.match("Inspire|Phantom|Matrice", d["model"]))
+    small, top = wh[0], [x for x in wh if x[0] <= 100][-1]
+    others = "".join(f'<li><a href="{x["slug"]}.html" translate="no">{e(x["name"])}</a></li>' for x in AIR_PAGES if x is not a)
+    inner = (f'<section><h2>{T("What the airline says", "Ce que dit la compagnie")}</h2><table class="t air1"><tbody>{"".join(f"<tr><th scope=row>{h}</th><td>{v}</td></tr>" for h, v in rows)}</tbody></table>'
+             + (f'<ul>{notes}</ul>' if notes else "") +
+             f'<p class="note">{glue(T("Read on the airline’s own page.", "Lu sur la page de la compagnie."), T("Checked on", "Vérifié le"))} <time datetime="{AIR["checked"]}">{AIR["checked"]}</time></p><p class="row-actions"><a class="btn ghost" href="{e(a["url"])}" target="_blank" rel="noopener">{T("Open the official page", "Ouvrir la page officielle")}</a></p></section>'
+             f'<section><h2>{T("Your drone’s batteries", "Les batteries de ton drone")}</h2><p class="sub">{T(f"The number of watt-hours (Wh) is printed on each battery. DJI leisure drones stay under 100 Wh: from {small[0]} Wh for the {small[1]} to {top[0]} Wh for the {top[1]}.", f"Le nombre de wattheures (Wh) est écrit sur chaque batterie. Les drones de loisir DJI restent sous 100 Wh : de {str(small[0]).replace(".", ",")} Wh pour le {small[1]} à {str(top[0]).replace(".", ",")} Wh pour le {top[1]}.")}</p>'
+             f'<ul><li>{T("Spare batteries always travel in the cabin, never in the hold.", "Les batteries de rechange voyagent toujours en cabine, jamais en soute.")}</li><li>{T("Cover the terminals of each one: original box, battery bag or tape.", "Couvre les bornes de chacune : boîte d’origine, sac à batteries ou scotch.")}</li><li>{T("At security, take the drone and the batteries out if you are asked.", "Au contrôle, sors le drone et les batteries si on te le demande.")}</li></ul></section>'
+             f'<section><h2>{T("Then there is customs", "Ensuite, il y a la douane")}</h2><p class="sub">{T("A drone accepted on board can still be seized when you land. Check the rules of the country before you pack.", "Un drone accepté à bord peut quand même être saisi à l’arrivée. Vérifie les règles du pays avant de faire ta valise.")}</p><p class="row-actions"><a class="btn" href="../index.html">{T("Choose my destination", "Choisir ma destination")}</a> <a class="btn ghost" href="../countries-where-drones-are-banned.html">{T("Countries where drones are banned", "Les pays où les drones sont interdits")}</a></p></section>'
+             f'<section><h2>{T("Other airlines", "Autres compagnies")}</h2><ul class="air-list">{others}</ul><p><a href="../drone-on-a-plane.html">{T("Compare them in one table", "Les comparer dans un tableau")}</a></p></section>')
+    n = AIR_TOKEN
+    title, h1 = T(f"Can you take a drone on {n}? Cabin, hold and batteries", f"Drone avec {n} : cabine, soute et batteries"), T(f"Taking a drone on {n}", f"Prendre un drone avec {n}")
+    rel = f'airlines/{a["slug"]}.html'
+    desc = glue(say, T(f"The drone and battery rules of {n}, read on its official page.", f"Les règles drone et batteries de {n}, lues sur sa page officielle."))
+    ld = [{"@type": "WebPage", "name": title, "inLanguage": HTML_LANG.get(lang, lang), "dateModified": max(TEXT_DATE, AIR["checked"])}, crumbs_ld(lang, (TX[lang]["map"], ""), (T("Can you take a drone on a plane?", "Peut-on prendre l’avion avec un drone ?"), "drone-on-a-plane.html"), (h1, rel))]
+    body = f'<section class="head"><div class="wrap"><p class="crumb"><a href="../drone-on-a-plane.html">{T("Taking a drone on a plane", "Prendre l’avion avec un drone")}</a></p><h1>{h1}</h1><p class="air-say">{say}</p></div></section><div class="wrap lists">{inner}</div>{ad_block(lang)}'
+    return page(lang, rel, title, desc, body, ld=ld)
+
+
+# ---------- the flat map: a page of its own, a small version for other websites, pictures for the press ----------
+FLAT = json.loads((ROOT / "data" / "world.json").read_text(encoding="utf-8"))
+FLAT_CLS = {"easy": "go", "paperwork": "step", "restricted": "ban", "unclear": "unk"}
+
+
+def flat_map(lang, up=""):
+    """The world in one picture, every country is a link. The table of drone-laws-by-country.html says the same in words."""
+    name = lambda c: L(c["name"], lang) if lang in ("en", "fr") else NAMES_I18N[c["iso2"]][lang]  # noqa: E731
+    out = []
+    for w in sorted(FLAT["countries"], key=lambda w: bool(w.get("dot"))):
+        c = BY_ISO_V.get(w["iso2"])
+        shape = f'<circle cx="{w["cx"]}" cy="{w["cy"]}" r="2.6"/>' if w.get("dot") else f'<path d="{w["d"]}"/>'
+        out.append(f'<a class="m-{FLAT_CLS[c["verdict"]]}" href="{up}countries/{c["slug"]}.html" tabindex="-1"><title>{e(name(c))}</title>{shape}</a>' if c else f"<g>{shape}</g>")
+    return f'<svg class="flatmap" viewBox="0 34 960 432" aria-hidden="true" translate="no"><defs><pattern id="hb" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hb0" width="5" height="5"/><rect class="hb1" width="2.1" height="5"/></pattern></defs>{"".join(out)}</svg>'
+
+
+def flat_key(lang):
+    n = {k: sum(c["verdict"] == k for c in VERIFIED) for k in FLAT_CLS}
+    return '<ul class="mapkey">' + "".join(f'<li><i class="sw sw-{k}" aria-hidden="true"></i><span>{KEY[k][0]["fr" if lang == "fr" else "en"]}</span> <b>{n[k]}</b></li>' for k in FLAT_CLS) + "</ul>"
+
+
+def map_page(lang):
+    fr = lang == "fr"
+    T = lambda en, frs: frs if fr else en  # noqa: E731
+    base = SITE["base_url"] + ("" if lang == "en" else lang + "/")
+    g = {k: len(v) for k, v in groups().items()}
+    pic = "fr" if fr else "en"
+    word = {"en": "Drone laws map by", "fr": "Carte des lois drone par", "es": "Mapa de leyes de drones de", "de": "Karte der Drohnenregeln von", "it": "Mappa delle regole droni di", "pt": "Mapa das regras de drones de", "br": "Mapa das regras de drones do"}[lang]
+    code = f'<iframe src="{base}embed.html" title="CanIDrone" loading="lazy" style="width:100%;height:620px;border:0"></iframe>\n<p>{word} <a href="{base}" rel="nofollow">CanIDrone</a></p>'
+    li = lambda n, en, frs: f"<li><strong>{n}</strong><span>{T(en, frs)}</span></li>"  # noqa: E731
+    inner = (f'<section class="mapbox">{flat_map(lang)}{flat_key(lang)}<p class="row-actions"><a class="btn" href="drone-laws-by-country.html">{T("All countries in one table", "Tous les pays dans un tableau")}</a></p></section>'
+             f'<section id="embed"><h2>{T("Put this map on your site", "Mettre cette carte sur ton site")}</h2><p class="sub">{T("Free, for blogs, shops, clubs and schools. Copy this code into your page: the map follows our updates by itself.", "Gratuit, pour les blogs, boutiques, clubs et écoles. Copie ce code dans ta page : la carte suit nos mises à jour toute seule.")}</p>'
+             f'<label class="code"><span>{T("Code to copy", "Code à copier")}</span><textarea readonly rows="5" translate="no" spellcheck="false" data-code>{e(code)}</textarea></label><p class="row-actions"><button class="btn" type="button" data-copy>{T("Copy the code", "Copier le code")}</button> <a class="btn ghost" href="embed.html">{T("See the small map", "Voir la petite carte")}</a></p><p role="status" class="ok-msg" data-copied hidden>{T("Copied.", "Copié.")}</p></section>'
+             f'<section id="press"><h2>{T("For an article", "Pour un article")}</h2><p class="sub">{T("You may publish these pictures and figures if you name CanIDrone and link to canidrone.com. The figures are for a visitor with a camera drone under 250 g.", "Tu peux publier ces images et ces chiffres si tu cites CanIDrone avec un lien vers canidrone.com. Les chiffres valent pour un visiteur avec un drone à caméra de moins de 250 g.")}</p>'
+             f'<ul class="sums">{li(len(VERIFIED), "countries and territories checked", "pays et territoires vérifiés")}{li(g["go"], "ask for no paperwork before you leave", "ne demandent aucune démarche avant de partir")}{li(g["one"] + g["steps"], "need one or a few steps", "demandent une ou quelques étapes")}{li(g["perm"], "only with permission", "seulement avec une autorisation")}{li(g["no"] + g["best"], "leave the drone at home", "laisse le drone à la maison")}</ul>'
+             f'<p class="row-actions"><a class="btn ghost" href="%R%assets/press/drone-laws-world-map-{pic}.png" download>{T("Download the map (PNG)", "Télécharger la carte (PNG)")}</a> <a class="btn ghost" href="drone-law-changes.html">{T("The rules that just changed", "Les règles qui viennent de changer")}</a></p><p>{T("A question, another format, a figure to check:", "Une question, un autre format, un chiffre à vérifier :")} <a href="mailto:{CONTACT_EMAIL}" translate="no">{CONTACT_EMAIL}</a></p></section>')
+    return list_page(lang, "drone-laws-map.html", T("Drone laws world map: where can you fly in 235 countries?".replace("235", str(len(VERIFIED))), f"Carte du monde des lois drone : où voler dans {len(VERIFIED)} pays ?"),
+                     T("The world map of drone rules for tourists, updated with each change. Free to put on your own site, with pictures and figures for articles.",
+                       "La carte du monde des règles drone pour les touristes, mise à jour à chaque changement. Gratuite à mettre sur ton site, avec images et chiffres pour les articles."),
+                     T("World map of drone laws", "La carte du monde des lois drone"), T("Choose a country to see its rules, or put the map on your own site.", "Choisis un pays pour voir ses règles, ou mets la carte sur ton propre site."), inner)
+
+
+def embed_page(lang):
+    """Small map shown inside other websites. Links open the country page in a new tab."""
+    fr = lang == "fr"
+    T = lambda en, frs: frs if fr else en  # noqa: E731
+    root = "" if lang == "en" else "../"
+    name = lambda c: L(c["name"], lang) if lang in ("en", "fr") else NAMES_I18N[c["iso2"]][lang]  # noqa: E731
+    opts = "".join(f'<option value="countries/{c["slug"]}.html">{e(name(c))}</option>' for c in sorted_countries(lang))
+    title = T("World map of drone laws", "La carte du monde des lois drone")
+    return f"""<!DOCTYPE html>
+<html lang="{HTML_LANG.get(lang, lang)}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>{title} | CanIDrone</title><meta name="description" content="{T("Choose a country to see its drone rules.", "Choisis un pays pour voir ses règles drone.")}">
+<link rel="canonical" href="{SITE["base_url"]}{"" if lang == "en" else lang + "/"}drone-laws-map.html"><base target="_blank">
+<link rel="stylesheet" href="{root}assets/style.css?v={BUILD}">
+<script defer src="{root}assets/config.js?v={BUILD}"></script>
+<script defer src="{root}assets/visit.js?v={BUILD}"></script>
+</head>
+<body class="embed">
+<main><h1>{T("Can I fly my drone there?", "Puis-je y faire voler mon drone ?")}</h1>
+<form onsubmit="return false"><label><span>{T("Where are you going?", "Où pars-tu ?")}</span><select onchange="if (this.value) window.open(this.value, '_blank')"><option value="">{T("Choose a country", "Choisis un pays")}</option><optgroup label="{T("Countries", "Pays")}" translate="no">{opts}</optgroup></select></label></form>
+{flat_map(lang)}{flat_key(lang)}
+<p class="by"><a href="index.html">{T("Rules and checklists on", "Règles et checklists sur")} <strong translate="no">CanIDrone.com</strong></a></p></main>
+</body>
+</html>
+"""
 
 
 def llms_txt():
@@ -1206,6 +1364,9 @@ Address of a page: {b}countries/<name-of-the-country>.html in English. Other lan
 - [Drone laws by country]({b}drone-laws-by-country.html): every country in one table, with the answer, when to start and the maximum height
 - [Countries where drones are banned]({b}countries-where-drones-are-banned.html): where a tourist should leave the drone at home, and why
 - [Can you take a drone on a plane?]({b}drone-on-a-plane.html): battery limits and the rules of 50 airlines
+- [Drone rules that just changed]({b}drone-law-changes.html): the latest changes with their date and source (feed: {b}changes.xml)
+- [World map of drone laws]({b}drone-laws-map.html): the map, free to embed, and the figures
+- Rules of one airline: {b}airlines/<name>.html, for example {b}airlines/ryanair.html
 - [Where can I go with my drone?]({b}planner.html): countries ranked for a drone and its pilot's certificates
 - [One checklist for several countries]({b}trip.html): add ?c=FR,JP to choose the countries by their ISO codes
 - [How the rules are checked]({b}about.html)
@@ -1244,6 +1405,7 @@ PRIVACY = {
            "<strong>Why.</strong> Only to provide the service: personalised checklists and pilots' experiences. No sale of data, no advertising profile.",
            "<strong>Where.</strong> Data is stored with our database provider (Supabase). What you publish is public, with the name you chose: experiences, photos, questions, answers and comments.",
            "<strong>Only on your device.</strong> The boxes you tick, your drone and country of residence without an account, the numbers you type for the customs sheet and the pages saved for offline use stay in your browser. We never receive them.",
+           "<strong>Visits.</strong> We count how many times each page is opened, from which site and from which country visitors arrive. These are totals: no cookie, no IP address and nothing about you is kept.",
            "<strong>Error reports.</strong> If you report an error on a page: your message, the link you give and your email if you leave it, kept while we handle the message. To limit spam, we keep an encoded fingerprint (hash) of your connection, not your IP address itself.",
            "<strong>Your rights (GDPR).</strong> You can see and edit your data in your account, download all of it as one file (\"Download my data\"), and delete your account and all your data at any time with the button at the bottom of the account page. For any request: canidrone@gmail.com.",
            "<strong>Cookies.</strong> Only what is needed to keep you signed in and remember your choices. If ads or cookie-based statistics are added, a banner will ask for your consent first."],
@@ -1251,6 +1413,7 @@ PRIVACY = {
            "<strong>Pourquoi.</strong> Uniquement pour fournir le service : checklists personnalisées et retours de pilotes. Aucune revente de données, aucun profil publicitaire.",
            "<strong>Où.</strong> Les données sont stockées chez notre hébergeur de base de données (Supabase). Ce que tu publies est public, avec le pseudo que tu as choisi : retours, photos, questions, réponses et commentaires.",
            "<strong>Seulement sur ton appareil.</strong> Les cases que tu coches, ton drone et ton pays de résidence sans compte, les numéros que tu tapes pour la fiche douane et les pages gardées pour le hors-ligne restent dans ton navigateur. Nous ne les recevons jamais.",
+           "<strong>Visites.</strong> Nous comptons combien de fois chaque page est ouverte, depuis quel site et depuis quel pays arrivent les visiteurs. Ce sont des totaux : aucun cookie, aucune adresse IP et rien sur toi n'est gardé.",
            "<strong>Signalements d'erreur.</strong> Si tu signales une erreur sur une page : ton message, le lien que tu donnes et ton e-mail si tu le laisses, conservés le temps de traiter le message. Pour limiter le spam, nous gardons une empreinte codée (hash) de ta connexion, pas ton adresse IP elle-même.",
            "<strong>Tes droits (RGPD).</strong> Tu peux consulter et modifier tes données dans ton compte, toutes les télécharger dans un fichier (« Télécharger mes données »), et supprimer ton compte et toutes tes données à tout moment avec le bouton en bas de la page compte. Pour toute demande : canidrone@gmail.com.",
            "<strong>Cookies.</strong> Seulement ce qui est nécessaire pour rester connecté et retenir tes choix. Si de la publicité ou des statistiques avec cookies sont ajoutées, une bannière te demandera d'abord ton accord."]}
@@ -1390,6 +1553,7 @@ def loc(html_text, lang):
     out = re.sub(r'(<meta (?:name="description"|property="og:description") content=")([^"]*)', lambda m: m.group(1) + e(short(html.unescape(m.group(2)).replace(GLUE, ""))), out).replace(GLUE, "")
     out = re.sub(r'(<time datetime="(\d{4})-(\d\d)-(\d\d)">)[^<]*(</time>)', lambda m: m.group(1) + LONG_DATE[lang].format(
         d="1er" if lang == "fr" and m.group(4) == "01" else int(m.group(4)), m=MONTHS[lang].split()[int(m.group(3)) - 1], y=m.group(2)) + m.group(5), out)
+    out = re.sub(r'(<time datetime="(\d{4})-(\d\d)">)[^<]*(</time>)', lambda m: m.group(1) + (MONTHS[lang].split()[int(m.group(3)) - 1] + (" de " if lang in ("es", "pt", "br") else " ") + m.group(2)).capitalize() + m.group(4), out)
     if lang == "fr":  # a space that never breaks before : ; ? ! » and after «
         toks, skip = re.split(r"(<[^>]+>)", out), False
         for i, x in enumerate(toks):
@@ -1409,7 +1573,7 @@ def main():
     (A / "vendor").mkdir(parents=True)
     for d in ("data", "lang"):
         (A / d).mkdir()
-    for f in ("style.css", "i18n.js", "ui.js", "config.js", "store.js", "checker.js", "globe.js", "worldmap.js", "account.js", "app.js", "planner.js", "trip.js", "guide.js", "social.js", "admin.js", *(("ads.js",) if ADS_ON else ()), *(("premium.js", "here.js", "sun.js") if PREMIUM_ON else ())):
+    for f in ("style.css", "i18n.js", "ui.js", "config.js", "visit.js", "store.js", "checker.js", "globe.js", "worldmap.js", "account.js", "app.js", "planner.js", "trip.js", "guide.js", "social.js", "admin.js", *(("ads.js",) if ADS_ON else ()), *(("premium.js", "here.js", "sun.js") if PREMIUM_ON else ())):
         shutil.copy(ROOT / "src" / f, A / f)
     # the agent's journal, shown in the admin page (the repository is public anyway)
     shutil.copy(ROOT / "agent" / "journal.json", A / "agent_journal.json")
@@ -1418,6 +1582,7 @@ def main():
     for f in (ROOT / "vendor").iterdir():
         if f.is_file() and (PREMIUM_ON or f.name in ("supabase.js", "d3-geo.min.js", "lucide-LICENSE.txt")):  # only "Can I fly here?" (Premium) draws a flat map
             shutil.copy(f, A / "vendor" / f.name)
+    shutil.copytree(ROOT / "data" / "press", A / "press")
     if (ROOT / "data" / "og").exists():
         shutil.copytree(ROOT / "data" / "og", A / "og")
     for f in ("icons.svg", "shapes.svg", "world.json", "globe.json", "globe50.json", "customs_sheet.json", "airlines.json", *(("airports.json", "countries-50m.json", "cities.txt") if PREMIUM_ON else ())):
@@ -1442,11 +1607,17 @@ def main():
                              ("privacy.html", text_page(lang, "privacy.html", "Confidentialité" if lang == "fr" else "Privacy", PRIVACY[lang])),
                              ("terms.html", text_page(lang, "terms.html", "Conditions d'utilisation" if lang == "fr" else "Terms of use", TERMS[lang])),
                              ("legal.html", text_page(lang, "legal.html", "Mentions légales" if lang == "fr" else "Legal notice", LEGAL[lang])),
-                             ("contact.html", contact_page(lang)), ("drone-laws-by-country.html", laws_page(lang)), ("countries-where-drones-are-banned.html", bans_page(lang)), ("drone-on-a-plane.html", flight_page(lang)), ("trip.html", trip_page(lang)), ("planner.html", planner_page(lang)), *((("premium.html", premium_page(lang)), ("here.html", here_page(lang))) if PREMIUM_ON else ()),
+                             ("contact.html", contact_page(lang)), ("drone-laws-by-country.html", laws_page(lang)), ("countries-where-drones-are-banned.html", bans_page(lang)), ("drone-on-a-plane.html", flight_page(lang)), ("drone-law-changes.html", changes_page(lang)), ("drone-laws-map.html", map_page(lang)), ("trip.html", trip_page(lang)), ("planner.html", planner_page(lang)), *((("premium.html", premium_page(lang)), ("here.html", here_page(lang))) if PREMIUM_ON else ()),
                              ("moderation.html", moderation_page(lang)), ("admin.html", admin_page(lang))):
             (base / rel).write_text(loc(content, lang), encoding="utf-8")
             if rel not in ("account.html", "moderation.html", "admin.html"):
                 urls.append(pre + rel.replace("index.html", ""))
+        (base / "changes.xml").write_text(changes_feed(lang), encoding="utf-8")
+        (base / "embed.html").write_text(loc(embed_page(lang), lang), encoding="utf-8")
+        (base / "airlines").mkdir(exist_ok=True)
+        for a in AIR_PAGES:
+            (base / "airlines" / f"{a['slug']}.html").write_text(loc(airline_page(lang, a), lang).replace(AIR_TOKEN, e(a["name"])), encoding="utf-8")
+            urls.append(f"{pre}airlines/{a['slug']}.html")
         for ci in INDEX:
             (base / "countries" / f"{ci['slug']}.html").write_text(loc(country_page(ci, lang), lang), encoding="utf-8")
             urls.append(f"{pre}countries/{ci['slug']}.html")

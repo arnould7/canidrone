@@ -164,6 +164,7 @@ window.FL = window.FL || {};
         persist();
       },
       // ----- admin console (demo: the data of this browser only) -----
+      async admVisits(days = 30) { adm(); return { days: [...Array(days)].map((_, i) => ({ day: new Date(Date.now() - (days - 1 - i) * 864e5).toISOString().slice(0, 10), n: 0, p: 0 })), top: {} }; },
       async admStats() {
         adm(); const users = Object.entries(db.users), day = d => (d || "").slice(0, 10), today = new Date();
         const signups = [...Array(30)].map((_, i) => { const d = new Date(today - (29 - i) * 864e5).toISOString().slice(0, 10); return { day: d, n: users.filter(([, v]) => day(v.created_at) === d).length }; });
@@ -373,6 +374,7 @@ window.FL = window.FL || {};
       },
       // ----- admin console: every call is refused by the database to anyone but the admin -----
       async admStats() { return rpc("admin_stats"); },
+      async admVisits(days = 30) { return rpc("admin_visits", { days }); },
       async admUsers(q = "", off = 0) { return rpc("admin_users", { q: q || "", lim: 50, off }); },
       async admBan(uid, why) { await rpc("admin_ban", { target: uid, why: why || "" }); },
       async admUnban(uid) { await rpc("admin_unban", { target: uid }); },

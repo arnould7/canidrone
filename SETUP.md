@@ -57,3 +57,10 @@ Ne jamais cliquer sur ses propres pubs, même pour tester : Google ferme les com
 ## 6. Google Search Console
 
 Compte canidrone@gmail.com, propriété `https://canidrone.com/`. La preuve est le fichier `google22a15457240a5521.html`, écrit par `build.py` : ne jamais l'enlever, sinon Google retire l'accès. Plan du site à envoyer : `sitemap.xml`.
+
+## 7. Visites, changements de règles, carte
+
+- **Visites** : `src/visit.js` ajoute 1 dans la table `visits` de Supabase (migration `visit_counter`). Des totaux seulement, sans cookie ni adresse IP. À voir dans l'espace admin, « Tableau de bord ». Un lien partagé avec `?via=tiktok` compte comme venant de TikTok (lettres minuscules, chiffres et tirets).
+- **Règles qui viennent de changer** : `data/changes.json`, la plus récente en premier. Le texte est celui de la fiche du pays (`at`), donc corriger la fiche d'abord. Titres à traduire dans `i18n/raw/`.
+- **Compagnies aériennes** : une page par compagnie de `data/airlines.json` dont la cabine et la soute sont connues.
+- **Carte pour les autres sites** : `embed.html` (petite carte) et `drone-laws-map.html` (code à copier, image). Après un changement de couleur d'un pays : `python3 tools/make_press_map.py`, puis `python3 build.py`.
