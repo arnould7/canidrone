@@ -1,8 +1,8 @@
 /* CanIDrone offline support: the pages already opened and the files they need stay on the phone,
    so a checklist or a country page still opens without network abroad.
    __BUILD__ and __CORE__ are filled in by build.py. */
-const V = "cid-d6429cb1";
-const CORE = ["index.html","offline.html","assets/globe.json","assets/fonts/b612-latin-400-normal.woff2","assets/fonts/b612-latin-700-normal.woff2","assets/icon.svg","assets/style.css?v=d6429cb1","assets/icons.svg?v=d6429cb1","assets/config.js?v=d6429cb1","assets/i18n.js?v=d6429cb1","assets/ui.js?v=d6429cb1","assets/store.js?v=d6429cb1","assets/checker.js?v=d6429cb1","assets/guide.js?v=d6429cb1","assets/social.js?v=d6429cb1","assets/app.js?v=d6429cb1","assets/globe.js?v=d6429cb1","assets/worldmap.js?v=d6429cb1","assets/data/core-en.js?v=d6429cb1","assets/vendor/d3-geo.min.js?v=d6429cb1"];
+const V = "cid-3e3ca862";
+const CORE = ["index.html","offline.html","assets/globe.json","assets/fonts/b612-latin-400-normal.woff2","assets/fonts/b612-latin-700-normal.woff2","assets/icon.svg","assets/style.css?v=3e3ca862","assets/icons.svg?v=3e3ca862","assets/config.js?v=3e3ca862","assets/i18n.js?v=3e3ca862","assets/ui.js?v=3e3ca862","assets/store.js?v=3e3ca862","assets/checker.js?v=3e3ca862","assets/guide.js?v=3e3ca862","assets/social.js?v=3e3ca862","assets/app.js?v=3e3ca862","assets/globe.js?v=3e3ca862","assets/worldmap.js?v=3e3ca862","assets/data/core-en.js?v=3e3ca862","assets/vendor/d3-geo.min.js?v=3e3ca862"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
   e.waitUntil((async () => {
