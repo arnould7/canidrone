@@ -88,7 +88,24 @@ window.FL = window.FL || {};
       <section class="card"><h2>${T("Sign-ups, last 30 days", "Inscriptions, 30 derniers jours")}</h2>
         <div class="adm-bars" role="img" aria-label="${T("Sign-ups per day", "Inscriptions par jour")}">${s.signups.map(x => `<span style="height:${Math.round(x.n / max * 100)}%" title="${esc(day(x.day))} : ${x.n}"><i>${x.n || ""}</i></span>`).join("")}</div>
         <p class="muted small">${esc(day(s.signups[0].day))} → ${esc(day(s.signups[s.signups.length - 1].day))} · ${sum(Object.fromEntries(s.signups.map((x, i) => [i, x.n])))} ${T("sign-ups", "inscriptions")}</p></section>
-      <p class="muted small">${T("Page visits are not counted: the site has no statistics cookie.", "Les visites ne sont pas comptées : le site n'a pas de cookie de statistiques.")}</p>`;
+`;
+    visits(body, card).catch(() => {});
+  }
+
+  // ----- visits: totals only, see src/visit.js -----
+  async function visits(body, card) {
+    const v = await st().admVisits(30), sum = (l, k) => l.reduce((a, x) => a + x[k], 0), wk = v.days.slice(-7), before = sum(v.days.slice(-14, -7), "n"), now = sum(wk, "n"), max = Math.max(1, ...v.days.map(x => x.n));
+    const region = new Intl.DisplayNames([FL.lang], { type: "region" });
+    const country = k => { try { return /^[A-Z]{2}$/.test(k) ? region.of(k) : "?"; } catch (e) { return k; } };
+    const NAMES = { direct: T("typed or unknown", "adresse tapée ou inconnu"), "map-on-other-sites": T("your map on other sites", "ta carte sur d'autres sites") };
+    const top = (k, title, f = x => x) => `<div><h3>${title}</h3><ol>${((v.top || {})[k] || []).map(x => `<li><span translate="no">${esc(f(x.key))}</span><b>${x.n}</b></li>`).join("") || `<li>${T("Nothing yet", "Rien pour l'instant")}</li>`}</ol></div>`;
+    const box = document.createElement("section"); box.className = "card";
+    box.innerHTML = `<h2>${T("Visits, last 30 days", "Visites, 30 derniers jours")}</h2>
+      <div class="adm-stats">${card(v.days[v.days.length - 1].n, T("today", "aujourd'hui"))}${card(now, T("last 7 days", "7 derniers jours"), before ? `${T("the week before:", "la semaine d'avant :")} ${before}` : "")}${card(sum(v.days, "n"), T("last 30 days", "30 derniers jours"), `${sum(v.days, "p")} ${T("pages opened", "pages ouvertes")}`)}</div>
+      <div class="adm-bars" role="img" aria-label="${T("Visits per day", "Visites par jour")}">${v.days.map(x => `<span style="height:${Math.round(x.n / max * 100)}%" title="${esc(day(x.day))} : ${x.n}"><i>${x.n || ""}</i></span>`).join("")}</div>
+      <div class="adm-tops">${top("from", T("Where they come from", "D'où ils viennent"), k => NAMES[k] || k)}${top("page", T("Most opened pages", "Pages les plus ouvertes"))}${top("country", T("Countries", "Pays"), country)}</div>
+      <p class="muted small">${T("Totals only, without cookies. Your own visits are counted too.", "Des totaux seulement, sans cookie. Tes propres visites comptent aussi.")}</p>`;
+    if (body.isConnected && body.querySelector(".adm-stats")) body.prepend(box);
   }
 
   // ----- accounts -----

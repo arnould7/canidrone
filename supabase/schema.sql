@@ -826,3 +826,62 @@ begin
   if new_status not in ('new', 'done', 'rejected') then raise exception 'status'; end if;
   update rule_reports set status = new_status where id = target;
 end $$;
+
+-- ---------- Visits (migration "visit_counter") ----------
+-- Counts only, one line per day and per page / origin / country. No cookie, no identifier, no IP address: nothing about a person is stored.
+-- "visit" = someone arrives from outside the site; "page" = a page is opened. Visitors can only add 1 through count_visit; only admins read.
+create table if not exists visits (
+  day date not null default current_date,
+  kind text not null check (kind in ('visit', 'page', 'from', 'country', 'lang')),
+  key text not null check (char_length(key) between 1 and 120),
+  n int not null default 0,
+  primary key (day, kind, key)
+);
+alter table visits enable row level security;
+revoke all on visits from public, anon, authenticated;
+
+create or replace function private.add_visit(k text, v text) returns void language plpgsql security definer set search_path = public as $$
+begin
+  update visits set n = n + 1 where day = current_date and kind = k and key = v;
+  if found then return; end if;
+  -- a flood of made-up addresses cannot fill the table
+  if (select count(*) from visits where day = current_date and kind = k) >= 2500 then return; end if;
+  insert into visits (day, kind, key, n) values (current_date, k, v, 1) on conflict (day, kind, key) do update set n = visits.n + 1;
+end $$;
+revoke all on function private.add_visit(text, text) from public, anon, authenticated;
+
+create or replace function public.count_visit(p_path text, p_from text default null, p_new boolean default false) returns void language plpgsql security definer set search_path = public as $$
+declare
+  c text; h text; l text;
+begin
+  if p_path is null or p_path !~ '^/[a-z0-9/_.-]{0,110}$' then return; end if;
+  l := coalesce(substring(p_path from '^/(fr|es|de|it|pt|br)/'), 'en');
+  perform private.add_visit('page', p_path);
+  if not coalesce(p_new, false) then return; end if;
+  perform private.add_visit('visit', 'all');
+  perform private.add_visit('lang', l);
+  h := lower(coalesce(p_from, ''));
+  perform private.add_visit('from', case when h ~ '^[a-z0-9.-]{3,80}$' then h else 'direct' end);
+  begin c := upper(current_setting('request.headers', true)::json ->> 'cf-ipcountry'); exception when others then c := null; end;
+  perform private.add_visit('country', case when c ~ '^[A-Z]{2}$' then c else '??' end);
+end $$;
+revoke all on function public.count_visit(text, text, boolean) from public;
+grant execute on function public.count_visit(text, text, boolean) to anon, authenticated;
+
+create or replace function public.admin_visits(days int default 30) returns jsonb language plpgsql security definer set search_path = public as $$
+declare since date := current_date - (least(greatest(coalesce(days, 30), 1), 365) - 1);
+begin
+  if not private.is_admin() then raise exception 'not admin' using errcode = '42501'; end if;
+  return jsonb_build_object(
+    'days', (select coalesce(jsonb_agg(jsonb_build_object('day', d::date,
+               'n', (select coalesce(sum(n), 0) from visits where day = d::date and kind = 'visit'),
+               'p', (select coalesce(sum(n), 0) from visits where day = d::date and kind = 'page')) order by d), '[]'::jsonb)
+             from generate_series(since, current_date, interval '1 day') d),
+    'top', (select coalesce(jsonb_object_agg(kind, l), '{}'::jsonb) from (
+              select kind, jsonb_agg(jsonb_build_object('key', key, 'n', n) order by n desc, key) l from (
+                select kind, key, sum(n) n, row_number() over (partition by kind order by sum(n) desc, key) r
+                from visits where day >= since and kind <> 'visit' group by kind, key) a
+              where r <= 15 group by kind) b));
+end $$;
+revoke all on function public.admin_visits(int) from public, anon;
+grant execute on function public.admin_visits(int) to authenticated;

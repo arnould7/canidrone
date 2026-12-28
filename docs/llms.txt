@@ -11,6 +11,9 @@ Address of a page: https://canidrone.com/countries/<name-of-the-country>.html in
 - [Drone laws by country](https://canidrone.com/drone-laws-by-country.html): every country in one table, with the answer, when to start and the maximum height
 - [Countries where drones are banned](https://canidrone.com/countries-where-drones-are-banned.html): where a tourist should leave the drone at home, and why
 - [Can you take a drone on a plane?](https://canidrone.com/drone-on-a-plane.html): battery limits and the rules of 50 airlines
+- [Drone rules that just changed](https://canidrone.com/drone-law-changes.html): the latest changes with their date and source (feed: https://canidrone.com/changes.xml)
+- [World map of drone laws](https://canidrone.com/drone-laws-map.html): the map, free to embed, and the figures
+- Rules of one airline: https://canidrone.com/airlines/<name>.html, for example https://canidrone.com/airlines/ryanair.html
 - [Where can I go with my drone?](https://canidrone.com/planner.html): countries ranked for a drone and its pilot's certificates
 - [One checklist for several countries](https://canidrone.com/trip.html): add ?c=FR,JP to choose the countries by their ISO codes
 - [How the rules are checked](https://canidrone.com/about.html)
