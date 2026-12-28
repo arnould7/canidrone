@@ -124,6 +124,9 @@ input[readonly], textarea[readonly] { background: transparent; }
   .nav a[aria-current] { box-shadow: inset 0 4px var(--mag); }
   .nav .nav-l { display: none; } .nav .nav-s { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+/* narrowest phones: the site name stays on one line beside the language menu */
+.logo { white-space: nowrap; }
+@media (max-width: 360px) { .top .wrap { column-gap: 8px; } .logo { gap: 8px; font-size: 19px; } .langs .ic { left: 9px; } .langs select { max-width: 128px; padding: 6px 26px 6px 34px; background-position: right 9px center; } }
 .site-banner { background: var(--sea); border-bottom: 2px solid var(--ink); }
 .site-banner.sb-warn { background: var(--stepfield); }
 .site-banner .wrap { display: flex; align-items: center; gap: 12px; padding: 6px 0; } .site-banner p { flex: 1; padding: 6px 0; }
@@ -279,9 +282,13 @@ input[readonly], textarea[readonly] { background: transparent; }
 .print-head { display: none; }
 .near { margin: calc(-1 * clamp(20px, 3vw, 44px)) 0 clamp(52px, 7vw, 92px); } .near h2 { font-size: 20px; } .near .names { columns: 4 200px; margin-top: 10px; }
 .chk { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 14px; font-size: 15px; } .chk .ic { width: 18px; height: 18px; } .chk a { margin-left: 4px; }
+.chk .send { min-height: 24px; margin-left: 4px; padding: 0 4px; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.chk .send[hidden] { display: none; }
 .lede { max-width: 42em; margin-top: 18px; font-size: 18px; } .lists { padding-top: clamp(32px, 4.5vw, 56px); padding-bottom: clamp(52px, 7vw, 92px); } .lists section + section { margin-top: clamp(48px, 6vw, 76px); }
 .sums { display: flex; flex-wrap: wrap; gap: 18px 40px; margin: 0 0 40px; padding: 0; list-style: none; } .sums li { flex: 1 1 150px; max-width: 210px; padding-top: 12px; border-top: 2px solid var(--ink); font-size: 15px; line-height: 1.35; } .sums strong { display: block; font-size: 34px; line-height: 1.1; }
 .laws { min-width: 760px; } .laws thead th { font-size: 14px; } .laws th a { display: inline-flex; align-items: center; gap: 10px; } .laws .sw { width: 14px; height: 14px; } .laws td, .laws tbody th { font-size: 15px; } .laws.air { min-width: 980px; } .air td p + p { margin-top: 6px; } .plane ul { margin-top: 18px; }
+/* the battery table on a phone: one block per battery size, so that no column is cut off */
+@media screen and (max-width: 520px) { .t.bat, .bat tbody, .bat tr, .bat td { display: block; } .bat tr:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .t.bat td { padding: 0; border: 0; } .t.bat tr + tr { padding: 11px 0; border-top: 1px solid var(--line); } }
 .bans { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 26px 40px; margin: 26px 0 0; padding: 0; list-style: none; } .bans li { padding-top: 14px; border-top: 1px solid var(--line); } .bans h3 { font-size: 18px; } .bans p { margin-top: 6px; font-size: 15px; }
 .trip-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 44px 0 clamp(52px, 7vw, 92px); padding: 20px 24px; background: var(--gofield); border: 2px solid var(--ink); border-radius: 6px; } .trip-cta p { flex: 1 1 260px; font-weight: 700; }
 

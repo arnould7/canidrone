@@ -8,7 +8,7 @@ W = [  # Brazil -> Portugal (whole words, case kept)
     ("excluir", "eliminar"), ("Excluir", "Eliminar"), ("salvar", "guardar"), ("Salvar", "Guardar"), ("salvos", "guardados"), ("Salve", "Guarde"),
     ("arquivo", "ficheiro"), ("celular", "telemóvel"), ("Busque", "Pesquise"), ("Buscar", "Pesquisar"), ("buscar", "pesquisar"),
     ("Carregando…", "A carregar…"), ("compartilhados", "partilhados"), ("compartilhado", "partilhado"), ("Compartilhe", "Partilhe"),
-    ("compartilhar", "partilhar"), ("curtidas", "gostos"), ("senha", "palavra-passe"), ("Senha", "Palavra-passe"), ("usuários", "utilizadores"),
+    ("compartilhar", "partilhar"), ("Compartilhar", "Partilhar"), ("curtidas", "gostos"), ("senha", "palavra-passe"), ("Senha", "Palavra-passe"), ("usuários", "utilizadores"),
     ("usuário", "utilizador"), ("Clima para voar", "Meteorologia para voar"), ("o clima", "a meteorologia"), ("clima", "meteorologia"),
     ("Previsão do tempo", "Meteorologia"), ("time", "equipa"), ("ônibus", "autocarro"), ("trem", "comboio"), ("tela", "ecrã"),
     ("chip", "cartão SIM"), ("Patrimônio", "Património"), ("Mônaco", "Mónaco"), ("Gênova", "Génova"), ("Colônia", "Colónia"),

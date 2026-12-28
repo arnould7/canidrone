@@ -56,6 +56,18 @@ window.FL = window.FL || {};
     const d = document.createElement("p"); d.className = "fl-toast" + (ok ? " ok" : ""); d.setAttribute("role", ok ? "status" : "alert"); d.textContent = text;
     (document.querySelector("dialog[open]") || document.body).appendChild(d); setTimeout(() => d.remove(), 6000);
   };
+  // "Share" on a country page: the phone's own share sheet, or the address copied
+  document.querySelectorAll("[data-send]").forEach(b => {
+    if (!navigator.share && !navigator.clipboard) return;
+    b.hidden = false;
+    b.onclick = async () => {
+      const url = document.querySelector("link[rel=canonical]").href;
+      try {
+        if (navigator.share) await navigator.share({ title: document.title, url });
+        else { await navigator.clipboard.writeText(url); FL.toast(T("Link copied", "Lien copié"), true); }
+      } catch (e) {} // the visitor closed the share sheet
+    };
+  });
   // Asks before something that cannot be undone; resolves to true or false
   FL.confirm = (title, text, yes) => new Promise(res => {
     let ok = false; const m = FL.modal(`<h2>${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ""}<div class="row-actions"><button type="button" class="btn ghost" data-no>${T("Cancel", "Annuler")}</button><button type="button" class="btn danger" data-yes>${esc(yes)}</button></div>`, { onClose: () => res(ok) });

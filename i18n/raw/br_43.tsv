@@ -1,0 +1,8 @@
+u0	Regras da IATA (associação das companhias aéreas) para passageiros: <1>IATA – Passengers travelling with lithium batteries</1>
+u1	As baterias vão na cabine, nunca no porão, com os terminais protegidos. Até {N} Wh (quase todos os drones de lazer): sem aprovação; de {N} a {N} Wh: aprovação da companhia e no máximo {N} reservas; acima disso: proibido.
+u2	{C}:
+u3	Sim, a partir de {N} g.
+u4	Abaixo de {N} g e voando por lazer: não.
+u5	Sim, se pesar {N} g ou mais, ou se tiver câmera.
+u6	Não: a partir de {N} g, o visitante pede no lugar a autorização para piloto estrangeiro.
+u7	Esta resposta vale para um drone de {N} g com câmera.

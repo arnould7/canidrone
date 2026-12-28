@@ -147,7 +147,7 @@ window.FL = window.FL || {};
     return { k: n === 0 ? "go" : n === 1 ? "one" : "steps", n };
   }
   const BIG = { go: T("Yes, you can fly.", "Oui, tu peux voler."), one: T("Yes, after 1 step.", "Oui, après 1 étape."), perm: T("Only with permission.", "Seulement avec une autorisation."), drone: T("Not with this drone.", "Pas avec ce drone."),
-    best: T("Best to leave it at home.", "Mieux vaut le laisser à la maison."), no: T("No. Leave it at home.", "Non. Laisse-le à la maison."), ask: T("Ask before you pack it.", "Demande avant de l'emporter."), w: T("How heavy is your drone?", "Ton drone pèse combien ?") };
+    best: T("Best to leave it at home.", "Mieux vaut le laisser à la maison."), no: T("No. Leave it at home.", "Non. Laisse-\u2060le à la maison."), ask: T("Ask before you pack it.", "Demande avant de l'emporter."), w: T("How heavy is your drone?", "Ton drone pèse combien ?") };
   FL.answerText = a => a.k === "steps" ? T(`Yes, after ${a.n} steps.`, `Oui, après ${a.n} étapes.`) : BIG[a.k];
   const FIELD = { go: "f-go", one: "f-step", steps: "f-step", ask: "f-ask" };
   FL.answerField = (a, c) => (a.k === "one" || a.k === "steps") && c.verdict === "easy" ? "f-go" : a.k === "w" ? "f-ask" : FIELD[a.k] || "f-ban"; // same colour as on the map

@@ -7971,7 +7971,7 @@
       ],
       "todo": [
         {
-          "state": "todo",
+          "lead": 60, "state": "todo",
           "title": {
             "en": "Register your drone with the civil aviation authority",
             "fr": "Enregistrer ton drone auprès de l'aviation civile"

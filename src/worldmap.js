@@ -68,7 +68,7 @@ PT madere|madeira|acores|azores|lisbonne|lisbon|lisboa|lissabon|algarve|porto|si
 TH bangkok|phuket|koh samui|chiang mai|krabi|pattaya|phi phi|koh phi phi|koh phangan|koh tao
 JP tokyo|tokio|kyoto|osaka|hiroshima|hokkaido|okinawa|mont fuji|mount fuji|fuji|nara|sapporo
 MA marrakech|marrakesh|marrakesch|agadir|casablanca|fes|fez|essaouira|chefchaouen|merzouga|ouarzazate|tanger
-TR istanbul|estambul|cappadoce|cappadocia|kappadokien|antalya|bodrum|pamukkale|izmir|ankara
+TR turkey|turkei|istanbul|estambul|cappadoce|cappadocia|kappadokien|antalya|bodrum|pamukkale|izmir|ankara
 HR dubrovnik|split|zadar|plitvice|hvar|zagreb|pula|istria|istrie
 CH geneve|geneva|genf|zurich|berne|bern|lucerne|luzern|lausanne|interlaken|zermatt|cervin|matterhorn|grindelwald
 NO lofoten|oslo|bergen|tromso|trolltunga|preikestolen|geiranger|stavanger|cap nord|north cape
@@ -150,6 +150,9 @@ ZW chutes victoria|victoria falls
 ZM chutes victoria|victoria falls|lusaka
 TN tunis|djerba|hammamet|sousse
 DZ alger|algiers
+CI ivory coast|costa de marfil|elfenbeinkuste|costa d avorio|costa do marfim
+SZ swaziland|swasiland|suazilandia
+TL east timor|timor oriental
 ET addis abeba|addis ababa|lalibela
 RW kigali
 SC mahe|praslin|la digue
@@ -163,9 +166,11 @@ KZ almaty|astana
 UZ samarcande|samarkand|boukhara|bukhara|tachkent|tashkent
 KG bichkek|bishkek|issyk kul
 LA luang prabang|vientiane|vang vieng
-MM bagan|yangon
+MM burma|birmanie|birmania|bagan|yangon
 PK hunza|karachi|lahore
-IR teheran|tehran|ispahan|isfahan`.split("\n").forEach(l => l.slice(3).split("|").forEach(a => AL.push([a, l.slice(0, 2)])));
+IR teheran|tehran|ispahan|isfahan
+VA holy see|saint siege
+US maui|oahu|kauai`.split("\n").forEach(l => l.slice(3).split("|").forEach(a => AL.push([a, l.slice(0, 2)])));
   // edit distance that also counts two swapped letters as one typo ("itlaie" -> "italie")
   const lev = (a, b) => { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j;
     for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
@@ -175,7 +180,7 @@ IR teheran|tehran|ispahan|isfahan`.split("\n").forEach(l => l.slice(3).split("|"
   const NL = window.FLYLEGAL.names || {};
   const all = FL.countryIndex.map(c => ({ c, keys: [...new Set([c.name.fr, c.name.en, NL[c.iso2] && NL[c.iso2][FL.lk]].filter(Boolean).map(norm))] }));
   function findCountries(q) {
-    const k = norm(q); if (!k) return [];
+    const k = norm(q).replace(/^st /, "saint "); if (!k) return [];
     const best = {};
     const put = (c, score, via) => { if (!best[c.iso2] || score < best[c.iso2].score) best[c.iso2] = { c, score, via }; };
     all.forEach(({ c, keys }) => keys.forEach(n => {
