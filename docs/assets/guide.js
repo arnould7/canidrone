@@ -1,29 +1,16 @@
-/* Step-by-step guide on each country page: from today to the flight, in order.
-   It follows the checklist above it (same drone, same country of residence) and shows each step with its link,
-   price, time, what to have ready, and a box to tick. The screen-by-screen detail of a form is Premium. */
+/* The checklist, from today to the flight, in order. FL.stages draws it for one country (country page) or several (trip.js).
+   Each step shows its link, price, time, what to have ready, and a box to tick; what is ticked stays on this device. */
 window.FL = window.FL || {};
 (function () {
   const { L, esc } = FL;
   const fr = FL.lang === "fr";
   const T = (en, frs) => (fr ? frs : en);
-  let detail = null;
-  const loadDetail = async () => detail || (detail = await fetch(FL.root + "assets/guide_detail.json").then(r => r.ok ? r.json() : {}).catch(() => ({})));
-
-  // How many days ahead a step needs, read from its English "time" text ("Allow several weeks", "About 10 min"…)
-  function leadDays(sp) {
-    const s = sp && sp.time && (sp.time.en || "").toLowerCase(); if (!s) return 0;
-    const n = (s.match(/(\d+)/) || [])[1], few = /several|few/.test(s);
-    if (/month/.test(s)) return (+n || 1) * 30;
-    if (/week/.test(s)) return few ? 21 : (+n || 1) * 7;
-    if (/day/.test(s)) return few ? 7 : Math.max(7, +n || 1);
-    return 0;
-  }
-  const lead = d => d >= 60 ? T(`${Math.round(d / 30)} months`, `${Math.round(d / 30)} mois`) : d >= 14 ? T(`${Math.round(d / 7)} weeks`, `${Math.round(d / 7)} semaines`) : T(`${d} days`, `${d} jours`);
+  const detail = () => window.FLYLEGAL.detail || {};
 
   // What to have at hand, guessed from the kind of step (a hint, not an official list)
   function kit(it) {
-    const s = ((it.title || "") + " " + ((it.step && (it.step.name + " " + L(it.step.label || { en: "", fr: "" }))) || "")).toLowerCase();
-    const paid = it.step && it.step.cost && !/free|gratuit/i.test(L(it.step.cost));
+    const en = x => (x && (x.en || (typeof x === "string" ? x : ""))) || "", s = ((it.en || it.title || "") + " " + (it.step ? en(it.step.name) + " " + en(it.step.label) : "")).toLowerCase(); // the English words of the rules, whatever the page's language
+    const paid = it.step && it.step.cost && !/free|gratuit/i.test(en(it.step.cost));
     const k = [];
     if (/permit|authori|approval|autoris|sarpas|permission/.test(s)) k.push(T("Passport", "Passeport"), T("Drone model, serial number and weight", "Modèle, numéro de série et poids du drone"), T("Insurance certificate", "Attestation d'assurance"), T("Dates and places of your flights", "Dates et lieux de tes vols"));
     else if (/test|exam|quiz|course|trust|a1\/a3|flyer|formation|examen/.test(s)) k.push(T("ID card or passport", "Carte d'identité ou passeport"), T("An email address", "Une adresse e-mail"), T("About an hour of quiet", "Environ une heure au calme"));
@@ -31,103 +18,107 @@ window.FL = window.FL || {};
     if (paid) k.push(T("A bank card", "Une carte bancaire"));
     return k;
   }
-  const tags = sp => {
-    if (!sp) return "";
-    const b = [];
-    if (sp.cost) b.push(`<b class="tag ${/free|gratuit/i.test(L(sp.cost)) ? "tag-free" : ""}">💶 ${esc(L(sp.cost))}</b>`);
-    if (sp.time) b.push(`<b class="tag">⏱ ${esc(L(sp.time))}</b>`);
-    if (sp.valid) b.push(`<b class="tag">📅 ${esc(L(sp.valid))}</b>`);
-    return b.length ? `<div class="tags">${b.join("")}</div>` : "";
-  };
-  const go = sp => sp && sp.url ? `<a class="btn sm go" href="${esc(sp.url)}" target="_blank" rel="noopener">${sp.unofficial ? T("Open", "Ouvrir") : T("Go to the official site", "Aller sur le site officiel")} – ${esc(sp.name)} ↗</a>` : "";
   const hash = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
 
-  function render(root, ev) {
-    const { iso, c, d, items } = ev;
-    const KEY = "cid_guide_" + iso; let done = {}; try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
-    const by = k => items.filter(i => i.kind === k || (k === "customs" && i.kind && i.kind.startsWith("customs_")));
-    const paper = by("paper").filter(i => i.state !== "ok"), okPaper = by("paper").filter(i => i.state === "ok");
-    const permit = by("customs").filter(i => i.kind !== "customs_check" && i.kind !== "customs_ban" && i.state !== "stop");
-    const stops = items.filter(i => i.state === "stop");
-    const ins = by("ins")[0], bat = by("battery")[0], map = by("map")[0], basic = by("basic")[0], cust = by("customs")[0];
-    const local = by("local"), early = by("early"), prep = by("prep");
-    const perFlight = paper.filter(i => /each flight|every flight|chaque vol/i.test(i.body));
-    const days = Math.max(0, ...paper.map(i => leadDays(i.step)), ...early.map(i => i.lead || 0));
-    const dets = [];
-    let n = 0;
-    const step = (it, tick, extra = "") => {
-      const id = hash(it.kind === "early" ? it.body : it.title); n++;
-      const kt = it.step && tick ? kit(it) : [];
-      const dx = tick || it.state === "warn" ? detailFor(it, c, iso) : null; if (dx) dets.push(dx);
-      const det = !dx ? "" : dx.kind === "mail" ? `<button type="button" class="btn ghost sm pro-btn free gd-det" data-det="${dets.length - 1}">✉️ <span>${T("Request ready to send", "Demande toute prête")}</span> <span class="pro-star" aria-hidden="true">★</span></button>`
-        : `<button type="button" class="btn ghost sm pro-btn free gd-det" data-det="${dets.length - 1}">📋 <span>${T("Screen by screen", "Écran par écran")}</span> <span class="pro-star" aria-hidden="true">★</span></button>`;
-      return `<li class="gd-step st-${it.state}${tick && done[id] ? " gd-ok" : ""}">
-        ${tick ? `<label class="gd-tick"><input type="checkbox" data-id="${id}"${done[id] ? " checked" : ""}><span class="sr">${T("Done", "Fait")}</span></label>` : `<span class="gd-dot" aria-hidden="true"></span>`}
-        <div class="gd-body"><strong>${esc(it.title)}</strong><p>${it.body}</p>${tags(it.step)}
-        ${it.step && it.step.note ? `<p class="step-note">${esc(L(it.step.note))}</p>` : ""}${it.step && it.step.src === "guide" ? `<p class="step-src">${T("Price taken from a specialised guide: confirm it on the official site.", "Prix relevé sur un guide spécialisé : à confirmer sur le site officiel.")}</p>` : ""}
-        ${kt.length ? `<p class="gd-kit"><span>${T("Have at hand:", "À avoir sous la main :")}</span> ${kt.map(esc).join(" · ")}</p>` : ""}
-        ${extra}<div class="gd-act">${go(it.step)}${det}</div></div></li>`;
+  const load = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+  const star = `<span class="pro-star" aria-hidden="true">${FL.icon("star")}</span>`, act = (attr, icon, txt) => `<button type="button" class="btn ghost sm pro-btn free" ${attr}>${FL.icon(icon)}<span>${txt}</span>${FL.premium.on ? star : ""}</button>`;
+  // Steps without a box carry a sign: never colour alone, and never something that looks like a radio button
+  const SIGN = { info: ["info", ""], ok: ["check", ""], todo: ["clock", ""], warn: ["triangle-alert", T("Take care:", "Attention :")], stop: ["ban", T("Not allowed:", "Interdit :")] };
+  const MINE = /^(flyer|operator|trust|exam|a1a3)$/; // done once by the pilot, whatever the drone
+  const isNo = a => a.k === "no" || a.k === "best";
+
+  // The answer is no: why, what to do if it is already packed, and the legal way in folded away
+  function nogo(set, inner) {
+    const ban = set.items.some(i => i.kind === "customs_ban"), why = set.items.filter(i => i.state === "stop" && !(ban && i.en === "Do not bring your drone") || i.kind === "customs_permit").map(i => i.kind === "customs_permit" ? { ...i, title: T("Customs can hold a drone without a permit", "La douane peut retenir un drone sans autorisation") } : i);
+    return `<div class="nogo"><h2>${T("Why you should travel without it", "Pourquoi voyager sans lui")}</h2>
+      <ul class="nogo-why">${why.map(i => `<li>${FL.icon("ban")}<div><strong>${esc(i.title)}</strong><p>${i.body}</p>${i.step && !i.step.unofficial ? `<p>${FL.goLink(i.step, true)}</p>` : ""}</div></li>`).join("")}</ul>
+      <h3>${T("If the drone is already in your luggage", "Si le drone est déjà dans tes bagages")}</h3><p>${T("Declare it at customs yourself rather than hide it, ask for a receipt if they keep it, and do not take it out to fly.", "Déclare-le toi-même à la douane au lieu de le cacher, demande un reçu si elle le garde, et ne le sors pas pour voler.")}</p>
+      <p class="row-actions"><a class="btn" href="${FL.langRoot}planner.html">${T("See where you can fly it", "Voir où tu peux le faire voler")}</a></p>
+      <details class="acc nogo-way"><summary><span>${T("You hold an authorisation, or want to ask for one", "Tu as une autorisation, ou tu veux en demander une")}</span>${FL.icon("chevron-down")}</summary><div class="acc-in"></div></details></div>`;
+  }
+
+  // sets: [{ iso, c, items, a }]. A step that is the same in several countries is written once, with the names of the countries.
+  FL.stages = function (root, sets, o) {
+    const { d } = o, many = sets.length > 1;
+    if (!d) { root.innerHTML = `<p class="trip-none">${T("Choose the weight of your drone above: the checklist depends on it.", "Choisis le poids de ton drone plus haut : la checklist en dépend.")}</p>`; return; }
+    if (!many && !o.trip && isNo(sets[0].a)) { root.innerHTML = nogo(sets[0]); const way = root.querySelector(".nogo-way"); way.addEventListener("toggle", () => { const x = way.querySelector(".acc-in"); if (way.open && !x.firstChild) stages(x, sets, o); }); return; }
+    stages(root, sets, o);
+  };
+  function stages(root, sets, o) {
+    const { d } = o, many = sets.length > 1 || o.total > 1, dets = [], done = load(o.key), dk = "-" + hash(d.name || "x" + d.w); if (o.also) o.also.forEach(k => Object.assign(done, { ...load(k), ...done }));
+    let kits = false; const all = new Map(); // merged steps
+    sets.forEach(({ iso, c, items }) => { const need = new Set(FL.needs(items)); items.forEach(it => { const k = it.title + "|" + it.body + (it.kind === "map" ? iso : ""); if (!all.has(k)) all.set(k, { ...it, tick: need.has(it), c, iso, where: [] }); all.get(k).where.push(iso); }); });
+    const items = [...all.values()], by = (...ks) => items.filter(i => ks.includes(i.kind)), stops = items.filter(i => i.state === "stop" && i.kind !== "local"), needs = items.filter(i => i.tick);
+    const step = (it, extra = "") => {
+      const tick = it.tick, mine = it.own || it.once || it.kind === "ins" || MINE.test((it.step && it.step.key) || ""), id = hash(it.kind === "early" ? it.body : it.title) + (mine ? "" : dk), kt = it.step && tick && it.kind !== "battery" ? kit(it) : []; if (kt.length) kits = true;
+      const dx = it.c && (tick || it.state === "warn") ? detailFor(it, it.c, it.iso) : null; if (dx) dets.push(dx);
+      const det = !dx ? "" : dx.kind === "mail" ? act(`data-det="${dets.length - 1}"`, "mail", T("Write the request", "Écrire la demande")) : act(`data-det="${dets.length - 1}"`, "list-checks", T("Screen by screen", "Écran par écran"));
+      const place = many && it.where ? `<p class="where">${FL.icon("map-pin")}<span>${it.where.length === (o.total || sets.length) ? T("All countries of the trip", "Tous les pays du voyage") : esc(it.where.map(FL.cname).join(", "))}</span></p>` : "";
+      const [ico, say] = SIGN[it.state] || SIGN.info, acts = extra + FL.goLink(it.step, it.state !== "todo") + det;
+      return `<li class="gd-step st-${it.state}${tick && done[id] ? " gd-ok" : ""}">${tick ? `<input type="checkbox" id="g-${id}" data-id="${id}"${done[id] ? " checked" : ""}>` : `<span class="gd-i">${FL.icon(ico)}</span>`}
+        <div class="gd-body">${tick ? `<label for="g-${id}">${esc(it.title)}</label>` : `<strong>${say ? `<span class="vh">${say}</span> ` : ""}${it.done ? `<span>${T("Already done:", "Déjà fait :")}</span> <span>${esc(it.title)}</span>` : esc(it.title)}</strong>`}${place}${it.list ? (it.list.length > 1 ? `<ul class="gd-list">${it.list.map(x => `<li><p>${x}</p></li>`).join("")}</ul>` : `<p>${it.list[0]}</p>`) : it.body ? `<p>${it.body}</p>` : ""}${FL.facts(it.step)}${FL.stepNotes(it.step)}
+        ${kt.length ? `<p class="gd-kit"><span>${T("Have at hand:", "À avoir sous la main :")}</span> ${kt.map(esc).join(" · ")}</p>` : ""}${acts ? `<div class="gd-act">${acts}</div>` : ""}</div></li>`;
     };
-    const own = (title, body, state = "info", tick = true, extra = "") => step({ title, body: esc(body), state }, tick, extra);
-    const ph = (ico, title, when, inner) => inner ? `<li class="gd-phase"><div class="gd-ph-head"><span class="gd-ico" aria-hidden="true">${ico}</span><div><h3>${title}</h3>${when ? `<p class="gd-when">${when}</p>` : ""}</div></div><ol class="gd-steps">${inner}</ol></li>` : "";
+    const todo = (title, body, extra = "") => step({ title, body: esc(body), state: "info", tick: true, own: true }, extra), say = (title, body, state = "info", extra = "", where = null) => step({ title, body: esc(body), state, where }, extra);
+    const ph = (title, inner) => inner ? `<li class="stage"><div class="stage-h">${FL.WP}<h3>${title}</h3></div><ol class="gd-steps">${inner}</ol></li>` : "", map = l => l.map(i => step(i)).join("");
 
-    // 1. before leaving: the paperwork, in the checklist order
-    const before = stops.filter(i => i.kind === "paper").map(i => step(i, false)).join("") +
-      paper.filter(i => i.state !== "stop").map(i => step(i, i.state === "todo" || i.state === "warn")).join("") +
-      permit.map(i => step(i, true)).join("") + early.map(i => step(i, true)).join("") +
-      (ins && ins.state !== "ok" ? step(ins, ins.state === "todo") : "") +
-      okPaper.map(i => step(i, false)).join("");
-    const when1 = stops.length ? T("Read the red step first: drones are banned or very restricted here.", "Lis d'abord l'étape en rouge : les drones sont interdits ou très limités ici.")
-      : paper.some(i => i.state === "todo" || i.state === "warn") || early.length
-      ? (days ? T(`Start at least ${lead(days + 7)} before you leave: the longest step takes about ${lead(days)}.`, `Commence au moins ${lead(days + 7)} avant le départ : l'étape la plus longue prend environ ${lead(days)}.`)
-        : T("Start at least a week before you leave: each step takes minutes, but keep some margin.", "Commence au moins une semaine avant le départ : chaque étape prend quelques minutes, mais garde de la marge."))
-      : T("Nothing to do online for this drone.", "Rien à faire en ligne pour ce drone.");
+    // 1. before leaving: what everyone must do (the boxes: as many as in the answer), then what depends on where you fly, then what is already fine
+    const first = items.filter(i => i.kind === "paper" || i.kind === "ins" || i.kind === "early" || i.kind === "customs_permit" || i.kind === "customs_ban" && many);
+    const before = map(stops.filter(i => first.includes(i))) + map(first.filter(i => i.tick)) + map(first.filter(i => !i.tick && i.state !== "ok" && i.state !== "stop")) + map(first.filter(i => i.state === "ok"));
+    const lead = Math.max(0, ...sets.map(x => x.a ? FL.lead(x.items) : 0)), start = FL.startText({ k: needs.length ? "steps" : "go", n: needs.length, lead });
     // 2. packing
-    const hasPapers = paper.some(i => i.state === "todo") || items.some(i => i.done);
-    const pack = (hasPapers ? own(T("Keep your certificates and numbers on your phone, plus a paper copy", "Garde tes certificats et numéros sur ton téléphone, plus une copie papier"),
-      T("Police or customs may ask for them. A screenshot works offline.", "La police ou la douane peuvent les demander. Une capture d'écran marche sans réseau.")) : "") +
-      (["eu", "uk", "us", "ca", "jp"].includes(c.regime) && paper.some(i => i.state === "todo" && i.step && /regist|operator|inscri|enregistr/i.test(i.title)) ?
-        own(T("Stick your number on the drone", "Colle ton numéro sur le drone"), T("Once you have your registration number, write it or stick it on the outside of the drone, where it can be read.", "Une fois ton numéro reçu, écris-le ou colle-le à l'extérieur du drone, là où on peut le lire.")) : "") +
-      prep.map(i => step(i, true)).join("") +
-      (ins && ins.state !== "ok" ? own(T("Take your insurance certificate", "Emporte ton attestation d'assurance"), T("On your phone or on paper: it must say that it covers drones.", "Sur ton téléphone ou sur papier : elle doit dire qu'elle couvre les drones.")) : "") +
-      (stops.length || (!FL.premium.on && !FL.premium.free("sheet")) ? "" : own(T("Print the customs and police sheet in the local language", "Imprime la fiche douane et police dans la langue du pays"), T("It explains in the local language that you are a tourist with a leisure drone and lists your papers.", "Elle explique dans la langue du pays que tu es un touriste avec un drone de loisir et liste tes papiers."), "info", true,
-        `<div class="gd-act"><button type="button" class="btn ghost sm pro-btn free" data-gd-sheet>🛂 <span>${FL.t("csBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button></div>`));
+    const numbered = sets.some(x => ["eu", "uk", "us", "ca", "jp"].includes(x.c.regime)) && items.some(i => i.kind === "paper" && i.state === "todo" && /^(register|operator)$/.test((i.step && i.step.key) || "")), bat = by("battery")[0];
+    const pack = (needs.some(i => i.kind !== "ins") || items.some(i => i.done) ? todo(T("Keep your certificates and numbers on your phone, plus a paper copy", "Garde tes certificats et numéros sur ton téléphone, plus une copie papier"), T("Police or customs may ask for them. A screenshot works offline.", "La police ou la douane peuvent les demander. Une capture d'écran marche sans réseau.")) : "") +
+      (numbered ? step({ title: T("Stick your number on the drone", "Colle ton numéro sur le drone"), body: esc(T("Once you have your registration number, write it or stick it on the outside of the drone, where it can be read.", "Une fois ton numéro reçu, écris-le ou colle-le à l'extérieur du drone, là où on peut le lire.")), state: "info", tick: true }) : "") + map(by("prep").map(i => ({ ...i, tick: true }))) +
+      (by("ins").some(i => i.state === "todo") ? todo(T("Take your insurance certificate", "Emporte ton attestation d'assurance"), T("On your phone or on paper: it must say that it covers drones.", "Sur ton téléphone ou sur papier : elle doit dire qu'elle couvre les drones.")) : "") +
+      (!FL.premium.on && !FL.premium.free("sheet") ? "" : todo(T("Print the customs and police sheet in the local language", "Imprime la fiche douane et police dans la langue du pays"), T("It says in the local language that you are a tourist with a leisure drone, with your drone and your papers.", "Elle dit dans la langue du pays que tu es un touriste avec un drone de loisir, avec ton drone et tes papiers."),
+        sets.map(x => act(`data-gd-sheet="${x.iso}"`, "file-text", many ? esc(FL.cname(x.iso)) : FL.t("csBtn"))).join("")));
     // 3. airport
-    const air = (bat ? step(bat, true, `<div class="gd-act"><button type="button" class="btn ghost sm pro-btn free" data-gd-bat>🔋 <span>${FL.t("btBtn")}</span> <span class="pro-star" aria-hidden="true">★</span></button></div>`) : "") +
-      own(T("Drone and batteries in your cabin bag", "Drone et batteries dans ton bagage cabine"), T("Easiest: everything in the cabin. Some airlines refuse the drone in the hold, and spare batteries are never allowed there.", "Le plus simple : tout en cabine. Certaines compagnies refusent le drone en soute, et les batteries de rechange n'y sont jamais acceptées."), "info", false);
+    const air = bat ? step({ ...bat, where: null, own: true, tick: true, title: T("Drone and batteries in your cabin bag", "Drone et batteries dans ton bagage cabine") }, act("data-gd-bat", "battery-full", FL.t("btBtn"))) : "";
     // 4. arrival
-    const arr = cust ? step(cust, false) : own(T("Customs: no special drone rule found", "Douane : pas de règle drone spéciale relevée"), T("The drone goes through like normal luggage. Keep your papers at hand in case you are asked about it.", "Le drone passe comme un bagage normal. Garde tes papiers à portée de main au cas où on te pose des questions."), "ok", false);
+    const where = f => { const l = sets.filter(f).map(x => x.iso); return l.length ? l : null; }, ruled = x => x.c.imports === "rule" || x.items.some(i => /^customs_(ban|permit)$/.test(i.kind || ""));
+    const w1 = where(ruled), w2 = where(x => !ruled(x) && x.c.imports), w3 = where(x => !ruled(x) && !x.c.imports);
+    const arr = map(by("customs_check")) + (w1 ? say(T("Customs: show the written approval", "Douane : montre l'accord écrit"), T("This country has a rule on bringing a drone in: see “Before you leave”. Keep the approval on your phone and on paper.", "Ce pays a une règle sur l'entrée des drones : voir « Avant de partir ». Garde l'accord sur ton téléphone et sur papier."), "warn", "", w1) : "") +
+      (w2 ? say(T("Customs: ask before you leave", "Douane : demande avant de partir"), T("We found no official rule on bringing a drone in. Ask the authority or the embassy, and carry the written answer.", "Nous n'avons trouvé aucune règle officielle sur l'entrée des drones. Demande à l'aviation civile ou à l'ambassade, et garde la réponse écrite sur toi."), "warn", "", w2) : "") +
+      (w3 ? say(T("Customs: no special drone rule found", "Douane : pas de règle drone spéciale relevée"), T("The drone goes through like normal luggage. Keep your papers at hand in case you are asked about it.", "Le drone passe comme un bagage normal. Garde tes papiers à portée de main au cas où on te pose des questions."), "ok", "", w3) : "");
     // 5. before each flight
-    const flight = perFlight.map(i => step({ state: "todo", title: T("Flight authorisation, before each flight", "Autorisation de vol, avant chaque vol"),
-        body: esc(T("This country asks for one before each flight, on the site of this step:", "Ce pays en demande une avant chaque vol, sur le site de cette étape :")) + `</p><p class="gd-ref">${esc(i.title)}` }, false)).join("") +
-      (map ? step(map, false) : "") + local.map(i => step(i, false)).join("");
-    // 6. in flight
-    const fly = basic ? step(basic, false) : own(T("The basic rules almost everywhere", "Les règles de base presque partout"), T("Keep the drone in sight, never over crowds, far from airports, military sites and people who did not agree. Respect the country's maximum height (often 120 m).", "Garde le drone en vue, jamais au-dessus d'une foule, loin des aéroports, des sites militaires et des gens qui ne sont pas d'accord. Respecte la hauteur maximale du pays (souvent 120 m)."), "info", false);
-    // 7. after: tell the community
-    const after = own(T("Tell the next pilots how it went", "Raconte aux prochains pilotes comment ça s'est passé"), T("Customs, police, paperwork: your experience is what others look for before leaving.", "Douane, police, démarches : ton expérience, c'est ce que les autres cherchent avant de partir."), "info", false,
-      `<div class="gd-act"><a class="btn sm" href="${c.slug ? FL.langRoot + "countries/" + c.slug + ".html" : ""}#community">✍️ <span>${T("Share my experience", "Raconter mon expérience")}</span></a></div>`);
+    const perFlight = items.filter(i => i.kind === "paper" && i.state !== "stop" && /each flight|every flight/i.test(i.enBody || i.body) && i.step), maps = by("map");
+    const flight = perFlight.map(i => step({ state: "todo", title: T("Flight authorisation, before each flight", "Autorisation de vol, avant chaque vol"), body: esc(T("This country asks for one before each flight, on the site of this step:", "Ce pays en demande une avant chaque vol, sur le site de cette étape :")) + `</p><p class="gd-ref">${esc(i.title)}`, where: i.where })).join("") +
+      (maps.length > 1 ? step({ ...maps[0], step: null, where: null, body: esc(T("Airports, military sites, national parks and many city centres are off-limits. Each country has its own map.", "Aéroports, sites militaires, parcs nationaux et beaucoup de centres-villes sont interdits. Chaque pays a sa propre carte.")) },
+        maps.map(i => `<a class="btn ghost sm go" href="${esc(i.step.url)}" target="_blank" rel="noopener" translate="no">${esc(FL.cname(i.where[0]))} – ${esc(L(i.step.name))}</a>`).join("")) : map(maps)) +
+      sets.map(x => { const l = x.items.filter(i => i.kind === "local"); return l.length ? step({ title: T("Rules specific to this country", "Règles propres à ce pays"), list: l.map(i => i.body), state: "warn", where: [x.iso] }) : ""; }).join("");
+    // 6. in flight, 7. after
+    const basic = by("basic"), rest = sets.filter(x => !basic.length || !basic[0].where.includes(x.iso)), KEEP = T("Keep the drone in sight, never over crowds, far from airports, military sites and people who did not agree.", "Garde le drone en vue, jamais au-dessus d'une foule, loin des aéroports, des sites militaires et des gens qui ne sont pas d'accord.");
+    const top = x => x.c.top ? T(`Maximum height here: ${x.c.top} m.`, `Hauteur maximale ici : ${x.c.top} m.`) : T("We could not confirm the maximum height here: 120 m is the usual limit elsewhere.", "Nous n'avons pas pu confirmer la hauteur maximale ici : 120 m est la limite habituelle ailleurs.");
+    const fly = map(basic) + rest.map((x, i) => step({ title: T("The basic rules almost everywhere", "Les règles de base presque partout"), list: [`<span>${esc(KEEP)}</span> <span>${esc(top(x))}</span>`], state: "info", where: [x.iso] })).join("");
+    const after = say(T("Tell the next pilots how it went", "Raconte aux prochains pilotes comment ça s'est passé"), T("Customs, police, paperwork: your experience is what others look for before leaving.", "Douane, police, démarches : ton expérience, c'est ce que les autres cherchent avant de partir."), "info",
+      sets.map(x => `<a class="btn ghost sm" data-share href="${many || o.trip ? `${FL.langRoot}countries/${x.c.slug || FL.byIso[x.iso].slug}.html` : ""}#share">${FL.icon("pen-line")}<span>${many ? esc(FL.cname(x.iso)) : T("Share my experience", "Raconter mon expérience")}</span></a>`).join(""));
 
-    const stop = stops.length ? `<p class="gd-stop">⛔ <span class="gd-stop-t">${T("With this drone, the safest is to travel without it.", "Avec ce drone, le plus sûr est de voyager sans lui.")}</span> <span>${T("Read the red steps below first.", "Lis d'abord les étapes en rouge ci-dessous.")}</span></p>` : "";
-    root.innerHTML = `<p class="print-head"><strong>CanIDrone</strong> · ${esc(L(c.name))}${d.name ? " · " + esc(d.name) : ""} · ${new Date().toLocaleDateString(FL.lang)}</p>
-      <h2>${T("Your checklist, step by step", "Ta checklist, étape par étape")}</h2>
-      <p class="muted"><span>${T("For", "Pour")} ${esc(d.name || T("your drone", "ton drone"))}</span> · <span>${esc(L(c.name))}</span></p>
-      ${stop}<p class="gd-progress" aria-live="polite"></p>
-      <ol class="gd-phases">${ph("🗓", T("Before you leave", "Avant de partir"), when1, before)}${ph("🧳", T("Packing", "En faisant ta valise"), "", pack)}${ph("✈️", T("At the airport", "À l'aéroport"), "", air)}
-      ${ph("🛂", T("On arrival", "À l'arrivée"), "", arr)}${ph("📍", T("On site, before each flight", "Sur place, avant chaque vol"), "", flight)}${ph("🚁", T("In flight", "En vol"), "", fly)}${ph("💬", T("After the trip", "Après le voyage"), "", after)}</ol>
-      <p class="note">${T("The guide follows the official sources listed at the bottom of the page. The 'have at hand' lists are practical advice, not official lists.", "Le guide suit les sources officielles listées en bas de page. Les listes « à avoir sous la main » sont des conseils pratiques, pas des listes officielles.")}</p>
-      <p class="row-actions"><button class="btn ghost sm print" type="button" data-print>🖨 ${T("Print / save as PDF", "Imprimer / enregistrer en PDF")}</button></p>`;
+    root.innerHTML = `<p class="print-head"><strong>CanIDrone</strong> · ${esc(sets.map(x => FL.cname(x.iso)).join(", "))}${d.name ? " · " + esc(d.name) : ""} · ${FL.date(Date.now())}</p>
+      <div class="log-hd"><div><h2>${o.trip ? T("Your trip", "Ton voyage") : T("Your checklist, step by step", "Ta checklist, étape par étape")}</h2><p class="for"><span>${o.chosen ? T("For:", "Pour :") : T("Example:", "Exemple :")}</span> ${d.name ? `<span translate="no">${esc(d.name)}</span>` : `<span>${esc(d.size || T("your drone", "ton drone"))}</span>`}</p>${o.left && o.left.length ? `<p class="for"><span>${T("This list leaves out:", "Cette liste ne couvre pas :")}</span> <span translate="no">${esc(o.left.map(FL.cname).join(", "))}</span></p>` : ""}</div><div class="gd-progress" aria-live="polite"></div></div>
+      ${stops.length && !many ? `<p class="gd-stop">${FL.icon("ban")}<span>${T("With this drone, the safest is to travel without it. The reason is written under “Before you leave”.", "Avec ce drone, le plus sûr est de voyager sans lui. La raison est écrite sous « Avant de partir ».")}</span></p>` : ""}<p class="gd-when">${start}</p>
+      <ol class="stages">${ph(T("Before you leave", "Avant de partir"), before)}${ph(T("Packing", "En faisant ta valise"), pack)}${ph(T("At the airport", "À l'aéroport"), air)}${ph(T("On arrival", "À l'arrivée"), arr)}${ph(T("On site, before each flight", "Sur place, avant chaque vol"), flight)}${ph(T("In flight", "En vol"), fly)}${ph(T("After the trip", "Après le voyage"), after)}</ol>
+      <div class="log-ft"><p class="note">${kits ? `<span>${T("The 'have at hand' lists are practical advice, not official lists.", "Les listes « à avoir sous la main » sont des conseils pratiques, pas des listes officielles.")}</span> ` : ""}<span>${T("What you tick is saved on this device.", "Ce que tu coches est gardé sur cet appareil.")}</span></p><button class="btn print" type="button" data-print>${FL.icon("printer")}<span>${T("Print / save as PDF", "Imprimer / enregistrer en PDF")}</span></button></div>`;
     root.querySelector("[data-print]").onclick = () => window.print();
-    const prog = root.querySelector(".gd-progress");
-    const count = () => { const b = root.querySelectorAll(".gd-tick input"), k = [...b].filter(x => x.checked).length; prog.innerHTML = b.length ? `<span class="gd-bar"><i style="width:${Math.round(100 * k / b.length)}%"></i></span> <span>${T(`${k} of ${b.length} done`, `${k} sur ${b.length} faites`)}</span>` : ""; };
-    root.querySelectorAll(".gd-tick input").forEach(x => x.onchange = () => {
-      done[x.dataset.id] = x.checked; if (!x.checked) delete done[x.dataset.id];
-      try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+    const prog = root.querySelector(".gd-progress"), when = root.querySelector(".gd-when");
+    const count = () => {
+      const b = [...root.querySelectorAll("[data-id]")], k = b.filter(x => x.checked).length; if (!b.length) return;
+      if (!prog.firstChild) prog.innerHTML = `<span class="gd-n"></span><span class="gd-bar" aria-hidden="true"><i></i></span>`;
+      prog.querySelector(".gd-n").textContent = T(`${k} of ${b.length} done`, `${k} sur ${b.length} faites`); prog.querySelector("i").style.transform = `scaleX(${k / b.length})`;
+      root.querySelectorAll(".stage").forEach(s => { const x = [...s.querySelectorAll("[data-id]")]; s.classList.toggle("is-done", x.length > 0 && x.every(y => y.checked)); });
+      const one = root.querySelector(".stage"), left = one ? [...one.querySelectorAll("[data-id]")].filter(x => !x.checked).length : 0; // the delay no longer matters once the paperwork is done
+      const txt = k === b.length ? T("Everything is ready. Print the list or keep this page: it also opens without network.", "Tout est prêt. Imprime la liste ou garde cette page : elle s'ouvre aussi sans réseau.") : needs.length && !left ? T("Your paperwork is done.", "Tes démarches sont faites.") : start;
+      if (when.textContent !== txt) when.textContent = txt; when.hidden = !txt; when.classList.toggle("ok", k === b.length);
+    };
+    root.querySelectorAll("[data-id]").forEach(x => x.onchange = () => {
+      if (x.checked) done[x.dataset.id] = true; else delete done[x.dataset.id];
+      try { localStorage.setItem(o.key, JSON.stringify(done)); } catch (e) {}
       x.closest(".gd-step").classList.toggle("gd-ok", x.checked); count();
     });
     count();
-    root.querySelectorAll("[data-gd-sheet]").forEach(b => b.onclick = () => FL.openSheet(iso, d));
-    root.querySelectorAll("[data-gd-bat]").forEach(b => b.onclick = () => FL.openBatteries());
-    root.querySelectorAll("[data-det]").forEach(b => b.onclick = () => openDetail(dets[+b.dataset.det], ev));
+    root.querySelectorAll("[data-gd-sheet]").forEach(b => b.onclick = () => FL.openSheet(b.dataset.gdSheet, d, o.chosen));
+    root.querySelectorAll("[data-gd-bat]").forEach(b => b.onclick = () => FL.openBatteries(d));
+    root.querySelectorAll("[data-det]").forEach(b => b.onclick = () => openDetail(dets[+b.dataset.det], { d, chosen: o.chosen }));
   }
 
   // ----- which Premium detail goes with a step -----
@@ -144,11 +135,9 @@ window.FL = window.FL || {};
   function detailFor(it, c, iso) {
     const sp = it.step;
     if (sp && sp.key) {
-      const k = (sp.iso || iso) + ":" + sp.key, a = detail && detail._alias && detail._alias[k];
-      if (detail && detail[k]) return { kind: "screens", x: detail[k] };
-      if (a && detail[a]) return { kind: "screens", x: detail[a] };
+      const k = (sp.iso || iso) + ":" + sp.key; if (detail()[k]) return { kind: "screens", x: detail()[k] };
       if ((sp.key === "register" || sp.key === "a1a3") && isEU(sp.iso || iso)) return { kind: "eu", key: sp.key, sp, iso: sp.iso || iso };
-      if (/^mailto:/i.test(sp.url) || EMAIL.test(sp.name || "")) return { kind: "mail", type: "permit", sp, c, it };
+      if (/^mailto:/i.test(sp.url) || EMAIL.test(L(sp.name) || "")) return { kind: "mail", type: "permit", sp, c, it };
       return null;
     }
     if (c.regime !== "gen" || it.kind !== "paper" || !(it.state === "todo" || it.state === "warn")) return null;
@@ -159,7 +148,7 @@ window.FL = window.FL || {};
 
   // Same screens in every European country (EU regulation 2019/947), with the country's own site, price and notes
   function euDetail(dx) {
-    const sp = dx.sp, cname = L((FL.countryFor(dx.iso) || {}).name) || dx.iso, t = (en, frs) => ({ en, fr: frs });
+    const sp = dx.sp, cname = FL.keyName(dx.iso) || dx.iso, t = (en, frs) => ({ en, fr: frs });
     const cost = sp.cost ? L(sp.cost) : "", free = /free|gratuit/i.test(cost);
     const site = t("Open the official site", "Ouvre le site officiel");
     const note = sp.note ? [sp.note] : [];
@@ -197,25 +186,24 @@ window.FL = window.FL || {};
   async function openDetail(dx, ev) {
     const pro = await FL.premium.get();
     if (!pro.active && !FL.premium.free("guide")) {
-      FL.modal(dx.kind === "mail" ? FL.premium.lock(T("Request ready to send", "Demande toute prête"), T("The email to the authority written for you in its language, filled in with your drone and your trip, with the list of documents to attach.", "L'e-mail à l'autorité rédigé pour toi dans sa langue, rempli avec ton drone et ton voyage, avec la liste des pièces à joindre."))
+      FL.modal(dx.kind === "mail" ? FL.premium.lock(T("Write the request", "Écrire la demande"), T("The email to the authority written for you in its language, filled in with your drone and your trip, with the list of documents to attach.", "L'e-mail à l'autorité rédigé pour toi dans sa langue, rempli avec ton drone et ton voyage, avec la liste des pièces à joindre."))
         : FL.premium.lock(T("Screen-by-screen guide", "Guide écran par écran"), T("Every screen of the official form, what to type in each field, and the traps that get applications refused.", "Chaque écran du formulaire officiel, quoi mettre dans chaque champ, et les pièges qui font refuser une demande.")));
       return;
     }
     if (dx.kind === "mail") return FL.openRequest(dx, ev);
     const x = dx.kind === "eu" ? euDetail(dx) : dx.x; if (!x) return;
-    const day = new Date(x.checked).toLocaleDateString(document.documentElement.lang || FL.lang, { day: "numeric", month: "long", year: "numeric" });
-    FL.modal(`<div class="gd-detail-box">${FL.premium.on ? `<p class="pro-badge"><span aria-hidden="true">★</span> Premium</p>` : ""}<h2>${esc(L(x.title))}</h2>${x.intro ? `<p class="gd-intro">${esc(L(x.intro))}</p>` : ""}
-      <ol class="gd-detail">${x.screens.map(s => `<li><strong>${esc(L(s.t))}</strong>${s.f ? `<ul>${s.f.map(f => `<li>${esc(L(f))}</li>`).join("")}</ul>` : ""}${s.tip ? `<p class="gd-tip"><span aria-hidden="true">💡</span> <span>${esc(L(s.tip))}</span></p>` : ""}</li>`).join("")}</ol>
-      ${x.traps && x.traps.length ? `<h3>⚠️ <span>${T("Traps to avoid", "Pièges à éviter")}</span></h3><ul class="gd-traps">${x.traps.map(f => `<li>${esc(L(f))}</li>`).join("")}</ul>` : ""}
-      <p class="gd-go"><a class="btn sm go" href="${esc(x.url)}" target="_blank" rel="noopener">${T("Official site", "Site officiel")} ↗</a></p>
+    const day = FL.date(x.checked);
+    FL.modal(`<div class="gd-detail-box">${FL.premium.on ? `<p class="pro-badge">Premium</p>` : ""}<h2>${esc(L(x.title))}</h2>${x.intro ? `<p class="gd-intro">${esc(L(x.intro))}</p>` : ""}
+      <ol class="gd-detail">${x.screens.map(s => `<li><strong>${esc(L(s.t))}</strong>${s.f ? `<ul>${s.f.map(f => `<li>${esc(L(f))}</li>`).join("")}</ul>` : ""}${s.tip ? `<p class="gd-tip">${FL.icon("lightbulb")}<span>${esc(L(s.tip))}</span></p>` : ""}</li>`).join("")}</ol>
+      ${x.traps && x.traps.length ? `<h3>${T("Traps to avoid", "Pièges à éviter")}</h3><ul class="gd-traps">${x.traps.map(f => `<li>${esc(L(f))}</li>`).join("")}</ul>` : ""}
+      <p class="gd-go"><a class="btn sm go" href="${esc(x.url)}" target="_blank" rel="noopener">${T("Official site", "Site officiel")}</a></p>
       <p class="note"><span>${T("Checked on", "Vérifié le")}</span> <span translate="no">${esc(day)}</span>. <span>${T("Screens can change: if something differs, follow the official site.", "Les écrans peuvent changer : si quelque chose diffère, suis le site officiel.")}</span></p>
-      ${x.sources ? `<p class="note"><span>${T("Sources", "Sources")}</span> : ${x.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener" translate="no">${esc(s.name)}</a>`).join(" · ")}</p>` : ""}</div>`);
+      ${x.sources ? `<p class="note"><span>${T("Sources", "Sources")}</span>${FL.colon} ${x.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener" translate="no">${esc(s.name)}</a>`).join(" · ")}</p>` : ""}</div>`);
   }
 
-  const roots = () => document.querySelectorAll("[data-guide]");
-  document.addEventListener("fl:check", async ev => {
-    const list = [...roots()].filter(r => r.dataset.country === ev.detail.iso); if (!list.length) return;
-    await loadDetail(); list.forEach(r => render(r, ev.detail));
+  document.addEventListener("fl:check", ev => {
+    const { iso, c, d, items, a, chosen } = ev.detail;
+    document.querySelectorAll(`[data-guide][data-country="${iso}"]`).forEach(r => FL.stages(r, [{ iso, c, items, a }], { d, chosen, key: "cid_guide_" + iso }));
   });
 })();
 
@@ -296,7 +284,7 @@ window.FL = window.FL || {};
   const LANGS = { en: "English", fr: "Français", es: "Español", pt: "Português", it: "Italiano", de: "Deutsch" };
   const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
   let sheet = null;
-  const cName = (iso, lg) => lg === "en" || lg === "fr" ? L((FL.countryFor(iso) || {}).name, lg) || "" : ((D.names && D.names[iso] && D.names[iso][lg]) || L((FL.countryFor(iso) || {}).name));
+  const cName = (iso, lg) => { const n = (FL.byIso[iso] || {}).name || {}; return n[lg] || (D.names && D.names[iso] && D.names[iso][lg]) || n.en || ""; };
   const docsFor = type => type === "permit" ? ["pass", "ins", "photo", "cert"] : type === "register" ? ["pass", "photo", "ins"] : type === "import" ? ["pass", "photo"] : type === "notify" ? ["pass", "cert"] : [];
   function recipient(dx) {
     const c = dx.c, sp = dx.it.step, texts = [sp && sp.url, sp && sp.name, dx.src && dx.src.body && dx.src.body.en, c.register_portal && c.register_portal.url,
@@ -305,12 +293,12 @@ window.FL = window.FL || {};
     return { link: c.register_portal || (c.sources || [])[0] };
   }
   FL.openRequest = async function (dx, ev) {
-    if (!sheet) sheet = await fetch(FL.root + "assets/customs_sheet.json").then(r => r.json()).catch(() => ({ country: {} }));
-    const c = dx.c, iso = c.iso2, d = ev.d || {}, to = recipient(dx);
+    if (!sheet) sheet = await FL.json("customs_sheet.json").catch(() => ({ country: {} }));
+    const c = dx.c, iso = c.iso2, d = ev.d || {}, own = ev.chosen && d.name, to = recipient(dx);
     let lg = sheet.country[iso]; if (!EM[lg]) lg = "en";
     let saved = {}; try { saved = JSON.parse(localStorage.getItem("cid_req") || "{}"); } catch (e) {}
-    const m = FL.modal(`<div class="gd-detail-box">${FL.premium.on ? `<p class="pro-badge"><span aria-hidden="true">★</span> Premium</p>` : ""}
-      <h2>✉️ <span>${T("Request ready to send", "Demande toute prête")}</span> · <span>${esc(L(c.name))}</span></h2>
+    const m = FL.modal(`<div class="gd-detail-box">${FL.premium.on ? `<p class="pro-badge">Premium</p>` : ""}
+      <h2><span>${T("Write the request", "Écrire la demande")}</span> · <span translate="no">${esc(FL.cname(iso))}</span></h2>
       <p class="gd-intro">${T("Fill in the boxes, check the text, then send it from your own mailbox. Nothing is sent by CanIDrone and nothing you type is saved on our servers.", "Remplis les cases, relis le texte, puis envoie-le depuis ta propre messagerie. CanIDrone n'envoie rien et ce que tu tapes n'est pas enregistré sur nos serveurs.")}</p>
       <form class="checker-form rq-form" onsubmit="return false">
         <label>${T("Language of the email", "Langue de l'e-mail")}<select name="lg" translate="no">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}"${k === lg ? " selected" : ""}>${v}</option>`).join("")}</select></label>
@@ -319,15 +307,17 @@ window.FL = window.FL || {};
         <label>${T("Passport number (optional)", "Numéro de passeport (facultatif)")}<input name="pass" autocomplete="off"></label>
         <label>${T("Arrival", "Arrivée")}<input name="from" type="date"></label><label>${T("Departure", "Départ")}<input name="to" type="date"></label>
         <label class="sc-wide">${T("Places where you want to fly", "Lieux où tu veux voler")}<input name="places" placeholder="${T("e.g. cities, beaches, parks", "ex. villes, plages, parcs")}"></label>
+        <label>${T("Your drone", "Ton drone")}<input name="dn" maxlength="60" translate="no" value="${own ? esc(d.name) : ""}"></label><label>${T("Weight (g)", "Poids (g)")}<input name="dw" type="number" min="1" max="25000" inputmode="numeric" value="${own ? d.w : ""}"></label>
         <label>${T("Drone serial number", "Numéro de série du drone")}<input name="serial" autocomplete="off"></label>
         <label>${T("Insurance (company and policy number)", "Assurance (compagnie et numéro de contrat)")}<input name="ins" value="${esc(saved.ins || "")}"></label>
       </form>
-      <p class="rq-to"><strong>${T("To:", "À :")}</strong> ${to.email ? `<span translate="no">${esc(to.email)}</span>` : to.link ? `<span>${T("find the authority's email address on", "trouve l'adresse e-mail de l'autorité sur")}</span> <a href="${esc(to.link.url)}" target="_blank" rel="noopener" translate="no">${esc(to.link.name || to.link.title || to.link.url)} ↗</a>` : ""}</p>
+      <p class="rq-to"><strong>${T("To:", "À :")}</strong> ${to.email ? `<span translate="no">${esc(to.email)}</span>` : to.link ? `<span>${T("find the authority's email address on", "trouve l'adresse e-mail de l'autorité sur")}</span> <a href="${esc(to.link.url)}" target="_blank" rel="noopener" translate="no">${esc(to.link.name || to.link.title || to.link.url)}</a>` : ""}</p>
       <label class="rq-l">${T("Subject", "Objet")}<input class="rq-subj" readonly translate="no"></label>
       <label class="rq-l">${T("Message", "Message")}<textarea class="rq-body" rows="16" readonly translate="no"></textarea></label>
-      <div class="row-actions"><button class="btn" type="button" data-rq-copy>📋 <span>${T("Copy the message", "Copier le message")}</span></button>${to.email ? `<a class="btn ghost" data-rq-mail href="#">✉️ <span>${T("Open in my email app", "Ouvrir dans ma messagerie")}</span></a>` : ""}</div>
-      <h3>📎 <span>${T("Attach", "À joindre")}</span></h3><ul class="rq-docs"></ul>
-      <h3>💡 <span>${T("Tips", "Conseils")}</span></h3><ul>
+      <details class="acc rq-tr"><summary><span>${T("Read it in English", "Lire en français")}</span>${FL.icon("chevron-down")}</summary><p class="rq-own" translate="no"></p></details>
+      <div class="row-actions"><button class="btn" type="button" data-rq-copy>${FL.icon("copy")}<span>${T("Copy the message", "Copier le message")}</span></button>${to.email ? `<a class="btn ghost" data-rq-mail href="#">${FL.icon("mail")}<span>${T("Open in my email app", "Ouvrir dans ma messagerie")}</span></a>` : ""}</div>
+      <h3>${T("Attach", "À joindre")}</h3><ul class="rq-docs"></ul>
+      <h3>${T("Tips", "Conseils")}</h3><ul>
         <li>${T("Send it at least 4 weeks before leaving: authorities often answer slowly.", "Envoie-le au moins 4 semaines avant le départ : les autorités répondent souvent lentement.")}</li>
         <li>${T("No answer after 2 weeks? Write again, and also ask the country's embassy.", "Pas de réponse après 2 semaines ? Relance, et demande aussi à l'ambassade du pays.")}</li>
         <li>${T("Keep the answer on your phone and on paper: show it if you are checked.", "Garde la réponse sur ton téléphone et sur papier : montre-la en cas de contrôle.")}</li>
@@ -339,11 +329,12 @@ window.FL = window.FL || {};
       const E = EM[f.lg.value], v = n => f[n].value.trim(), l = f.lg.value;
       const docList = docsFor(dx.type);
       subj.value = `${E.subj[dx.type]}${v("from") ? ` (${date(v("from"), l)} – ${date(v("to"), l)})` : ""}`;
-      body.value = [E.hello, "", E.intro.replace("{country}", cName(iso, l)).replace("{from}", date(v("from"), l)).replace("{to}", date(v("to"), l)), "", E.ask[dx.type], "", E.head,
+      const text = l => { const E = EM[l]; return [E.hello, "", E.intro.replace("{country}", cName(iso, l)).replace("{from}", date(v("from"), l)).replace("{to}", date(v("to"), l)), "", E.ask[dx.type], "", E.head,
         `- ${E.name}: ${blank(v("name"))}`, `- ${E.nat}: ${blank(v("nat"))}`, ...(v("pass") ? [`- ${E.pass}: ${v("pass")}`] : []),
-        `- ${E.drone}: ${blank(d.name)}${d.w ? `, ${d.w} g` : ""}`, `- ${E.serial}: ${blank(v("serial"))}`, `- ${E.places}: ${blank(v("places"))}`,
+        `- ${E.drone}: ${blank(v("dn"))}${v("dw") ? `, ${v("dw")} g` : ""}`, `- ${E.serial}: ${blank(v("serial"))}`, `- ${E.places}: ${blank(v("places"))}`,
         `- ${E.dates}: ${date(v("from"), l)} – ${date(v("to"), l)}`, `- ${E.ins}: ${blank(v("ins"))}`, "", E.rules,
-        ...(docList.length ? ["", E.att, ...docList.map(k => `- ${E.docs[k]}`)] : []), "", E.thanks, "", E.bye, blank(v("name"))].join("\n");
+        ...(docList.length ? ["", E.att, ...docList.map(k => `- ${E.docs[k]}`)] : []), "", E.thanks, "", E.bye, blank(v("name"))].join("\n"); };
+      body.value = text(l); const mineL = EM[FL.lang] ? FL.lang : "en"; m.querySelector(".rq-tr").hidden = l === mineL; m.querySelector(".rq-own").textContent = text(mineL); // the visitor reads what the letter says
       docs.innerHTML = docList.map(k => `<li>${esc(EM[fr ? "fr" : "en"].docs[k].replace(/^./, ch => ch.toUpperCase()))}</li>`).join("") || `<li>${T("Nothing: it is a question.", "Rien : c'est une question.")}</li>`;
       if (mail) mail.href = `mailto:${to.email}?subject=${encodeURIComponent(subj.value)}&body=${encodeURIComponent(body.value)}`;
       try { localStorage.setItem("cid_req", JSON.stringify({ name: v("name"), nat: v("nat"), ins: v("ins") })); } catch (e) {}

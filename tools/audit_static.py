@@ -20,7 +20,7 @@ for p in pages:
         if re.search(pat, src):
             issues[name].append(rel)
     if not re.search(r"<title>[^<]{5,}</title>", s): issues["no title"].append(rel)
-    if rel != "404.html" and not re.search(r'<meta name="description" content="[^"]{20,}"', s): issues["no description"].append(rel)
+    if rel not in ("404.html", "offline.html") and not re.search(r'<meta name="description" content="[^"]{20,}"', s): issues["no description"].append(rel)
     ids = re.findall(r'\sid="([^"]+)"', s)
     dup = [i for i, c in collections.Counter(ids).items() if c > 1]
     if dup: issues["duplicate id"].append(f"{rel} {dup[:3]}")
@@ -28,7 +28,7 @@ for p in pages:
         if u.startswith(("http://", "https://", "mailto:", "tel:", "data:", "#", "javascript:")) or "{" in u: continue
         path = unquote(urlparse(u).path)
         if not path: continue
-        tgt = (p.parent / path).resolve()
+        tgt = (D / path.lstrip("/") if path.startswith("/") else p.parent / path).resolve()
         if tgt.is_dir(): tgt = tgt / "index.html"
         if not tgt.exists(): issues["broken internal link"].append(f"{rel} -> {u}")
     for u in re.findall(r'hreflang="[^"]+" href="([^"]+)"', s):

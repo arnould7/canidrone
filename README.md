@@ -9,16 +9,30 @@ followers, drone passport, spot map, "My trips", weather (Open-Meteo is free onl
 
 | Path | What |
 | --- | --- |
-| `data/countries.json` | Verified country rules (bilingual), EU common rules |
-| `data/drones.json` | Drone models (weight, EU class) |
-| `data/world.json` | Map shapes and country names (made by `tools/make_world.js`) |
-| `src/` | Stylesheet and scripts (checker, guide, pilots' messages, map, account, data layer) |
-| `data/guide_detail.json` | Premium screen-by-screen detail of official forms, key `ISO:step` (filled in waves) |
-| `vendor/` | Supabase client, globe (d3-geo); Leaflet only for the paused Premium page |
-| `supabase/schema.sql` | Database, security rules, photo storage, pilots' messages (pilots, posts, reactions, reports); follows, stamps, trips, flights: no longer used by the site |
-| `build.py` | Generates the site into `docs/` (`python3 build.py`) |
-| `agent/` | Instructions and journal for the daily AI agent |
+| `PRODUCT.md`, `DESIGN.md` | What the site is for, and how it looks (read both before changing a page) |
+| `data/countries.json` | Verified country rules (bilingual), EU common rules, glossary |
+| `data/drones.json` | Drone models (weight, EU class, battery energy) |
+| `data/travel.json`, `data/airlines.json`, `data/customs_sheet.json` | Customs warnings, temporary restrictions, emergency numbers, airlines, customs sheets |
+| `data/guide_detail.json` | Official forms, screen by screen, key `ISO:step` |
+| `data/maps/`, `data/shapes.svg`, `data/globe50.json` | Country charts, silhouettes, fine borders: made by `tools/make_charts.mjs` from Natural Earth |
+| `data/icons.svg` | Lucide icons used by the site: made by `tools/make_icons.py` |
+| `src/` | Stylesheet and scripts. `checker.js` = the answer and the forms, `guide.js` = the checklist, `trip.js`, `planner.js`, `worldmap.js` (home), `globe.js`, `social.js` (pilots' messages), `store.js` (accounts), `ui.js` (windows, icons, names), `sw.js` (offline) |
+| `vendor/` | Supabase client, d3-geo, B612 fonts (OFL), licences |
+| `supabase/schema.sql` | Database, security rules, photo storage, pilots' messages |
+| `build.py` | Generates the site into `docs/` (`python3 build.py`, about 5 seconds) |
+| `tools/check_answers.py` | Checks that each page says the same answer as the scripts. Run it after any change to a rule |
+| `tools/audit_static.py` | Broken links, missing titles, leftovers of translation |
+| `tools/e2e/` | Full journeys with a local database (see its README) |
+| `agent/` | Instructions and journal for the AI agent |
 | `SETUP.md` | Step-by-step setup (French) |
+
+**The answer of a country page** ("Yes, after 2 steps.", "Start at least 4 weeks before you leave.") is computed twice with the same rules:
+`answer()` in `build.py` for the page as it is sent, `FL.answer` in `src/checker.js` for the visitor's own drone. The delay of each step
+comes from its `time` text (`start_days` in `build.py`), or is 4 weeks when the visitor has to write to an authority; `lead` (days) in the data overrides it.
+In `extras`, `early` marks a rule to settle before leaving: give it a `title`, and `need: true` if every visitor has to do it.
+
+**Weight of the pages**: each country page carries only its own rules; `assets/data/core-<lang>.js` (index, names, drones) is on every page,
+`rules-<lang>.js` only on the planner and the trip. The Supabase library is downloaded only when it is needed.
 
 Hosting: GitHub Pages, branch `main`, folder `/docs`. Without Supabase config the site runs in demo mode.
 

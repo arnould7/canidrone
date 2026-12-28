@@ -5,10 +5,8 @@ window.FL = window.FL || {};
   const fr = FL.lang === "fr";
   const T = (en, frs) => (fr ? frs : en);
   const st = () => FL.store;
-  const idx = {}; (FL.countryIndex || []).forEach(c => idx[c.iso2] = c);
-  const cname = iso => idx[iso] ? L(idx[iso].name) : iso || "";
-  const flag = iso => iso && /^[A-Z]{2}$/.test(iso) ? String.fromCodePoint(...[...iso].map(ch => 0x1f1a5 + ch.charCodeAt(0))) : "🏳️";
-  const loc = () => document.documentElement.lang || FL.lang;
+  const cname = FL.cname;
+  const loc = () => FL.lang === "en" ? "en-GB" : document.documentElement.lang || FL.lang;
   const ago = d => {
     const s = (Date.now() - new Date(d)) / 1000, rtf = new Intl.RelativeTimeFormat(loc(), { numeric: "auto" });
     if (s < 60) return rtf.format(0, "second");
@@ -24,15 +22,15 @@ window.FL = window.FL || {};
     rate: T("You posted a lot in the last hour: try again later.", "Tu as beaucoup posté dans la dernière heure : réessaie plus tard."), nick: T("Choose a nickname of 2 to 40 characters.", "Choisis un pseudo de 2 à 40 caractères."),
     banned: T("Your account can no longer publish. If you think it is a mistake, write to canidrone@gmail.com.", "Ton compte ne peut plus publier. Si tu penses que c'est une erreur, écris à canidrone@gmail.com."),
     image: T("This photo cannot be read. Try a JPG or PNG file.", "Cette photo est illisible. Essaie un fichier JPG ou PNG."), pilot: T("Choose your nickname first.", "Choisis d'abord ton pseudo.") };
-  const P = x => (FL.trPlain ? FL.trPlain(x) : x); // alerts and prompts are not part of the page: translate them here
   const errText = er => ERR[er && er.message] || T("Something went wrong, try again.", "Un problème est survenu, réessaie.");
   const avatar = p => `<span class="sc-av" aria-hidden="true">${esc(((p.display_name || p.handle || "?").trim()[0] || "?").toUpperCase())}</span>`;
 
   // ----- sign-in and nickname, asked only when the visitor wants to post -----
+  const nextTo = () => { const m = location.pathname.match(/(countries\/[\w-]+\.html)$/); return m ? "&next=" + encodeURIComponent(m[1] + "#share") : ""; }; // after signing in, back to the form
   function askAccount(why) {
-    FL.modal(`<div class="sc-ask"><p class="sc-big" aria-hidden="true">✍️</p><h2>${esc(why || T("Create a free account to post", "Crée un compte gratuit pour poster"))}</h2>
+    FL.modal(`<div class="sc-ask gd-detail-box"><h2>${esc(why || T("Create a free account to post", "Crée un compte gratuit pour poster"))}</h2>
       <p>${T("Reading is open to everyone. To post, a free account is enough.", "Tout le monde peut lire. Pour poster, un compte gratuit suffit.")}</p>
-      <div class="row-actions"><a class="btn" href="${FL.langRoot}account.html?signup=1">${T("Create my free account", "Créer mon compte gratuit")}</a><a class="btn ghost" href="${FL.langRoot}account.html">${T("Sign in", "Se connecter")}</a></div></div>`);
+      <div class="row-actions"><a class="btn" href="${FL.langRoot}account.html?signup=1${nextTo()}">${T("Create my free account", "Créer mon compte gratuit")}</a><a class="btn ghost" href="${FL.langRoot}account.html?signin=1${nextTo()}">${T("Sign in", "Se connecter")}</a></div></div>`);
   }
   // The nickname is the only public thing about an account. The database also wants a short unique code (handle): it is made from the nickname.
   async function saveNick(name) {
@@ -49,35 +47,35 @@ window.FL = window.FL || {};
     await st().ready; const u = st().user();
     if (!u) { askAccount(); return null; }
     const p = await st().myPilot(); if (p) return p;
+    if (u.nick) { try { return await saveNick(u.nick); } catch (e) { /* refused: ask for another one */ } } // chosen at sign-up, where its use is explained
     return new Promise(res => {
       const m = FL.modal(`<h2>${T("Your nickname", "Ton pseudo")}</h2><p class="muted">${T("It is shown with your messages. You can change it later in your account.", "Il s'affiche avec tes messages. Tu peux le changer plus tard dans ton compte.")}</p>
-        <form class="checker-form" onsubmit="return false"><label>${T("Nickname", "Pseudo")}<input name="nick" required minlength="2" maxlength="40" value="${esc((u.name || "").split("@")[0])}" translate="no"></label><p class="sc-err" role="alert" hidden></p><button class="btn" type="submit">${T("Continue", "Continuer")}</button></form>`);
+        <form class="checker-form" onsubmit="return false"><label>${T("Nickname", "Pseudo")}<input name="nick" required minlength="2" maxlength="40" value="${esc(u.nick || "")}" translate="no"></label><p class="sc-err" role="alert" hidden></p><button class="btn" type="submit">${T("Continue", "Continuer")}</button></form>`, { onClose: () => res(null) });
       const f = m.querySelector("form"), er = f.querySelector(".sc-err"); f.nick.focus();
-      f.addEventListener("submit", async () => { er.hidden = true; try { const p2 = await saveNick(f.nick.value); m.querySelector(".fl-modal-x").click(); res(p2); } catch (x) { er.textContent = errText(x); er.hidden = false; } });
-      new MutationObserver((_, o) => { if (!document.body.contains(m)) { o.disconnect(); res(null); } }).observe(document.body, { childList: true });
+      f.addEventListener("submit", async () => { er.hidden = true; try { const p2 = await saveNick(f.nick.value); res(p2); m.closeNow(); } catch (x) { er.textContent = errText(x); er.hidden = false; } });
     });
   }
 
   // ----- one post -----
   const media = p => {
-    let out = p.photo_url ? `<img class="sc-photo" src="${esc(p.photo_url)}" alt="${T("Photo", "Photo")}" loading="lazy">` : "";
-    if (p.media_url && /^https:\/\//.test(p.media_url)) { let host = ""; try { host = new URL(p.media_url).hostname.replace(/^www\./, ""); } catch (e) {} out += `<a class="sc-video" href="${esc(p.media_url)}" target="_blank" rel="noopener nofollow ugc">▶ <span>${T("Watch the video", "Voir la vidéo")}</span> · ${esc(host)} ↗</a>`; }
+    let out = p.photo_url ? `<img class="sc-photo" src="${esc(p.photo_url)}" alt="${T("Photo shared by the pilot", "Photo partagée par le pilote")}" loading="lazy">` : "";
+    if (p.media_url && /^https:\/\//.test(p.media_url)) { let host = ""; try { host = new URL(p.media_url).hostname.replace(/^www\./, ""); } catch (e) {} out += `<a class="sc-video" href="${esc(p.media_url)}" target="_blank" rel="noopener nofollow ugc">${FL.icon("play")}<span>${T("Watch the video", "Voir la vidéo")}</span> · ${esc(host)}</a>`; }
     return out;
   };
   function card(p, o = {}) {
     const me = st().user(), mine = me && me.id === p.user_id;
     const likeLbl = p.kind === "exp" || p.kind === "answer" ? T("Helpful", "Utile") : T("Like", "J'aime");
     const cu = p.kind === "exp" && p.customs && CUSTOMS[p.customs];
-    const meta = [p.kind === "exp" && !o.noCountry ? `✍️ <span>${T("Experience", "Retour d'expérience")}</span>` : "", p.kind !== "answer" && p.kind !== "comment" && p.country && !o.noCountry ? `<span>${flag(p.country)} ${esc(cname(p.country))}</span>` : "",
-      p.place ? `📍 <span translate="no">${esc(p.place)}</span>` : "", p.drone ? `🚁 <span translate="no">${esc(p.drone)}</span>` : "", p.trip_month ? `🗓 <span translate="no">${esc(month(p.trip_month))}</span>` : ""].filter(Boolean).join(" · ");
+    const meta = [p.kind === "exp" && !o.noCountry ? `<span>${FL.icon("pen-line")}${T("Experience", "Retour d'expérience")}</span>` : "", p.kind !== "answer" && p.kind !== "comment" && p.country && !o.noCountry ? `<span>${esc(cname(p.country))}</span>` : "",
+      p.place ? `<span translate="no">${FL.icon("map-pin")}${esc(p.place)}</span>` : "", p.drone ? `<span translate="no">${FL.icon("drone")}${esc(p.drone)}</span>` : "", p.trip_month ? `<span translate="no">${FL.icon("calendar-check")}${esc(month(p.trip_month))}</span>` : ""].filter(Boolean).join("");
     const replies = p.kind === "question" ? T("Answers", "Réponses") : T("Comments", "Commentaires");
     return `<article class="sc-post sc-${p.kind}" data-post="${p.id}">
       <header>${avatar(p)}<div><strong class="sc-name" translate="no">${esc(p.display_name)}</strong> <span class="muted"><span translate="no">${esc(ago(p.created_at))}</span></span>${meta ? `<p class="sc-meta">${meta}</p>` : ""}</div></header>
       ${p.title ? `<h3 class="sc-title" translate="no">${esc(p.title)}</h3>` : ""}${cu ? `<p class="sc-cust st-${cu[0]}">${esc(cu[1])}</p>` : ""}
       ${p.body ? `<div class="sc-body" translate="no"><p>${para(p.body)}</p></div>` : ""}${media(p)}
-      <footer><button type="button" class="sc-act${o.liked ? " on" : ""}" data-like="${p.id}" aria-pressed="${!!o.liked}">${p.kind === "exp" || p.kind === "answer" ? "👍" : "❤️"} <span>${likeLbl}</span> <b>${p.like_count || 0}</b></button>
-        ${o.replies !== false && (p.kind === "question" || p.kind === "flight" || p.kind === "exp") ? `<button type="button" class="sc-act" data-replies="${p.id}" data-kind="${p.kind}">💬 <span>${replies}</span> <b>${p.reply_count || 0}</b></button>` : ""}
-        ${mine ? `<button type="button" class="sc-act" data-del="${p.id}">🗑 <span>${T("Delete", "Supprimer")}</span></button>` : `<button type="button" class="sc-act sc-rep" data-report="${p.id}">⚑ <span>${T("Report", "Signaler")}</span></button>`}</footer>
+      <footer><button type="button" class="sc-act${o.liked ? " on" : ""}" data-like="${p.id}" aria-pressed="${!!o.liked}">${FL.icon(p.kind === "exp" || p.kind === "answer" ? "thumbs-up" : "heart")}<span>${likeLbl}</span> <b>${p.like_count || 0}</b></button>
+        ${o.replies !== false && (p.kind === "question" || p.kind === "flight" || p.kind === "exp") ? `<button type="button" class="sc-act" data-replies="${p.id}" data-kind="${p.kind}">${FL.icon("message-circle")}<span>${replies}</span> <b>${p.reply_count || 0}</b></button>` : ""}
+        ${mine ? `<button type="button" class="sc-act" data-del="${p.id}">${FL.icon("trash-2")}<span>${T("Delete", "Supprimer")}</span></button>` : `<button type="button" class="sc-act sc-rep" data-report="${p.id}">${FL.icon("flag")}<span>${T("Report", "Signaler")}</span></button>`}</footer>
       <div class="sc-thread" hidden></div></article>`;
   }
   async function list(root, posts, o = {}) {
@@ -90,12 +88,12 @@ window.FL = window.FL || {};
       const b = e.target.closest("button"); if (!b || !root.contains(b)) return;
       if (b.dataset.like) {
         if (!st().user()) return askAccount();
-        try { const on = await st().react(b.dataset.like); const n = b.querySelector("b"); n.textContent = Math.max(0, +n.textContent + (on ? 1 : -1)); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); } catch (x) { alert(P(errText(x))); }
+        try { const on = await st().react(b.dataset.like); const n = b.querySelector("b"); n.textContent = Math.max(0, +n.textContent + (on ? 1 : -1)); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); } catch (x) { FL.toast(errText(x)); }
       }
-      if (b.dataset.del) { if (!confirm(P(T("Delete this post?", "Supprimer ce post ?")))) return; await st().deletePost(b.dataset.del); reload(); }
+      if (b.dataset.del) { if (!(await FL.confirm(T("Delete this post?", "Supprimer ce post ?"), T("This cannot be undone.", "C'est irréversible."), T("Delete", "Supprimer")))) return; await st().deletePost(b.dataset.del); reload(); }
       if (b.dataset.report) {
         if (!st().user()) return askAccount();
-        const why = prompt(P(T("Why are you reporting this post? (spam, insult, false or dangerous info…)", "Pourquoi signales-tu ce post ? (spam, insulte, info fausse ou dangereuse…)"))); if (why === null) return;
+        const why = await FL.ask(T("Report this post", "Signaler ce post"), T("What is wrong with it? (spam, insult, false or dangerous info…)", "Qu'est-ce qui ne va pas ? (spam, insulte, info fausse ou dangereuse…)"), T("Send", "Envoyer")); if (why === null) return;
         await st().reportPost(b.dataset.report, why.slice(0, 300)); b.disabled = true; b.querySelector("span").textContent = T("Reported, thanks", "Signalé, merci");
       }
       if (b.dataset.replies) {
@@ -112,20 +110,20 @@ window.FL = window.FL || {};
       <form class="sc-reply" onsubmit="return false"><textarea name="body" rows="2" maxlength="3000" required placeholder="${kind === "answer" ? T("Your answer…", "Ta réponse…") : T("Write a comment…", "Écris un commentaire…")}"></textarea><button class="btn sm" type="submit">${T("Send", "Envoyer")}</button></form>`;
     th.querySelector("form").onsubmit = async ev => {
       ev.preventDefault(); const f = ev.target; if (!(await ensurePilot())) return;
-      try { await st().createPost({ kind, parent_id: pid, body: f.body.value }); onAdd && onAdd(); await thread(th, pid, kind, onAdd); } catch (x) { alert(P(errText(x))); }
+      try { await st().createPost({ kind, parent_id: pid, body: f.body.value }); onAdd && onAdd(); await thread(th, pid, kind, onAdd); } catch (x) { FL.toast(errText(x)); }
     };
   }
 
   // ----- post forms -----
   const droneField = async () => {
-    const mine = st().user() ? await st().listDrones().catch(() => []) : [];
-    return `<label>${T("Drone", "Drone")}<input name="drone" maxlength="60" list="sc-drones" placeholder="DJI Mini 4 Pro" value="${esc(mine[0] ? mine[0].name : "")}"><datalist id="sc-drones">${mine.map(d => `<option value="${esc(d.name)}">`).join("")}${(FL.drones || []).map(d => `<option value="${esc(d.brand + " " + d.model)}">`).join("")}</datalist></label>`;
+    const mine = st().user() ? await st().listDrones().catch(() => []) : [], ch = FL.readChoice().drone, kept = /^m:/.test(ch) ? FL.droneOf(ch, []).name : "";
+    return `<label>${T("Which drone did you take? (optional)", "Quel drone avais-tu ? (facultatif)")}<input name="drone" maxlength="60" list="sc-drones" value="${esc(mine[0] ? mine[0].name : kept)}"><datalist id="sc-drones">${mine.map(d => `<option value="${esc(d.name)}">`).join("")}${(FL.drones || []).map(d => `<option value="${esc(d.brand + " " + d.model)}">`).join("")}</datalist></label>`;
   };
   async function expForm(iso) {
     return `<form class="checker-form sc-form" data-sc-form="exp" onsubmit="return false">
       <label>${T("When did you go?", "Tu y es allé quand ?")}<input type="month" name="trip_month" required max="${new Date().toISOString().slice(0, 7)}"></label>
       ${await droneField()}
-      <label>${T("At customs", "À la douane")}<select name="customs">${Object.entries(CUSTOMS).map(([k, v]) => `<option value="${k}">${esc(v[1])}</option>`).join("")}</select></label>
+      <label>${T("At customs", "À la douane")}<select name="customs" required><option value="">${T("Choose…", "Choisis…")}</option>${Object.entries(CUSTOMS).map(([k, v]) => `<option value="${k}">${esc(v[2])}</option>`).join("")}</select></label>
       <label class="sc-wide">${T("Your experience", "Ton expérience")}<textarea name="body" rows="5" maxlength="3000" required placeholder="${T("Customs, police, paperwork, where you could fly, tips for the next pilots…", "Douane, police, démarches, où tu as pu voler, conseils pour les prochains pilotes…")}"></textarea></label>
       <label class="sc-wide">${T("Photo (optional)", "Photo (facultatif)")}<input type="file" name="photo" accept="image/*"></label>
       <p class="sc-wide sc-prev" hidden></p>
@@ -141,43 +139,47 @@ window.FL = window.FL || {};
     const btn = f.querySelector("[type=submit]"), label = btn.textContent, photo = f.photo && f.photo.files[0]; btn.disabled = true; if (photo) btn.textContent = T("Sending…", "Envoi…");
     try {
       const v = n => f[n] ? f[n].value.trim() : "";
-      await st().createPost({ kind: k, country: iso, title: v("title"), body: v("body"), drone: v("drone"), customs: v("customs") || null, trip_month: v("trip_month") ? v("trip_month") + "-01" : null }, photo);
-      return true;
-    } catch (x) { alert(P(errText(x))); return false; } finally { btn.disabled = false; btn.textContent = label; }
+      return await st().createPost({ kind: k, country: iso, title: v("title"), body: v("body"), drone: v("drone"), customs: v("customs") || null, trip_month: v("trip_month") ? v("trip_month") + "-01" : null }, photo);
+    } catch (x) { FL.toast(errText(x)); return false; } finally { btn.disabled = false; btn.textContent = label; }
   }
 
   // ----- country page: experiences and questions -----
   async function renderCountry(root) {
     const iso = root.dataset.country; await st().ready;
     let tab = "exp", sort = "new";
-    root.innerHTML = `<h2 id="community-h"><span>${T("From other pilots", "Retours de pilotes")}</span> · <span>${flag(iso)} ${esc(cname(iso))}</span></h2>
-      <p class="muted">${T("What pilots lived there: customs, police, paperwork and tips.", "Ce que les pilotes ont vécu sur place : douane, police, démarches et conseils.")}</p>
-      <div class="sc-tabs" role="tablist"><button type="button" role="tab" data-tab="exp">✍️ <span>${T("Experiences", "Retours d'expérience")}</span></button><button type="button" role="tab" data-tab="question">❓ <span>${T("Questions", "Questions")}</span></button></div>
+    root.innerHTML = `<h2 id="community-h">${T("From other pilots", "Retours de pilotes")}</h2>
+      <p class="sub">${T("What happened to pilots there: customs, police, paperwork and tips.", "Ce que les pilotes ont vécu sur place : douane, police, démarches et conseils.")}</p>
+      <div class="sc-tabs" role="tablist"><button type="button" role="tab" data-tab="exp">${T("Experiences", "Retours d'expérience")}</button><button type="button" role="tab" data-tab="question">${T("Questions", "Questions")}</button></div>
       <div class="sc-pane"></div>`;
     const pane = root.querySelector(".sc-pane");
     async function draw() {
       root.querySelectorAll("[data-tab]").forEach(b => { b.classList.toggle("on", b.dataset.tab === tab); b.setAttribute("aria-selected", b.dataset.tab === tab); });
-      pane.innerHTML = `<p class="muted">…</p>`;
-      let rows = await st().listPosts({ kind: tab, country: iso, limit: 50 }).catch(() => []);
+      pane.setAttribute("aria-busy", "true");
+      let rows = await st().listPosts({ kind: tab, country: iso, limit: 50 }).catch(() => null); pane.removeAttribute("aria-busy");
+      if (!rows) { pane.innerHTML = `<p class="sc-empty">${T("The messages could not load. Check your connection, then try again.", "Les messages n'ont pas pu se charger. Vérifie ta connexion, puis réessaie.")}</p><div class="row-actions"><button type="button" class="btn sm" data-retry>${T("Try again", "Réessayer")}</button></div>`; pane.querySelector("[data-retry]").onclick = draw; return; }
       if (tab === "exp" && sort === "useful") rows = rows.slice().sort((a, b) => (b.like_count || 0) - (a.like_count || 0));
       const cnt = {}; rows.forEach(p => p.customs && (cnt[p.customs] = (cnt[p.customs] || 0) + 1));
       const n = rows.length, sum = tab === "exp" && n ? `<p class="sc-sum"><span>${n > 1 ? T(`Customs, according to ${n} pilots:`, `Douane, d'après ${n} pilotes :`) : T("Customs, according to 1 pilot:", "Douane, d'après 1 pilote :")}</span> ${Object.entries(cnt).map(([k, c]) => `<span class="sc-cust st-${CUSTOMS[k][0]}"><span>${esc(CUSTOMS[k][2])}</span> · ${c}</span>`).join(" ")}</p>` : "";
       const empty = { exp: T("No experience shared for this country yet. Been there with your drone? Be the first: it helps the next pilots a lot.", "Aucun retour d'expérience pour ce pays pour l'instant. Tu y es allé avec ton drone ? Sois le premier : ça aide beaucoup les prochains pilotes."),
         question: T("No question yet. Ask yours: pilots who have been there answer.", "Pas encore de question. Pose la tienne : les pilotes qui y sont allés répondent.") }[tab];
       const add = { exp: T("Share my experience", "Raconter mon expérience"), question: T("Ask a question", "Poser une question") }[tab];
-      pane.innerHTML = `<div class="sc-bar"><button class="btn sm" type="button" data-open>＋ <span>${add}</span></button>${tab === "exp" && rows.length > 1 ? `<label class="sc-sort">${T("Sort", "Trier")} <select data-sort><option value="new">${T("Newest", "Plus récents")}</option><option value="useful"${sort === "useful" ? " selected" : ""}>${T("Most helpful", "Plus utiles")}</option></select></label>` : ""}</div>
+      pane.innerHTML = `<div class="sc-bar"><button class="btn sm" type="button" data-open>${FL.icon("plus")}<span>${add}</span></button>${tab === "exp" && rows.length > 1 ? `<label class="sc-sort">${T("Sort", "Trier")} <select data-sort><option value="new">${T("Newest", "Plus récents")}</option><option value="useful"${sort === "useful" ? " selected" : ""}>${T("Most helpful", "Plus utiles")}</option></select></label>` : ""}</div>
         <div class="sc-form-slot" hidden></div>${sum}<div class="sc-list">${await list(pane, rows, { noCountry: true }) || `<p class="sc-empty">${esc(empty)}</p>`}</div>`;
       pane.querySelector("[data-open]").onclick = async () => {
         if (!st().user()) return askAccount();
-        const slot = pane.querySelector(".sc-form-slot"); slot.hidden = !slot.hidden; if (slot.hidden) return;
+        const slot = pane.querySelector(".sc-form-slot"); slot.hidden = !slot.hidden; if (slot.hidden) return slot.replaceChildren();
         slot.innerHTML = tab === "exp" ? await expForm(iso) : qForm();
-        const f = slot.querySelector("form");
-        f.onsubmit = async ev => { ev.preventDefault(); if (await submitForm(f, iso)) draw(); };
+        const f = slot.querySelector("form"); FL.markFields && FL.markFields(slot);
+        f.onsubmit = async ev => { // published: the new message is shown, with a word that it worked
+          ev.preventDefault(); const id = await submitForm(f, iso); if (!id) return; await draw();
+          const art = pane.querySelector(`[data-post="${CSS.escape(String(id))}"]`); if (art) { art.classList.add("is-new"); art.tabIndex = -1; art.focus({ preventScroll: true }); art.scrollIntoView({ block: "center" }); }
+          FL.toast(tab === "exp" ? T("Published. Thank you, it helps the next pilots.", "C'est publié. Merci, ça aide les prochains pilotes.") : T("Your question is published.", "Ta question est publiée."), true);
+        };
         if (f.photo) f.photo.onchange = () => { // shows the chosen photo, with a button to take it off
           const box = f.querySelector(".sc-prev"), file = f.photo.files[0]; box.hidden = !file; box.innerHTML = ""; if (!file) return;
           const img = new Image(), x = document.createElement("button"); img.alt = ""; img.src = URL.createObjectURL(file); img.onload = () => URL.revokeObjectURL(img.src);
           img.onerror = () => { f.photo.value = ""; box.textContent = ERR.image; };
-          x.type = "button"; x.className = "x"; x.textContent = "×"; x.setAttribute("aria-label", T("Remove", "Retirer")); x.onclick = () => { f.photo.value = ""; f.photo.onchange(); };
+          x.type = "button"; x.className = "x"; x.innerHTML = FL.icon("x"); x.setAttribute("aria-label", T("Remove", "Retirer")); x.onclick = () => { f.photo.value = ""; f.photo.onchange(); };
           box.append(img, x);
         };
         f.querySelector("input,textarea").focus();
@@ -186,8 +188,12 @@ window.FL = window.FL || {};
     }
     root.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
     bindActions(root, draw);
-    if (/^#(community|experiences?)$/.test(location.hash)) setTimeout(() => root.scrollIntoView(), 50);
-    draw();
+    const share = async () => { tab = "exp"; await draw(); root.closest("section").scrollIntoView(); if (st().user() || !(FL.store.maybeUser && FL.store.maybeUser())) pane.querySelector("[data-open]").click(); };
+    document.addEventListener("click", e => { const a = e.target.closest('a[data-share][href="#share"]'); if (a) { e.preventDefault(); share(); } });
+    if (location.hash === "#share") { history.replaceState(null, "", location.pathname + location.search); return share(); }
+    if (/^#(community|experiences?)$/.test(location.hash)) { setTimeout(() => root.closest("section").scrollIntoView(), 50); return draw(); }
+    if (!("IntersectionObserver" in window) || FL.store.maybeUser()) return draw();
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); draw(); } }, { rootMargin: "600px 0px" }); io.observe(root);
   }
 
   // ----- moderation page (admins only; the database refuses the actions to anyone else) -----
@@ -201,13 +207,13 @@ window.FL = window.FL || {};
       let q; try { q = await st().modQueue(); } catch (e) { root.innerHTML = `<p class="sc-err">${esc(errText(e))}</p>`; return; }
       const reasons = rs => rs.length ? `<ul class="md-reasons">${rs.map(r => `<li><span translate="no">${esc(r.reason || "—")}</span> <small class="muted">${esc(ago(r.created_at || new Date()))}</small></li>`).join("")}</ul>` : "";
       const status = (x, n) => `<p class="md-status"><span class="sc-cust st-${x.hidden ? "stop" : "warn"}">${x.hidden ? T("Hidden", "Masqué") : T("Visible", "Visible")}</span> <b>${n}</b> ${n > 1 ? T("reports", "signalements") : T("report", "signalement")}${x.hidden ? "" : ` <small class="muted">(${T("hidden automatically at 5", "masqué automatiquement à 5")})</small>`}</p>`;
-      const acts = (kind, x) => `<div class="row-actions"><button class="btn sm" type="button" data-md-ok="${kind}:${x.id}">✅ ${x.hidden ? T("Make visible again", "Remettre visible") : T("Nothing wrong, clear the reports", "Rien à signaler, effacer les signalements")}</button><button class="btn danger sm" type="button" data-md-del="${kind}:${x.id}">🗑 ${T("Delete", "Supprimer")}</button></div>`;
+      const acts = (kind, x) => `<div class="row-actions"><button class="btn sm" type="button" data-md-ok="${kind}:${x.id}">${FL.icon("check")}${x.hidden ? T("Make visible again", "Remettre visible") : T("Nothing wrong, clear the reports", "Rien à signaler, effacer les signalements")}</button><button class="btn danger sm" type="button" data-md-del="${kind}:${x.id}">${FL.icon("trash-2")}${T("Delete", "Supprimer")}</button></div>`;
       const posts = q.posts.sort((a, b) => b.reports.length - a.reports.length);
-      root.innerHTML = `${embed ? `<p class="muted">${T("Messages hidden after 5 reports, or already reported. Put back what is fine, delete the rest.", "Les messages masqués après 5 signalements, ou déjà signalés. Remets visible ce qui est correct, supprime le reste.")}</p>` : `<section class="hero"><h1>🛡 ${T("Moderation", "Modération")}</h1><p>${T("Messages hidden after 5 reports, or already reported. Put back what is fine, delete the rest.", "Les messages masqués après 5 signalements, ou déjà signalés. Remets visible ce qui est correct, supprime le reste.")}</p></section>`}
-        <h2>${T("Messages", "Messages")} (${posts.length})</h2>${posts.map(x => `<div class="card md-item">${status(x, x.reports.length)}${card({ ...x, like_count: 0, reply_count: 0 }, { replies: false })}${reasons(x.reports)}${acts("post", x)}</div>`).join("") || `<p class="sc-empty">${T("Nothing to review.", "Rien à modérer.")} 🎉</p>`}`;
+      root.innerHTML = `${embed ? `<p class="muted">${T("Messages hidden after 5 reports, or already reported. Put back what is fine, delete the rest.", "Les messages masqués après 5 signalements, ou déjà signalés. Remets visible ce qui est correct, supprime le reste.")}</p>` : `<section class="hero"><h1>${T("Moderation", "Modération")}</h1><p>${T("Messages hidden after 5 reports, or already reported. Put back what is fine, delete the rest.", "Les messages masqués après 5 signalements, ou déjà signalés. Remets visible ce qui est correct, supprime le reste.")}</p></section>`}
+        <h2>${T("Messages", "Messages")} (${posts.length})</h2>${posts.map(x => `<div class="card md-item">${status(x, x.reports.length)}${card({ ...x, like_count: 0, reply_count: 0 }, { replies: false })}${reasons(x.reports)}${acts("post", x)}</div>`).join("") || `<p class="sc-empty">${T("Nothing to review.", "Rien à modérer.")}</p>`}`;
       root.querySelectorAll(".md-item .sc-post footer").forEach(f => f.remove());
       root.querySelectorAll("[data-md-ok]").forEach(b => b.onclick = async () => { const [k, id] = b.dataset.mdOk.split(":"); await st().modRestore(k, id); draw(); });
-      root.querySelectorAll("[data-md-del]").forEach(b => b.onclick = async () => { if (!confirm(P(T("Delete for good?", "Supprimer définitivement ?")))) return; const [k, id] = b.dataset.mdDel.split(":"); await st().modDelete(k, id); draw(); });
+      root.querySelectorAll("[data-md-del]").forEach(b => b.onclick = async () => { if (!(await FL.confirm(T("Delete for good?", "Supprimer définitivement ?"), "", T("Delete", "Supprimer")))) return; const [k, id] = b.dataset.mdDel.split(":"); await st().modDelete(k, id); draw(); });
     }
     draw();
   }

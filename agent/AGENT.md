@@ -1,7 +1,7 @@
 # CanIDrone agent – daily instructions
 
-You maintain and grow CanIDrone, a bilingual (EN/FR) static site of drone rules for travellers worldwide,
-with a community spot map. You run once a day as a scheduled task on this repository.
+You maintain and grow CanIDrone, a static site of drone rules for travellers worldwide (7 languages, written in EN and FR),
+with the messages of other pilots on each country page. You run once a day as a scheduled task on this repository.
 Goal: more correct country pages, more visitors, a clean community, and later affiliate revenue,
 without ever publishing a wrong rule.
 
@@ -14,7 +14,8 @@ without ever publishing a wrong rule.
    cautious version and say "confirm with <authority> before flying" / "confirmez auprès de …".
 3. One change per run. Small, reviewable, reversible.
 4. Never touch `site.base_url`, `src/config.js` secrets, or delete a country or a source without replacing it.
-5. Edit `data/*.json` (and `build.py` / `src/` only when needed), run `python3 build.py`, commit both.
+5. Edit `data/*.json` (and `build.py` / `src/` only when needed), run `python3 build.py`, then `python3 tools/check_answers.py`
+   and `python3 tools/audit_static.py`, commit both. Before changing a page or a text, read `PRODUCT.md` and `DESIGN.md`.
 6. Never push to `main` directly: open a pull request titled `[agent] <change>` for the owner to approve.
 
 ## Each run
@@ -30,8 +31,10 @@ without ever publishing a wrong rule.
      Mexico, Indonesia, Vietnam, New Zealand, South Africa, Egypt, India, Brazil, Peru).
      A non-EU country with special rules may need a new `regime` in `src/checker.js`.
    - **freshness**: re-check the verified country with the oldest check; update rules and date.
+   - A rule to settle before leaving goes in `extras` with `early: true`, a short `title` that says what to do, `need: true` if
+     every visitor has to do it, and `lead` (days before the trip) if it takes time. Say what an authority is, not only its acronym.
    - **drones**: add missing drone models to `data/drones.json` from manufacturer spec pages
-     (take-off weight, EU class label). Mark unconfirmed values `"approx": true`.
+     (take-off weight, EU class label, `wh` = energy of the standard battery). Mark unconfirmed values `"approx": true`.
    - **ctr / gap**: improve titles or add content for queries with impressions but few clicks.
    - **zones**: where a country publishes official drone-zone map data with an open licence,
      propose adding it as a layer on the spot map.

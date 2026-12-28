@@ -1,212 +1,171 @@
-/* Home page: country search, and the world map (hover = quick panel, click/tap = pinned panel with a link to the rules). */
+/* Home page: the globe, the key that filters it, the country search and the list of every country. */
 (function () {
-  const el = document.getElementById("worldmap"); if (!el) return;
-  const { t, L, esc } = FL;
-  const idx = {}; FL.countryIndex.forEach(c => idx[c.iso2] = c);
-  const color = c => !c ? "var(--m-none)" : c.tier === "verified" ? `var(--m-${c.verdict})` : c.cust === "ban" ? "var(--m-restricted)" : c.tier === "eu" ? "var(--m-eu)" : "var(--m-none)";
-  const status = c => c.tier === "verified" ? t("verdict_" + c.verdict) : c.cust === "ban" ? t("verdict_restricted") : c.tier === "eu" ? t("tier_eu") : t("tier_basic");
+  const box = document.getElementById("worldmap"); if (!box) return;
+  const { L, esc } = FL, fr = FL.lang === "fr", T = (en, f) => (fr ? f : en);
+  const idx = FL.byIso, TOK = { easy: "go", paperwork: "step", restricted: "ban", unclear: "unk" };
+  const pick = document.getElementById("pick"), hint = pick.innerHTML;
+  const status = c => FL.t("verdict_" + (c.verdict || "unclear"));
+  let G = null, key = "", sum = null;
 
-  fetch(FL.root + "assets/world.json").then(r => r.json()).then(W => {
-    const shapes = W.countries.map(c => {
-      const ci = idx[c.iso2]; const fill = color(ci);
-      return c.dot
-        ? `<circle class="cty dot" data-iso="${c.iso2}" cx="${c.cx}" cy="${c.cy}" r="2.6" fill="${fill}"/>`
-        : `<path class="cty" data-iso="${c.iso2}" d="${c.d}" fill="${fill}"/>`;
-    }).join("");
-    el.innerHTML = `
-      <div class="map-tools">
-        <div class="zoom"><button type="button" data-z="1.5" aria-label="Zoom in">+</button><button type="button" data-z="0.667" aria-label="Zoom out">−</button></div>
-      </div>
-      <svg viewBox="0 0 ${W.w} ${W.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World map of drone rules">${shapes}</svg>
-      <canvas class="globe" hidden role="img" aria-label="3D globe of drone rules"></canvas>
-      <div class="map-tip" hidden></div>
-      <div class="map-panel" hidden></div>
-      <ul class="legend"></ul>`;
-    const svg = el.querySelector("svg"), tip = el.querySelector(".map-tip"), panel = el.querySelector(".map-panel");
-    el.querySelector(".legend").innerHTML = [["--m-easy", t("verdict_easy")], ["--m-paperwork", t("verdict_paperwork")], ["--m-restricted", t("verdict_restricted")], ["--m-unclear", t("verdict_unclear")]]
-      .map(([v, x]) => `<li><i style="background:var(${v})"></i>${esc(x)}</li>`).join("");
-    let pinned = null;
-    const R = el.clientWidth < 700 ? 0.9 : W.h / W.w; // taller view on phones
-    let vb = [0, 0, W.w, W.w * R > W.h ? W.h : W.w * R];
-    const setVB = () => svg.setAttribute("viewBox", vb.map(v => v.toFixed(1)).join(" "));
-    function zoom(f, cx, cy) {
-      const nw = Math.min(R < W.h / W.w + 0.01 ? W.w : W.h / R, Math.max(60, vb[2] / f)), nh = nw * R;
-      cx = cx ?? vb[0] + vb[2] / 2; cy = cy ?? vb[1] + vb[3] / 2;
-      vb = [Math.max(0, Math.min(W.w - nw, cx - (cx - vb[0]) * nw / vb[2])), Math.max(0, Math.min(W.h - nh, cy - (cy - vb[1]) * nh / vb[3])), nw, nh]; setVB();
-    }
-    function card(iso, pinned) {
-      const c = idx[iso]; const w = W.countries.find(x => x.iso2 === iso);
-      const name = c ? L(c.name) : (FL.lang === "fr" ? w.fr : w.en);
-      const cu = c && window.FLYLEGAL.customs && window.FLYLEGAL.customs[c.iso2];
-      const sum = c && c.summary ? `<p>${esc(L(c.summary))}</p>` : cu && cu.lvl === "ban" ? `<p>${esc(FL.lang === "fr" ? cu.fr : cu.en)}</p>` : "";
-      const st = c ? status(c) : t("tier_basic");
-      const dotc = color(c);
-      return `<div class="pc-head"><i style="background:${dotc}"></i><strong>${esc(name)}</strong>${pinned ? `<button class="x" type="button" aria-label="Close">×</button>` : ""}</div>
-        <div class="pc-status">${esc(st)}</div>${sum}
-        ${pinned && c ? `<div class="pc-actions"><a class="btn" href="${FL.langRoot}countries/${c.slug}.html">${t("seeDetails")} →</a></div>` : ""}`;
-    }
-    const isTouch = matchMedia("(hover: none)").matches;
-    svg.addEventListener("pointermove", e => {
-      if (isTouch || drag) return;
-      const p = e.target.closest(".cty");
-      if (!p) { tip.hidden = true; return; }
-      tip.innerHTML = card(p.dataset.iso, false); tip.hidden = false;
-      const r = el.getBoundingClientRect();
-      let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14;
-      if (x + 260 > r.width) x = e.clientX - r.left - 270;
-      tip.style.transform = `translate(${x}px,${y}px)`;
-    });
-    svg.addEventListener("pointerleave", () => tip.hidden = true);
-    function unpin() { panel.hidden = true; pinned = null; svg.querySelectorAll(".on").forEach(n => n.classList.remove("on")); if (G) G.select(null); }
-    function pin(iso) {
-      if (iso === pinned && !panel.hidden) return unpin(); // same country again: close its panel
-      pinned = iso;
-      svg.querySelectorAll(".on").forEach(n => n.classList.remove("on"));
-      const n = svg.querySelector(`[data-iso="${iso}"]`); if (n) n.classList.add("on");
-      panel.innerHTML = card(iso, true); panel.hidden = false; tip.hidden = true; FL.reveal(panel);
-      if (G) G.select(iso);
-    }
-    let drag = null, moved = false;
-    svg.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, vb: vb.slice() }; moved = false; });
-    window.addEventListener("pointermove", e => {
-      if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (Math.abs(dx) + Math.abs(dy) > 5) moved = true; if (!moved) return;
-      const k = vb[2] / svg.clientWidth;
-      vb[0] = Math.max(0, Math.min(W.w - vb[2], drag.vb[0] - dx * k)); vb[1] = Math.max(0, Math.min(W.h - vb[3], drag.vb[1] - dy * k)); setVB();
-    });
-    window.addEventListener("pointerup", e => {
-      if (drag && !moved) { const p = e.target.closest && e.target.closest(".cty"); if (p) pin(p.dataset.iso); else unpin(); }
-      drag = null;
-    });
-    svg.addEventListener("wheel", e => {
-      e.preventDefault(); const r = svg.getBoundingClientRect();
-      zoom(e.deltaY < 0 ? 1.25 : 0.8, vb[0] + (e.clientX - r.left) / r.width * vb[2], vb[1] + (e.clientY - r.top) / r.height * vb[3]);
-    }, { passive: false });
-    el.querySelectorAll("[data-z]").forEach(b => b.onclick = () => globeOn && G ? G.zoom(+b.dataset.z) : zoom(+b.dataset.z));
-    if (el.clientWidth < 700) { const de = W.countries.find(x => x.iso2 === "DE"); const w0 = 230; vb = [Math.max(0, de.cx - w0 * .55), Math.max(0, de.cy - w0 * R * .45), w0, w0 * R]; }
-    setVB();
-    panel.addEventListener("click", e => {
-      if (e.target.closest(".x")) unpin();
-    });
-    // ----- 3D globe (default view): drag to turn, wheel/pinch to zoom, turns slowly by itself until touched -----
-    // The globe is the only view; the flat map stays underneath only as a fallback if the globe can't load
-    const canvas = el.querySelector("canvas.globe");
-    let globeOn = true, G = null;
-    function loadGlobe() {
-      if (G) return Promise.resolve(G);
-      const lib = window.d3 && window.d3.geoOrthographic ? Promise.resolve() : new Promise((ok, ko) => {
-        const s = document.createElement("script"); s.src = FL.root + "assets/vendor/d3-geo.min.js"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
-      return Promise.all([lib, fetch(FL.root + "assets/globe.json").then(r => r.json())]).then(([, GJ]) => (G = makeGlobe(GJ)));
-    }
-    function setMode(on) {
-      globeOn = on; svg.style.display = on ? "none" : ""; canvas.hidden = !on; el.classList.toggle("globe-mode", on);
-      if (on) loadGlobe().then(g => g.resize()).catch(() => setMode(false));
-    }
-    function makeGlobe(GJ) {
-      const d3 = window.d3, ctx = canvas.getContext("2d");
-      const feats = GJ.countries.map(c => c.g ? { iso: c.i, f: { type: "Feature", geometry: c.g } } : { iso: c.i, p: c.p });
-      feats.forEach(x => { if (x.f) { x.b = d3.geoBounds(x.f); x.c = d3.geoCentroid(x.f); } else x.c = x.p; });
-      const byIso = {}; feats.forEach(x => byIso[x.iso] = x);
-      const proj = d3.geoOrthographic().clipAngle(90).precision(0.5), path = d3.geoPath(proj, ctx), grat = d3.geoGraticule10();
-      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let w = 0, h = 0, base = 1, k = 1, rot = [-10, -28, 0], sel = null, hov = null, auto = !reduce, raf = 0, CV = {};
-      const readColors = () => { const cs = getComputedStyle(el); ["--m-ready", "--m-easy", "--m-paperwork", "--m-restricted", "--m-unclear", "--m-eu", "--m-none", "--ocean", "--card", "--ink", "--line"].forEach(v => CV[v] = cs.getPropertyValue(v).trim()); };
-      const css = v => v.startsWith("var(") ? CV[v.slice(4, -1)] : v;
-      readColors(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); draw(); });
-      function resize() {
-        w = canvas.clientWidth || el.clientWidth; const ph = w < 700; h = Math.round(ph ? Math.min(620, w + 96) : Math.max(330, Math.min(620, w * 0.62)));
-        canvas.style.height = h + "px"; const dpr = Math.min(2, window.devicePixelRatio || 1);
-        canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        base = ph ? Math.min(w, h - 100) / 2 - 8 : Math.min(w, h) / 2 - 22; draw();
-      }
-      function outline(x, width, style) { ctx.beginPath(); if (x.f) path(x.f); else { const q = proj(x.p); if (!q || d3.geoDistance(x.p, [-rot[0], -rot[1]]) > Math.PI / 2) return; ctx.arc(q[0], q[1], 4.5, 0, 2 * Math.PI); } ctx.lineWidth = width; ctx.strokeStyle = style; ctx.stroke(); }
-      function draw() {
-        const r = base * k, cx = w / 2, cy = h / 2 + (w < 700 ? 46 : 8);
-        proj.translate([cx, cy]).scale(r).rotate(rot);
-        ctx.clearRect(0, 0, w, h);
-        const halo = ctx.createRadialGradient(cx, cy, r * 0.96, cx, cy, r * 1.16);
-        halo.addColorStop(0, "rgba(92,150,255,0.38)"); halo.addColorStop(1, "rgba(92,150,255,0)");
-        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, r * 1.16, 0, 2 * Math.PI); ctx.fill();
-        ctx.beginPath(); path({ type: "Sphere" }); ctx.fillStyle = CV["--ocean"] || "#cfe0f1"; ctx.fill();
-        ctx.beginPath(); path(grat); ctx.lineWidth = 0.4; ctx.strokeStyle = "rgba(120,140,170,0.35)"; ctx.stroke();
-        const center = [-rot[0], -rot[1]];
-        for (const x of feats) {
-          const fill = css(color(idx[x.iso]));
-          if (x.f) { ctx.beginPath(); path(x.f); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 0.5; ctx.strokeStyle = CV["--card"]; ctx.stroke(); }
-          else if (d3.geoDistance(x.p, center) < Math.PI / 2) { const q = proj(x.p); ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(2.4, 2.2 * Math.sqrt(k)), 0, 2 * Math.PI); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 0.8; ctx.strokeStyle = CV["--card"]; ctx.stroke(); }
-        }
-        if (hov && hov !== sel && byIso[hov]) outline(byIso[hov], 1.2, CV["--ink"]);
-        if (sel && byIso[sel]) outline(byIso[sel], 2, CV["--ink"]);
-        const sh = ctx.createRadialGradient(cx - r * 0.38, cy - r * 0.42, r * 0.05, cx, cy, r);
-        sh.addColorStop(0, "rgba(255,255,255,0.22)"); sh.addColorStop(0.55, "rgba(255,255,255,0)"); sh.addColorStop(1, "rgba(0,0,0,0.30)");
-        ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.fill();
-      }
-      const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
-      let lastT = 0, visible = true;
-      const spin = ts => { if (!auto) return; if (lastT && visible && !document.hidden) { rot[0] += Math.min(50, ts - lastT) * 0.006; draw(); } lastT = ts; requestAnimationFrame(spin); };
-      if (auto) requestAnimationFrame(spin);
-      if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => visible = e.isIntersecting)).observe(canvas);
-      const stop = () => { auto = false; };
-      function hit(px, py) {
-        const ll = proj.invert([px, py]); if (!ll || d3.geoDistance(ll, [-rot[0], -rot[1]]) > Math.PI / 2) return null;
-        for (const x of feats) if (!x.f) { const q = proj(x.p); if (q && Math.hypot(q[0] - px, q[1] - py) < 9 && d3.geoDistance(x.p, [-rot[0], -rot[1]]) < Math.PI / 2) return x.iso; }
-        for (const x of feats) if (x.f) {
-          const [[a, b], [c2, d]] = x.b; const inLon = a <= c2 ? ll[0] >= a && ll[0] <= c2 : ll[0] >= a || ll[0] <= c2;
-          if (inLon && ll[1] >= b && ll[1] <= d && d3.geoContains(x.f, ll)) return x.iso;
-        }
-        return null;
-      }
-      const pts = new Map(); let start = null, moved = false;
-      const pos = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-      canvas.addEventListener("pointerdown", e => {
-        stop(); canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, pos(e)); moved = false;
-        const ps = [...pts.values()]; start = { rot: rot.slice(), k, p: ps[0], d: ps.length > 1 ? Math.hypot(ps[0][0] - ps[1][0], ps[0][1] - ps[1][1]) : 0 };
-        tip.hidden = true;
-      });
-      canvas.addEventListener("pointermove", e => {
-        const p = pos(e);
-        if (pts.has(e.pointerId)) {
-          pts.set(e.pointerId, p); const ps = [...pts.values()];
-          if (ps.length > 1 && start.d) { k = Math.max(0.8, Math.min(8, start.k * Math.hypot(ps[0][0] - ps[1][0], ps[0][1] - ps[1][1]) / start.d)); moved = true; redraw(); return; }
-          const dx = p[0] - start.p[0], dy = p[1] - start.p[1]; if (Math.abs(dx) + Math.abs(dy) > 4) moved = true; if (!moved) return;
-          const s = 0.28 / k; rot[0] = start.rot[0] + dx * s; rot[1] = Math.max(-85, Math.min(85, start.rot[1] - dy * s)); redraw(); return;
-        }
-        if (isTouch) return;
-        const iso = hit(p[0], p[1]); canvas.style.cursor = iso ? "pointer" : "grab";
-        if (iso !== hov) { hov = iso; redraw(); }
-        if (!iso) { tip.hidden = true; return; }
-        tip.innerHTML = card(iso, false); tip.hidden = false;
-        const r = el.getBoundingClientRect(); let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14;
-        if (x + 260 > r.width) x = e.clientX - r.left - 270;
-        tip.style.transform = `translate(${x}px,${y}px)`;
-      });
-      const up = e => {
-        if (!pts.has(e.pointerId)) return; const p = pos(e); pts.delete(e.pointerId);
-        if (!moved && !pts.size) { const iso = hit(p[0], p[1]); if (iso) pin(iso); else unpin(); }
-        if (pts.size) { const ps = [...pts.values()]; start = { rot: rot.slice(), k, p: ps[0], d: 0 }; }
-      };
-      canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
-      canvas.addEventListener("pointerleave", () => { if (hov) { hov = null; redraw(); } tip.hidden = true; });
-      canvas.addEventListener("wheel", e => { e.preventDefault(); stop(); k = Math.max(0.8, Math.min(8, k * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); redraw(); }, { passive: false });
-      window.addEventListener("resize", () => { if (globeOn) resize(); });
-      return {
-        draw: redraw, resize,
-        select(iso) { sel = iso; redraw(); },
-        zoom(f) { stop(); k = Math.max(0.8, Math.min(8, k * f)); redraw(); },
-      };
-    }
-    setMode(true);
-  });
+  // ----- the chosen country -----
+  function show(iso) {
+    const c = idx[iso]; if (!c) { pick.innerHTML = hint; return; }
+    pick.innerHTML = `<div class="pick-h"><strong translate="no">${esc(FL.cname(c.iso2))}</strong><button class="x" type="button" aria-label="${T("Close", "Fermer")}">${FL.icon("x")}</button></div>
+      <p class="st"><i class="sw sw-${c.verdict}" aria-hidden="true"></i><span${sum && sum[iso] ? ` translate="no">${esc(sum[iso])}` : `>${esc(status(c))}`}</span></p><a class="btn" href="${FL.langRoot}countries/${c.slug}.html">${c.verdict === "restricted" ? T("See the rules", "Voir les règles") : T("See the rules and the checklist", "Voir les règles et la checklist")}</a>`;
+    pick.querySelector(".x").onclick = () => { show(null); G && G.select(null); };
+    FL.reveal(pick);
+  }
+  const small = () => innerWidth <= 860;
+  const HOME = { fr: [6, 40], es: [-28, 26], de: [12, 42], it: [13, 38], pt: document.documentElement.lang === "pt-BR" ? [-48, -8] : [-12, 34] };
+  const to = HOME[FL.lang] || [4, 30];
+  FL.globe(box, {
+    label: T("Globe with each country coloured by its drone rules. The full list of countries is further down the page.", "Globe où chaque pays est coloré selon ses règles drone. La liste de tous les pays est plus bas dans la page."),
+    lens: true, fill: i => idx[i] ? TOK[idx[i].verdict] : "unk", dim: i => key && (!idx[i] || idx[i].verdict !== key), name: FL.cname, pick: show,
+    at: [to[0] - 46, to[1] - 8],
+    place: (w, h) => { if (small()) return { x: w / 2, y: h / 2, r: Math.min(w, h) / 2 - 12 }; const r = Math.min(h * .56, w * .33); return { x: Math.min(w - r * .84, w - r * .62 - Math.max(0, (w - 1500) / 3)), y: h * .53, r }; }
+  }).then(g => { G = g; g.turn(to, 1, small() ? 0 : 1100); return FL.json(`data/sum-${FL.lk}.json`).then(x => { sum = x; }, () => {}); }).catch(flat);
+
+  // No globe (old browser, file missing): the flat map
+  async function flat() {
+    try {
+      const W = await (await fetch(FL.root + "assets/world.json")).json(), col = i => { const c = idx[i]; return c && c.verdict !== "unclear" ? `var(--${TOK[c.verdict]})` : "var(--unk)"; };
+      box.innerHTML = `<svg class="flat" viewBox="0 0 ${W.w} ${W.h}" role="img" aria-label="${T("World map of drone rules", "Carte du monde des règles drone")}">${W.countries.map(c => c.dot ? `<circle data-iso="${c.iso2}" cx="${c.cx}" cy="${c.cy}" r="2.6" fill="${col(c.iso2)}"></circle>` : `<path data-iso="${c.iso2}" d="${c.d}" fill="${col(c.iso2)}"></path>`).join("")}</svg>`;
+      box.querySelector("svg").onclick = e => { const p = e.target.closest("[data-iso]"); if (p) show(p.dataset.iso); };
+    } catch (e) { box.innerHTML = ""; }
+  }
+
+  // ----- the key and the list -----
+  const names = document.querySelector(".names"), rows = [...names.children], wait = innerWidth <= 600 ? 24 : 40; let open = false;
+  const more = document.createElement("button"); more.type = "button"; more.className = "btn more-btn"; more.textContent = T("Show the full list", "Voir toute la liste"); names.after(more); names.classList.add("cut");
+  function list() {
+    let n = 0; rows.forEach(li => { const on = !key || li.dataset.v === key; li.hidden = !on; if (on) n++; li.classList.toggle("over", on && !open && n > wait); });
+    more.hidden = open || n <= wait;
+  }
+  more.onclick = () => { open = true; const first = rows.find(li => li.classList.contains("over")); list(); if (first) first.firstChild.focus({ preventScroll: true }); };
+  function filter(v) {
+    key = v; document.querySelectorAll("[data-key]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.key === key))); document.querySelectorAll("[data-chip]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.chip === key)));
+    list(); G && G.draw(); all0.hidden = !key;
+  }
+  const all0 = document.querySelector(".key-all"); all0.onclick = () => { filter(""); document.querySelector("[data-key]").focus(); };
+  document.querySelectorAll("[data-key]").forEach(b => b.onclick = () => filter(b.dataset.key === key ? "" : b.dataset.key));
+  document.querySelectorAll("[data-chip]").forEach(b => b.onclick = () => filter(b.dataset.chip)); list();
 
   // ----- country search: suggestions while typing, opens the country page; accents ignored, typos tolerated, common names understood -----
   const norm = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  const ALIAS = { US: "usa|us|etats unis|amerique|america|new york|hawaii|californie|california|floride|florida|las vegas", GB: "uk|angleterre|england|grande bretagne|great britain|ecosse|scotland|pays de galles|wales|londres|london",
-    NL: "hollande|holland|amsterdam", AE: "emirats|uae|eau|dubai|abu dhabi", KR: "coree|korea|seoul", CZ: "tchequie|czechia|prague", ID: "bali|indonesie|lombok|nusa penida",
-    ES: "canaries|tenerife|majorque|mallorca|ibiza|baleares|barcelone|barcelona|madrid|seville", FR: "corse|paris|bretagne|alpes", IT: "sicile|sicily|sardaigne|sardinia|rome|venise|venice|dolomites|toscane|tuscany",
-    GR: "crete|santorin|santorini|mykonos|athenes|athens|zakynthos", PT: "madere|madeira|acores|azores|lisbonne|lisbon|algarve", TH: "bangkok|phuket|koh samui", JP: "tokyo|kyoto|osaka",
-    MA: "marrakech|agadir", TR: "istanbul|cappadoce|cappadocia", HR: "dubrovnik|split", CH: "geneve|zurich", NO: "lofoten|oslo", IS: "reykjavik", MX: "cancun|tulum",
-    BR: "rio", AU: "sydney|melbourne", CA: "quebec|montreal|toronto|vancouver", ZA: "le cap|cape town", EG: "egypte|le caire|cairo", VN: "ha long|hanoi", PH: "palawan", MV: "maldive" };
-  const AL = []; Object.entries(ALIAS).forEach(([iso, v]) => v.split("|").forEach(a => AL.push([a, iso])));
+  // famous places and other spellings, without accents: one country per line
+  const AL = []; `US usa|us|etats unis|amerique|america|estados unidos|vereinigte staaten|stati uniti|new york|hawaii|hawai|californie|california|floride|florida|las vegas|chicago|los angeles|san francisco|miami|boston|washington|grand canyon|yosemite|yellowstone|alaska|texas|orlando|san diego|seattle|utah|arizona
+GB uk|angleterre|england|inglaterra|inghilterra|grande bretagne|great britain|ecosse|scotland|schottland|escocia|pays de galles|wales|irlande du nord|northern ireland|londres|london|londra|edimbourg|edinburgh|manchester|liverpool|highlands|skye|cornouailles|cornwall|lake district|belfast
+NL hollande|holland|holanda|olanda|amsterdam|rotterdam|la haye|utrecht
+AE emirats|uae|eau|dubai|abu dhabi
+KR coree|korea|corea|coreia|seoul|busan|jeju
+CZ tchequie|czechia|chequia|prague|praga|prag
+ID bali|indonesie|lombok|nusa penida|ubud|java|jakarta|komodo|labuan bajo|sumatra|gili
+ES espagne|espana|canaries|canarias|tenerife|gran canaria|lanzarote|fuerteventura|majorque|mallorca|minorque|menorca|ibiza|formentera|baleares|barcelone|barcelona|madrid|seville|sevilla|valence|valencia|malaga|granada|andalousie|andalucia|bilbao
+FR corse|corsica|korsika|paris|bretagne|brittany|alpes|alps|normandie|normandy|provence|nice|lyon|marseille|bordeaux|mont saint michel|chamonix|mont blanc|cote d azur|etretat|verdon
+IT sicile|sicily|sicilia|sizilien|sardaigne|sardinia|sardegna|sardinien|rome|roma|rom|venise|venice|venezia|venedig|florence|firenze|florenz|milan|milano|naples|napoli|neapel|amalfi|cinque terre|pompei|capri|lac de come|lake como|dolomites|dolomiti|toscane|tuscany|toscana
+GR crete|kreta|creta|santorin|santorini|mykonos|athenes|athens|athen|zakynthos|corfou|corfu|rhodes|rodos|meteora|paros|naxos|milos|kos|kefalonia
+PT madere|madeira|acores|azores|lisbonne|lisbon|lisboa|lissabon|algarve|porto|sintra|faro
+TH bangkok|phuket|koh samui|chiang mai|krabi|pattaya|phi phi|koh phi phi|koh phangan|koh tao
+JP tokyo|tokio|kyoto|osaka|hiroshima|hokkaido|okinawa|mont fuji|mount fuji|fuji|nara|sapporo
+MA marrakech|marrakesh|marrakesch|agadir|casablanca|fes|fez|essaouira|chefchaouen|merzouga|ouarzazate|tanger
+TR istanbul|estambul|cappadoce|cappadocia|kappadokien|antalya|bodrum|pamukkale|izmir|ankara
+HR dubrovnik|split|zadar|plitvice|hvar|zagreb|pula|istria|istrie
+CH geneve|geneva|genf|zurich|berne|bern|lucerne|luzern|lausanne|interlaken|zermatt|cervin|matterhorn|grindelwald
+NO lofoten|oslo|bergen|tromso|trolltunga|preikestolen|geiranger|stavanger|cap nord|north cape
+IS reykjavik|blue lagoon|vik
+MX cancun|tulum|playa del carmen|mexico city|cdmx|oaxaca|yucatan|cabo san lucas|puerto vallarta
+BR rio|rio de janeiro|sao paulo|salvador de bahia|iguacu|florianopolis|amazonie|fernando de noronha
+AU sydney|melbourne|brisbane|perth|cairns|uluru|tasmanie|tasmania|gold coast|adelaide|grande barriere|great barrier reef
+CA quebec|montreal|toronto|vancouver|banff|jasper|niagara|ottawa|calgary|rocheuses
+ZA le cap|cape town|kapstadt|ciudad del cabo|johannesburg|kruger|durban
+EG egypte|le caire|cairo|kairo|hurghada|louxor|luxor|sharm el sheikh|gizeh|giza|pyramides|assouan|aswan
+VN ha long|hanoi|ho chi minh|saigon|da nang|hoi an|sapa|phu quoc|ninh binh
+PH palawan|cebu|boracay|manille|manila|siargao|el nido|bohol|coron
+MV maldive|male
+TZ zanzibar|sansibar|serengeti|kilimandjaro|kilimanjaro|dar es salaam|ngorongoro
+PE machu picchu|cusco|cuzco|lima|nazca
+KE nairobi|masai mara|maasai mara|mombasa|diani|amboseli
+IN goa|delhi|new delhi|mumbai|bombay|taj mahal|agra|jaipur|kerala|rajasthan
+KH angkor|siem reap|phnom penh
+NP katmandou|kathmandu|everest|annapurna|pokhara
+LK colombo|sigiriya|ella|ceylan
+MU ile maurice|port louis
+RE la reunion|piton de la fournaise
+MG nosy be|antananarivo
+CU la havane|havana|la habana|varadero
+DO punta cana|saint domingue|santo domingo|samana
+CR arenal|san jose|monteverde
+CO carthagene|cartagena|bogota|medellin
+EC galapagos|quito
+CL santiago|atacama|torres del paine|patagonie|patagonia|ile de paques|easter island|rapa nui|isla de pascua
+AR buenos aires|ushuaia|patagonie|patagonia|el calafate|perito moreno|mendoza|iguazu
+BO uyuni|salar d uyuni|la paz
+UY montevideo
+NZ auckland|queenstown|milford sound|wellington|christchurch
+PF tahiti|bora bora|moorea|papeete
+NC noumea
+JO petra|wadi rum|amman
+IL tel aviv|jerusalem|eilat|mer morte|dead sea
+SA riyad|riyadh|jeddah|djeddah|alula
+QA doha
+OM mascate|muscat|salalah
+LB beyrouth|beirut
+CN pekin|beijing|peking|shanghai|grande muraille|great wall|guilin
+TW taipei
+MY kuala lumpur|langkawi|borneo|penang
+GE tbilissi|tbilisi|tiflis|kazbegi|svaneti|batumi
+AM erevan|yerevan
+AZ bakou|baku
+RU moscou|moscow|moskau|saint petersbourg
+UA kiev|kyiv
+DE allemagne|deutschland|berlin|munich|munchen|hambourg|hamburg|baviere|bavaria|bayern|cologne|koln|neuschwanstein
+AT vienne|vienna|wien|salzbourg|salzburg|hallstatt|tyrol|tirol|innsbruck
+BE bruxelles|brussels|brussel|bruges|brugge|gand|gent
+IE dublin|galway|connemara|cliffs of moher|falaises de moher
+DK copenhague|copenhagen|kopenhagen
+SE stockholm|goteborg|laponie|lapland|lappland
+FI helsinki|laponie|lapland|lappland|rovaniemi
+PL varsovie|warsaw|warschau|cracovie|krakow|krakau
+HU budapest
+RO bucarest|bucharest|transylvanie|transylvania
+BG sofia
+SI ljubljana|bled
+SK bratislava|tatras
+EE tallinn
+LV riga
+LT vilnius
+MT gozo|comino|la valette|valletta
+CY paphos|larnaca|ayia napa|limassol
+AL tirana|ksamil|saranda
+ME kotor|budva
+RS belgrade|belgrad
+BA sarajevo|mostar
+MK skopje|ohrid
+MC monte carlo
+SN dakar
+CV sal|boa vista|santo antao
+NA sossusvlei|etosha|windhoek|skeleton coast
+BW okavango
+ZW chutes victoria|victoria falls
+ZM chutes victoria|victoria falls|lusaka
+TN tunis|djerba|hammamet|sousse
+DZ alger|algiers
+ET addis abeba|addis ababa|lalibela
+RW kigali
+SC mahe|praslin|la digue
+BS nassau|exuma
+JM montego bay|kingston
+GT tikal|atitlan
+BZ blue hole
+HN roatan
+MN oulan bator|ulaanbaatar|gobi
+KZ almaty|astana
+UZ samarcande|samarkand|boukhara|bukhara|tachkent|tashkent
+KG bichkek|bishkek|issyk kul
+LA luang prabang|vientiane|vang vieng
+MM bagan|yangon
+PK hunza|karachi|lahore
+IR teheran|tehran|ispahan|isfahan`.split("\n").forEach(l => l.slice(3).split("|").forEach(a => AL.push([a, l.slice(0, 2)])));
   // edit distance that also counts two swapped letters as one typo ("itlaie" -> "italie")
   const lev = (a, b) => { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j;
     for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
@@ -214,12 +173,12 @@
       if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
     } return d[m][n]; };
   const NL = window.FLYLEGAL.names || {};
-  const names = FL.countryIndex.map(c => ({ c, keys: [...new Set([norm(c.name.fr), norm(c.name.en), ...(NL[c.iso2] && NL[c.iso2][FL.lang] ? [norm(NL[c.iso2][FL.lang])] : [])])] }));
+  const all = FL.countryIndex.map(c => ({ c, keys: [...new Set([c.name.fr, c.name.en, NL[c.iso2] && NL[c.iso2][FL.lk]].filter(Boolean).map(norm))] }));
   function findCountries(q) {
     const k = norm(q); if (!k) return [];
     const best = {};
     const put = (c, score, via) => { if (!best[c.iso2] || score < best[c.iso2].score) best[c.iso2] = { c, score, via }; };
-    names.forEach(({ c, keys }) => keys.forEach(n => {
+    all.forEach(({ c, keys }) => keys.forEach(n => {
       if (n === k) put(c, 0); else if (n.startsWith(k)) put(c, 1); else if (n.split(" ").some(w => w.startsWith(k))) put(c, 2);
       else if (k.length >= 4 && lev(k, n.slice(0, k.length)) <= (k.length >= 7 ? 2 : 1)) put(c, 4);
       else if (k.length >= 3 && n.includes(k)) put(c, 5);
@@ -227,30 +186,26 @@
     AL.forEach(([a, iso]) => { if (a.startsWith(k) && (k.length >= 2 || a === k)) { const c = idx[iso]; if (c) put(c, a === k ? 0.5 : 3, a); } });
     let out = Object.values(best);
     if (out.some(r => r.score <= 3)) out = out.filter(r => r.score < 4); // typo guesses only when nothing matches properly
-    return out.sort((a, b) => a.score - b.score || (b.c.tier === "verified") - (a.c.tier === "verified") || L(a.c.name).localeCompare(L(b.c.name), FL.lang)).slice(0, 7);
+    return out.sort((a, b) => a.score - b.score || (b.c.tier === "verified") - (a.c.tier === "verified") || FL.cname(a.c.iso2).localeCompare(FL.cname(b.c.iso2), FL.lang)).slice(0, 7);
   }
-  const form = document.getElementById("home-search");
-  if (form) {
-    const qIn = form.q, sugg = form.querySelector(".sb-sugg"); let res = [], act = -1;
-    const open = c => { qIn.value = L(c.name); sugg.hidden = true; location.href = `${FL.langRoot}countries/${c.slug}.html`; };
-    const show = () => {
-      res = findCountries(qIn.value); act = res.length ? 0 : -1;
-      if (!res.length) { sugg.hidden = qIn.value.trim().length < 2; sugg.innerHTML = `<li class="none">${FL.lang === "fr" ? "Aucun pays trouvé" : "No country found"}</li>`; return; }
-      sugg.innerHTML = res.map((r, i) => `<li role="option" data-i="${i}" class="${i === act ? "on" : ""}"><span class="ic"><i class="dotc" style="background:${color(r.c)}"></i></span><span><strong>${esc(L(r.c.name))}</strong><small>${r.via ? (FL.lang === "fr" ? "pour « " : "for “") + esc(r.via) + (FL.lang === "fr" ? " »" : "”") + " · " : ""}${esc(status(r.c))}</small></span></li>`).join("");
-      sugg.hidden = false;
-    };
-    qIn.addEventListener("input", show);
-    qIn.addEventListener("focus", () => { if (qIn.value) show(); });
-    qIn.addEventListener("keydown", e => {
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (!res.length) return; e.preventDefault(); act = (act + (e.key === "ArrowDown" ? 1 : -1) + res.length) % res.length; sugg.querySelectorAll("li").forEach((li, i) => li.classList.toggle("on", i === act)); }
-      else if (e.key === "Escape") sugg.hidden = true;
-    });
-    qIn.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== qIn) sugg.hidden = true; }, 150));
-    sugg.addEventListener("pointerdown", e => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); open(res[+li.dataset.i].c); } });
-    form.addEventListener("submit", e => {
-      e.preventDefault(); if (!qIn.value.trim()) return qIn.focus();
-      if (!res.length) res = findCountries(qIn.value);
-      if (res.length) open(res[Math.max(act, 0)].c); else { qIn.focus(); show(); }
-    });
-  }
+  const form = document.getElementById("home-search"), q = form.q, sugg = document.getElementById("ms-sugg"); let res = [], act = -1;
+    const go = c => { q.value = FL.cname(c.iso2); shut(); location.href = `${FL.langRoot}countries/${c.slug}.html`; };
+  const mark = () => { sugg.querySelectorAll("[role=option]").forEach((li, i) => li.setAttribute("aria-selected", String(i === act))); if (act >= 0) { q.setAttribute("aria-activedescendant", "opt" + act); const li = sugg.children[act]; li && li.scrollIntoView({ block: "nearest" }); } else q.removeAttribute("aria-activedescendant"); };
+  const shut = () => { sugg.hidden = true; q.setAttribute("aria-expanded", "false"); q.removeAttribute("aria-activedescendant"); };
+  const open_ = () => {
+    res = findCountries(q.value); act = res.length ? 0 : -1; const typed = q.value.trim();
+    if (!res.length && typed.length < 2) return shut();
+    sugg.innerHTML = res.length ? res.map((r, i) => `<li role="option" id="opt${i}" data-i="${i}" aria-selected="${!i}"><i class="sw sw-${r.c.verdict}" aria-hidden="true"></i><span><strong translate="no">${esc(FL.cname(r.c.iso2))}</strong><small>${r.via && r.score ? `<span translate="no">${esc(typed.length > 1 && r.via !== typed.toLowerCase() ? r.via[0].toUpperCase() + r.via.slice(1) : typed)}</span> · ` : ""}<span>${esc(status(r.c))}</span></small></span></li>`).join("")
+      : `<li class="none">${T("No country found. Check the spelling, or use the list at the bottom of the page.", "Aucun pays trouvé. Vérifie l'orthographe, ou cherche dans la liste en bas de page.")}</li>`;
+    sugg.hidden = false; q.setAttribute("aria-expanded", "true"); mark();
+  };
+  q.addEventListener("input", open_); q.addEventListener("focus", () => { if (q.value) open_(); });
+  q.addEventListener("keydown", e => {
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && res.length) { e.preventDefault(); if (sugg.hidden) return open_(); act = (act + (e.key === "ArrowDown" ? 1 : -1) + res.length) % res.length; mark(); }
+    else if (e.key === "Escape") { e.preventDefault(); shut(); }
+  });
+  q.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== q) shut(); }, 150));
+  sugg.addEventListener("pointerdown", e => e.preventDefault());
+  sugg.addEventListener("click", e => { const li = e.target.closest("li[data-i]"); if (li) go(res[+li.dataset.i].c); });
+  form.addEventListener("submit", e => { e.preventDefault(); if (!q.value.trim()) { sugg.innerHTML = `<li class="none">${T("Type a country, a city or an island first.", "Tape d'abord un pays, une ville ou une île.")}</li>`; sugg.hidden = false; return q.focus(); } if (sugg.hidden || !res.length) open_(); if (res.length) return go(res[Math.max(act, 0)].c); q.focus(); q.select(); });
 })();

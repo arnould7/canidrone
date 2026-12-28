@@ -11,7 +11,7 @@ window.FL = window.FL || {};
   const day = d => d ? new Date(d).toLocaleDateString(loc, { day: "numeric", month: "short", year: "numeric" }) : "—";
   const idx = {}; (FL.countryIndex || []).forEach(c => idx[c.iso2] = c);
   const cname = iso => idx[iso] ? L(idx[iso].name) : (iso || "");
-  const flag = iso => iso && /^[A-Z]{2}$/.test(iso) ? String.fromCodePoint(...[...iso].map(ch => 0x1f1a5 + ch.charCodeAt(0))) : "";
+  const flag = iso => (iso ? FL.shape(iso) : "");
   const ctyOpts = sel => `<option value="">${T("All countries", "Tous les pays")}</option>` + (FL.countryIndex || []).slice().sort((a, b) => L(a.name).localeCompare(L(b.name), FL.lang))
     .map(c => `<option value="${c.iso2}"${c.iso2 === sel ? " selected" : ""}>${esc(L(c.name))}</option>`).join("");
   const chip = (cls, txt) => `<span class="adm-chip ${cls}">${txt}</span>`;
@@ -27,9 +27,9 @@ window.FL = window.FL || {};
     rule_report_done: T("Rule error handled", "Erreur traitée"), rule_report_rejected: T("Rule error rejected", "Erreur rejetée"), rule_report_new: T("Rule error back to the list", "Erreur remise à traiter") };
   const actLabel = a => ACT[a] || (/^hide_/.test(a) ? T("Hidden", "Masqué") : /^restore_/.test(a) ? T("Made visible again", "Remis visible") : /^delete_/.test(a) ? T("Deleted", "Supprimé") : a)
     + (/_(post|spot|comment)$/.test(a) ? ` · ${{ post: "post", spot: "spot", comment: T("spot comment", "commentaire de spot") }[a.split("_").pop()]}` : "");
-  const TABS = [["stats", "📊", T("Dashboard", "Tableau de bord")], ["users", "👤", T("Accounts", "Comptes")], ["content", "🗂", T("Content", "Contenu")],
-    ["reports", "🛡", T("Reports", "Signalements")], ["rules", "⚑", T("Rule errors", "Erreurs signalées")], ["banner", "📣", T("Banner", "Bandeau")],
-    ["agent", "🤖", T("AI agent", "Agent IA")], ["premium", "★", "Premium"], ["log", "📜", T("Log", "Journal")]].filter(x => x[0] !== "premium" || FL.premium.on);
+  const TABS = [["stats", "chart-column", T("Dashboard", "Tableau de bord")], ["users", "user-round", T("Accounts", "Comptes")], ["content", "folder", T("Content", "Contenu")],
+    ["reports", "shield", T("Reports", "Signalements")], ["rules", "flag", T("Rule errors", "Erreurs signalées")], ["banner", "megaphone", T("Banner", "Bandeau")],
+    ["agent", "bot", T("AI agent", "Agent IA")], ["premium", "star", "Premium"], ["log", "scroll-text", T("Log", "Journal")]].filter(x => x[0] !== "premium" || FL.premium.on);
   let filterUser = null; // { id, label } when the content tab shows one account only
 
   function modal(html) { return FL.modal(`<div class="adm-modal">${html}</div>`); }
@@ -49,11 +49,11 @@ window.FL = window.FL || {};
 
   async function start() {
     await st().ready;
-    if (!st().user()) { root.innerHTML = `<section class="card"><h1>🛠 Admin</h1><p>${T("Sign in with the admin account.", "Connecte-toi avec le compte admin.")}</p><p><a class="btn" href="${FL.langRoot}account.html?next=admin.html">${T("Sign in", "Se connecter")}</a></p></section>`; return; }
-    if (!(await st().isAdmin())) { root.innerHTML = `<section class="card"><h1>🛠 Admin</h1><p>${T("This page is for the site's administrator only.", "Cette page est réservée à l'administrateur du site.")}</p></section>`; return; }
-    root.innerHTML = `<section class="adm-head"><h1>🛠 Admin</h1>
+    if (!st().user()) { root.innerHTML = `<section class="card"><h1>Admin</h1><p>${T("Sign in with the admin account.", "Connecte-toi avec le compte admin.")}</p><p><a class="btn" href="${FL.langRoot}account.html?next=admin.html">${T("Sign in", "Se connecter")}</a></p></section>`; return; }
+    if (!(await st().isAdmin())) { root.innerHTML = `<section class="card"><h1>Admin</h1><p>${T("This page is for the site's administrator only.", "Cette page est réservée à l'administrateur du site.")}</p></section>`; return; }
+    root.innerHTML = `<section class="adm-head"><h1>Admin</h1>
       ${st().live ? "" : `<p class="banner warn">${T("Demo mode: you only see the data saved in this browser. The real accounts and posts will appear here once the database is connected (with the canidrone.com domain).", "Mode démo : tu vois seulement les données enregistrées dans ce navigateur. Les vrais comptes et posts apparaîtront ici dès que la base sera branchée (avec le domaine canidrone.com).")}</p>`}</section>
-      <nav class="adm-tabs" role="tablist">${TABS.map(([k, i, n]) => `<button type="button" role="tab" data-tab="${k}"><span aria-hidden="true">${i}</span> ${esc(n)}<b class="adm-badge" data-badge="${k}" hidden></b></button>`).join("")}</nav>
+      <nav class="adm-tabs" role="tablist">${TABS.map(([k, i, n]) => `<button type="button" role="tab" data-tab="${k}">${FL.icon(i)}<span>${esc(n)}</span><b class="adm-badge" data-badge="${k}" hidden></b></button>`).join("")}</nav>
       <div class="adm-body" data-body></div>`;
     root.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { location.hash = b.dataset.tab; });
     window.addEventListener("hashchange", route);
@@ -106,15 +106,15 @@ window.FL = window.FL || {};
       list.innerHTML = rows.length ? rows.map(u => {
         const proOn = u.premium_status && u.premium_status !== "expired" && (!u.premium_until || new Date(u.premium_until) > new Date());
         return `<div class="card adm-row" data-u="${esc(u.id)}">
-          <p class="adm-line"><b translate="no">${esc(u.email)}</b> ${u.is_admin ? chip("c-admin", "Admin") : ""}${u.banned ? chip("c-stop", T("Blocked", "Bloqué")) : ""}${proOn ? chip("c-pro", `★ ${esc(PLAN[u.premium_plan] || u.premium_plan)}`) : ""}${u.confirmed ? "" : chip("c-warn", T("Email not confirmed", "E-mail non confirmé"))}${u.provider && u.provider !== "email" ? chip("", esc(u.provider)) : ""}</p>
+          <p class="adm-line"><b translate="no">${esc(u.email)}</b> ${u.is_admin ? chip("c-admin", "Admin") : ""}${u.banned ? chip("c-stop", T("Blocked", "Bloqué")) : ""}${proOn ? chip("c-pro", `${esc(PLAN[u.premium_plan] || u.premium_plan)}`) : ""}${u.confirmed ? "" : chip("c-warn", T("Email not confirmed", "E-mail non confirmé"))}${u.provider && u.provider !== "email" ? chip("", esc(u.provider)) : ""}</p>
           <p class="muted small">${u.handle ? `<span translate="no">@${esc(u.handle)}</span> · ` : ""}<span translate="no">${esc(u.display_name || "")}</span> · ${T("joined", "inscrit le")} ${esc(day(u.created_at))} · ${T("last sign-in", "dernière connexion")} ${esc(dt(u.last_sign_in_at))} · ${u.posts} ${T("messages", "messages")}${proOn && u.premium_until ? ` · Premium ${T("until", "jusqu'au")} ${esc(day(u.premium_until))}` : ""}</p>
-          ${u.banned && u.ban_reason ? `<p class="small">⛔ <span translate="no">${esc(u.ban_reason)}</span></p>` : ""}
+          ${u.banned && u.ban_reason ? `<p class="small">${FL.icon("ban")}<span translate="no">${esc(u.ban_reason)}</span></p>` : ""}
           <div class="row-actions">
-            <button class="btn ghost sm" type="button" data-a="content">🗂 ${T("Their content", "Son contenu")}</button>
-            ${u.is_admin ? "" : u.banned ? `<button class="btn sm" type="button" data-a="unban">✅ ${T("Unblock", "Débloquer")}</button>` : `<button class="btn ghost sm" type="button" data-a="ban">⛔ ${T("Block publishing", "Bloquer la publication")}</button>`}
-            <label class="adm-pro pro-btn"><select data-a="pro" aria-label="${T("Give Premium", "Offrir le Premium")}"><option value="">★ ${T("Give Premium…", "Offrir le Premium…")}</option><option value="30">${T("1 month", "1 mois")}</option><option value="365">${T("1 year", "1 an")}</option><option value="0">${T("No end date", "Sans fin")}</option></select></label>
+            <button class="btn ghost sm" type="button" data-a="content">${FL.icon("folder")}${T("Their content", "Son contenu")}</button>
+            ${u.is_admin ? "" : u.banned ? `<button class="btn sm" type="button" data-a="unban">${FL.icon("check")}${T("Unblock", "Débloquer")}</button>` : `<button class="btn ghost sm" type="button" data-a="ban">${FL.icon("ban")}${T("Block publishing", "Bloquer la publication")}</button>`}
+            <label class="adm-pro pro-btn"><select data-a="pro" aria-label="${T("Give Premium", "Offrir le Premium")}"><option value="">${T("Give Premium…", "Offrir le Premium…")}</option><option value="30">${T("1 month", "1 mois")}</option><option value="365">${T("1 year", "1 an")}</option><option value="0">${T("No end date", "Sans fin")}</option></select></label>
             ${proOn ? `<button class="btn ghost sm" type="button" data-a="unpro">${T("Remove Premium", "Retirer le Premium")}</button>` : ""}
-            ${u.is_admin ? "" : `<button class="btn danger sm" type="button" data-a="del">🗑 ${T("Delete the account", "Supprimer le compte")}</button>`}
+            ${u.is_admin ? "" : `<button class="btn danger sm" type="button" data-a="del">${FL.icon("trash-2")}${T("Delete the account", "Supprimer le compte")}</button>`}
           </div></div>`;
       }).join("") : `<p class="sc-empty">${T("No account found.", "Aucun compte trouvé.")}</p>`;
       list.querySelectorAll("[data-u]").forEach(row => {
@@ -149,7 +149,7 @@ window.FL = window.FL || {};
     const head = () => `<form class="adm-filters" data-f onsubmit="return false">
         <select name="status" aria-label="${T("Status", "Statut")}"><option value="all">${T("Visible and hidden", "Visibles et masqués")}</option><option value="visible">${T("Visible", "Visibles")}</option><option value="hidden">${T("Hidden", "Masqués")}</option></select>
         <select name="country" aria-label="${T("Country", "Pays")}">${ctyOpts(country)}</select></form>
-      ${filterUser ? `<p class="adm-filter-user">${T("Only", "Seulement")} <b translate="no">${esc(filterUser.label)}</b> <button class="btn ghost sm" type="button" data-clear>✕ ${T("Everyone", "Tout le monde")}</button></p>` : ""}
+      ${filterUser ? `<p class="adm-filter-user">${T("Only", "Seulement")} <b translate="no">${esc(filterUser.label)}</b> <button class="btn ghost sm" type="button" data-clear>${FL.icon("x")}${T("Everyone", "Tout le monde")}</button></p>` : ""}
       <div data-list></div><p><button class="btn ghost" type="button" data-more hidden>${T("Show more", "Voir plus")}</button></p>`;
     body.innerHTML = head();
     const f = body.querySelector("[data-f]"), list = body.querySelector("[data-list]"), more = body.querySelector("[data-more]");
@@ -173,9 +173,9 @@ window.FL = window.FL || {};
           ${title ? `<h3 translate="no">${esc(title)}</h3>` : ""}${text ? `<p class="adm-text" translate="no">${esc(text.length > 400 ? text.slice(0, 400) + "…" : text)}</p>` : ""}
           ${x.media_url ? `<p class="small"><a href="${esc(x.media_url)}" target="_blank" rel="noopener noreferrer" translate="no">${esc(x.media_url)}</a></p>` : ""}
           ${pics.length ? `<div class="adm-pics">${pics.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" loading="lazy"></a>`).join("")}</div>` : ""}
-          <div class="row-actions">${view(x) ? `<a class="btn ghost sm" href="${esc(view(x))}" target="_blank" rel="noopener">↗ ${T("See on the site", "Voir sur le site")}</a>` : ""}
-            ${x.hidden ? `<button class="btn sm" type="button" data-a="show">✅ ${T("Make visible", "Remettre visible")}</button>` : `<button class="btn ghost sm" type="button" data-a="hide">🙈 ${T("Hide", "Masquer")}</button>`}
-            <button class="btn danger sm" type="button" data-a="del">🗑 ${T("Delete", "Supprimer")}</button></div></div>`;
+          <div class="row-actions">${view(x) ? `<a class="btn ghost sm" href="${esc(view(x))}" target="_blank" rel="noopener">${FL.icon("external-link")}${T("See on the site", "Voir sur le site")}</a>` : ""}
+            ${x.hidden ? `<button class="btn sm" type="button" data-a="show">${FL.icon("check")}${T("Make visible", "Remettre visible")}</button>` : `<button class="btn ghost sm" type="button" data-a="hide">${FL.icon("ban")}${T("Hide", "Masquer")}</button>`}
+            <button class="btn danger sm" type="button" data-a="del">${FL.icon("trash-2")}${T("Delete", "Supprimer")}</button></div></div>`;
       }).join("") : `<p class="sc-empty">${T("Nothing here.", "Rien ici.")}</p>`;
       list.querySelectorAll("[data-id]").forEach(el => {
         const x = rows.find(r => r.id === el.dataset.id), set = h => { x.hidden = h; draw(); };
@@ -205,12 +205,12 @@ window.FL = window.FL || {};
       const rows = await st().admRuleReports(status);
       body.innerHTML = `<div class="adm-seg" role="tablist">${[["new", T("To handle", "À traiter")], ["done", T("Handled", "Traitées")], ["rejected", T("Rejected", "Rejetées")]].map(([k, n]) => `<button type="button" class="btn ${k === status ? "" : "ghost"} sm" data-s="${k}">${n}</button>`).join("")}</div>
         ${rows.length ? rows.map(r => `<div class="card adm-item" data-id="${esc(r.id)}">
-          <p class="adm-line">${r.iso ? `${flag(r.iso)} <b>${esc(cname(r.iso))}</b> · ` : ""}${esc(dt(r.created_at))}${r.page ? ` · <a href="${esc(FL.root + r.page.replace(/^\/+/, ""))}" target="_blank" rel="noopener">${T("page", "page")} ↗</a>` : ""}${r.user_id ? ` · ${chip("", T("signed-in visitor", "visiteur connecté"))}` : ""}</p>
+          <p class="adm-line">${r.iso ? `${flag(r.iso)} <b>${esc(cname(r.iso))}</b> · ` : ""}${esc(dt(r.created_at))}${r.page ? ` · <a href="${esc(FL.root + r.page.replace(/^\/+/, ""))}" target="_blank" rel="noopener">${T("page", "page")} ${FL.icon("external-link")}</a>` : ""}${r.user_id ? ` · ${chip("", T("signed-in visitor", "visiteur connecté"))}` : ""}</p>
           <p class="adm-text" translate="no">${esc(r.message)}</p>
           ${r.source_url ? `<p class="small">${T("Source", "Source")} : <a href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer" translate="no">${esc(r.source_url)}</a></p>` : ""}
           ${r.email ? `<p class="small">${T("Reply to", "Répondre à")} : <a href="mailto:${esc(r.email)}?subject=${encodeURIComponent("CanIDrone – " + (r.iso ? cname(r.iso) : ""))}" translate="no">${esc(r.email)}</a></p>` : ""}
-          <div class="row-actions">${status !== "done" ? `<button class="btn sm" type="button" data-to="done">✅ ${T("Handled", "Traité")}</button>` : ""}${status !== "rejected" ? `<button class="btn ghost sm" type="button" data-to="rejected">✖ ${T("Reject", "Rejeter")}</button>` : ""}${status !== "new" ? `<button class="btn ghost sm" type="button" data-to="new">↩ ${T("Back to the list", "Remettre à traiter")}</button>` : ""}</div></div>`).join("")
-          : `<p class="sc-empty">${status === "new" ? T("Nothing to handle.", "Rien à traiter.") + " 🎉" : T("Nothing here.", "Rien ici.")}</p>`}`;
+          <div class="row-actions">${status !== "done" ? `<button class="btn sm" type="button" data-to="done">${FL.icon("check")}${T("Handled", "Traité")}</button>` : ""}${status !== "rejected" ? `<button class="btn ghost sm" type="button" data-to="rejected">${FL.icon("x")}${T("Reject", "Rejeter")}</button>` : ""}${status !== "new" ? `<button class="btn ghost sm" type="button" data-to="new">↩ ${T("Back to the list", "Remettre à traiter")}</button>` : ""}</div></div>`).join("")
+          : `<p class="sc-empty">${status === "new" ? T("Nothing to handle.", "Rien à traiter.") : T("Nothing here.", "Rien ici.")}</p>`}`;
       body.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { status = b.dataset.s; draw(); });
       body.querySelectorAll("[data-to]").forEach(b => b.onclick = async () => { const el = b.closest("[data-id]"); try { await st().admSetRuleReport(el.dataset.id, b.dataset.to); draw(); badges(); } catch (e) { fail(el, e); } });
     }
@@ -220,7 +220,7 @@ window.FL = window.FL || {};
   // ----- announcement banner -----
   async function banner(body) {
     const v = (await st().getBanner()) || { active: false, level: "info", fr: "", en: "", link: "" };
-    body.innerHTML = `<section class="card"><h2>📣 ${T("Banner at the top of every page", "Bandeau en haut de toutes les pages")}</h2>
+    body.innerHTML = `<section class="card"><h2>${FL.icon("megaphone")}${T("Banner at the top of every page", "Bandeau en haut de toutes les pages")}</h2>
       <form class="checker-form adm-banner" data-f onsubmit="return false">
         <label class="chk"><input type="checkbox" name="active"${v.active ? " checked" : ""}> ${T("Show the banner", "Afficher le bandeau")}</label>
         <label>${T("Type", "Type")}<select name="level"><option value="info"${v.level !== "warn" ? " selected" : ""}>${T("Information (blue)", "Information (bleu)")}</option><option value="warn"${v.level === "warn" ? " selected" : ""}>${T("Warning (orange)", "Alerte (orange)")}</option></select></label>
@@ -248,7 +248,7 @@ window.FL = window.FL || {};
     const [open, closed, journal] = await Promise.all([gh("open", 30).catch(() => null), gh("closed", 10).catch(() => null), fetch(`${FL.root}assets/agent_journal.json`).then(r => r.ok ? r.json() : null).catch(() => null)]);
     const pr = p => `<div class="card adm-item"><p class="adm-line">${p.merged_at ? chip("c-ok", T("Accepted", "Acceptée")) : p.state === "closed" ? chip("c-stop", T("Refused", "Refusée")) : chip("c-warn", T("Waiting for you", "En attente"))} #${p.number} · ${esc(dt(p.created_at))}</p>
       <h3 translate="no">${esc(p.title)}</h3>${p.body ? `<p class="adm-text" translate="no">${esc(p.body.length > 500 ? p.body.slice(0, 500) + "…" : p.body)}</p>` : ""}
-      <div class="row-actions"><a class="btn ${p.state === "open" ? "" : "ghost"} sm" href="${esc(p.html_url)}" target="_blank" rel="noopener">${p.state === "open" ? T("Review and accept on GitHub", "Voir et valider sur GitHub") : T("See on GitHub", "Voir sur GitHub")} ↗</a>${p.state === "open" ? `<a class="btn ghost sm" href="${esc(p.html_url)}/files" target="_blank" rel="noopener">${T("See the changes", "Voir les changements")} ↗</a>` : ""}</div></div>`;
+      <div class="row-actions"><a class="btn ${p.state === "open" ? "" : "ghost"} sm" href="${esc(p.html_url)}" target="_blank" rel="noopener">${p.state === "open" ? T("Review and accept on GitHub", "Voir et valider sur GitHub") : T("See on GitHub", "Voir sur GitHub")} ${FL.icon("external-link")}</a>${p.state === "open" ? `<a class="btn ghost sm" href="${esc(p.html_url)}/files" target="_blank" rel="noopener">${T("See the changes", "Voir les changements")} ${FL.icon("external-link")}</a>` : ""}</div></div>`;
     const entries = journal && journal.entries ? journal.entries.slice().reverse().slice(0, 20) : [];
     body.innerHTML = `<p class="muted">${T("Each change proposed by the daily agent is a pull request on GitHub. You accept it there (green 'Merge' button) or refuse it ('Close'): the site never keeps a key that can change its own code.", "Chaque changement proposé par l'agent du jour est une demande de modification (pull request) sur GitHub. Tu l'acceptes là-bas (bouton vert « Merge ») ou tu la refuses (« Close ») : le site ne garde jamais de clé capable de modifier son propre code.")}</p>
       <h2>${T("Waiting for your decision", "En attente de ta décision")}</h2>${open === null ? `<p class="sc-err">${T("GitHub cannot be reached right now.", "GitHub est injoignable pour le moment.")}</p>` : open.length ? open.map(pr).join("") : `<p class="sc-empty">${T("No proposal waiting.", "Aucune proposition en attente.")}</p>`}
@@ -267,7 +267,7 @@ window.FL = window.FL || {};
         <div class="adm-stat"><b>${s.founders}/100</b><span>${T("founder places taken", "places fondateur prises")}</span><small>${Math.max(0, 100 - s.founders)} ${T("left at €9.99 for life", "restantes à 9,99 € à vie")}</small></div></div>
       <section class="card"><h2>${T("Members", "Membres")}</h2>${list.length ? `<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>${T("Account", "Compte")}</th><th>${T("Plan", "Formule")}</th><th>${T("Status", "Statut")}</th><th>${T("Until", "Jusqu'au")}</th><th></th></tr></thead><tbody>
         ${list.map(r => `<tr data-u="${esc(r.user_id)}"><td><span translate="no">${esc(r.email || "")}</span>${r.handle ? `<br><small translate="no">@${esc(r.handle)}</small>` : ""}${r.founder ? `<br>${chip("c-pro", T("Founder", "Fondateur"))}` : ""}</td><td>${esc(PLAN[r.plan] || r.plan)}</td><td>${esc(STATUS[r.status] || r.status)}</td><td>${esc(r.current_period_end ? day(r.current_period_end) : T("no end", "sans fin"))}</td>
-          <td>${r.stripe_customer_id ? `<a class="btn ghost sm" href="https://dashboard.stripe.com/customers/${encodeURIComponent(r.stripe_customer_id)}" target="_blank" rel="noopener">Stripe ↗</a> ` : ""}${on(r) ? `<button class="btn ghost sm" type="button" data-off>${T("Remove", "Retirer")}</button>` : ""}</td></tr>`).join("")}</tbody></table></div>`
+          <td>${r.stripe_customer_id ? `<a class="btn ghost sm" href="https://dashboard.stripe.com/customers/${encodeURIComponent(r.stripe_customer_id)}" target="_blank" rel="noopener">Stripe ${FL.icon("external-link")}</a> ` : ""}${on(r) ? `<button class="btn ghost sm" type="button" data-off>${T("Remove", "Retirer")}</button>` : ""}</td></tr>`).join("")}</tbody></table></div>`
         : `<p class="sc-empty">${T("No Premium member yet.", "Aucun membre Premium pour l'instant.")}</p>`}
         <p class="muted small">${T("To give Premium to someone: Accounts tab, 'Give Premium…' on their line.", "Pour offrir le Premium à quelqu'un : onglet Comptes, « Offrir le Premium… » sur sa ligne.")}</p></section>
       <section class="card"><h2>${T("Payments, refunds, referrals", "Paiements, remboursements, parrainages")}</h2>

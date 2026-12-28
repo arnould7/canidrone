@@ -2,8 +2,7 @@
 (function () {
   const root = document.getElementById("account-app"); if (!root) return;
   const { t, L, esc } = FL; const st = FL.store; const fr = FL.lang === "fr";
-  const ctys = () => FL.countryIndex.slice().sort((a, b) => L(a.name).localeCompare(L(b.name), FL.lang));
-  const ctyOpts = sel => `<option value="">—</option>` + ctys().map(c => `<option value="${c.iso2}" ${c.iso2 === sel ? "selected" : ""}>${esc(L(c.name))}</option>`).join("");
+  const ctyOpts = sel => `<option value="">${fr ? "Choisir" : "Choose"}</option>` + FL.countryOptions(sel);
   const CERTS = ["EU A1/A3", "EU A2", "EU operator number", "UK Flyer ID", "UK Operator ID", "FAA TRUST", "FAA registration", "Canada pilot certificate", "Canada drone registration", "Drone liability insurance", "Other"];
   const CERT_FR = { "EU A1/A3": "Certificat A1/A3 (Europe)", "EU A2": "Certificat A2 (Europe)", "EU operator number": "Numéro d'exploitant (Europe)", "UK Flyer ID": "Flyer ID (Royaume-Uni)",
     "UK Operator ID": "Operator ID (Royaume-Uni)", "FAA TRUST": "Test TRUST (États-Unis)", "FAA registration": "Enregistrement FAA (États-Unis)", "Canada pilot certificate": "Certificat de pilote (Canada)",
@@ -18,13 +17,13 @@
 
   function loginView(err, info, mode) {
     root.innerHTML = `
-      <div class="auth card">
+      <div class="auth card"><h1>${t("nav_account")}</h1>
         ${info ? `<p class="ok-msg" role="status">${esc(info)}</p>` : ""}
         <div class="tabs"><button type="button" class="on" data-tab="in">${t("signIn")}</button><button type="button" data-tab="up">${t("signUp")}</button></div>
         ${!st.live || GOOGLE ? `<button class="btn google" type="button" data-act="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-3.9-13.5-9.5l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>${t("google")}</button>
         <div class="or"><span>${fr ? "ou" : "or"}</span></div>` : ""}
         <form class="auth-form" data-mode="in">
-          <label class="up-only" hidden>${t("name")}<input name="name" autocomplete="name" maxlength="60"></label>
+          <label class="up-only" hidden>${fr ? "Pseudo (affiché avec tes messages)" : "Nickname (shown with your messages)"}<input name="name" autocomplete="nickname" maxlength="40" translate="no"></label>
           <label>${t("email")}<input name="email" type="email" required autocomplete="email"></label>
           <label>${t("password")}<input name="pw" type="password" required minlength="8" autocomplete="current-password"></label>
           <p class="hint up-only" hidden>${fr ? "8 caractères minimum." : "At least 8 characters."}</p>
@@ -55,7 +54,7 @@
       const sub = form.querySelector("[type=submit]"); sub.disabled = true;
       const email = form.email.value.trim(), up = form.dataset.mode === "up";
       try {
-        if (up) { const r = await st.signUp(email, form.pw.value, form.name.value.trim()); if (r && r.confirm) return checkMailView(email); }
+        if (up) { const r = await st.signUp(email, form.pw.value, form.name.value.trim()); if (r && r.confirm) { try { const n = goodNext(params.get("next")); if (n) localStorage.setItem("cid_next", JSON.stringify([n, Date.now()])); } catch (x) {} return checkMailView(email); } }
         else await st.signIn(email, form.pw.value);
         afterLogin();
       } catch (er) { loginView(errText(er), "", up ? "up" : "in"); const f2 = root.querySelector("form"); if (f2) { f2.email.value = email; if (up) f2.name.value = form.name.value; } }
@@ -65,7 +64,7 @@
   // After sign-up: the account only works once the link in the email is clicked
   function checkMailView(email, note) {
     root.innerHTML = `<div class="auth card">
-      <h2><span aria-hidden="true">📧</span> <span>${t("checkMail")}</span></h2>
+      <h1>${t("checkMail")}</h1>
       <p>${t("checkMailTxt")}</p><p class="mail-addr"><strong>${esc(email)}</strong></p>
       <p class="muted">${t("spamTip")}</p>
       ${note ? `<p class="ok-msg" role="status">${esc(note)}</p>` : ""}
@@ -78,12 +77,12 @@
 
   function forgotView(email, info, err) {
     root.innerHTML = `<div class="auth card">
-      <h2>${t("forgotTitle")}</h2><p>${t("forgotHelp")}</p>
+      <h1>${t("forgotTitle")}</h1><p>${t("forgotHelp")}</p>
       <form class="auth-form" data-mode="forgot">
         <label>${t("email")}<input name="email" type="email" required autocomplete="email" value="${esc(email || "")}"></label>
         ${info ? `<p class="ok-msg" role="status">${esc(info)}</p>` : ""}${err ? `<p class="err" role="alert">${esc(err)}</p>` : ""}
         <button class="btn wide" type="submit">${t("sendLink")}</button>
-        <button class="linkish" type="button" data-act="tologin"><span aria-hidden="true">←</span> <span>${t("back")}</span></button>
+        <button class="linkish" type="button" data-act="tologin"><span>${t("back")}</span></button>
       </form></div>`;
     FL.markFields(root);
     const f = root.querySelector("form");
@@ -95,7 +94,7 @@
   // Opened from the "reset password" email: the visitor is signed in for this one step
   function newPasswordView(err) {
     root.innerHTML = `<div class="auth card">
-      <h2>${t("forgotTitle")}</h2>
+      <h1>${t("forgotTitle")}</h1>
       <form class="auth-form" data-mode="newpw">
         <label>${t("newPw")}<input name="pw" type="password" required minlength="8" autocomplete="new-password"></label>
         <label>${t("newPw2")}<input name="pw2" type="password" required minlength="8" autocomplete="new-password"></label>
@@ -110,9 +109,11 @@
       f.querySelector("[type=submit]").disabled = true;
       try { await st.updatePassword(f.pw.value); history.replaceState(null, "", location.pathname); render(t("pwChanged")); } catch (er) { newPasswordView(errText(er)); } };
   }
+  // Where the visitor came from: only a page of this site, in the same language. Kept a day, for the link in the confirmation email.
+  const goodNext = n => n && /^(countries\/)?[\w-]+\.html(#[\w-]*)?$/.test(n) ? n : "";
+  const keptNext = () => { try { const [n, d] = JSON.parse(localStorage.getItem("cid_next") || "[]"); localStorage.removeItem("cid_next"); return Date.now() - d < 864e5 ? goodNext(n) : ""; } catch (e) { return ""; } };
   function afterLogin() {
-    const next = new URLSearchParams(location.search).get("next");
-    if (next && /^[\w\-.]+\.html(#[\w-]*)?$/.test(next)) location.href = next; else render();
+    const next = goodNext(params.get("next")) || keptNext(); if (next) location.href = next; else render();
   }
 
   async function exportData(u) {
@@ -129,11 +130,11 @@
   function subSection(pro) {
     if (!FL.premium.on) return "";
     if (pro.active) return `<section class="card sub-card on"><h2>${t("mySub")}</h2>
-      <p class="sub-plan"><span class="pro-chip"><span aria-hidden="true">★</span> ${pro.preview ? t("proPreviewOn") : t("proActive")}</span>${pro.preview ? "" : ` <strong>${esc(planName(pro))}</strong>`}</p>
+      <p class="sub-plan"><span class="pro-chip">${pro.preview ? t("proPreviewOn") : t("proActive")}</span>${pro.preview ? "" : ` <strong>${esc(planName(pro))}</strong>`}</p>
       ${pro.preview ? `<p class="muted">${t("proPreviewTxt")}</p><button class="btn ghost sm" type="button" data-pro-preview="off">${t("proPreviewOff")}</button>`
         : pro.until ? `<p class="muted"><span>${t("proUntil")}</span> ${fmtDate(pro.until)}</p>` : ""}</section>`;
     return `<section class="card sub-card"><h2>${t("mySub")}</h2><p>${t("proPitch")}</p>
-      <div class="row-actions"><a class="btn" href="${FL.langRoot}premium.html"><span aria-hidden="true">★</span> <span>${t("proGet")}</span></a>${FL.premium.canPreview() ? `<button class="btn ghost" type="button" data-pro-preview>${t("proPreview")}</button>` : ""}</div></section>`;
+      <div class="row-actions"><a class="btn" href="${FL.langRoot}premium.html"><span>${t("proGet")}</span></a>${FL.premium.canPreview() ? `<button class="btn ghost" type="button" data-pro-preview>${t("proPreview")}</button>` : ""}</div></section>`;
   }
   function logbookSection(pro, flights, drones) {
     if (!FL.premium.on) return "";
@@ -144,7 +145,7 @@
     const today = new Date().toISOString().slice(0, 10);
     return `<section class="card" id="logbook"><h2>${t("logbook")}</h2><p class="muted">${t("lbIntro")}</p>
       <div class="lb-stats"><div><strong>${flights.length}</strong><span>${t("lbFlights")}</span></div><div><strong>${hm}</strong><span>${t("lbHours")}</span></div><div><strong>${countries}</strong><span>${t("lbCountries")}</span></div></div>
-      <ul class="items">${flights.map(f => { const d = drones.find(x => x.id === f.drone_id); return `<li><span><strong>${fmtDate(f.flown_on)} · ${esc(f.place || cname(f.country_iso2))}</strong><small>${esc([f.place ? cname(f.country_iso2) : "", d ? d.name : "", f.minutes ? f.minutes + " min" : "", f.notes || ""].filter(Boolean).join(" · "))}</small></span><button class="x" type="button" data-del-flight="${f.id}" aria-label="${t("delete")}">×</button></li>`; }).join("") || `<li class="muted">${t("lbEmpty")}</li>`}</ul>
+      <ul class="items">${flights.map(f => { const d = drones.find(x => x.id === f.drone_id); return `<li><span><strong>${fmtDate(f.flown_on)} · ${esc(f.place || cname(f.country_iso2))}</strong><small>${esc([f.place ? cname(f.country_iso2) : "", d ? d.name : "", f.minutes ? f.minutes + " min" : "", f.notes || ""].filter(Boolean).join(" · "))}</small></span><button class="x" type="button" data-del-flight="${f.id}" aria-label="${t("delete")}">${FL.icon("x")}</button></li>`; }).join("") || `<li class="muted">${t("lbEmpty")}</li>`}</ul>
       <form class="inline" data-form="flight">
         <label>${t("lbDate")}<input name="date" type="date" required value="${today}" max="${today}"></label>
         <label>${t("lbCountry")}<select name="country">${ctyOpts("")}</select></label>
@@ -154,7 +155,7 @@
         <label>${t("lbNotes")}<input name="notes" maxlength="300"></label>
         <button class="btn" type="submit">${t("lbAdd")}</button>
       </form>
-      ${flights.length ? `<p><button class="btn ghost sm" type="button" data-act="lbexport">⤓ ${t("lbExport")}</button></p>` : ""}</section>`;
+      ${flights.length ? `<p><button class="btn ghost sm" type="button" data-act="lbexport">${FL.icon("download")}${t("lbExport")}</button></p>` : ""}</section>`;
   }
   function exportFlights(flights, drones) {
     const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
@@ -168,6 +169,7 @@
     await st.ready; const u = st.user();
     if (!u) return loginView("", params.get("confirmed") ? t("confirmedOk") : "", params.get("signup") ? "up" : "in");
     if (st.recovery || params.get("reset")) return newPasswordView();
+    if (params.get("confirmed")) { const n = keptNext(); if (n) return location.replace(n); } // the email is confirmed: back to what the visitor was doing
     if (!info && params.get("confirmed")) info = t("confirmedOk");
     if (!info && params.get("email")) info = u.newEmail ? t("emailSentNew") : t("emailChanged");
     if (params.get("confirmed") || params.get("email")) history.replaceState(null, "", location.pathname);
@@ -177,21 +179,21 @@
     root.innerHTML = `
       ${st.live ? "" : `<p class="banner">${t("demoBanner")}</p>`}
       ${info && !at ? `<p class="banner ok" role="status">${esc(info)}</p>` : ""}
-      ${soon.length ? `<p class="banner warn">⚠ ${soon.map(c => `${esc(certLabel(c.type))} – ${daysTo(c.expires) < 0 ? t("expired") : t("expSoon")} (${c.expires})`).join(" · ")}</p>` : ""}
-      <div class="acc-head"><h1>${esc(p.display_name || u.name)}${pro.active ? ` <span class="pro-chip" title="Premium"><span aria-hidden="true">★</span> Premium</span>` : ""}</h1><button class="btn ghost" type="button" data-act="out">${t("signOut")}</button></div>
-      ${admin ? `<p class="banner"><a href="${FL.langRoot}admin.html">🛠 ${fr ? "Admin : comptes, contenu, signalements, statistiques" : "Admin: accounts, content, reports, statistics"} →</a></p>` : ""}
-      ${ban ? `<p class="banner warn" role="status">⛔ ${fr ? "Ton compte ne peut plus publier (retours, questions, commentaires). Tu gardes l'accès à tes drones et certificats. Si tu penses que c'est une erreur, écris à canidrone@gmail.com." : "Your account can no longer publish (experiences, questions, comments). You keep access to your drones and certificates. If you think it is a mistake, write to canidrone@gmail.com."}</p>` : ""}
+      ${soon.length ? `<div class="banner warn">${FL.icon("triangle-alert")}<div>${soon.map(c => `<p><strong>${esc(certLabel(c.type))}</strong> <span>${daysTo(c.expires) < 0 ? t("expired") : t("expSoon")}</span> <span translate="no">(${FL.date(c.expires)})</span></p>`).join("")}</div></div>` : ""}
+      <div class="acc-head"><h1>${esc(p.display_name || u.name)}${pro.active ? ` <span class="pro-chip" title="Premium">Premium</span>` : ""}</h1><button class="btn ghost" type="button" data-act="out">${t("signOut")}</button></div>
+      ${admin ? `<p class="banner"><a href="${FL.langRoot}admin.html">${fr ? "Admin : comptes, contenu, signalements, statistiques" : "Admin: accounts, content, reports, statistics"}</a></p>` : ""}
+      ${ban ? `<p class="banner warn" role="status">${fr ? "Ton compte ne peut plus publier (retours, questions, commentaires). Tu gardes l'accès à tes drones et certificats. Si tu penses que c'est une erreur, écris à canidrone@gmail.com." : "Your account can no longer publish (experiences, questions, comments). You keep access to your drones and certificates. If you think it is a mistake, write to canidrone@gmail.com."}</p>` : ""}
       ${subSection(pro)}
       <section class="card"><h2>${t("profile")}</h2>
         <form class="inline" data-form="profile">
-          <label>${fr ? "Pseudo (affiché avec tes messages)" : "Nickname (shown with your messages)"}<input name="display_name" value="${esc((pilot && pilot.display_name) || p.display_name || u.name)}" required minlength="2" maxlength="40"></label>
+          <label>${fr ? "Pseudo (affiché avec tes messages)" : "Nickname (shown with your messages)"}<input name="display_name" value="${esc((pilot && pilot.display_name) || p.display_name || u.nick || "")}" required minlength="2" maxlength="40"></label>
           <label>${t("residence")}<select name="residence">${ctyOpts(p.residence)}</select></label>
           <button class="btn" type="submit">${t("save")}</button>
         </form></section>
       <section class="card"><h2>${t("myDrones")}</h2>
-        <ul class="items">${drones.map(d => `<li><span><strong>${esc(d.name)}</strong><small>${d.weight_g} g · ${d.camera === false ? (fr ? "sans caméra" : "no camera") : (fr ? "caméra" : "camera")}</small></span><button class="x" type="button" data-del-drone="${d.id}" aria-label="${t("delete")}">×</button></li>`).join("") || `<li class="muted">${t("none")}</li>`}</ul>
+        <ul class="items">${drones.map(d => `<li><span><strong>${esc(d.name)}</strong><small>${d.weight_g} g · ${d.camera === false ? (fr ? "sans caméra" : "no camera") : (fr ? "caméra" : "camera")}</small></span><button class="x" type="button" data-del-drone="${d.id}" aria-label="${t("delete")}">${FL.icon("x")}</button></li>`).join("") || `<li class="muted">${t("none")}</li>`}</ul>
         <form class="inline" data-form="drone">
-          <label>${t("pickModel")}<select name="model" required><option value="">${t("pickModel")}</option>${brands.map(b => `<optgroup label="${esc(b)}">${FL.drones.filter(d => d.brand === b).map(d => `<option value="${d.id}">${esc(d.brand + " " + d.model)}</option>`).join("")}</optgroup>`).join("")}<option value="manual">${t("manual")}</option></select></label>
+          <label>${fr ? "Modèle" : "Model"}<select name="model" required><option value="">${t("pickModel")}</option>${brands.map(b => `<optgroup label="${esc(b)}">${FL.drones.filter(d => d.brand === b).map(d => `<option value="${d.id}">${esc(d.brand + " " + d.model)}</option>`).join("")}</optgroup>`).join("")}<option value="manual">${t("manual")}</option></select></label>
           <div class="manual" hidden>
             <label>${t("droneName")}<input name="name" maxlength="60" data-req></label>
             <label>${fr ? "Poids (g)" : "Weight (g)"}<input name="w" type="number" min="1" max="25000" data-req></label>
@@ -201,7 +203,7 @@
         </form>
         <p class="note">${fr ? "Poids constructeur. Les filtres et accessoires s'ajoutent : pèse ton drone en cas de doute." : "Manufacturer weights. Filters and accessories add weight: weigh your drone if in doubt."}</p></section>
       <section class="card"><h2>${t("certs")}</h2>
-        <ul class="items">${certs.map(c => { const d = daysTo(c.expires); return `<li><span><strong>${esc(certLabel(c.type))}</strong><small>${esc(c.number || "")}${c.expires ? ` · ${t("expires")} ${c.expires}` : ""}${d !== null && d <= 60 ? ` · <b class="${d < 0 ? "bad" : "warn"}">${d < 0 ? t("expired") : t("expSoon")}</b>` : ""}</small></span><button class="x" type="button" data-del-cert="${c.id}" aria-label="${t("delete")}">×</button></li>`; }).join("") || `<li class="muted">${t("none")}</li>`}</ul>
+        <ul class="items">${certs.map(c => { const d = daysTo(c.expires); return `<li><span><strong>${esc(certLabel(c.type))}</strong><small>${esc(c.number || "")}${c.expires ? ` <span>${t("expires")}</span> <span translate="no">${FL.date(c.expires)}</span>` : ""}${d !== null && d <= 60 ? ` <span class="${d < 0 ? "bad" : "soon"}">${d < 0 ? t("expired") : t("expSoon")}</span>` : ""}</small></span><button class="x" type="button" data-del-cert="${c.id}" aria-label="${t("delete")}">${FL.icon("x")}</button></li>`; }).join("") || `<li class="muted">${t("none")}</li>`}</ul>
         <form class="inline" data-form="cert">
           <label>${t("certType")}<select name="type" required>${CERTS.map(c => `<option value="${c}">${esc(certLabel(c))}</option>`).join("")}</select></label>
           <label>${t("number")}<input name="number" maxlength="60"></label>
@@ -210,7 +212,7 @@
         </form></section>
       ${logbookSection(pro, flights, drones)}
       <section class="card"><h2>${t("security")}</h2>
-        <p><span>${t("email")}</span> : <strong>${esc(u.email)}</strong></p>
+        <p><span>${t("email")}</span>${FL.colon} <strong translate="no">${esc(u.email)}</strong></p>
         ${u.newEmail ? `<p class="note"><span>${t("emailPending")}</span> <strong>${esc(u.newEmail)}</strong></p>` : ""}
         <form class="inline" data-form="email">
           <label>${t("newEmail")}<input name="email" type="email" required autocomplete="email"></label>
@@ -225,14 +227,14 @@
         <p class="sec-msg" role="status" hidden></p></section>
       <section class="card"><h2>${fr ? "Mes données" : "My data"}</h2>
         <p class="muted">${fr ? "Télécharge tout ce que ton compte contient (profil, drones, certificats, messages) dans un fichier." : "Download everything your account holds (profile, drones, certificates, messages) as one file."}</p>
-        <button class="btn ghost" type="button" data-act="export">⤓ ${fr ? "Télécharger mes données" : "Download my data"}</button></section>
+        <button class="btn ghost" type="button" data-act="export">${FL.icon("download")}${fr ? "Télécharger mes données" : "Download my data"}</button></section>
       <div class="del-zone"><button class="btn danger" type="button" data-act="delete">${t("deleteAccount")}</button></div>`;
 
     FL.markFields(root);
     const df = root.querySelector("[data-form=drone]");
     if (at) {
       const sec = (root.querySelector(`[data-form=${at}]`) || root).closest("section");
-      if (sec) { if (info) sec.querySelector("h2").insertAdjacentHTML("afterend", `<p class="ok-msg" role="status">✓ ${esc(info)}</p>`); const r = sec.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * 0.7) sec.scrollIntoView({ block: "start" }); }
+      if (sec) { if (info) sec.querySelector("h2").insertAdjacentHTML("afterend", `<p class="ok-msg" role="status">${esc(info)}</p>`); const r = sec.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * 0.7) sec.scrollIntoView({ block: "start" }); }
     }
     df.model.onchange = () => { const man = df.model.value === "manual"; df.querySelector(".manual").hidden = !man; df.name.required = man; df.w.required = man; };
   }

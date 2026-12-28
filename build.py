@@ -8,6 +8,7 @@ import html
 import os
 import sys
 import json
+import math
 import re
 import shutil
 import unicodedata
@@ -24,6 +25,39 @@ TRAVEL = json.loads((ROOT / "data" / "travel.json").read_text(encoding="utf-8"))
 import hashlib
 BUILD = hashlib.sha1(b"".join(f.read_bytes() for f in sorted([*(ROOT / "src").glob("*"), *(ROOT / "data").glob("*.json")]) if f.is_file())).hexdigest()[:8]
 CUSTOMS = TRAVEL["customs"]
+ASK_FIRST = re.compile(r"^(Ask|Registration|Filming permit)")
+
+
+def start_days(sp):
+    """How many days before the trip a step must be started: what its "time" says, plus a week of margin. 0 = minutes, online."""
+    s = (sp["time"]["en"] if isinstance(sp.get("time"), dict) else str(sp.get("time") or "")).lower()
+    m = re.search(r"(\d+)", s)
+    n, few = int(m.group(1)) if m else 1, bool(re.search(r"several|few", s))
+    if "month" in s:
+        return n * 30 + 7
+    if "week" in s:
+        return (21 if few else n * 7) + 7
+    if "working day" in s:
+        return math.ceil(n * 1.4) + 7
+    if "day" in s:
+        return (7 if few else n) + 7
+    return 0
+
+
+# Words of the rules that speak about bringing the drone in: such a country never gets the green "nothing at customs" line
+IMPORTS = re.compile(r"\bimport|customs|seiz|confiscat|bringing (a|your|in a) ?drone|before entry|on arrival", re.I)
+for _c in DATA["countries"]:
+    for _s in (_c.get("steps") or {}).values():
+        if start_days(_s):
+            _s["lead"] = start_days(_s)
+    for _x in _c.get("todo", []):
+        _t, _st = _x["title"]["en"], _x.get("state") or "todo"
+        if _st == "todo" or _st == "warn" and ASK_FIRST.search(_t):
+            _sp = (_c.get("steps") or {}).get(_x.get("step") or "")
+            _x.setdefault("lead", _sp.get("lead", 0) if _sp else 7 if re.search(r"each flight|^Notify|^Declare|European rules|^Read |^Check |^Fill in|police station", _t) else 28)  # 28: a letter to an authority
+    _all = [_c["summary"]["en"]] + [f'{x["title"]["en"]} {x["body"]["en"]}' for x in _c.get("todo", [])] + [x["text"]["en"] for x in _c.get("extras", [])]
+    if _c["verdict"] in ("restricted", "unclear") or any(IMPORTS.search(x) for x in _all):
+        _c["imports"] = "ask" if _c["verdict"] == "unclear" and not any(IMPORTS.search(x) for x in _all) else "rule"
 PREMIUM_ON = not re.search(r"^\s*premium:\s*false", (ROOT / "src" / "config.js").read_text(encoding="utf-8"), re.M)  # False = no subscription: no Premium page or menu link, the holiday planner is free
 GLOSS = DATA.get("glossary", [])
 EU_MEMBERS = set(DATA["eu_members"])
@@ -34,6 +68,15 @@ LANGS = ("en", "fr", "es", "de", "it", "pt", "br")
 NEW_LANGS = ("es", "de", "it", "pt", "br")
 HTML_LANG = {"pt": "pt-PT", "br": "pt-BR"}  # folder -> language code
 e = html.escape
+
+
+def ic(name):
+    """An icon of data/icons.svg (Lucide). %R% = path to the site root, %B% = build number, both filled in by page()."""
+    return f'<svg class="ic" aria-hidden="true"><use href="%R%assets/icons.svg?v=%B%#{name}"></use></svg>'
+
+
+WP = '<svg class="wp" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 1.5 22.5 20.5H1.5Z"></path></svg>'  # waypoint of a flight plan
+MARK = '<svg viewBox="0 0 64 64" aria-hidden="true"><path class="mk-g" d="M10.8 53.2A30 30 0 0 1 53.2 10.8Z"></path><path class="mk-r" d="M53.2 10.8A30 30 0 0 1 10.8 53.2Z"></path><path class="mk-h" d="M47.6 16.4 57.9 26.7M40 24l17.4 17.4M32 32l18.6 18.6M24 40l14.6 14.6M16.4 47.6l6 6"></path><circle class="mk-o" cx="32" cy="32" r="28.5"></circle><path class="mk-o" d="M11.9 52.1 52.1 11.9"></path></svg>'
 
 
 def slugify(s):
@@ -74,19 +117,28 @@ for c in INDEX:
     if c["iso2"] in CUSTOMS:
         c["cust"] = CUSTOMS[c["iso2"]]["lvl"]
 
+# Screen-by-screen guides of the official forms; steps that use the same official site share one guide (US territories, UK overseas territories)
+GUIDE = json.loads((ROOT / "data" / "guide_detail.json").read_text(encoding="utf-8"))
+_by_url = {sp["url"]: f'{c["iso2"]}:{k}' for c in VERIFIED for k, sp in (c.get("steps") or {}).items() if f'{c["iso2"]}:{k}' in GUIDE}
+GUIDE_ALIAS = {f'{c["iso2"]}:{k}': _by_url[sp["url"]] for c in VERIFIED for k, sp in (c.get("steps") or {}).items() if f'{c["iso2"]}:{k}' not in GUIDE and sp["url"] in _by_url}
+
 TX = {
-    "en": {"map": "Rules map", "go": "Where to go", "premium": "Premium", "account": "Account", "about": "About", "privacy": "Privacy", "terms": "Terms", "legal": "Legal notice", "contact": "Contact", "skip": "Skip to content",
+    "en": {"map": "Rules map", "go": "Where to go", "trip": "My trip", "premium": "Premium", "account": "Account", "about": "About", "privacy": "Privacy", "terms": "Terms", "legal": "Legal notice", "contact": "Contact", "skip": "Skip to content",
            "foot": f"Each country page shows its sources and the date of its last check. Drone rules change: always confirm with the national authority before you fly. CanIDrone is an independent guide, not a government website, and not legal advice.",
            "other": "FR"},
-    "fr": {"map": "Carte des règles", "go": "Où partir", "premium": "Premium", "account": "Compte", "about": "À propos", "privacy": "Confidentialité", "terms": "Conditions", "legal": "Mentions légales", "contact": "Contact", "skip": "Aller au contenu",
+    "fr": {"map": "Carte des règles", "go": "Où partir", "trip": "Mon voyage", "premium": "Premium", "account": "Compte", "about": "À propos", "privacy": "Confidentialité", "terms": "Conditions", "legal": "Mentions légales", "contact": "Contact", "skip": "Aller au contenu",
            "foot": f"Chaque page pays indique ses sources et la date de sa dernière vérification. Les règles changent : confirme toujours auprès de l'autorité nationale avant de voler. CanIDrone est un guide indépendant, pas un site gouvernemental, et ne donne pas de conseil juridique.",
            "other": "EN"},
 }
-VERDICT_COLOR = {"easy": "var(--m-easy)", "paperwork": "var(--m-paperwork)", "restricted": "var(--m-restricted)", "unclear": "var(--m-unclear)"}
-VERDICT_TXT = {"easy": {"en": "Allowed – everything can be done online before you go", "fr": "Autorisé – tout se fait en ligne avant de partir"},
-               "paperwork": {"en": "Allowed – with extra steps (insurance, filming permit or local approval)", "fr": "Autorisé – avec démarches en plus (assurance, permis de filmer ou autorisation sur place)"},
-               "restricted": {"en": "Restricted or banned for tourists", "fr": "Restreint ou interdit aux touristes"},
-               "unclear": {"en": "Rules unclear – ask for written permission before you go", "fr": "Règles pas claires – demande un accord écrit avant de partir"}}
+LANG_NAMES = {"en": "English", "fr": "Français", "es": "Español", "de": "Deutsch", "it": "Italiano", "pt": "Português", "br": "Português (Brasil)"}
+KEY = {"easy": ({"en": "Allowed, all online", "fr": "Autorisé, tout en ligne"}, {"en": "Do everything online before you go", "fr": "Tout se fait en ligne avant de partir"}),
+       "paperwork": ({"en": "Allowed, extra steps", "fr": "Autorisé, avec démarches"}, {"en": "Insurance, filming permit or local approval", "fr": "Assurance, permis de filmer ou accord sur place"}),
+       "restricted": ({"en": "Restricted or banned", "fr": "Restreint ou interdit"}, {"en": "Tourists face limits or a ban", "fr": "Limité ou interdit pour les touristes"}),
+       "unclear": ({"en": "Rules unclear", "fr": "Règles pas claires"}, {"en": "Ask for written permission first", "fr": "Demande d'abord un accord écrit"})}
+VERDICT_TXT = {"easy": {"en": "Allowed, all online", "fr": "Autorisé, tout en ligne"},
+               "paperwork": {"en": "Allowed, extra steps", "fr": "Autorisé, avec démarches"},
+               "restricted": {"en": "Restricted or banned", "fr": "Restreint ou interdit"},
+               "unclear": {"en": "Rules unclear", "fr": "Règles pas claires"}}
 # countries.json "unconfirmed": true = no rule published by the civil aviation authority was checked for this country
 UNCONFIRMED_TXT = {"en": "Not confirmed by the civil aviation authority. This page relies on travel advice or other indirect sources, not on the authority's own rules. Get its written answer before you pack your drone.",
                    "fr": "Non confirmé par l'aviation civile du pays. Cette page s'appuie sur des conseils aux voyageurs ou d'autres sources indirectes, pas sur les règles de l'aviation civile elle-même. Demande-lui une réponse écrite avant d'emporter ton drone."}
@@ -100,8 +152,9 @@ def link(o):
     return f'<a href="{e(o["url"])}" target="_blank" rel="noopener">{e(o.get("name") or o.get("title"))}</a>'
 
 
-def page(lang, rel, title, desc, body, scripts=(), active="", head=""):
-    """rel = path of the page inside the language root, e.g. 'countries/spain.html'."""
+def page(lang, rel, title, desc, body, scripts=(), active="", head="", data=""):
+    """rel = path of the page inside the language root, e.g. 'countries/spain.html'.
+    data: "" = names and drones only; "rules" = the rules of every country (planner, trip); a country page carries its own rules."""
     depth = rel.count("/")
     langroot = "../" * depth
     root = langroot + ("" if lang == "en" else "../")
@@ -109,29 +162,23 @@ def page(lang, rel, title, desc, body, scripts=(), active="", head=""):
     canon = SITE["base_url"] + P(lang) + rel.replace("index.html", "")
     alts = "".join(f'<link rel="alternate" hreflang="{HTML_LANG.get(l, l)}" href="{e(SITE["base_url"] + P(l) + rel.replace("index.html", ""))}">' for l in LANGS) + \
         f'<link rel="alternate" hreflang="x-default" href="{e(SITE["base_url"] + rel.replace("index.html", ""))}">'
-    switch = ('<select class="lang" aria-label="Language" onchange="location.href=this.value">' +
-              "".join(f'<option value="{root}{P(l)}{rel}"{" selected" if l == lang else ""}>{l.upper()}</option>' for l in LANGS) + "</select>")
+    switch = (f'<div class="langs" translate="no">{ic("languages")}<select class="lang" aria-label="Language" onchange="location.href=this.value">' +
+              "".join(f'<option value="{root}{P(l)}{rel}"{" selected" if l == lang else ""}>{LANG_NAMES[l]}</option>' for l in LANGS) + "</select></div>")
     t = TX[lang]
-    short = {"map": "Règles" if lang == "fr" else "Rules", "premium": "★", "account": "👤"}
-    label = lambda k: ('<span class="nav-star" aria-hidden="true">★</span> ' if k == "premium" else "") + t[k]  # noqa: E731
-    nav = "".join(f'<a href="{langroot}{h}" aria-label="{t[k]}"{" class=on" if active == k else ""}{" data-nav-account" if k == "account" else ""}>'
-                  + (f'<span class="nav-l">{label(k)}</span><span class="nav-s{" nav-star" if k == "premium" else ""}" aria-hidden="true">{short[k]}</span>' if k in short else t[k]) + '</a>'
-                  for k, h in (("map", "index.html"), ("go", "planner.html"), ("premium", "premium.html"), ("account", "account.html")) if k != "premium" or PREMIUM_ON)
-    tags = ['<script src="{r}assets/config.js?v={BUILD}"></script>',
-            '<script>if(window.FLYLEGAL_CONFIG&&FLYLEGAL_CONFIG.supabaseUrl)document.write(\'<script src="{r}assets/vendor/supabase.js"><\\/script>\')</script>',
-            *([f'<script src="{{r}}assets/lang/{lang}.js?v={BUILD}"></script>'] if lang in NEW_LANGS else []),
-            '<script src="{r}assets/i18n.js?v={BUILD}"></script>', '<script src="{r}assets/data.js?v={BUILD}"></script>',
-            '<script src="{r}assets/store.js?v={BUILD}"></script>', '<script src="{r}assets/checker.js?v={BUILD}"></script>']
-    tags += [f'<script src="{{r}}assets/{s}?v={BUILD}"></script>' for s in scripts]
-    tags.append('<script src="{r}assets/app.js?v={BUILD}"></script>')
-    extra_css = '<link rel="stylesheet" href="{r}assets/vendor/leaflet.css">'.format(r=root) if "vendor/leaflet.js" in scripts else ""
+    short = {"map": "Règles" if lang == "fr" else "Rules"}
+    nav = "".join(f'<a href="{langroot}{h}"{" aria-current=page" if active == k else ""}{" data-nav-account" if k == "account" else ""}>{ic(i)}'
+                  f'<span class="nav-l">{t[k]}</span><span class="nav-s">{short.get(k, t[k])}</span></a>'
+                  for k, h, i in (("map", "index.html", "globe"), ("go", "planner.html", "palmtree"), ("trip", "trip.html", "route"), ("premium", "premium.html", "star"), ("account", "account.html", "user-round")) if k != "premium" or PREMIUM_ON)
+    js = ["config.js", *([f"lang/{lang}.js"] if lang in NEW_LANGS else []), "i18n.js", f"data/core-{lang}.js", *([f"data/rules-{lang}.js"] if data == "rules" else []), "ui.js", "store.js", *scripts, "app.js"]
+    tags = "".join(f'<script defer src="{root}assets/{x}?v={BUILD}"></script>\n' for x in js)
+    extra_css = f'<link rel="stylesheet" href="{root}assets/vendor/leaflet.css">' if "vendor/leaflet.js" in scripts else ""
     return f"""<!DOCTYPE html>
-<html lang="{HTML_LANG.get(lang, lang)}" data-root="{root}" data-langroot="{langroot}">
+<html lang="{HTML_LANG.get(lang, lang)}" data-root="{root}" data-langroot="{langroot}" data-build="{BUILD}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>{e(title)}</title>
-<meta name="claude:search" content="CanIDrone, a travel guide to drone rules worldwide with a country search, an interactive world map and a pre-flight checklist per country and drone. Light, clean pages with coloured checklist cards.">
+<meta name="claude:search" content="CanIDrone, a travel guide to drone rules worldwide: country search, a globe coloured by the rules, and a pre-flight checklist per country and drone. Drawn like an aeronautical chart.">
 <meta name="google-adsense-account" content="ca-{ADSENSE}">
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{e(canon)}">
@@ -141,25 +188,25 @@ def page(lang, rel, title, desc, body, scripts=(), active="", head=""):
 <meta property="og:image" content="{SITE["base_url"]}assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{root}assets/icon.svg" type="image/svg+xml"><link rel="icon" href="{root}assets/icon-192.png" sizes="192x192">
-<link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png"><link rel="manifest" href="{root}manifest.webmanifest">
-<meta name="theme-color" content="#0b6e4f" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f1726" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png"><link rel="manifest" href="{langroot}manifest.webmanifest">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14101f" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="{root}assets/fonts/b612-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{root}assets/fonts/b612-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}assets/style.css?v={BUILD}">{extra_css}{head}
-</head>
+{tags}</head>
 <body>
 <a class="skip" href="#main">{t["skip"]}</a>
 <header class="top"><div class="wrap">
-  <a class="logo" href="{langroot}index.html" translate="no">CanI<span translate="no">Drone</span></a>
-  <nav>{nav}{switch}</nav>
+  <a class="logo" href="{langroot}index.html" translate="no">{MARK}<span translate="no">CanIDrone</span></a>
+  <nav class="nav" aria-label="{"Menu principal" if lang == "fr" else "Main menu"}">{nav}</nav>{switch}
 </div></header>
-<main class="wrap" id="main">
-{body}
+<main id="main">
+{body.replace("%R%", root).replace("%B%", BUILD)}
 </main>
-<footer><div class="wrap"><p>{e(t["foot"])}</p>
-<p><a href="{langroot}about.html">{t["about"]}</a> · <a href="{langroot}contact.html">{t["contact"]}</a> · <a href="{langroot}legal.html">{t["legal"]}</a> · <a href="{langroot}privacy.html">{t["privacy"]}</a> · <a href="{langroot}terms.html">{t["terms"]}</a></p></div></footer>
-{chr(10).join(x.format(r=root, BUILD=BUILD) for x in tags)}
+<footer class="end"><div class="wrap"><p>{e(t["foot"])}</p>
+<nav aria-label="{"Pied de page" if lang == "fr" else "Footer"}"><a href="{langroot}about.html">{t["about"]}</a><a href="{langroot}contact.html">{t["contact"]}</a><a href="{langroot}legal.html">{t["legal"]}</a><a href="{langroot}privacy.html">{t["privacy"]}</a><a href="{langroot}terms.html">{t["terms"]}</a></nav></div></footer>
 </body>
 </html>
-"""
+""".replace("%R%", root).replace("%B%", BUILD)
 
 
 def ins_rows(c, lang):
@@ -191,17 +238,23 @@ STEP_LABEL = {
 }
 
 
+def step_facts(sp, lang):
+    tags = []
+    for key, icon in (("cost", "coins"), ("time", "clock"), ("valid", "calendar-check"), ("ease", "thumbs-up")):
+        if sp.get(key):
+            tags.append(f'<span class="tag">{ic(icon)}<span>{e(L(sp[key], lang))}</span></span>')
+    return f'<div class="tags">{"".join(tags)}</div>' if tags else ""
+
+
+def go_link(sp, lang, cls="btn sm go"):
+    fr = lang == "fr"
+    unofficial = sp.get("unofficial") or "unofficial" in (sp.get("name") or "").lower() if isinstance(sp.get("name"), str) else False
+    word = ("Ouvrir" if fr else "Open") if unofficial else ("Aller sur le site officiel" if fr else "Go to the official site")
+    return f'<a class="{cls}" href="{e(sp["url"])}" target="_blank" rel="noopener">{word} – {e(L(sp["name"], lang))}</a>'
+
+
 def step_card(k, sp, lang, eu_resident_note=False):
     i = 1 if lang == "fr" else 0
-    tags = []
-    if sp.get("cost"):
-        free = L(sp["cost"], lang).lower() in ("free", "gratuit")
-        tags.append(f'<b class="tag{" tag-free" if free else ""}">💶 {e(L(sp["cost"], lang))}</b>')
-    for key, icon in (("time", "⏱"), ("valid", "📅")):
-        if sp.get(key):
-            tags.append(f'<b class="tag">{icon} {e(L(sp[key], lang))}</b>')
-    if sp.get("ease"):
-        tags.append(f'<b class="tag tag-free">👍 {e(L(sp["ease"], lang))}</b>')
     who = ""
     if eu_resident_note:
         who = ('<p class="step-who">Seulement si tu habites dans ce pays (ou si tu vis hors d\'Europe et y voles en premier). Sinon, fais-le dans ton propre pays.</p>' if lang == "fr"
@@ -210,36 +263,36 @@ def step_card(k, sp, lang, eu_resident_note=False):
     if sp.get("src") == "guide":
         note += ('<p class="step-src">Prix relevé sur un guide spécialisé : à confirmer sur le site officiel.</p>' if lang == "fr"
                  else '<p class="step-src">Price taken from a specialised guide: confirm it on the official site.</p>')
-    go = "Aller sur le site officiel" if lang == "fr" else "Go to the official site"
     title = L(sp["label"], lang) if sp.get("label") else STEP_LABEL[k][i]
-    return (f'<div class="step-card"><h3>{e(title)}</h3>{who}<div class="tags">{"".join(tags)}</div>{note}'
-            f'<a class="btn sm go" href="{e(sp["url"])}" target="_blank" rel="noopener">{go} – {e(sp["name"])} ↗</a></div>')
+    return f'<strong>{e(title)}</strong>{who}{step_facts(sp, lang)}{note}<div class="gd-act">{go_link(sp, lang)}</div>'
 
 
-def steps_block(c, lang):
-    st = c.get("steps")
-    if not st:
-        return ""
+NOGO_TITLE = {"en": "Customs can hold a drone without a permit", "fr": "La douane peut retenir un drone sans autorisation"}
+
+
+def no_block(c, iso, lang):
+    """When the answer is no: why, and what to do, instead of a checklist (guide.js writes the same block)."""
     fr = lang == "fr"
-    eu = c["regime"] == "eu"
-    cards = "".join(step_card(k, v, lang, eu) for k, v in st.items() if k in STEP_LABEL or v.get("label"))
-    if not cards:
-        return ""
-    head = "Les démarches, étape par étape" if fr else "What to do, step by step"
-    sub = ("Prix, durée et lien direct vers le site officiel pour chaque démarche." if fr
-           else "Price, time and a direct link to the official site for each step.")
-    return f'<h2>{head}</h2><p class="muted">{sub}</p><div class="steps">{cards}</div>'
+    T = lambda en, frs: frs if fr else en  # noqa: E731
+    cust = CUSTOMS.get(iso)
+    why = ([f"<strong>{e(L(NOGO_TITLE if cust['lvl'] == 'permit' else CUST_TITLE[cust['lvl']], lang))}</strong><p>{e(L(cust, lang))}</p>"] if cust else []) + [f"<strong>{e(L(x['title'], lang))}</strong><p>{e(L(x['body'], lang))}</p>" for x in c.get("todo", []) if x.get("state") == "stop" and not (cust and cust["lvl"] == "ban" and x["title"]["en"] == "Do not bring your drone")]
+    if c["regime"] in ("ma", "ae"):
+        why.append(f"<p>{e(L(c['extras'][0]['text'], lang))}</p>")
+    return (f'<div class="nogo"><h2>{T("Why you should travel without it", "Pourquoi voyager sans lui")}</h2><ul class="nogo-why">{"".join("<li>" + ic("ban") + f"<div>{x}</div></li>" for x in why)}</ul>'
+            f'<h3>{T("If the drone is already in your luggage", "Si le drone est déjà dans tes bagages")}</h3><p>{T("Declare it at customs yourself rather than hide it, ask for a receipt if they keep it, and do not take it out to fly.", "Déclare-le toi-même à la douane au lieu de le cacher, demande un reçu si elle le garde, et ne le sors pas pour voler.")}</p>'
+            f'<p class="row-actions"><a class="btn" href="../planner.html">{T("See where you can fly it", "Voir où tu peux le faire voler")}</a></p></div>')
 
 
 def guide_block(ci, lang):
-    """Step-by-step guide. This static version (for search engines and browsers without JavaScript) lists the steps
+    """Step-by-step checklist. This static version (for search engines and browsers without JavaScript) lists the steps
     with their conditions; guide.js then replaces it with the version for the visitor's drone and country of residence."""
     fr = lang == "fr"
     iso = ci["iso2"]
     c = by_iso.get(iso)
     T = lambda en, frs: frs if fr else en  # noqa: E731
-    li = lambda title, body="", cls="info": f'<li class="gd-step st-{cls}"><span class="gd-dot" aria-hidden="true"></span><div class="gd-body"><strong>{title}</strong>{f"<p>{body}</p>" if body else ""}</div></li>'  # noqa: E731
-    ph = lambda ico, title, inner, when="": f'<li class="gd-phase"><div class="gd-ph-head"><span class="gd-ico" aria-hidden="true">{ico}</span><div><h3>{title}</h3>{f"<p class=gd-when>{when}</p>" if when else ""}</div></div><ol class="gd-steps">{inner}</ol></li>' if inner else ""  # noqa: E731
+    sign = {"info": "info", "ok": "check", "todo": "clipboard-list", "warn": "triangle-alert", "stop": "ban"}
+    li = lambda title, body="", cls="info": f'<li class="gd-step st-{cls}"><span class="gd-i">{ic(sign[cls])}</span><div class="gd-body"><strong>{title}</strong>{f"<p>{body}</p>" if body else ""}</div></li>'  # noqa: E731
+    ph = lambda title, inner: f'<li class="stage"><div class="stage-h">{WP}<h3>{title}</h3></div><ol class="gd-steps">{inner}</ol></li>' if inner else ""  # noqa: E731
     def cond(x):
         if x.get("min_weight"):
             return T(f"If your drone weighs {x['min_weight']} g or more", f"Si ton drone pèse {x['min_weight']} g ou plus")
@@ -254,57 +307,171 @@ def guide_block(ci, lang):
             k = cond(x)
             sp = (c.get("steps") or {}).get(x.get("step") or "")
             before += li(e(L(x["title"], lang)), (f"<em>{k}</em></p><p>" if k else "") + e(L(x["body"], lang)) +
-                         (f'</p><p><a href="{e(sp["url"])}" target="_blank" rel="noopener">{e(sp["name"])} ↗</a>' if sp else ""), {"stop": "stop", "ok": "ok", "info": "info", "warn": "warn"}.get(x.get("state"), "todo"))
+                         (f'</p><p><a href="{e(sp["url"])}" target="_blank" rel="noopener">{e(sp["name"])}</a>' if sp else ""), {"stop": "stop", "ok": "ok", "info": "info", "warn": "warn"}.get(x.get("state"), "todo"))
     elif c and c.get("steps"):
         eu = c["regime"] == "eu"
-        before += "".join(f'<li class="gd-step st-todo"><span class="gd-dot" aria-hidden="true"></span><div class="gd-body">{step_card(k, v, lang, eu)}</div></li>'
+        before += "".join(f'<li class="gd-step st-todo"><span class="gd-i">{ic("clipboard-list")}</span><div class="gd-body">{step_card(k, v, lang, eu)}</div></li>'
                           for k, v in c["steps"].items() if k in STEP_LABEL or v.get("label"))
     elif c:
         before += li(e(L(c["summary"], lang)))
     if c and c["insurance"]["rule"] in ("all", "min_weight"):
         before += li(T("Liability insurance that covers drones", "Assurance responsabilité civile qui couvre les drones"), e(L(c["insurance"]["text"], lang)), "todo")
-    before += "".join(li(T("Local rule", "Règle locale"), e(L(x["text"], lang)), "warn") for x in (c.get("extras", []) if c else []) if x.get("early"))
+    before += "".join(li(e(L(x["title"], lang)), e(L(x["text"], lang)), "todo" if x.get("need") else "warn") for x in (c.get("extras", []) if c else []) if x.get("early"))
     cust = CUSTOMS.get(iso)
+    imports = c.get("imports") if c else "ask"
     pack = (li(T("Keep your certificates and numbers on your phone, plus a paper copy", "Garde tes certificats et numéros sur ton téléphone, plus une copie papier"),
                T("Police or customs may ask for them.", "La police ou la douane peuvent les demander.")) +
             li(T("Print the customs and police sheet in the local language", "Imprime la fiche douane et police dans la langue du pays")))
     air = li(T("All batteries in the cabin, never in the hold", "Toutes les batteries en cabine, jamais en soute"),
              T("Cover the terminals of each spare battery. Under 100 Wh (most leisure drones): no airline approval needed.", "Protège les contacts de chaque batterie de rechange. Moins de 100 Wh (la plupart des drones de loisir) : pas d'accord de la compagnie."))
-    arr = li(e(fr and cust["fr"] or cust["en"]) if cust else T("Customs: no special drone rule found", "Douane : pas de règle drone spéciale relevée"),
-             "" if cust else T("The drone goes through like normal luggage. Keep your papers at hand.", "Le drone passe comme un bagage normal. Garde tes papiers à portée de main."), {"ban": "stop", "permit": "warn"}.get(cust["lvl"], "warn") if cust else "ok")
-    site = ((li(T("Check the official zone map on the day of the flight", "Regarde la carte officielle des zones le jour du vol"), link(c["map"])) if c and c.get("map") else "") +
-            "".join(li(T("Local rule", "Règle locale"), e(L(x["text"], lang)), "warn") for x in (c.get("extras", []) if c else []) if not x.get("early")))
+    if cust and cust["lvl"] != "check":
+        before = li(e(L(CUST_TITLE[cust["lvl"]], lang)), e(L(cust, lang)), "stop" if cust["lvl"] == "ban" else "warn") + before
+    arr = li(*((T("Customs: show the written approval", "Douane : montre l'accord écrit"), T("This country has a rule on bringing a drone in: see “Before you leave”. Keep the approval on your phone and on paper.", "Ce pays a une règle sur l'entrée des drones : voir « Avant de partir ». Garde l'accord sur ton téléphone et sur papier."), "warn") if cust or imports == "rule" else
+               (T("Customs: ask before you leave", "Douane : demande avant de partir"), T("We found no official rule on bringing a drone in. Ask the authority or the embassy, and carry the written answer.", "Nous n'avons trouvé aucune règle officielle sur l'entrée des drones. Demande à l'aviation civile ou à l'ambassade, et garde la réponse écrite sur toi."), "warn") if imports == "ask" else
+               (T("Customs: no special drone rule found", "Douane : pas de règle drone spéciale relevée"), T("The drone goes through like normal luggage. Keep your papers at hand.", "Le drone passe comme un bagage normal. Garde tes papiers à portée de main."), "ok")))
+    site = ((li(T("Check the official zone map on the day of the flight", "Regarde la carte officielle des zones le jour du vol") if "unofficial" not in str(c["map"].get("name", "")).lower() else T("Check the zone map on the day of the flight", "Regarde la carte des zones le jour du vol"), link(c["map"])) if c and c.get("map") else "") +
+            (li(T("Rules specific to this country", "Règles propres à ce pays"), "</p><p>".join(e(L(x["text"], lang)) for x in c["extras"] if not x.get("early")), "warn") if c and any(not x.get("early") for x in c.get("extras", [])) else ""))
+    top = height_of(c, lang)[0] if c else 0
     fly = li(T("The basic rules almost everywhere", "Les règles de base presque partout"),
-             T("Keep the drone in sight, never over crowds, far from airports, military sites and people who did not agree. Respect the country's maximum height (often 120 m).",
-               "Garde le drone en vue, jamais au-dessus d'une foule, loin des aéroports, des sites militaires et des gens qui ne sont pas d'accord. Respecte la hauteur maximale du pays (souvent 120 m)."))
+             "<span>" + T("Keep the drone in sight, never over crowds, far from airports, military sites and people who did not agree.", "Garde le drone en vue, jamais au-dessus d'une foule, loin des aéroports, des sites militaires et des gens qui ne sont pas d'accord.") + "</span> <span>" +
+             (T(f"Maximum height here: {top} m.", f"Hauteur maximale ici : {top} m.") if top else T("We could not confirm the maximum height here: 120 m is the usual limit elsewhere.", "Nous n'avons pas pu confirmer la hauteur maximale ici : 120 m est la limite habituelle ailleurs.")) + "</span>")
     after = li(T("Tell the next pilots how it went", "Raconte aux prochains pilotes comment ça s'est passé"),
                T("Your experience is what others look for before leaving.", "Ton expérience, c'est ce que les autres cherchent avant de partir."))
-    return (f'<section class="guide" id="guide" data-guide data-country="{iso}"><h2>{T("Your checklist, step by step", "Ta checklist, étape par étape")}</h2>'
-            f'<ol class="gd-phases">{ph("🗓", T("Before you leave", "Avant de partir"), before)}{ph("🧳", T("Packing", "En faisant ta valise"), pack)}{ph("✈️", T("At the airport", "À l&#39;aéroport"), air)}'
-            f'{ph("🛂", T("On arrival", "À l&#39;arrivée"), arr)}{ph("📍", T("On site, before each flight", "Sur place, avant chaque vol"), site)}{ph("🚁", T("In flight", "En vol"), fly)}{ph("💬", T("After the trip", "Après le voyage"), after)}</ol></section>')
-
-
-def check_card(ci, lang):
-    """One single card: the drone and the country of residence at the top, then the steps to tick."""
-    return (f'<div class="card one" id="check"><div data-checker data-country="{ci["iso2"]}"></div>{guide_block(ci, lang)}</div>')
+    if c and answer(c)[0] in ("no", "best"):
+        return f'<section class="log" id="guide"><div class="wrap" data-guide data-country="{iso}">{no_block(c, iso, lang)}</div></section>'
+    return (f'<section class="log" id="guide"><div class="wrap" data-guide data-country="{iso}"><div class="log-hd"><h2>{T("Your checklist, step by step", "Ta checklist, étape par étape")}</h2></div>'
+            f'<ol class="stages">{ph(T("Before you leave", "Avant de partir"), before)}{ph(T("Packing", "En faisant ta valise"), pack)}{ph(T("At the airport", "À l&#39;aéroport"), air)}'
+            f'{ph(T("On arrival", "À l&#39;arrivée"), arr)}{ph(T("On site, before each flight", "Sur place, avant chaque vol"), site)}{ph(T("In flight", "En vol"), fly)}{ph(T("After the trip", "Après le voyage"), after)}</ol></div></section>')
 
 
 def community_block(ci, lang):
     fr = lang == "fr"
-    name = L(ci["name"], lang)
-    return (f'<section class="card community" id="community" data-social data-country="{ci["iso2"]}"><h2>{"Retours de pilotes" if fr else "From other pilots"} · {e(name)}</h2>'
-            f'<p class="muted">{"Ce que les pilotes ont vécu sur place : douane, police, démarches et conseils." if fr else "What pilots lived there: customs, police, paperwork and tips."}</p></section>')
+    return (f'<section class="community" id="community"><div class="wrap" data-social data-country="{ci["iso2"]}"><h2>{"Retours de pilotes" if fr else "From other pilots"}</h2>'
+            f'<p class="sub">{"Ce que les pilotes ont vécu sur place : douane, police, démarches et conseils." if fr else "What pilots lived there: customs, police, paperwork and tips."}</p></div></section>')
+
+
+# ---------- the answer at the top of a country page ----------
+# Same rules as FL.answer in checker.js, for the drone and the country of residence shown first (tools/check_answers.py compares the two)
+RES = {"en": "GB", "fr": "FR", "es": "ES", "de": "DE", "it": "IT", "pt": "PT", "br": "BR"}
+HARD_BAN = re.compile(r"^(Do not bring|Not open to|Foreign operators|Tourists cannot|No flights over)")
+BIG = {"go": ("Yes, you can fly.", "Oui, tu peux voler."), "one": ("Yes, after 1 step.", "Oui, après 1 étape."), "steps": ("Yes, after {n} steps.", "Oui, après {n} étapes."),
+       "perm": ("Only with permission.", "Seulement avec une autorisation."), "drone": ("Not with this drone.", "Pas avec ce drone."), "best": ("Best to leave it at home.", "Mieux vaut le laisser à la maison."),
+       "no": ("No. Leave it at home.", "Non. Laisse-le à la maison."), "ask": ("Ask before you pack it.", "Demande avant de l'emporter.")}
+FIELD = {"go": "f-go", "one": "f-step", "steps": "f-step", "perm": "f-ban", "drone": "f-ban", "best": "f-ban", "no": "f-ban", "ask": "f-ask"}
+START = {"none": ("No paperwork before you leave.", "Aucune démarche avant de partir."), "week": ("Start about a week before you leave.", "Commence environ une semaine avant de partir."),
+         "weeks": ("Start at least {n} weeks before you leave.", "Commence au moins {n} semaines avant de partir."), "months": ("Start at least {n} months before you leave.", "Commence au moins {n} mois avant de partir.")}
+
+
+def start_text(k, n, lead, lang):
+    """The line under the answer: when to begin (same words as FL.startText in checker.js)."""
+    if k in ("no", "best"):
+        return ""
+    key = "none" if not n and not lead and k == "go" else "week" if lead <= 7 else "weeks" if lead < 60 else "months"
+    if key == "week" and k in ("go", "ask", "perm", "drone"):
+        return ""
+    return START[key][lang == "fr"].replace("{n}", str(math.ceil(lead / 30) if key == "months" else math.ceil(lead / 7)))
+
+
+def answer(c, w=249, cam=True):
+    """-> what to say, how many things to do before leaving, how many days ahead to start."""
+    iso, r = c["iso2"], c["regime"]
+    cust = CUSTOMS.get(iso)
+    if r in ("ma", "ae") or (cust and cust["lvl"] == "ban"):
+        return "no", 0, 0
+    n = 1 if cust and cust["lvl"] == "permit" else 0
+    lead = 28 if n else 0
+    for x in c.get("extras", []):
+        k = x.get("if") or {}
+        if not x.get("early") or w < k.get("min_weight", 0) or k.get("camera") and not cam:
+            continue
+        lead = max(lead, x.get("lead", 1))  # 1: something to read before leaving, even when there is nothing to do
+        n += bool(x.get("need"))
+    stops, conds = [], False
+    if r == "gen":
+        for x in c.get("todo", []):
+            if x.get("min_weight") and w < x["min_weight"] or x.get("max_weight") and w > x["max_weight"] or (x.get("camera") is True and not cam):
+                continue
+            t, st = x["title"]["en"], x.get("state") or "todo"
+            if st == "stop":
+                stops.append(t)
+                conds = conds or bool(x.get("min_weight") or x.get("max_weight"))
+            elif st == "todo" or st == "warn" and ASK_FIRST.search(t):
+                n += 1
+                lead = max(lead, x.get("lead", 0))
+    else:
+        sp = c.get("steps") or {}
+        for k in {"us": ["trust"] + (["register"] if w >= 250 else []), "ca": ["exam", "sfoc"] if w >= 250 else [], "jp": ["register"] if w >= 100 else [], "th": ["nbtc"] + (["caat"] if cam or w >= 250 else [])}.get(r, []):
+            lead = max(lead, (sp.get(k) or {}).get("lead", 0))
+        n += {"eu": (1 if w >= 250 or cam else 0) + (1 if w >= 250 else 0), "uk": (1 if w >= 100 else 0) + (1 if w >= 250 or (w >= 100 and cam) else 0), "us": 1 + (1 if w >= 250 else 0),
+              "ca": 2 if w >= 250 else 0, "jp": 1 if w >= 100 else 0, "th": 1 + (1 if cam or w >= 250 else 0), "au": 0}[r]
+    ins = c["insurance"]
+    if ins["rule"] == "all" or ins["rule"] == "aerial_work" and cam or ins["rule"] == "min_weight" and w >= ins["min_weight"]:
+        n += 1
+    if c["verdict"] == "restricted":
+        return ("no" if any(HARD_BAN.search(t) for t in stops) else "best" if stops else "perm"), 0, lead
+    if stops and conds:
+        return "drone", 0, 0
+    if c["verdict"] == "unclear":
+        return "ask", 0, lead
+    return ("go" if n == 0 else "one" if n == 1 else "steps"), n, lead
+
+
+def field(c, k):
+    """Colour of the answer: the same as on the map ("all online" is green even when there are steps)."""
+    return "f-go" if k in ("one", "steps") and c["verdict"] == "easy" else FIELD[k]
+
+
+# ---------- how high: read from the sentences of the country itself, never guessed ----------
+HIGH = [re.compile(x) for x in (r"[Ss]tay below (\d+) m(?:,| and) (?:in sight|away)", r"[Mm]ax (\d+) m,", r"no higher than (\d+) m\b", r"^(\d+) m maximum, in daylight", r"(\d+) m high at most", r"strict limits apply: (\d+) m maximum",
+                                r"higher than 150 ft \(about (\d+) m\)", r"below 400 ft \(about (\d+) m\)", r"open category, up to (\d+) m", r"below (\d+) m and within")]
+NEAR = re.compile(r"Within (\d+) km of a runway, stay below (\d+) m")
+
+
+def height_of(c, lang):
+    """The maximum height and the sentence that gives it: (metres, sentence, (km, m) near a runway, its sentence)."""
+    top, txt, near, ntxt = 0, "", None, ""
+    if c["regime"] == "eu":
+        top, txt = 120, L(EU["rules"][0], lang)
+    for x in [x["text"] for x in c.get("extras", [])] + [x["body"] for x in c.get("todo", [])] + [c["summary"]]:
+        if "Guides report" in x["en"] or "toy exception" in x["en"]:
+            continue
+        m = NEAR.search(x["en"])
+        if m:
+            near, ntxt = (int(m.group(1)), int(m.group(2))), L(x, lang)
+            continue
+        if not top:
+            for r in HIGH:
+                m = r.search(x["en"])
+                if m:
+                    top, txt = int(m.group(1)), L(x, lang)
+                    break
+    return top, txt, near, ntxt
+
+
+def height_block(c, lang):
+    fr = lang == "fr"
+    if c["verdict"] in ("restricted", "unclear"):
+        return ""
+    top, txt, near, ntxt = height_of(c, lang)
+    if not top:
+        return ""
+    full = max(top * 1.28, 60)
+    pc = lambda v: f"{100 * v / full:.1f}%"  # noqa: E731
+    floors = max(5, round(top / 15) * 5)
+    side = f'<div class="alt-ok alt-near" style="height:{pc(near[1])}"><strong>{near[1]} m</strong></div>' if near else ""
+    foot = f'<p class="alt-ft"><span>{"Piste" if fr else "Runway"}</span><span>{near[0]} km</span></p>' if near else ""
+    return (f'<section class="high"><div class="wrap"><h2>{"Jusqu’à quelle hauteur voler" if fr else "How high you can fly"}</h2><p class="sub">{e(txt)}</p>{f"<p class=sub>{e(ntxt)}</p>" if ntxt else ""}'
+            f'<div class="alt{" alt-2" if near else ""}">{side}<div class="alt-ok alt-top" style="height:{pc(top)}"><strong>{top} m</strong>{ic("drone")}</div><i class="tower" style="height:{pc(top)}"></i></div>{foot}'
+            f'<p class="note">{f"La tour donne l’échelle : environ {floors} étages." if fr else f"The tower gives the scale: about {floors} storeys."}</p></div></section>')
 
 
 DJI = {"name": "DJI FlySafe GEO zone map", "url": "https://fly-safe.dji.com/nfz/nfz-query"}
+CHEV = ic("chevron-down")
 
 
-def dji_block(lang):
-    fr = lang == "fr"
-    return (f'<h2>{"Carte des zones (non officielle)" if fr else "Zone map (unofficial)"}</h2>'
-            f'<p>{"Nous n’avons pas encore la carte officielle de ce pays. En attendant, la carte DJI FlySafe montre les zones connues (aéroports, sites sensibles). Elle est indicative et ne remplace pas les données officielles." if fr else "We don’t have this country’s official map yet. Meanwhile, the DJI FlySafe map shows known zones (airports, sensitive sites). It is indicative only and does not replace official data."}</p>'
-            f'<p><a class="btn sm go" href="{DJI["url"]}" target="_blank" rel="noopener">{"Ouvrir la carte DJI FlySafe (non officielle)" if fr else "Open the DJI FlySafe map (unofficial)"} ↗</a></p>')
-
+def acc(id_, title, inner):
+    """One long read, closed at first. A link to #id opens it (app.js)."""
+    return f'<details class="acc" id="{id_}"><summary><span>{title}</span>{CHEV}</summary><div class="acc-in">{inner}</div></details>'
 
 
 # ---------- French "en / au / aux / à" before a country name ----------
@@ -333,19 +500,12 @@ def fr_in(name):
     return "au " + n
 
 
-# ---------- batch 2: customs, plane, temporary restrictions, weather, contacts, FAQ ----------
+
+# ---------- customs, plane, temporary restrictions, contacts, questions ----------
 CUST_TITLE = {"ban": {"fr": "Douane : n'emporte pas ton drone", "en": "Customs: don't bring your drone"},
               "permit": {"fr": "Douane : autorisation à obtenir avant d'arriver", "en": "Customs: get an authorisation before you arrive"},
               "check": {"fr": "Restrictions locales à connaître", "en": "Local restrictions to know"}}
 
-
-def customs_block(iso, lang):
-    x = CUSTOMS.get(iso)
-    if not x:
-        return ""
-    src = " · ".join(link(s) for s in x["src"])
-    return (f'<div class="alert alert-{x["lvl"]}" role="note"><strong>{"⛔" if x["lvl"] == "ban" else "⚠️"} {e(L(CUST_TITLE[x["lvl"]], lang))}</strong>'
-            f'<p>{e(x.get(lang, x["en"]))}</p><p class="alert-src"><span>{"Source officielle" if lang == "fr" else "Official source"}</span> : {src}</p></div>')
 
 
 def plane_block(lang):
@@ -363,11 +523,11 @@ def plane_block(lang):
             ["Batteries always go <strong>in the cabin</strong>, never in the hold. The drone itself may go in the hold if you take its batteries out.",
              "Protect each battery's terminals (fire-safe battery bag, case or tape) to avoid a short circuit.",
              "Each airline may be stricter: check its 'baggage / batteries' page before you go."])
-    return (f'<h2 id="plane">{"En avion avec ton drone" if fr else "Flying there with your drone"}</h2>'
-            f'<table class="t-plane"><tr>{"".join(f"<th>{h}</th>" for h in head)}</tr>' +
-            "".join(f"<tr><td><strong>{a}</strong></td><td>{b}</td><td>{c}</td></tr>" for a, b, c in rows) + "</table>"
-            f'<ul>{"".join(f"<li>{t}</li>" for t in tips)}</ul>'
-            f'<p class="note">{"Règles de l’IATA (association des compagnies aériennes) pour les passagers" if fr else "IATA (airline association) rules for passengers"} : {link(TRAVEL["battery_src"][0])}</p>')
+    return acc("plane", "En avion avec ton drone" if fr else "Flying there with your drone",
+               f'<div class="t-scroll"><table class="t"><tr>{"".join(f"<th>{h}</th>" for h in head)}</tr>' +
+               "".join(f"<tr><td><strong>{a}</strong></td><td>{b}</td><td>{c}</td></tr>" for a, b, c in rows) + "</table></div>"
+               f'<ul>{"".join(f"<li>{t}</li>" for t in tips)}</ul>'
+               f'<p class="note">{"Règles de l’IATA (association des compagnies aériennes) pour les passagers" if fr else "IATA (airline association) rules for passengers"}{" :" if fr else ":"} {link(TRAVEL["battery_src"][0])}</p>')
 
 
 def temp_block(iso, lang):
@@ -375,34 +535,38 @@ def temp_block(iso, lang):
     x = TRAVEL["temp"].get(iso)
     base = ("La carte des zones ne montre pas tout : des interdictions temporaires s'ajoutent lors d'événements (concerts, sport, visites officielles), d'incendies ou d'opérations de secours. Elles sont publiées dans les NOTAM (avis aux pilotes). Vérifie la veille et le jour du vol, et respecte toujours les panneaux et consignes sur place."
             if fr else "The zones map doesn't show everything: temporary bans are added for events (concerts, sport, official visits), fires or rescue operations. They are published in NOTAMs (notices to pilots). Check the day before and on the day, and always follow signs and instructions on site.")
-    extra = f'<p>{e(x.get(lang, x["en"]))}</p><p><a class="btn sm go" href="{e(x["link"]["url"])}" target="_blank" rel="noopener">{"Aller sur le site officiel" if fr else "Go to the official site"} – {e(x["link"]["name"])} ↗</a></p>' if x else ""
-    return f'<h2 id="temp">{"Restrictions temporaires" if fr else "Temporary restrictions"}</h2><p>{base}</p>{extra}'
+    extra = f'<p>{e(x.get(lang, x["en"]))}</p><p>{go_link(x["link"], lang)}</p>' if x else ""
+    return acc("temp", "Restrictions temporaires" if fr else "Temporary restrictions", f"<p>{base}</p>{extra}")
 
 
-def contacts_block(ci, lang):
+def facts_block(ci, lang, rel):
+    """Who makes the rules, the official links, the sources and the date of the last check: always visible."""
     fr = lang == "fr"
-    iso = ci["iso2"]
+    T = lambda en, frs: frs if fr else en  # noqa: E731
+    iso, c = ci["iso2"], by_iso.get(ci["iso2"])
     rows = []
+    if c:
+        rows += [(T("Checked on", "Vérifié le"), f'<time datetime="{c.get("checked", CHECKED)}">{c.get("checked", CHECKED)}</time>'),
+                 (T("Who makes the rules", "Qui fait les règles"), e(c["authority"])),
+                 *([] if answer(c)[0] in ("no", "best") else [(T("Where to sign up", "Où s'inscrire"), link(c["register_portal"]))]),
+                 (T("Map of forbidden zones", "Carte des zones interdites"), link(c["map"])),
+                 (T("Insurance", "Assurance"), e(L(c["insurance"]["text"], lang)))]
+    else:
+        rows += [(T("Civil aviation authority", "Aviation civile"), link(EUA) if ci["tier"] == "eu" else T("Not checked yet", "Pas encore vérifié")), (T("Zone map (unofficial)", "Carte des zones (non officielle)"), link(DJI))]
     em = TRAVEL["emergency"].get(iso)
     if em:
-        rows.append((("Urgences" if fr else "Emergency"), " · ".join(f'<a href="tel:{n}">{n}</a>' for n in em)))
-    c = by_iso.get(iso)
-    if c:
-        rows.append((("Aviation civile" if fr else "Civil aviation authority"), f'{e(c["authority"])} – {link(c["register_portal"])}'))
-    elif ci["tier"] == "eu":
-        rows.append((("Aviation civile" if fr else "Civil aviation authority"), link(EUA)))
-    adv = []
-    if fr:
-        adv.append(link({"name": "France Diplomatie – Conseils aux voyageurs (choisir le pays)", "url": "https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs"}))
+        rows.append((T("Emergency", "Urgences"), " · ".join(f'<a href="tel:{n}">{n}</a>' for n in em)))
+    adv = [link({"name": "France Diplomatie – Conseils aux voyageurs (choisir le pays)", "url": "https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs"})] if fr else []
     slug = TRAVEL["fcdo"].get(iso)
     if slug:
-        adv.append(link({"name": ("GOV.UK – Travel advice (en anglais)" if fr else "GOV.UK – Foreign travel advice"), "url": f"https://www.gov.uk/foreign-travel-advice/{slug}"}))
+        adv.append(link({"name": T("GOV.UK – Foreign travel advice", "GOV.UK – Travel advice (en anglais)"), "url": f"https://www.gov.uk/foreign-travel-advice/{slug}"}))
     if adv:
-        rows.append((("Conseils aux voyageurs" if fr else "Travel advice"), "<br>".join(adv)))
-    rows.append((("Drone saisi ou problème" if fr else "Drone seized or in trouble"),
-                 "Contacte l'ambassade ou le consulat de ton pays sur place." if fr else "Contact your country's embassy or consulate there."))
-    return (f'<h2 id="contacts">{"Contacts utiles" if fr else "Useful contacts"}</h2><table>' +
-            "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in rows) + "</table>")
+        rows.append((T("Travel advice", "Conseils aux voyageurs"), "<ul>" + "".join(f"<li>{a}</li>" for a in adv) + "</ul>"))
+    rows.append((T("Drone seized or in trouble", "Drone saisi ou problème"), T("Contact your country's embassy or consulate there.", "Contacte l'ambassade ou le consulat de ton pays sur place.")))
+    cust = CUSTOMS.get(iso)
+    srcs = (c["sources"] if c else []) + (EU["sources"] if ci["tier"] == "eu" or c and c["regime"] == "eu" else []) + (cust["src"] if cust else []) + [TRAVEL["battery_src"][0]]
+    rows.append(("Sources", '<ul class="sources">' + "".join(f"<li>{link(s)}</li>" for s in srcs) + "</ul>"))
+    return (f'<div id="contacts"><h2>{T("Sources and contacts", "Sources et contacts")}</h2><dl class="dl">' + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows) + f"</dl>{report_btn(ci, lang, rel)}</div>")
 
 
 def faq_items(ci, lang):
@@ -436,7 +600,7 @@ def faq_items(ci, lang):
                       " · ".join(x for x in [("Oui" if fr else "Yes"), L(reg["name"], lang)] + bits + [eu_once] if x)))
         q.append(("L'assurance est-elle obligatoire ?" if fr else "Is insurance mandatory?", L(c["insurance"]["text"], lang)))
         q.append(("Où voir les zones interdites ?" if fr else "Where can I see the no-fly zones?",
-                  " · ".join([("Sur la carte officielle, à regarder le jour du vol" if fr else "On the official map, to check on the day of the flight"),
+                  " · ".join([("Pas de carte officielle trouvée pour ce pays. À titre indicatif" if fr else "We found no official map for this country. For an indication only") if "unofficial" in json.dumps(c["map"]).lower() else ("Sur la carte officielle, à regarder le jour du vol" if fr else "On the official map, to check on the day of the flight"),
                               L(c["map"]["name"], lang), c["map"]["url"]])))
     q.append(("Puis-je prendre mon drone dans l'avion ?" if fr else "Can I take my drone on the plane?",
               "Oui. Les batteries vont en cabine, jamais en soute, bornes protégées. Jusqu'à 100 Wh (presque tous les drones de loisir) : pas besoin d'accord ; de 100 à 160 Wh : accord de la compagnie et 2 batteries de rechange maximum ; au-delà : interdit." if fr else
@@ -446,168 +610,191 @@ def faq_items(ci, lang):
     return q
 
 
+
 def faq_html(items, lang):
     fr = lang == "fr"
-    blocks = "".join(f"<details><summary>{e(a)}</summary><p>{e(b)}</p></details>" for a, b in items)
+    blocks = "".join(f"<div><h3>{e(a)}</h3><p>{e(b)}</p></div>" for a, b in items)
     ld = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": a, "acceptedAnswer": {"@type": "Answer", "text": b}} for a, b in items]}, ensure_ascii=False)
-    return f'<h2 id="faq">{"Questions fréquentes" if fr else "Frequently asked questions"}</h2><div class="faq">{blocks}</div>', f'<script type="application/ld+json">{ld}</script>'
+    return acc("faq", "Questions fréquentes" if fr else "Frequently asked questions", f'<div class="faq">{blocks}</div>'), f'<script type="application/ld+json">{ld}</script>'
 
 
 def report_btn(ci, lang, rel):
     fr = lang == "fr"
     name = L(ci["name"], lang)
-    return (f'<p><a class="btn ghost sm" data-rule-report="{e(ci["iso2"])}" data-page="{e(("" if lang == "en" else lang + "/") + rel)}" href="{e(mailto(("[CanIDrone] Erreur / info – " if fr else "[CanIDrone] Error / info – ") + name, (("Page : " if fr else "Page: ") + SITE["base_url"] + ("fr/" if fr else "") + rel + "\n" + ("Ce qui est faux ou manque :\nSource officielle (si tu l'as) :\n" if fr else "What is wrong or missing:\nOfficial source (if you have it):\n"))))}">'
-            f'⚑ {"Signaler une erreur ou proposer une info" if fr else "Report an error or suggest info"}</a></p>')
+    return (f'<p><a class="btn ghost" data-rule-report="{e(ci["iso2"])}" data-page="{e(("" if lang == "en" else lang + "/") + rel)}" href="{e(mailto(("[CanIDrone] Erreur / info – " if fr else "[CanIDrone] Error / info – ") + name, (("Page : " if fr else "Page: ") + SITE["base_url"] + ("fr/" if fr else "") + rel + "\n" + ("Ce qui est faux ou manque :\nSource officielle (si tu l'as) :\n" if fr else "What is wrong or missing:\nOfficial source (if you have it):\n"))))}">'
+            f'{ic("flag")}<span>{"Signaler une erreur ou proposer une info" if fr else "Report an error or suggest info"}</span></a></p>')
 
 
-def travel_sections(ci, lang):
-    return plane_block(lang) + temp_block(ci["iso2"], lang) + contacts_block(ci, lang)
+# ---------- data carried by a page ----------
+def localise(o, lang):
+    """{"en": …, "fr": …} -> only what this language needs, already translated: the page does not download the whole dictionary."""
+    if isinstance(o, dict):
+        if "en" in o and set(o) <= {"en", "fr"} and isinstance(o["en"], str):
+            if lang == "en":
+                return {"en": o["en"]}
+            if lang == "fr":
+                return {"en": o["en"], "fr": o.get("fr", o["en"])}
+            tr = TR[lang].tr_plain(o["en"])
+            return {"en": o["en"], **({"pt" if lang == "br" else lang: tr} if tr else {})}
+        out = {k: localise(v, lang) for k, v in o.items()}
+        if "lvl" in o and "en" in o:  # customs notes: {"lvl", "en", "fr", "src"}
+            t = {"en": o["en"]} if lang == "en" else {"en": o["en"], "fr": o["fr"]} if lang == "fr" else {"en": o["en"], "pt" if lang == "br" else lang: TR[lang].tr_plain(o["en"]) or o["en"]}
+            out = {k: v for k, v in out.items() if k not in ("en", "fr")} | t
+        return out
+    if isinstance(o, list):
+        return [localise(v, lang) for v in o]
+    return o
 
 
-def trip_link(ci, lang):
+def dumps(o):
+    return json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+
+
+# Letters of authorities and portals used in the summaries, said in words under the answer
+ABBR = {"avia": ("the civil aviation authority", "l'aviation civile du pays"), "tele": ("the telecom regulator", "le régulateur des télécoms"), "site": ("the official website for drones", "le site officiel pour les drones"),
+        "sky": ("the airspace control department", "le service qui contrôle l'espace aérien"), "army": ("the armed forces", "l'armée"), "test": ("a free online safety test", "un test de sécurité gratuit en ligne")}
+ABBR_OF = {**dict.fromkeys("CAA CAAT AFAC CAASL ANAC IDAC SHGM CAAP DGAC DCA CAAS CAAM CAAI GCAA KCAA CAAN PCAA DINAC CAD RCAA GACA SCAA AAC TTCAA TCAA UCAA INAC CAAV ZCAA AACM MLIT FAA".split(), "avia"), "NBTC": "tele",
+           **dict.fromkeys(("SIDOPI-GO", "SISANT", "SARPAS", "SIRPA", "DINACIA UTM", "DroneZone"), "site"), "DECEA": "sky", "MNDF": "army", "TRUST": "test"}
+
+
+def abbr_line(summary, lang):
+    out = []
+    for a, kind in ABBR_OF.items():
+        m = re.search(r"\b" + re.escape(a) + r"\b", summary)
+        if m and not re.search(r"\([^()]*$", summary[:m.start()]) and not (a == "TRUST" and "TRUST test" in summary):
+            out.append((m.start(), f'<span><b translate="no">{a}</b> = <span>{e(ABBR[kind][lang == "fr"])}</span></span>'))
+    return f'</p><p class="abbr">{"".join(x for _, x in sorted(out))}' if out else ""
+
+
+WORDS = {"Drone operator number": r"[Oo]perator number|operator registration", "A1/A3 certificate": r"A1/A3", "A2 certificate": r"\bA2\b", "Remote ID": r"Remote ID|electronic ID", "No-fly zone": r".", "Liability insurance": r"[Ll]iab|[Ii]nsur",
+         "CTR, TMA, ATZ": r"\b(CTR|TMA|ATZ)\b", "DIPS 2.0": r"DIPS", "Giteki mark": r"giteki", "Open category": r"[Oo]pen category"}
+
+
+def for_line(lang):
+    """Whose answer this is: an example until the visitor chooses (checker.js writes the same line)."""
     fr = lang == "fr"
-    return (f'<p class="trip-cta">🧳 {"Plusieurs pays dans le même voyage ?" if fr else "Several countries on the same trip?"} '
-            f'<a href="../trip.html?c={ci["iso2"]}">{"Faire une seule checklist" if fr else "Make one checklist"} →</a></p>')
+    return (f'<span>{"Exemple :" if fr else "Example:"}</span> <b translate="no">DJI Mini 4 Pro</b>, <span>{"en habitant ici :" if fr else "living in:"}</span> <b translate="no">{e(L(by_iso[RES[lang]]["name"], lang) if lang in ("en", "fr") else (NAMES_I18N.get(RES[lang]) or {}).get(lang) or L(by_iso[RES[lang]]["name"], "en"))}</b>. '
+            f'<span><a href="#drone">{"Choisis le tien" if fr else "Choose yours"}</a></span>')
 
 
-def more_block(html, lang):
-    """The long read of a page (rules in detail, plane, questions, sources), closed at first so the checklist stands out."""
-    fr = lang == "fr"
-    sub = ("Règles en détail, assurance, avion, contacts, questions et sources" if fr else "Rules in detail, insurance, plane, contacts, questions and sources")
-    return (f'<details class="all-countries more-info" id="more"><summary><span>{"En savoir plus" if fr else "Learn more"}</span></summary>'
-            + f'<p class="muted more-sub">{sub}</p>' + html + "</details>")
+def country_data(ci, lang):
+    iso, c = ci["iso2"], by_iso.get(ci["iso2"])
+    keys = [f"{iso}:{k}" for k in ((c or {}).get("steps") or {})]
+    gd = {k: GUIDE[k] if k in GUIDE else GUIDE[GUIDE_ALIAS[k]] for k in keys if k in GUIDE or k in GUIDE_ALIAS}
+    d = localise({"c": {k: v for k, v in c.items() if k != "summary"} if c else None, "cust": CUSTOMS.get(iso), "detail": gd}, lang)
+    if c:
+        d["c"]["name"] = c["name"]
+        top = height_of(c, lang)[0]
+        if top:
+            d["c"]["top"] = top
+    return ('<script type="application/json" id="cdata">' + dumps({**d, "names": {**(NAMES_I18N.get(iso) or {}), "fr": L(ci["name"], "fr")}}).replace("</", "<\\/") + "</script>")
 
 
 def country_page(ci, lang):
     fr = lang == "fr"
+    T = lambda en, frs: frs if fr else en  # noqa: E731
     name = L(ci["name"], lang)
     iso = ci["iso2"]
     rel = f"countries/{ci['slug']}.html"
     title = (f"Drone {fr_in(name)} : règles pour touristes ({YEAR}) | CanIDrone" if fr else f"Drone rules in {name} for travellers ({YEAR}) | CanIDrone")
     desc = (f"Peut-on voler en drone {fr_in(name)} ? Enregistrement, certificat, assurance, douane, batteries en avion et zones interdites pour les visiteurs." if fr
             else f"Can you fly your drone in {name}? Registration, pilot certificate, insurance, customs, batteries on the plane and no-fly zones for visitors.")
-    gloss = (f'<h2>{"Les mots expliqués" if fr else "Words explained"}</h2><dl class="gloss">' +
-             "".join(f"<dt>{e(L(g['term'], lang))}</dt><dd>{e(L(g['def'], lang))}</dd>" for g in GLOSS) + "</dl>")
-    crumbs = f'<p class="crumbs"><a href="../index.html">{TX[lang]["map"]}</a> › {e(name)}</p>'
-    checker = check_card(ci, lang) + trip_link(ci, lang)
-    eu_block = (f'<h2>{"Les règles européennes de base" if fr else "The basic European rules"}</h2><p>{e(L(EU["summary"], lang))}</p><ul>' +
-                "".join(f"<li>{e(L(r, lang))}</li>" for r in EU["rules"]) + "</ul>")
-    faq, ld = faq_html(faq_items(ci, lang), lang)
-    cust = CUSTOMS.get(iso)
-    extra_src = (cust["src"] if cust else []) + [TRAVEL["battery_src"][0]]
-    h1 = f'<h1>{"Voler en drone" if fr else "Flying a drone in"} {"– " if fr else ""}{e(name)}</h1>'
-    if ci["tier"] == "verified":
-        c = by_iso[iso]
-        v = c["verdict"]
-        unconf = f'<p class="unconf" role="note">⚠️ {e(L(UNCONFIRMED_TXT, lang))}</p>' if c.get("unconfirmed") else ""
-        extras = "".join(f"<li>{e(L(x['text'], lang))}</li>" for x in c.get("extras", []))
-        srcs = c["sources"] + (EU["sources"] if c["regime"] == "eu" else []) + extra_src
-        body = f"""{crumbs}
-<section class="hero">{h1}
-<p><span class="verdict"><i style="background:{VERDICT_COLOR[v]}"></i>{e(L(VERDICT_TXT[v], lang))}</span></p>
-<p style="margin-top:10px">{e(L(c["summary"], lang))}</p>{unconf}</section>
-{customs_block(iso, lang)}
-{checker}
-{community_block(ci, lang)}
-""" + more_block(f"""<h2>{"L'essentiel" if fr else "At a glance"}</h2>
-<table><tr><th>{"Qui fait les règles" if fr else "Who makes the rules"}</th><td>{e(c["authority"])}</td></tr>
-<tr><th>{"Où s'inscrire" if fr else "Where to sign up"}</th><td>{link(c["register_portal"])}</td></tr>
-<tr><th>{"Carte des zones interdites" if fr else "Map of forbidden zones"}</th><td>{link(c["map"])}</td></tr>
-<tr><th>{"Assurance" if fr else "Insurance"}</th><td>{e(L(c["insurance"]["text"], lang))}</td></tr></table>
-<h2>{"Faut-il une assurance ? (selon le poids du drone)" if fr else "Do I need insurance? (by drone weight)"}</h2>
-<table><tr><th>{"Poids du drone" if fr else "Drone weight"}</th><th>{"Assurance RC" if fr else "Liability insurance"}</th></tr>{ins_rows(c, lang)}</table>
-<h2>{"Ce qui est spécial dans ce pays" if fr else "What's special in this country"}</h2><ul>{extras}</ul>
-{travel_sections(ci, lang)}
-{eu_block if c["regime"] == "eu" else ""}
-{faq}
-{gloss}
-<h2>{"Sources" if fr else "Sources"}</h2><ul class="sources">{"".join(f"<li>{link(s)}</li>" for s in srcs)}</ul>""", lang) + f"""
-<p class="note">{"Vérifié le" if fr else "Checked on"} {c.get("checked", CHECKED)}.</p>
-{report_btn(ci, lang, rel)}"""
-    elif ci["tier"] == "eu":
-        body = f"""{crumbs}
-<section class="hero">{h1}
-<p><span class="verdict"><i style="background:var(--m-eu)"></i>{"Règles UE – détails nationaux pas encore vérifiés" if fr else "EU rules apply – national details not verified yet"}</span></p></section>
-{customs_block(iso, lang)}
-{checker}
-{community_block(ci, lang)}
-""" + more_block(f"""<h2>{"Où faire les démarches" if fr else "Where to do the paperwork"}</h2>
-<p>{"L'inscription comme exploitant et l'examen A1/A3 se font dans ton pays de résidence. Si tu habites ici, retrouve le site officiel de ce pays dans la liste de l'EASA (l'agence européenne de la sécurité aérienne)." if fr else "The operator sign-up and the A1/A3 test are done in the country where you live. If you live here, find this country's official site in the EASA list (the European aviation safety agency)."}</p>
-<p><a class="btn sm go" href="{EUA["url"]}" target="_blank" rel="noopener">{"Aller sur le site officiel" if fr else "Go to the official site"} – {e(EUA["name"])} ↗</a></p>
-{eu_block}
-<p class="note">{"Les règles nationales (assurance, zones, âge minimum) n'ont pas encore été vérifiées pour ce pays. Consulte l'autorité nationale de l'aviation civile avant de voler." if fr else "National rules (insurance, zones, minimum age) have not been verified for this country yet. Check with the national civil aviation authority before flying."}</p>
-{travel_sections(ci, lang)}
-{faq}
-{gloss}
-<h2>{"Sources" if fr else "Sources"}</h2><ul class="sources">{"".join(f"<li>{link(s)}</li>" for s in EU["sources"] + extra_src)}</ul>""", lang) + f"""
-{report_btn(ci, lang, rel)}"""
+    c = by_iso.get(iso)
+    h1 = f'<h1>{"Faire voler un drone" if fr else "Flying a drone in"} {e(fr_in(name)) if fr else e(name)}</h1>'
+    if c:
+        k, n, lead = answer(c)
+        big, fld, when = BIG[k][1 if fr else 0].replace("{n}", str(n)), field(c, k), start_text(k, n, lead, lang)
+        why = e(L(c["summary"], lang)) + abbr_line(c["summary"]["en"], lang) + (f'</p><p class="unconf">{ic("triangle-alert")}<span>{e(L({k_: v_.rsplit(". ", 1)[0] + "." for k_, v_ in UNCONFIRMED_TXT.items()} if k in ("no", "best") else UNCONFIRMED_TXT, lang))}</span>' if c.get("unconfirmed") else "")
     else:
-        if cust and cust["lvl"] == "ban":
-            verdict = f'<span class="verdict"><i style="background:var(--m-restricted)"></i>{e(L(VERDICT_TXT["restricted"], lang))}</span>'
-            intro = ("Les conseils officiels aux voyageurs déconseillent clairement d'emporter un drone dans ce pays (voir ci-dessus). Les autres règles (enregistrement, zones) n'ont pas encore été vérifiées." if fr
-                     else "Official travel advice clearly warns against bringing a drone into this country (see above). Other rules (registration, zones) have not been verified yet.")
-        else:
-            verdict = f'<span class="verdict"><i style="background:var(--m-none)"></i>{"Règles pas encore vérifiées" if fr else "Rules not verified yet"}</span>'
-            intro = ("Nous n'avons pas encore vérifié les règles de ce pays sur les sources officielles. Avant de partir, contacte l'aviation civile du pays et son ambassade : certains pays interdisent même l'importation de drones." if fr
-                     else "We have not verified this country's rules against official sources yet. Before you travel, contact the country's civil aviation authority and its embassy: some countries ban importing drones altogether.")
-        body = f"""{crumbs}
-<section class="hero">{h1}
-<p>{verdict}</p></section>
-{customs_block(iso, lang)}
-<p>{intro}</p>
-{checker}
+        big, fld, when = T("Ask before you pack it.", "Demande avant de l'emporter."), "f-ask", ""
+        why = T("We have not verified this country's rules against official sources yet. Before you travel, contact the country's civil aviation authority and its embassy: some countries ban importing drones altogether.",
+                "Nous n'avons pas encore vérifié les règles de ce pays sur les sources officielles. Avant de partir, contacte l'aviation civile du pays et son ambassade : certains pays interdisent même l'importation de drones.")
+    faq, ld = faq_html(faq_items(ci, lang), lang)
+    said = json.dumps([c, CUSTOMS.get(iso), EU if c and c["regime"] == "eu" else ""], ensure_ascii=False) + (" operator number Remote ID A1/A3 A2 open category" if c and c["regime"] == "eu" else "")
+    words = [g for g in GLOSS if re.search(WORDS[g["term"]["en"]], said)]
+    gloss = acc("words", T("Words explained", "Les mots expliqués"), '<dl class="gloss">' + "".join(f"<dt>{e(L(g['term'], lang))}</dt><dd>{e(L(g['def'], lang))}</dd>" for g in words) + "</dl>") if words else ""
+    ins = acc("insurance", T("Do I need insurance? (by drone weight)", "Faut-il une assurance ? (selon le poids du drone)"),
+              f'<table class="t"><tr><th>{T("Drone weight", "Poids du drone")}</th><th>{T("Liability insurance", "Assurance RC")}</th></tr>{ins_rows(c, lang)}</table><p>{e(L(c["insurance"]["text"], lang))}</p>') if c and c["insurance"]["rule"] == "min_weight" else ""
+    eu_block = acc("europe", T("The basic European rules", "Les règles européennes de base"), f'<p>{e(L(EU["summary"], lang))}</p><ul>' + "".join(f"<li>{e(L(r, lang))}</li>" for r in EU["rules"]) + "</ul>") \
+        if ci["tier"] == "eu" or c and c["regime"] == "eu" else ""
+    body = f"""{country_data(ci, lang)}
+<section class="ans {fld}" data-answer><img class="ans-map" src="%R%assets/maps/{iso.lower()}.svg?v=%B%" alt="" width="1000" height="900" fetchpriority="high"><div class="wrap ans-in">
+<p class="crumbs"><a href="../index.html">{ic("arrow-left")}<span>{TX[lang]["map"]}</span></a></p>
+{h1}<p class="big" data-big>{big}</p><p class="when" data-when>{when}</p>
+<p class="for-me" data-for>{for_line(lang)}</p><p class="why">{why}</p>
+<div data-checker data-country="{iso}"></div></div></section>
+{guide_block(ci, lang)}
+{height_block(c, lang) if c else ""}
+<div class="wrap"><div class="trip-cta"><p>{T("Several countries on the same trip?", "Plusieurs pays dans le même voyage ?")}</p><a class="btn ghost" href="../trip.html?c={iso}">{T("Make one checklist", "Faire une seule checklist")}</a></div></div>
 {community_block(ci, lang)}
-""" + more_block(f"""{dji_block(lang)}
-{travel_sections(ci, lang)}
-{faq}
-{gloss}
-<h2>{"Sources" if fr else "Sources"}</h2><ul class="sources">{"".join(f"<li>{link(s)}</li>" for s in extra_src)}</ul>""", lang) + f"""
-{report_btn(ci, lang, rel)}"""
-    return page(lang, rel, title, desc, body, head=ld, scripts=("guide.js", "social.js"))
+<section class="facts" id="more"><div class="wrap"><div class="accs"><h2>{T("Learn more", "En savoir plus")}</h2>{ins}{plane_block(lang)}{temp_block(iso, lang)}{eu_block}{faq}{gloss}</div>{facts_block(ci, lang, rel)}</div></section>"""
+    return page(lang, rel, title, desc, body, head=ld, scripts=("checker.js", "guide.js", "social.js"))
 
 
 def trip_page(lang):
     fr = lang == "fr"
-    body = f"""<section class="hero"><h1>{"Checklist pour plusieurs pays" if fr else "Checklist for several countries"}</h1>
-<p>{"Ajoute tous les pays de ton voyage : on regroupe ce qui se fait une seule fois (par exemple l'inscription européenne) et on te montre ce qui est propre à chaque pays." if fr else "Add every country on your trip: we group what you only do once (for example the European sign-up) and show what is specific to each country."}</p></section>
-<div class="card" id="trip" data-trip></div>"""
+    body = f"""<section class="tool"><div class="wrap"><div class="tool-t"><h1>{"Checklist pour plusieurs pays" if fr else "Checklist for several countries"}</h1>
+<p>{"Ajoute tous les pays de ton voyage : on regroupe ce qui se fait une seule fois (par exemple l'inscription européenne) et on te montre ce qui est propre à chaque pays." if fr else "Add every country on your trip: we group what you only do once (for example the European sign-up) and show what is specific to each country."}</p>
+<div id="trip" data-trip></div></div><div class="globe-box" id="trip-globe"></div></div></section>
+<section class="log"><div class="wrap" id="trip-out"></div></section>"""
     return page(lang, "trip.html", ("Checklist drone multi-pays | CanIDrone" if fr else "Multi-country drone checklist | CanIDrone"),
                 ("Une seule checklist drone pour un voyage dans plusieurs pays : démarches communes et règles de chaque pays." if fr else
-                 "One drone checklist for a trip through several countries: shared paperwork and each country's rules."), body, active="map")
+                 "One drone checklist for a trip through several countries: shared paperwork and each country's rules."), body, scripts=("checker.js", "guide.js", "globe.js", "trip.js"), active="trip", data="rules")
+
+
+SHEET = json.loads((ROOT / "data" / "customs_sheet.json").read_text(encoding="utf-8"))["strings"]
 
 
 def index_page(lang):
     fr = lang == "fr"
-    ver = [c for c in INDEX if c["tier"] == "verified"]
-    links = "".join(f'<a class="country-link" href="countries/{c["slug"]}.html"><i style="background:{VERDICT_COLOR[c["verdict"]]}"></i>{e(L(c["name"], lang))}</a>'
-                    for c in sorted(ver, key=lambda c: L(c["name"], lang)))
-    body = f"""
-<section class="hero home-hero">
-  <h1>{"Puis-je voler avec mon drone là-bas ?" if fr else "Can I fly my drone there?"}</h1>
-  <p class="tagline">{"Choisis ta destination : tu as les règles et la liste de ce qu'il faut faire pour ton drone." if fr else "Choose your destination: you get the rules and the list of what to do for your drone."}</p>
-  <form class="home-search" id="home-search" role="search" autocomplete="off">
-    <div class="ms-field"><input type="search" name="q" placeholder="{"Pays, ville ou île…" if fr else "Country, city or island…"}" aria-label="{"Où pars-tu ?" if fr else "Where are you going?"}" autocomplete="off" aria-autocomplete="list" aria-controls="ms-sugg" enterkeyhint="search"><ul class="sb-sugg" id="ms-sugg" role="listbox" hidden></ul></div>
-    <button class="btn" type="submit" aria-label="{"Voir les règles" if fr else "See the rules"}"><span class="hs-t">{"Voir les règles" if fr else "See the rules"}</span><span class="hs-i" aria-hidden="true">→</span></button>
-  </form>
-</section>
-<div class="map-wrap" id="worldmap"></div>
-<p class="trip-cta">🏖️ {"Pas encore de destination ?" if fr else "No destination yet?"} <a href="planner.html">{"Où partir avec ton drone" if fr else "Where to go with your drone"} →</a></p>
-<p class="trip-cta">🧳 {"Plusieurs pays dans le même voyage ?" if fr else "Several countries on the same trip?"} <a href="trip.html">{"Faire une seule checklist" if fr else "Make one checklist"} →</a></p>
-<details class="all-countries" id="countries"><summary>{"Voir tous les pays" if fr else "See all countries"} ({len(ver)})</summary>
-<div class="grid">{links}</div>
-<p class="note">{"Chaque fiche liste ses sources, et signale quand l'aviation civile du pays ne confirme pas les règles." if fr else "Each country page lists its sources, and says when the country's civil aviation authority has not confirmed the rules."}</p></details>"""
+    T = lambda en, frs: frs if fr else en  # noqa: E731
+    ver = sorted((c for c in INDEX if c["tier"] == "verified"), key=lambda c: unicodedata.normalize("NFD", L(c["name"], lang) if lang in ("en", "fr") else NAMES_I18N[c["iso2"]][lang]).encode("ascii", "ignore").lower())
+    n = {k: sum(c["verdict"] == k for c in ver) for k in KEY}
+    key = "".join(f'<li><button type="button" data-key="{k}" aria-pressed="false"><i class="sw sw-{k}" aria-hidden="true"></i><strong>{L(a, lang)}</strong><small>{n[k]} {"pays" if fr else "countries"}</small><small>{L(b, lang)}</small></button></li>' for k, (a, b) in KEY.items())
+    short = "".join(f'<li><i class="sw sw-{k}" aria-hidden="true"></i><span>{L(a, lang)}</span></li>' for k, (a, b) in KEY.items())
+    chips = f'<button type="button" class="chip" data-chip="" aria-pressed="true">{T("All", "Tous")}</button>' + "".join(
+        f'<button type="button" class="chip" data-chip="{k}" aria-pressed="false"><i class="sw sw-{k}" aria-hidden="true"></i>{L(a, lang)}</button>' for k, (a, b) in KEY.items())
+    links = "".join(f'<li data-v="{c["verdict"]}"><a href="countries/{c["slug"]}.html"><i class="sw sw-{c["verdict"]}" aria-hidden="true"></i><span>{e(L(c["name"], lang))}</span></a></li>' for c in ver)
+    legs = [(T("Before you leave", "Avant de partir"), T("What to sign up for, and whether your insurance covers drones.", "Où t'inscrire, et si ton assurance couvre les drones.")),
+            (T("Packing", "En faisant ta valise"), T("The papers to take, with a customs sheet in the local language.", "Les papiers à prendre, avec une fiche douane dans la langue du pays.")),
+            (T("At the airport", "À l'aéroport"), T("Batteries go in the cabin, never in the hold.", "Les batteries vont en cabine, jamais en soute.")),
+            (T("On arrival", "À l'arrivée"), T("What customs may ask about your drone.", "Ce que la douane peut te demander sur ton drone.")),
+            (T("Before each flight", "Avant chaque vol"), T("The map of forbidden zones and the local limits.", "La carte des zones interdites et les limites locales.")),
+            (T("In flight", "En vol"), T("How high, how far, and who to stay away from.", "Quelle hauteur, quelle distance, et de qui rester loin."))]
+    last = sorted((c for c in VERIFIED if not c.get("unconfirmed")), key=lambda c: (c.get("checked", CHECKED), c["verdict"] != "restricted"), reverse=True)[:5]
+    rows = "".join(f'<tr><th scope="row"><a href="countries/{c["slug"]}.html">{e(L(c["name"], lang))}</a></th><td translate="no">{e(c["authority"])}</td><td><time datetime="{c.get("checked", CHECKED)}">{c.get("checked", CHECKED)}</time></td></tr>' for c in last)
+    ja, eg = SHEET["ja"], T("DJI Mini 4 Pro, 249 g", "DJI Mini 4 Pro, 249 g")
+    body = f"""<section class="home"><div class="wrap"><div class="lead">
+<h1>{T("Can I fly my drone there?", "Puis-je voler avec mon drone là-bas ?")}</h1>
+<p>{T("Choose your destination: you get the rules and the list of what to do for your drone.", "Choisis ta destination : tu as les règles et la liste de ce qu'il faut faire pour ton drone.")}</p>
+<form class="find" id="home-search" role="search" autocomplete="off"><input type="search" name="q" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="ms-sugg" placeholder="{T("Country, city or island…", "Pays, ville ou île…")}" aria-label="{T("Where are you going?", "Où pars-tu ?")}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button class="btn" type="submit"><span>{T("See the rules", "Voir les règles")}</span>{ic("search")}</button><ul class="sugg" id="ms-sugg" role="listbox" aria-label="{T("Countries", "Pays")}" hidden></ul></form>
+<ul class="key-s">{short}</ul></div>
+<div class="globe-box" id="worldmap"></div>
+<div class="pick" id="pick" aria-live="polite"><p>{T("Or turn the globe and choose a country.", "Ou tourne le globe et choisis un pays.")}</p></div>
+</div></section>
+<section class="key" aria-label="{T("Map key", "Légende de la carte")}"><div class="wrap"><ul>{key}</ul><button type="button" class="btn ghost sm key-all" hidden>{T("Show all countries", "Montrer tous les pays")}</button></div></section>
+<section class="band"><div class="wrap"><div class="hd"><h2>{T("Every country page follows your trip, from packing to landing", "Chaque page pays suit ton voyage, de la valise à l'atterrissage")}</h2><a class="btn" href="countries/japan.html">{T("See the Japan page", "Voir la page Japon")}</a></div>
+<ol class="legs">{"".join(f"<li>{WP}<h3>{a}</h3><p>{b}</p></li>" for a, b in legs)}</ol></div></section>
+<section class="band hand"><div class="wrap"><div><h2>{T("A sheet customs can read", "Une fiche que la douane peut lire")}</h2><p>{T("Each country page prints a sheet in the local language: you are a tourist, this is your drone, here are the numbers of your papers. This one is for Japan.", "Chaque page pays imprime une fiche dans la langue du pays : tu es touriste, voici ton drone, voici les numéros de tes papiers. Celle-ci est pour le Japon.")}</p><a class="btn" href="countries/japan.html#guide">{T("Print it from the checklist", "L'imprimer depuis la checklist")}</a></div>
+<div class="papers" lang="ja" translate="no"><h3 translate="no">{e(ja["title"])}</h3><p translate="no">{e(ja["hello"])}</p><dl><div><dt translate="no">{e(ja["drone"])}</dt><dd translate="no">DJI Mini 4 Pro</dd></div><div><dt translate="no">{e(ja["weight"])}</dt><dd translate="no">249 g</dd></div></dl><p translate="no">{e(ja["rules"])}</p></div></div></section>
+<section class="two"><div class="a"><h2>{T("No destination yet?", "Pas encore de destination ?")}</h2><p>{T("Choose your drone and see which countries ask for nothing, which need a few online steps, and which to avoid.", "Choisis ton drone et regarde quels pays ne demandent rien, lesquels demandent quelques démarches en ligne, et lesquels éviter.")}</p><a class="btn" href="planner.html">{T("See where I can go", "Voir où je peux aller")}</a></div>
+<div class="b"><h2>{T("Several countries on the same trip?", "Plusieurs pays dans le même voyage ?")}</h2><p>{T("Put them in a single checklist.", "Mets-les dans une seule checklist.")}</p><a class="btn" href="trip.html">{T("Make one checklist", "Faire une seule checklist")}</a></div></section>
+<section class="band"><div class="wrap"><h2>{T("Checked against the authorities' own pages", "Vérifié sur les pages des autorités elles-mêmes")}</h2><p class="sub">{T("Each country page lists its sources, and says when the country's civil aviation authority has not confirmed the rules.", "Chaque fiche liste ses sources, et signale quand l'aviation civile du pays ne confirme pas les règles.")} {T("The latest checks:", "Les dernières vérifications :")}</p>
+<table class="last">{rows}</table></div></section>
+<section class="band" id="countries" style="padding-top:0"><div class="wrap"><h2>{T("All countries and territories", "Tous les pays et territoires")} ({len(ver)})</h2><div class="chips" role="group" aria-label="{T("Filter the list", "Filtrer la liste")}">{chips}</div>
+<ul class="names">{links}</ul></div></section>"""
     return page(lang, "index.html", "CanIDrone – " + ("Règles drone dans le monde pour les voyageurs" if fr else "Drone rules worldwide for travellers"),
                 "Les règles drone de chaque pays et la liste de ce qu'il faut faire pour ton drone : démarches, assurance, douane et batteries en avion." if fr else
                 "Every country's drone rules and the list of what to do for your drone: paperwork, insurance, customs and batteries on the plane.",
-                body, scripts=("worldmap.js",), active="map")
+                body, scripts=("globe.js", "worldmap.js"), active="map", head='<link rel="preload" href="%R%assets/globe.json" as="fetch" crossorigin>')
 
 
 def moderation_page(lang):
     # old address of the moderation page: it now lives in the admin page
     fr = lang == "fr"
     return page(lang, "moderation.html", "Modération | CanIDrone" if fr else "Moderation | CanIDrone", "Espace de modération de CanIDrone." if fr else "CanIDrone moderation area.",
-                f'<section class="card"><p><a class="btn" href="admin.html#reports">{"Aller à la page admin" if fr else "Go to the admin page"} →</a></p></section>',
+                f'<section class="read wrap"><p><a class="btn" href="admin.html#reports">{"Aller à la page admin" if fr else "Go to the admin page"}</a></p></section>',
                 head='<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=admin.html#reports">')
 
 
@@ -615,17 +802,16 @@ GITHUB_REPO = "arnould7/canidrone"
 
 
 def admin_page(lang):
-    fr = lang == "fr"
-    return page(lang, "admin.html", "Admin | CanIDrone", "Espace d'administration de CanIDrone." if fr else "CanIDrone admin area.",
-                f'<div id="admin" class="adm" data-admin data-repo="{GITHUB_REPO}" translate="no"></div>',
-                scripts=("social.js", "admin.js"), head='<meta name="robots" content="noindex">')
+    return page(lang, "admin.html", "Admin | CanIDrone", "Espace d'administration de CanIDrone." if lang == "fr" else "CanIDrone admin area.",
+                f'<div id="admin" class="app wrap adm" data-admin data-repo="{GITHUB_REPO}" translate="no"></div>',
+                scripts=("checker.js", "social.js", "admin.js"), data="rules", head='<meta name="robots" content="noindex">')
 
 
 def account_page(lang):
     return page(lang, "account.html", ("Mon compte | CanIDrone" if lang == "fr" else "My account | CanIDrone"),
                 ("Ton compte CanIDrone : enregistre tes drones et tes certificats, les checklists en tiennent compte." if lang == "fr" else
                  "Your CanIDrone account: save your drones and certificates, the checklists take them into account."),
-                '<div id="account-app"></div>', scripts=("social.js", "account.js"), active="account")
+                '<div id="account-app" class="app wrap"></div>', scripts=("social.js", "account.js"), active="account")
 
 
 # ---------- Premium (offer page) ----------
@@ -751,16 +937,18 @@ def premium_page(lang):
                 body, scripts=("premium.js",), active="premium")
 
 
+
 def planner_page(lang):
     fr = lang == "fr"
-    body = f"""<section class="hero">{'<p class="pr-kicker"><span aria-hidden="true">★</span> Premium</p>' if PREMIUM_ON else ""}
+    body = f"""<section class="tool"><div class="wrap"><div class="tool-t">
 <h1>{"Où partir avec ton drone ?" if fr else "Where can you go with your drone?"}</h1>
-<p>{"Tous les pays du monde classés pour ton drone et tes papiers : ceux où tu n'as rien à faire, ceux où quelques démarches en ligne suffisent, et ceux à éviter." if fr else "Every country in the world ranked for your drone and your papers: where you have nothing to do, where a few online steps are enough, and where to avoid."}</p></section>
-<div class="card" id="planner-app"></div>"""
+<p>{"Tous les pays du monde classés pour ton drone et tes papiers : ceux où tu n'as rien à faire, ceux où quelques démarches en ligne suffisent, et ceux à éviter." if fr else "Every country in the world ranked for your drone and your papers: where you have nothing to do, where a few online steps are enough, and where to avoid."}</p>
+<div class="pl-form-slot" id="planner-app"></div></div><div class="globe-box" id="planner-globe"></div></div></section>
+<div class="wrap pl-out" id="planner-out" aria-live="polite"></div>"""
     return page(lang, "planner.html", ("Où partir avec mon drone ? Planificateur de vacances | CanIDrone" if fr else "Where can I go with my drone? Holiday planner | CanIDrone"),
                 ("Trouve les pays où tu peux voler avec ton drone sans démarche, classés selon ton drone et tes certificats." if fr else
                  "Find the countries where you can fly your drone with no paperwork, ranked for your drone and your certificates."),
-                body, scripts=("planner.js",), active="go")
+                body, scripts=("checker.js", "globe.js", "planner.js"), active="go", data="rules")
 
 
 def here_page(lang):
@@ -776,6 +964,7 @@ def here_page(lang):
                 body, scripts=("vendor/leaflet.js", "sun.js", "here.js"), active="premium")
 
 
+
 DESCS = {
     "about.html": ("Who makes CanIDrone, where the drone rules come from and how they are checked.", "Qui fait CanIDrone, d'où viennent les règles drone et comment elles sont vérifiées."),
     "privacy.html": ("What CanIDrone collects, why, and how to download or delete your data.", "Ce que CanIDrone collecte, pourquoi, et comment télécharger ou supprimer tes données."),
@@ -784,31 +973,34 @@ DESCS = {
 }
 
 
+
 def text_page(lang, rel, title, paras):
     d = DESCS.get(rel, (title, title))
-    return page(lang, rel, title + " | CanIDrone", d[1] if lang == "fr" else d[0], f'<section class="hero"><h1>{e(title)}</h1></section><div class="card">' +
-                "".join(f"<p>{p}</p>" for p in paras) + "</div>")
+    return page(lang, rel, title + " | CanIDrone", d[1] if lang == "fr" else d[0], f'<section class="head"><div class="wrap"><h1>{e(title)}</h1></div></section><div class="wrap"><div class="read">' +
+                "".join(f"<p>{p}</p>" for p in paras) + "</div></div>")
 
 
 ABOUT = {
     "en": ["CanIDrone helps travelling drone pilots understand the rules of each country before they pack their drone.",
-           "Every rule links to its official source: the EU Aviation Safety Agency (EASA) and national aviation authorities. Pages show the date they were last checked, and an automated assistant re-checks them regularly.",
+           "The rules come from the official pages of the aviation authorities (EASA in Europe and each national authority), linked on every country page. When we found no official text, the page says so in its first lines. Each page shows the date of the last check, and an automated assistant re-checks them regularly.",
            "CanIDrone is an independent guide. It is not a government website and does not give legal advice. Rules change and local restrictions apply: always confirm with the authority of the country you visit.",
-           "Some links may be affiliate links: if you buy through them, CanIDrone may earn a small commission at no extra cost to you."],
+           "The site is published by Arnould Mesnard, in France. You can write to him from the contact page."],
     "fr": ["CanIDrone aide les pilotes de drone qui voyagent à comprendre les règles de chaque pays avant de partir.",
-           "Chaque règle renvoie à sa source officielle : l'Agence européenne de la sécurité aérienne (AESA) et les autorités nationales. Les pages indiquent leur date de vérification, et un assistant automatique les revérifie régulièrement.",
+           "Les règles viennent des pages officielles de l'aviation civile (l'AESA en Europe et l'autorité de chaque pays), en lien sur chaque page pays. Quand nous n'avons pas trouvé de texte officiel, la page le dit dès le début. Chaque page indique la date de la dernière vérification, et un assistant automatique les revérifie régulièrement.",
            "CanIDrone est un guide indépendant. Ce n'est pas un site gouvernemental et il ne donne pas de conseil juridique. Les règles changent et des restrictions locales s'appliquent : confirme toujours auprès de l'autorité du pays visité.",
-           "Certains liens peuvent être affiliés : si tu achètes via ces liens, CanIDrone peut toucher une petite commission, sans surcoût pour toi."]}
+           "Le site est publié par Arnould Mesnard, en France. Tu peux lui écrire depuis la page contact."]}
 PRIVACY = {
-    "en": ["<strong>What we collect.</strong> If you create an account: your email, name, the drones and certificates you enter, and what you publish: experiences, photos, questions, answers, comments and likes.",
+    "en": ["<strong>What we collect.</strong> If you create an account: your email, nickname, the drones and certificates you enter, and what you publish: experiences, photos, questions, answers, comments and likes.",
            "<strong>Why.</strong> Only to provide the service: personalised checklists and pilots' experiences. No sale of data, no advertising profile.",
            "<strong>Where.</strong> Data is stored with our database provider (Supabase). What you publish is public, with the name you chose: experiences, photos, questions, answers and comments.",
+           "<strong>Only on your device.</strong> The boxes you tick, your drone and country of residence without an account, the numbers you type for the customs sheet and the pages saved for offline use stay in your browser. We never receive them.",
            "<strong>Error reports.</strong> If you report an error on a page: your message, the link you give and your email if you leave it, kept while we handle the message. To limit spam, we keep an encoded fingerprint (hash) of your connection, not your IP address itself.",
            "<strong>Your rights (GDPR).</strong> You can see and edit your data in your account, download all of it as one file (\"Download my data\"), and delete your account and all your data at any time with the button at the bottom of the account page. For any request: canidrone@gmail.com.",
            "<strong>Cookies.</strong> Only what is needed to keep you signed in and remember your choices. If ads or cookie-based statistics are added, a banner will ask for your consent first."],
-    "fr": ["<strong>Ce que nous collectons.</strong> Si tu crées un compte : ton e-mail, ton nom, les drones et certificats que tu saisis, et ce que tu publies : retours d'expérience, photos, questions, réponses, commentaires et j'aime.",
+    "fr": ["<strong>Ce que nous collectons.</strong> Si tu crées un compte : ton e-mail, ton pseudo, les drones et certificats que tu saisis, et ce que tu publies : retours d'expérience, photos, questions, réponses, commentaires et j'aime.",
            "<strong>Pourquoi.</strong> Uniquement pour fournir le service : checklists personnalisées et retours de pilotes. Aucune revente de données, aucun profil publicitaire.",
            "<strong>Où.</strong> Les données sont stockées chez notre hébergeur de base de données (Supabase). Ce que tu publies est public, avec le pseudo que tu as choisi : retours, photos, questions, réponses et commentaires.",
+           "<strong>Seulement sur ton appareil.</strong> Les cases que tu coches, ton drone et ton pays de résidence sans compte, les numéros que tu tapes pour la fiche douane et les pages gardées pour le hors-ligne restent dans ton navigateur. Nous ne les recevons jamais.",
            "<strong>Signalements d'erreur.</strong> Si tu signales une erreur sur une page : ton message, le lien que tu donnes et ton e-mail si tu le laisses, conservés le temps de traiter le message. Pour limiter le spam, nous gardons une empreinte codée (hash) de ta connexion, pas ton adresse IP elle-même.",
            "<strong>Tes droits (RGPD).</strong> Tu peux consulter et modifier tes données dans ton compte, toutes les télécharger dans un fichier (« Télécharger mes données »), et supprimer ton compte et toutes tes données à tout moment avec le bouton en bas de la page compte. Pour toute demande : canidrone@gmail.com.",
            "<strong>Cookies.</strong> Seulement ce qui est nécessaire pour rester connecté et retenir tes choix. Si de la publicité ou des statistiques avec cookies sont ajoutées, une bannière te demandera d'abord ton accord."]}
@@ -848,30 +1040,47 @@ def mailto(subject, body=""):
     return f"mailto:{CONTACT_EMAIL}?subject={quote(subject)}" + (f"&body={quote(body)}" if body else "")
 
 
+
 def contact_page(lang):
     fr = lang == "fr"
-    body = f"""<section class="hero"><h1>{"Contact" if fr else "Contact"}</h1>
-<p>{"Une question, une idée, ou une info fausse sur le site ? Écris-nous, on répond vite." if fr else "A question, an idea, or something wrong on the site? Write to us, we answer quickly."}</p></section>
-<div class="card contact-cards">
-  <a class="btn" href="{e(mailto("[CanIDrone] Question" if not fr else "[CanIDrone] Question"))}">✉ {"Écrire un message" if fr else "Write a message"}</a>
-  <a class="btn ghost" href="{e(mailto("[CanIDrone] Erreur sur le site" if fr else "[CanIDrone] Error on the site", ("Page concernée :\nCe qui est faux :\nSource officielle (si tu l'as) :\n" if fr else "Page:\nWhat is wrong:\nOfficial source (if you have it):\n")))}">⚑ {"Signaler une erreur" if fr else "Report an error"}</a>
-  <a class="btn ghost" href="{e(mailto("[CanIDrone] Partenariat" if fr else "[CanIDrone] Partnership"))}">🤝 {"Partenariat" if fr else "Partnership"}</a>
-  <p class="muted">{CONTACT_EMAIL}</p>
-</div>"""
+    body = f"""<section class="head"><div class="wrap"><h1>Contact</h1>
+<p>{"Une question, une idée, ou une info fausse sur le site ? Écris-nous, on répond vite." if fr else "A question, an idea, or something wrong on the site? Write to us, we answer quickly."}</p></div></section>
+<div class="wrap"><div class="read"><p translate="no"><strong><a href="{e(mailto("[CanIDrone]"))}">{CONTACT_EMAIL}</a></strong></p><div class="row-actions">
+  <a class="btn" href="{e(mailto("[CanIDrone] Question"))}">{ic("mail")}<span>{"Écrire un message" if fr else "Write a message"}</span></a>
+  <a class="btn ghost" data-rule-report="" data-page="{"" if lang == "en" else lang + "/"}contact.html" href="{e(mailto("[CanIDrone] Erreur sur le site" if fr else "[CanIDrone] Error on the site", ("Page concernée :\nCe qui est faux :\nSource officielle (si tu l'as) :\n" if fr else "Page:\nWhat is wrong:\nOfficial source (if you have it):\n")))}">{ic("flag")}<span>{"Signaler une erreur" if fr else "Report an error"}</span></a>
+  <a class="btn ghost" href="{e(mailto("[CanIDrone] Partenariat" if fr else "[CanIDrone] Partnership"))}">{ic("handshake")}<span>{"Partenariat" if fr else "Partnership"}</span></a></div></div></div>"""
     return page(lang, "contact.html", ("Contact | CanIDrone"), ("Une question, une erreur à signaler ou un partenariat ? Écris à l'équipe CanIDrone." if lang == "fr" else
                 "A question, an error to report or a partnership? Write to the CanIDrone team."), body)
 
 
-def not_found_page():
+NOT_FOUND = {"en": ("This page is off the map", "The link may be broken, or the page has moved."), "fr": ("Cette page est hors de la carte", "Le lien est peut-être cassé, ou la page a changé d'adresse."),
+             "es": ("Esta página está fuera del mapa", "Puede que el enlace esté roto o que la página haya cambiado de sitio."), "de": ("Diese Seite liegt außerhalb der Karte", "Vielleicht ist der Link defekt oder die Seite ist umgezogen."),
+             "it": ("Questa pagina è fuori dalla mappa", "Il link potrebbe essere rotto, oppure la pagina è stata spostata."), "pt": ("Esta página está fora do mapa", "A ligação pode estar errada ou a página mudou de sítio."), "br": ("Esta página está fora do mapa", "O link pode estar errado ou a página mudou de lugar.")}
+
+
+OFFLINE = {"en": ("No network, and this page is not saved yet", "Pages you have already opened work without network. Saved on this device:"), "fr": ("Pas de réseau, et cette page n'est pas encore enregistrée", "Les pages déjà ouvertes marchent sans réseau. Enregistrées sur cet appareil :"),
+           "es": ("Sin conexión, y esta página aún no está guardada", "Las páginas que ya abriste funcionan sin conexión. Guardadas en este dispositivo:"), "de": ("Kein Netz, und diese Seite ist noch nicht gespeichert", "Bereits geöffnete Seiten funktionieren ohne Netz. Auf diesem Gerät gespeichert:"),
+           "it": ("Nessuna rete, e questa pagina non è ancora salvata", "Le pagine già aperte funzionano senza rete. Salvate su questo dispositivo:"), "pt": ("Sem rede, e esta página ainda não está guardada", "As páginas que já abriste funcionam sem rede. Guardadas neste dispositivo:"),
+           "br": ("Sem internet, e esta página ainda não está salva", "As páginas que você já abriu funcionam sem internet. Salvas neste aparelho:")}
+
+
+def lost_page(offline=False):
+    """404.html and offline.html: English by default, then the language of the address that was asked for.
+    offline.html is shown by sw.js; it lists the country pages kept on the device."""
     from urllib.parse import urlparse
-    base = urlparse(SITE["base_url"]).path  # absolute path: works whatever folder the 404 is shown for
-    body = f"""<section class="hero"><h1>Oups, cette page n'existe pas</h1>
-<p>This page doesn't exist. Le lien est peut-être cassé ou la page a changé de nom.</p></section>
-<div class="card"><p><a class="btn" href="{base}fr/index.html">Carte des règles (FR)</a> <a class="btn ghost" href="{base}index.html">Rules map (EN)</a></p></div>
-<script>(function(){{var m=location.pathname.match(/^(.*[/]countries[/][^/]+)[/][^/]+[.]html$/);if(m)location.replace(m[1]+".html");else if(/[/](spots|feed|pilot)[.]html$/.test(location.pathname))location.replace("index.html")}})()</script>"""
-    html = page("fr", "404.html", "Page introuvable | CanIDrone", "Page introuvable", body, head='<meta name="robots" content="noindex">')
-    html = re.sub(r'<link rel="alternate" hreflang="[^"]+" href="[^"]+">', "", html)
-    return html.replace('data-root="../"', f'data-root="{base}"').replace('data-langroot=""', f'data-langroot="{base}fr/"').replace('href="../assets', f'href="{base}assets').replace('src="../assets', f'src="{base}assets').replace('href="../manifest', f'href="{base}manifest').replace('href="index.html"', f'href="{base}fr/index.html"').replace('href="planner.html"', f'href="{base}fr/planner.html"').replace('href="premium.html"', f'href="{base}fr/premium.html"').replace('href="account.html"', f'href="{base}fr/account.html"').replace('href="about.html"', f'href="{base}fr/about.html"').replace('href="contact.html"', f'href="{base}fr/contact.html"').replace('href="legal.html"', f'href="{base}fr/legal.html"').replace('href="privacy.html"', f'href="{base}fr/privacy.html"').replace('href="terms.html"', f'href="{base}fr/terms.html"').replace('href="../404.html"', f'href="{base}404.html"')
+    base = urlparse(SITE["base_url"]).path  # absolute path: works whatever folder the page is shown for
+    texts = {l: [*x, TX["fr"]["map"] if l == "fr" else TX["en"]["map"] if l == "en" else TR[l].tr_plain(TX["en"]["map"]) or TX["en"]["map"]] for l, x in (OFFLINE if offline else NOT_FOUND).items()}
+    old = "" if offline else 'var m=p.match(/^(.*[/]countries[/][^/]+)[/][^/]+[.]html$/);if(m)return location.replace(m[1]+".html");if(/[/](spots|feed|pilot)[.]html$/.test(p))return location.replace("index.html");'
+    saved = """if(window.caches)caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.open(n).then(function(c){return c.keys()})}))}).then(function(r){var u=document.getElementById("nf-l"),seen={};[].concat.apply([],r).forEach(function(q){var h=new URL(q.url).pathname,m=h.match(/[/]countries[/]([^/]+)[.]html$/);if(!m||seen[h])return;seen[h]=1;caches.match(q).then(function(x){return x.text()}).then(function(t){var d=new DOMParser().parseFromString(t,"text/html").querySelector("h1");if(!d)return;var li=document.createElement("li"),a=document.createElement("a");a.href=h;a.textContent=d.textContent;li.appendChild(a);u.appendChild(li)})})});""" if offline else ""
+    body = f"""<section class="head"><div class="wrap"><h1 id="nf-t">{texts["en"][0]}</h1><p id="nf-p">{texts["en"][1]}</p></div></section>
+<div class="wrap"><div class="read">{'<ul id="nf-l"></ul>' if offline else ""}<div class="row-actions"><a class="btn" id="nf-a" href="{base}index.html">{texts["en"][2]}</a></div></div></div>
+<script>(function(){{var p=location.pathname;{old}
+var N={json.dumps(texts, ensure_ascii=False)},l=(p.slice({len(base)}).match(/^(fr|es|de|it|pt|br)([/]|$)/)||[])[1];if(l){{document.getElementById("nf-t").textContent=N[l][0];document.getElementById("nf-p").textContent=N[l][1];document.getElementById("nf-a").textContent=N[l][2];document.getElementById("nf-a").href="{base}"+l+"/index.html"}}{saved}}})()</script>"""
+    name = "offline.html" if offline else "404.html"
+    html = page("en", name, ("No network" if offline else "Page not found") + " | CanIDrone", "No network" if offline else "Page not found", body, head='<meta name="robots" content="noindex">')
+    html = re.sub(r'<link rel="alternate" hreflang="[^"]+" href="[^"]+">|<link rel="canonical"[^>]+>', "", html)
+    html = re.sub(r'(href|src)="(?!https?:|mailto:|#|/)([^"]+)"', lambda m: f'{m.group(1)}="{base}{m.group(2)}"', html).replace('data-root=""', f'data-root="{base}"').replace('data-langroot=""', f'data-langroot="{base}"')
+    return re.sub(r'<option value="([^"]*)' + name.replace(".", r"\.") + '"', lambda m: f'<option value="{base}{m.group(1)}index.html"', html)
 
 
 for _l in NEW_LANGS:  # rendered in English, translated afterwards
@@ -879,45 +1088,76 @@ for _l in NEW_LANGS:  # rendered in English, translated afterwards
         _d[_l] = _d["en"]
 
 
+LONG_DATE = {"en": "{d} {m} {y}", "fr": "{d} {m} {y}", "es": "{d} de {m} de {y}", "de": "{d}. {m} {y}", "it": "{d} {m} {y}", "pt": "{d} de {m} de {y}", "br": "{d} de {m} de {y}"}
+MONTHS = {"en": "January February March April May June July August September October November December", "fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre",
+          "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre", "de": "Januar Februar März April Mai Juni Juli August September Oktober November Dezember",
+          "it": "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre", "pt": "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro"}
+MONTHS["br"] = MONTHS["pt"]
+
+
+def rule_sentences():
+    """The sentence templates that come from the rules of the countries (not from the scripts)."""
+    out = set()
+
+    def walk(o):
+        if isinstance(o, dict):
+            if isinstance(o.get("en"), str):
+                out.add(TR["es"]._tpl(o["en"].strip(), []))
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk([VERIFIED, CUSTOMS, GUIDE])
+    return out
+
+
 def loc(html_text, lang):
-    """Pages in es/de/it/pt are rendered in English, then translated sentence by sentence."""
-    return TR[lang].tr_html(html_text) if lang in NEW_LANGS else html_text
+    """Pages in es/de/it/pt/br are rendered in English, then translated sentence by sentence. Dates and headings are set after the translation."""
+    out = TR[lang].tr_html(html_text) if lang in NEW_LANGS else html_text
+    out = re.sub(r'(<time datetime="(\d{4})-(\d\d)-(\d\d)">)[^<]*(</time>)', lambda m: m.group(1) + LONG_DATE[lang].format(
+        d="1er" if lang == "fr" and m.group(4) == "01" else int(m.group(4)), m=MONTHS[lang].split()[int(m.group(3)) - 1], y=m.group(2)) + m.group(5), out)
+    if lang == "fr":  # a space that never breaks before : ; ? ! » and after «
+        toks, skip = re.split(r"(<[^>]+>)", out), False
+        for i, x in enumerate(toks):
+            if i % 2:
+                skip = x.startswith(("<script", "<style")) or skip and not x.startswith(("</script", "</style"))
+            elif not skip:
+                toks[i] = re.sub(r" ([:;?!»])", "\u00a0\\1", x).replace("« ", "«\u00a0")
+        out = "".join(toks)
+    # text pages: "<p><strong>Title.</strong> text" becomes a heading and its paragraph
+    return re.sub(r'<p><strong>([^<]{2,60}?)\.?</strong> ', r'<h2>\1</h2><p>', out) if '<div class="read">' in out else out
 
 
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
-    (OUT / "assets" / "vendor").mkdir(parents=True)
-    for f in ("style.css", "i18n.js", "config.js", "store.js", "checker.js", "worldmap.js", "account.js", "app.js", "planner.js", "guide.js", "social.js", "admin.js", *(("premium.js", "here.js", "sun.js") if PREMIUM_ON else ())):
-        shutil.copy(ROOT / "src" / f, OUT / "assets" / f)
+    A = OUT / "assets"
+    (A / "vendor").mkdir(parents=True)
+    for d in ("data", "lang"):
+        (A / d).mkdir()
+    for f in ("style.css", "i18n.js", "ui.js", "config.js", "store.js", "checker.js", "globe.js", "worldmap.js", "account.js", "app.js", "planner.js", "trip.js", "guide.js", "social.js", "admin.js", *(("premium.js", "here.js", "sun.js") if PREMIUM_ON else ())):
+        shutil.copy(ROOT / "src" / f, A / f)
     # the agent's journal, shown in the admin page (the repository is public anyway)
-    shutil.copy(ROOT / "agent" / "journal.json", OUT / "assets" / "agent_journal.json")
+    shutil.copy(ROOT / "agent" / "journal.json", A / "agent_journal.json")
+    shutil.copytree(ROOT / "vendor" / "fonts", A / "fonts")
+    shutil.copytree(ROOT / "data" / "maps", A / "maps")
     for f in (ROOT / "vendor").iterdir():
-        if PREMIUM_ON or not f.name.startswith(("leaflet", "topojson")):  # only "Can I fly here?" (Premium) draws a flat map
-            shutil.copy(f, OUT / "assets" / "vendor" / f.name)
-    shutil.copy(ROOT / "data" / "world.json", OUT / "assets" / "world.json")
-    shutil.copy(ROOT / "data" / "globe.json", OUT / "assets" / "globe.json")
-    shutil.copy(ROOT / "data" / "customs_sheet.json", OUT / "assets" / "customs_sheet.json")
-    if PREMIUM_ON:
-        shutil.copy(ROOT / "data" / "airports.json", OUT / "assets" / "airports.json")
-    shutil.copy(ROOT / "data" / "airlines.json", OUT / "assets" / "airlines.json")
-    # Premium screen-by-screen guides; steps that use the same official site share one guide (US territories, UK overseas territories)
-    gd = json.loads((ROOT / "data" / "guide_detail.json").read_text(encoding="utf-8"))
-    by_url = {}
-    for cc in (VERIFIED.values() if isinstance(VERIFIED, dict) else VERIFIED):
-        for k, sp in (cc.get("steps") or {}).items():
-            if f'{cc["iso2"]}:{k}' in gd:
-                by_url[sp["url"]] = f'{cc["iso2"]}:{k}'
-    gd["_alias"] = {f'{cc["iso2"]}:{k}': by_url[sp["url"]] for cc in (VERIFIED.values() if isinstance(VERIFIED, dict) else VERIFIED)
-                    for k, sp in (cc.get("steps") or {}).items() if f'{cc["iso2"]}:{k}' not in gd and sp["url"] in by_url}
-    (OUT / "assets" / "guide_detail.json").write_text(json.dumps(gd, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    if PREMIUM_ON:
-        shutil.copy(ROOT / "data" / "countries-50m.json", OUT / "assets" / "countries-50m.json")
-        shutil.copy(ROOT / "data" / "cities.txt", OUT / "assets" / "cities.txt")
-    (OUT / "assets" / "data.js").write_text("window.FLYLEGAL = " + json.dumps(
-        {"countries": VERIFIED, "index": INDEX, "drones": DRONES, "eu": sorted(EU_MEMBERS), "euAuthorities": EUA, "customs": CUSTOMS, "batterySrc": TRAVEL["battery_src"][0], "names": NAMES_I18N}, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+        if f.is_file() and (PREMIUM_ON or f.name in ("supabase.js", "d3-geo.min.js", "lucide-LICENSE.txt")):  # only "Can I fly here?" (Premium) draws a flat map
+            shutil.copy(f, A / "vendor" / f.name)
+    for f in ("icons.svg", "shapes.svg", "world.json", "globe.json", "globe50.json", "customs_sheet.json", "airlines.json", *(("airports.json", "countries-50m.json", "cities.txt") if PREMIUM_ON else ())):
+        shutil.copy(ROOT / "data" / f, A / f)
+    index = [{k: c[k] for k in ("iso2", "slug", "tier", "verdict", "cust") if k in c} | {"name": c["name"]} for c in INDEX]
+    home = {c["iso2"]: {k: v for k, v in c["steps"].items() if k in ("register", "a1a3")} for c in VERIFIED if c["regime"] == "eu" and c.get("steps")}
+    for lang in LANGS:
+        names = {i: {("pt" if lang == "br" else lang): v[lang]} for i, v in NAMES_I18N.items()} if lang in NEW_LANGS else {}
+        core = {"index": [{**c, "name": {**({"en": c["name"]["en"]} if lang == "en" else c["name"])}} for c in index], "drones": DRONES, "eu": sorted(EU_MEMBERS), "euAuthorities": EUA, "batterySrc": TRAVEL["battery_src"][0],
+                "names": {i: {**v, "br": NAMES_I18N[i]["br"]} if lang == "br" else v for i, v in names.items()}, "euHome": localise(home, lang), "countries": [], "customs": {}, "detail": {}}
+        (A / "data" / f"core-{lang}.js").write_text("window.FLYLEGAL=" + dumps(core) + ";\n", encoding="utf-8")
+        (A / "data" / f"rules-{lang}.js").write_text("Object.assign(FLYLEGAL," + dumps({"countries": [{**localise({k: v for k, v in c.items() if k not in ("summary", "sources")}, lang), "name": c["name"]} for c in VERIFIED], "customs": localise(CUSTOMS, lang)}) + ");\n", encoding="utf-8")
+        (A / "data" / f"detail-{lang}.json").write_text(dumps(localise({**GUIDE, **{k: GUIDE[v] for k, v in GUIDE_ALIAS.items()}}, lang)), encoding="utf-8")
+        (A / "data" / f"sum-{lang}.json").write_text(dumps({c["iso2"]: L(c["summary"], lang) if lang in ("en", "fr") else TR[lang].tr_plain(c["summary"]["en"]) or c["summary"]["en"] for c in VERIFIED}), encoding="utf-8")
     urls = []
-    (OUT / "assets" / "lang").mkdir()
     for lang in LANGS:
         base = OUT / ("" if lang == "en" else lang)
         (base / "countries").mkdir(parents=True, exist_ok=True)
@@ -935,30 +1175,39 @@ def main():
         for ci in INDEX:
             (base / "countries" / f"{ci['slug']}.html").write_text(loc(country_page(ci, lang), lang), encoding="utf-8")
             urls.append(f"{pre}countries/{ci['slug']}.html")
+    # What scripts write on the page is translated in the browser with this dictionary: only the sentences of the scripts
+    # (the rules themselves reach the page already translated, see localise)
+    code = "".join((ROOT / "src" / f).read_text(encoding="utf-8") for f in ("i18n.js", "ui.js", "checker.js", "globe.js", "worldmap.js", "account.js", "app.js", "planner.js", "trip.js", "guide.js", "social.js"))
+    code = {TR["es"]._tpl(re.sub(r'\\(["\'])', r"\1", m[1:-1]).strip(), []) for m in re.findall(r'"(?:[^"\\\n]|\\.)*"|`[^`$]*`', code)}  # every sentence written in the scripts
+    dyn = set(json.loads((I18N_DIR / "dynamic.json").read_text(encoding="utf-8")))
+    rules = rule_sentences()
     for l in NEW_LANGS:
-        dyn = json.loads((I18N_DIR / "dynamic.json").read_text(encoding="utf-8")) if (I18N_DIR / "dynamic.json").exists() else []
-        dyn = set(dyn) | {TR[l]._tpl(c["summary"]["en"], []) for c in (VERIFIED.values() if isinstance(VERIFIED, dict) else VERIFIED) if c.get("summary")}  # map cards show the summaries
-        pack = {k: v for k, v in TR[l].table.items() if k in dyn or k == "{C}"}
-        (OUT / "assets" / "lang" / f"{l}.js").write_text("window.FL_TR = " + json.dumps(pack, ensure_ascii=False, separators=(",", ":")) + ";\nwindow.FL_PREP = " +
-                                                      json.dumps(PREPS_I18N.get(l, {}), ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+        pack = {k: v for k, v in TR[l].table.items() if k == "{C}" or k in dyn and (k not in rules or k in code)}
+        (A / "lang" / f"{l}.js").write_text("window.FL_TR=" + dumps(pack) + ";\nwindow.FL_PREP=" + dumps(PREPS_I18N.get(l, {})) + ";\n", encoding="utf-8")
     if COLLECT:
         miss = sorted(set().union(*(TR[l].collect for l in NEW_LANGS)))
         (I18N_DIR / "static_missing.json").write_text(json.dumps(miss, ensure_ascii=False, indent=0), encoding="utf-8")
         print("static templates missing:", len(miss))
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                                      "".join(f"  <url><loc>{SITE['base_url']}{u}</loc><lastmod>{LASTMOD.get(u.rsplit("/", 1)[-1], CHECKED)}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
-    (OUT / "404.html").write_text(not_found_page(), encoding="utf-8")
+    (OUT / "404.html").write_text(lost_page(), encoding="utf-8")
+    (OUT / "offline.html").write_text(lost_page(offline=True), encoding="utf-8")
     from urllib.parse import urlparse
     base = urlparse(SITE["base_url"]).path
-    (OUT / "manifest.webmanifest").write_text(json.dumps({
-        "name": "CanIDrone – drone rules worldwide", "short_name": "CanIDrone", "start_url": base + "fr/index.html", "scope": base,
-        "display": "standalone", "background_color": "#f6f8fb", "theme_color": "#0b6e4f", "lang": "fr",
-        "description": "Règles drone de chaque pays et checklist pour ton drone.",
-        "icons": [{"src": base + "assets/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": base + "assets/icon-512.png", "sizes": "512x512", "type": "image/png"},
-                  {"src": base + "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, ensure_ascii=False), encoding="utf-8")
+    for l in LANGS:  # one per language, so that the installed site opens in the visitor's language
+        d = {"en": "Drone rules of every country and a checklist for your drone.", "fr": "Règles drone de chaque pays et checklist pour ton drone."}
+        (OUT / ("" if l == "en" else l) / "manifest.webmanifest").write_text(json.dumps({
+            "name": "CanIDrone", "short_name": "CanIDrone", "id": base + ("" if l == "en" else l + "/"), "start_url": base + ("" if l == "en" else l + "/") + "index.html", "scope": base,
+            "display": "standalone", "background_color": "#ffffff", "theme_color": "#ffffff", "lang": HTML_LANG.get(l, l),
+            "description": d.get(l) or TR[l].tr_plain(d["en"]) or d["en"],
+            "icons": [{"src": base + "assets/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": base + "assets/icon-512.png", "sizes": "512x512", "type": "image/png"},
+                      {"src": base + "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, ensure_ascii=False), encoding="utf-8")
     for f in (ROOT / "brand").iterdir():
         shutil.copy(f, OUT / "assets" / f.name)
-    shutil.copy(ROOT / "src" / "sw.js", OUT / "sw.js")
+    v = f"?v={BUILD}"
+    core = ["index.html", "offline.html", "assets/globe.json", "assets/fonts/b612-latin-400-normal.woff2", "assets/fonts/b612-latin-700-normal.woff2", "assets/icon.svg",
+            *(f"assets/{f}{v}" for f in ("style.css", "icons.svg", "config.js", "i18n.js", "ui.js", "store.js", "checker.js", "guide.js", "social.js", "app.js", "globe.js", "worldmap.js", "data/core-en.js", "vendor/d3-geo.min.js"))]
+    (OUT / "sw.js").write_text((ROOT / "src" / "sw.js").read_text(encoding="utf-8").replace("cid-__BUILD__", "cid-" + BUILD).replace("= __CORE__;", "= " + dumps(core) + ";"), encoding="utf-8")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE['base_url']}sitemap.xml\n", encoding="utf-8")
     (OUT / "ads.txt").write_text(f"google.com, {ADSENSE}, DIRECT, f08c47fec0942fa0\n", encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")

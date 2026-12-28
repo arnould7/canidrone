@@ -1,0 +1,96 @@
+y0	Scegli il tuo
+y1	Cambia
+y2	Esempio con
+y3	residenza:
+y4	Peso:
+y5	Niente da fare prima di partire.
+y6	Inizia circa una settimana prima di partire.
+y7	Inizia almeno {N} settimane prima di partire.
+y8	Inizia almeno {N} mesi prima di partire.
+y9	Quanto pesa il tuo drone?
+y10	Meno di {N} g
+y11	Da {N} a {N} g
+y12	Da {N} g a {N} kg
+y13	Più di {N} kg
+y14	Scegli il peso…
+y15	Il peso è scritto sulla scatola o sotto la batteria. Va bene anche una bilancia da cucina, batteria compresa.
+y16	Scegli qui sopra il peso del tuo drone: la checklist dipende da questo.
+y17	Scegli il peso del tuo drone: la classifica dipende da questo.
+y18	Vivi fuori dall'Europa: puoi farlo nel paese europeo che preferisci. Quello del {C} è gratuito, online e in inglese, francese o tedesco.
+y19	Un breve corso online con un quiz a risposta multipla. Il certificato vale in tutta Europa: tienilo sul telefono. Vivi fuori dall'Europa: puoi farlo nel paese europeo che preferisci. Quello del {C} è gratuito, online e in inglese, francese o tedesco.
+y20	Numero di registrazione (facoltativo)
+y21	Numero della polizza assicurativa (facoltativo)
+y22	Numero del permesso (facoltativo)
+y23	compilato con la batteria standard. Controlla l'etichetta della tua.
+y24	Inserisci un numero maggiore di zero.
+y25	Non accettata da questa compagnia
+y26	Rifiuta le batterie oltre {N} Wh, anche su richiesta. Viaggia con un'altra compagnia o noleggia sul posto.
+y27	Troppe batterie: al massimo {N} di riserva.
+y28	Senza contare quella nel drone.
+y29	Scrivi prima un paese, una città o un'isola.
+y30	Mostra tutti i paesi
+y31	Sposta su
+y32	Sposta giù
+y33	Viaggia senza il drone o cambia itinerario
+y34	Un drone che porti in questi paesi può creare problemi anche se voli solo altrove:
+y35	Attenzione:
+y36	Vietato:
+y37	Perché è meglio viaggiare senza
+y38	Se il drone è già nel bagaglio
+y39	Dichiaralo tu alla dogana invece di nasconderlo, chiedi una ricevuta se lo trattengono e non usarlo per volare.
+y40	Guarda dove puoi farlo volare
+y41	Hai un'autorizzazione o vuoi chiederla
+y42	Scrivi la richiesta
+y43	Consigli di viaggio
+y44	Dice nella lingua del posto che sei un turista con un drone per svago, con i dati del drone e i tuoi documenti.
+y45	Dogana: mostra l'autorizzazione scritta
+y46	Questo paese ha una regola sull'ingresso dei droni: vedi «Prima di partire». Tieni l'autorizzazione sul telefono e su carta.
+y47	Dogana: chiedi prima di partire
+y48	Non abbiamo trovato regole ufficiali sull'ingresso dei droni. Chiedi all'autorità o all'ambasciata e porta con te la risposta scritta.
+y49	Tieni il drone in vista, mai sopra la folla, lontano da aeroporti, aree militari e persone che non hanno dato il consenso.
+y50	Altezza massima qui: {N} m.
+y51	Non abbiamo potuto confermare l'altezza massima qui: {N} m è il limite abituale altrove.
+y52	Con questo drone la cosa più sicura è viaggiare senza. Il motivo è scritto in «Prima di partire».
+y53	È tutto pronto. Stampa la lista o tieni questa pagina: si apre anche senza rete.
+y54	Le tue pratiche sono fatte.
+y55	Leggi in italiano
+y56	Quale drone avevi? (facoltativo)
+y57	Scegli…
+y58	Che cosa è successo lì ad altri piloti: dogana, polizia, pratiche e consigli.
+y59	Pubblicato. Grazie, aiuta i prossimi piloti.
+y60	La tua domanda è pubblicata.
+y61	Modello
+y62	Ogni messaggio viene letto e verificato sulle fonti ufficiali prima di modificare la pagina.
+y63	Prevedi abbastanza tempo
+y64	Il nostro consiglio
+y65	Chiedi l'approvazione almeno {N} giorni prima di ogni volo
+y66	Chiedi all'aviazione militare (AAN) il permesso di filmare
+y67	Chiedi per iscritto al tuo resort o al consiglio dell'isola
+y68	Controlla che il tuo drone abbia il marchio radio giapponese (giteki)
+y69	Permesso di filmare: chiedi prima di partire
+y70	Se filmi siti antichi, musei o porti: chiedi un permesso
+y71	Se vai alle Galápagos: chiedi un permesso del parco nazionale
+y72	In montagna, nei parchi nazionali o a Kathmandu: chiedi i permessi locali
+y73	Sopra le città, di notte o vicino a persone: chiedi prima un permesso
+y74	Avvisa per iscritto l'aviazione civile, {N} giorni prima di volare
+y75	Registra il drone online a partire da {N} g. Per volare sopra le città, di notte o vicino a persone serve anche un permesso del governo, da chiedere settimane prima.
+y76	Sotto i {N} g, le regole sui droni di {C} non valgono per il tuo drone. Da {N} g a {N} kg compili solo una dichiarazione online gratuita, senza licenza di pilota.
+y77	Fino a {N} giorni lavorativi
+y78	Non abbiamo potuto confermare se l'assicurazione è obbligatoria per i voli per svago. Sei responsabile dei danni: controlla che la tua assicurazione copra i droni all'estero.
+y79	l'autorità dell'aviazione civile
+y80	l'autorità delle telecomunicazioni
+y81	il dipartimento di controllo dello spazio aereo
+y82	le forze armate
+y83	il sito ufficiale per i droni
+y84	un test di sicurezza gratuito online
+y85	CTR, TMA, ATZ
+y86	Tre nomi dello spazio aereo controllato intorno a un aeroporto. Una mappa delle zone li mostra; per volarci serve un'autorizzazione.
+y87	Il sito del governo giapponese per i droni: registrazione e permessi di volo, in inglese.
+y88	Marchio giteki
+y89	Il piccolo logo giapponese sugli apparecchi radio approvati in {C}. Guarda sul drone, sul telecomando o nel menu dell'app.
+y90	Categoria aperta
+y91	La classe più semplice dei voli con drone: basso rischio, sotto i {N} m, drone in vista, nessuna autorizzazione per ogni volo.
+y92	Non abbiamo trovato una mappa ufficiale per questo paese. Solo a titolo indicativo
+y93	Ogni pagina paese stampa un foglio nella lingua locale: sei un turista, questo è il tuo drone, questi sono i numeri dei tuoi documenti. Questo è per il {C}.
+y94	Le regole vengono dalle pagine ufficiali delle autorità dell'aviazione (EASA in Europa e l'autorità di ogni paese), collegate in ogni pagina paese. Quando non abbiamo trovato un testo ufficiale, la pagina lo dice nelle prime righe. Ogni pagina indica la data dell'ultima verifica, e un assistente automatico le ricontrolla regolarmente.
+y95	Il sito è pubblicato da Arnould Mesnard, in {C}. Puoi scrivergli dalla pagina dei contatti.

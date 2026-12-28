@@ -1,0 +1,127 @@
+z0	Una hoja que la aduana puede leer
+z1	Todos los países y territorios ({N})
+z2	Permitido, todo en línea
+z3	Permitido, con trámites extra
+z4	Pregunta antes de llevarlo.
+z5	Pide antes un permiso por escrito
+z6	Las baterías van en cabina, nunca en la bodega.
+z7	Mejor dejarlo en casa.
+z8	Consulta el mapa de zonas el día del vuelo
+z9	Comprobado en las páginas de las propias autoridades
+z10	Elige tu dron y mira qué países no piden nada, cuáles piden unos trámites en línea y cuáles evitar.
+z11	Todo se hace en línea antes de salir
+z12	Cada página de país indica sus fuentes y avisa cuando la aviación civil del país no ha confirmado las reglas. Las últimas comprobaciones:
+z13	Cada página de país imprime una hoja en el idioma local: eres turista, este es tu dron, aquí están tus papeles. Esta es para {C}.
+z14	Cada página de país sigue tu viaje, de la maleta al aterrizaje
+z15	Filtrar la lista
+z16	Pie de página
+z17	Hasta qué altura puedes volar
+z18	A qué altura, a qué distancia y de quién mantenerte lejos.
+z19	Seguro, permiso de filmación o aprobación local
+z20	Menú principal
+z21	Leyenda del mapa
+z22	Mi viaje
+z23	No. Déjalo en casa.
+z24	Con este dron, no.
+z25	Solo con autorización.
+z26	O gira el globo y elige un país.
+z27	Imprimirla desde la checklist
+z28	Ponlos en una sola checklist.
+z29	Restringido o prohibido
+z30	Reglas propias de este país
+z31	Reglas poco claras
+z32	Pista
+z33	Ver la página de {C}
+z34	Ver adónde puedo ir
+z35	Fuentes y contactos
+z36	El mapa de zonas prohibidas y los límites locales.
+z37	Los papeles que llevar, con una hoja para la aduana en el idioma local.
+z38	La torre da la escala: unos {N} pisos.
+z39	Límites o prohibición para turistas
+z40	Lo que la aduana puede preguntarte sobre tu dron.
+z41	Dónde registrarte y si tu seguro cubre drones.
+z42	Sí, tras {N} trámite.
+z43	Sí, tras {N} trámites.
+z44	Sí, puedes volar.
+z45	{N} países
+z46	{N} g
+z47	¿Varios países en el mismo viaje?
+z48	Hacer una sola checklist
+z49	Avisar de un error
+z50	Colaboración
+z51	Escribir un mensaje
+z52	Condiciones
+z53	Las reglas de drones de cada país y una checklist para tu dron.
+z54	Los drones de menos de {N} g quedan fuera de las reglas de drones de {C} (Resolución {N}/{N}, modificada por la {N}/{N}). Los más pesados en categoría abierta (menos de {N} kg) solo necesitan una declaración jurada gratuita en línea, sin licencia de piloto.
+z55	Por encima de {N} m ({N} pies) dentro del área de control terminal de un aeropuerto (TMA), o en cualquier punto de una zona de tránsito de aeródromo (ATZ), necesitas una autorización de los servicios de tránsito aéreo.
+z56	Mantente al menos a {N} km ({N} milla náutica) de los helipuertos, y por debajo de {N} m hasta {N} km de ellos.
+z57	Los explotadores en categoría abierta presentan una declaración jurada digital ante el registro nacional de aeronaves: tus datos y los del dron. Es gratuita y no se pide nada más. Las reglas no dicen cómo la hacen los extranjeros: consúltalo con la ANAC.
+z58	ANAC – Resolución {N}/{N}, enmienda a la Parte {N} (PDF)
+z59	Ya hecho:
+z60	Lo guardaste en tu cuenta. Es válido aquí.
+z61	Lo guardaste en tu cuenta (válido hasta el {N}-{N}-{N}). Es válido aquí.
+z62	No hace falta test ni número británico
+z63	Por debajo de {N} g no hay registro británico, pero se aplican las reglas básicas.
+z64	Se considera un aeromodelo.
+z65	No hace falta registrarse
+z66	Tu dron pesa menos de {N} g y no tiene cámara.
+z67	Detalles del país aún sin comprobar
+z68	Se aplican las reglas europeas. Comprueba el seguro y las zonas prohibidas con la autoridad de aviación del país.
+z69	Aeropuertos, zonas militares, parques nacionales y muchos centros urbanos están prohibidos.
+z70	Aeropuertos, zonas militares, parques nacionales y muchos centros urbanos están prohibidos. No hemos encontrado un mapa oficial público de este país: este lo hace DJI y es solo orientativo.
+z71	Aeropuertos, zonas militares, parques nacionales y muchos centros urbanos están prohibidos. Cada país tiene su propio mapa.
+z72	¿Qué dron tienes?
+z73	¿En qué país vives?
+z74	Guarda tu dron en una cuenta gratuita y no tendrás que volver a responder.
+z75	unos {N} g
+z76	, {N} g
+z77	, unos {N} g
+z78	Su peso está cerca de {N} g: los filtros y accesorios pueden hacer que los supere.
+z79	Ver las reglas y la checklist
+z80	Globo con cada país coloreado según sus reglas de drones. La lista completa de países está más abajo.
+z81	Acercar
+z82	Alejar
+z83	Ver la lista completa
+z84	No se ha encontrado ningún país. Revisa la ortografía o usa la lista al final de la página.
+z85	Elegir
+z86	sin cámara
+z87	{N} g · cámara
+z88	{N} g · sin cámara
+z89	caduca pronto
+z90	caducado
+z91	Admin: cuentas, contenido, avisos, estadísticas
+z92	Ver todos los países
+z93	Globo coloreado para tu dron. Los mismos países están en la lista de abajo.
+z94	Añade los países de tu viaje
+z95	Aún no hay países: añade el primero arriba o tócalo en el globo.
+z96	Globo con los países de tu viaje
+z97	Quitar {C}
+z98	Regla local que resolver antes de salir
+z99	Enseña tu autorización en la aduana
+z100	Llévala en el móvil y en papel.
+z101	Para
+z102	tu dron
+z103	Con este dron, lo más seguro es viajar sin él. Lee primero los pasos en rojo de abajo.
+z104	Las listas «ten a mano» son consejos prácticos, no listas oficiales. Lo que marcas se guarda en este dispositivo.
+z105	Foto compartida por el piloto
+z106	No se puede deshacer.
+z107	Denunciar esta publicación
+z108	¿Qué tiene de malo? (spam, insulto, información falsa o peligrosa…)
+z109	No se han podido cargar los mensajes. Comprueba tu conexión e inténtalo de nuevo.
+z110	Intentar de nuevo
+z111	Reglas
+z112	Usamos cookies para publicidad y estadísticas. Puedes rechazarlas: el sitio funciona igual.
+z113	Rechazar
+z114	Aceptar
+z115	Cancelar
+z116	Mapa mundial de reglas de drones
+z117	Ver las reglas
+z118	Países
+z119	Todos
+z120	Encuentra los países donde puedes volar tu dron sin trámites, ordenados según tu dron y tus certificados.
+z121	pide un permiso por escrito antes de ir
+z122	Crea tu cuenta
+z123	¿Eliminar tu cuenta?
+z124	Sí, eliminar todo
+z125	Tu cuenta, tus drones, certificados y mensajes se eliminarán para siempre. No se puede deshacer.
+z126	Menos de {N} g: sin registro

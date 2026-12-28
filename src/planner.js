@@ -1,8 +1,7 @@
-/* Holiday planner (Premium): every country ranked for the visitor's drone, papers and country of residence.
-   Visitors without Premium see the totals and the first few destinations. */
+/* Where to go: every country ranked for the visitor's drone, papers and country of residence, and the globe coloured for them. */
 (function () {
   const root = document.getElementById("planner-app"); if (!root || !window.FL || !FL.check) return;
-  const { t, L, esc } = FL;
+  const { t, L, esc } = FL, fr = FL.lang === "fr", T = (en, f) => (fr ? f : en), out = document.getElementById("planner-out");
   const REG = { eu: "AD AL AT AX BA BE BG BY CH CY CZ DE DK EE ES FI FO FR GB GG GI GR HR HU IE IM IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SJ SK SM UA VA XK",
     me: "AE BH IL IQ IR JO KW LB OM PS QA SA SY TR YE",
     as: "AF AM AZ BD BN BT CN GE HK ID IN IO JP KG KH KP KR KZ LA LK MM MN MO MV MY NP PH PK SG TH TJ TL TM TW UZ VN CC CX",
@@ -11,82 +10,52 @@
     sa: "AR BO BR CL CO EC FK GF GY PE PY SR UY VE GS BV",
     oc: "AS AU CK FJ FM GU KI MH MP NC NF NR NU NZ PF PG PN PW SB TK TO TV VU WF WS HM AQ TF" };
   const region = {}; Object.entries(REG).forEach(([k, v]) => v.split(" ").forEach(i => region[i] = k));
-  const flag = iso => /^[A-Z]{2}$/.test(iso) ? String.fromCodePoint(...[...iso].map(c => 127397 + c.charCodeAt(0))) : "";
-  const ORDER = ["ready", "few", "steps", "stop"], LEG = { ready: "pLegReady", few: "pLegFew", steps: "pLegSteps", stop: "pLegStop" };
-  const FREE_SHOWN = 3, MAX = 12;
-  let myDrones = [], own = {}, resIso = "", user = null, pro = { active: false }, reg = "all", showStop = false, droneVal = "";
+  // same words and colours as on the home map; "ready" is the one extra group: nothing at all to do with this drone and these papers
+  const ORDER = ["ready", "few", "steps", "ask", "stop"], LEG = { ready: "pLegReady", few: "pLegFew", steps: "pLegSteps", ask: "pLegAsk", stop: "pLegStop" }, TOK = { ready: "ready", few: "go", steps: "step", ask: "unk", stop: "ban" }, MAX = 12;
+  let me = { mine: [], own: {}, residence: "" }, reg = new URLSearchParams(location.search).get("r"), showStop = false, G = null, state = {}, open = new Set(["ready"]), whole = new Set(), pick = null; if (!REG[reg]) reg = "all";
 
-  function droneOf(v) {
-    if (v && v.startsWith("u:")) { const d = myDrones.find(x => x.id === v.slice(2)); if (d) return { name: d.name, w: d.weight_g, cls: d.cls, cam: d.camera !== false }; }
-    const m = FL.drones.find(x => "m:" + x.id === v) || FL.drones.find(x => x.id === "dji-mini-4-pro") || FL.drones[0];
-    return { name: `${m.brand} ${m.model}`, w: m.w, cls: m.cls, cam: true };
+  root.innerHTML = `<form class="checker-form pl-form" onsubmit="return false"></form><p class="hint"></p>`;
+  const f = root.querySelector("form"), hint = root.querySelector(".hint");
+  out.innerHTML = `<div class="pl-tools"><div class="chips" role="group" aria-label="${esc(t("plRegion"))}">${["all", "eu", "me", "as", "af", "na", "sa", "oc"].map(k => `<button type="button" class="chip" data-reg="${k}" aria-pressed="${k === reg}">${t("rg_" + k)}</button>`).join("")}</div>
+    <label class="pl-stop"><input type="checkbox" name="stop"><span>${t("plShowStop")}</span></label></div><div class="pl-res"></div>`;
+  const res = out.querySelector(".pl-res");
+  function fields() {
+    pick = FL.droneForm(f, me.mine, me.residence); hint.textContent = Object.keys(me.own).length ? t("plCerts") : t("plNoCerts");
   }
-  function rank() {
-    const d = droneOf(droneVal), out = [];
+  function rank(d) {
+    const rows = []; state = {};
     FL.countryIndex.forEach(ci => {
-      if (reg !== "all" && region[ci.iso2] !== reg) return;
-      let items = []; try { items = FL.check(FL.countryFor(ci.iso2), d, resIso, own) || []; } catch (e) { return; }
-      const stop = items.some(x => x.state === "stop"), todos = items.filter(x => x.state === "todo");
-      const st = stop || ci.verdict === "restricted" ? "stop" : todos.length === 0 ? "ready" : ci.verdict === "easy" ? "few" : "steps";
-      out.push({ ci, st, todos });
+      let items; const c = FL.countryFor(ci.iso2); try { items = FL.check(c, d, f.res.value, me.own); } catch (e) { return; }
+      const a = FL.answer(c, items), needs = FL.needs(items), st = ["no", "best", "perm", "drone"].includes(a.k) ? "stop" : a.k === "ask" ? "ask" : a.n === 0 ? "ready" : ci.verdict === "easy" ? "few" : "steps";
+      state[ci.iso2] = st; if (reg === "all" || region[ci.iso2] === reg) rows.push({ ci, st, a, needs });
     });
-    out.sort((a, b) => ORDER.indexOf(a.st) - ORDER.indexOf(b.st) || a.todos.length - b.todos.length || L(a.ci.name).localeCompare(L(b.ci.name), FL.lang));
-    return out;
+    return rows.sort((a, b) => ORDER.indexOf(a.st) - ORDER.indexOf(b.st) || a.needs.length - b.needs.length || FL.cname(a.ci.iso2).localeCompare(FL.cname(b.ci.iso2), FL.lang));
   }
-  const row = r => `<li class="pl-row st-${r.st}"><span class="pl-flag" aria-hidden="true">${flag(r.ci.iso2)}</span>
-      <span class="pl-main"><strong>${esc(L(r.ci.name))}</strong><small>${r.st === "stop" ? t("pStop") : r.todos.length === 0 ? t("pReady") : r.todos.length === 1 ? t("pTodo1") : t("pTodoN").replace("{n}", r.todos.length)}</small>
-      ${r.todos.length && r.st !== "stop" ? `<small class="pl-todo">${r.todos.slice(0, 2).map(x => esc(x.title)).join(" · ")}</small>` : ""}</span>
-      ${r.ci.slug ? `<a class="btn ghost sm" href="${FL.langRoot}countries/${r.ci.slug}.html">${t("plSee")} →</a>` : ""}</li>`;
-
+  const row = r => `<li class="pl-row st-${r.st}"><a href="${FL.langRoot}countries/${r.ci.slug}.html">${FL.shape(r.ci.iso2)}<span><strong translate="no">${esc(FL.cname(r.ci.iso2))}</strong>${r.st === "ready" ? "" : `<small>${r.st === "stop" || r.a.k === "ask" ? FL.answerText(r.a) : r.needs.length === 1 ? t("pTodo1") : t("pTodoN").replace("{n}", r.needs.length)}</small>`}${r.needs.length && r.st !== "stop" ? `<small>${r.needs.slice(0, 2).map(x => `<span>${esc(x.title)}</span>`).join(" · ")}</small>` : ""}</span></a></li>`;
   function draw() {
-    const list = rank(), counts = {}; ORDER.forEach(k => counts[k] = list.filter(r => r.st === k).length);
-    const visible = list.filter(r => showStop || r.st !== "stop");
-    let body;
-    if (pro.active) {
-      // the first group is open, 12 countries at a time: the full list of the world is never thrown at the visitor
-      const keys = ORDER.filter(k => (showStop || k !== "stop") && counts[k]);
-      body = keys.map((k, i) => { const rows = visible.filter(r => r.st === k);
-        return `<details class="pl-det"${i ? "" : " open"}><summary><i class="dot st-${k}"></i>${t(LEG[k])} <span class="muted">(${counts[k]})</span></summary>
-        <ul class="pl-list">${rows.slice(0, MAX).map(row).join("")}</ul>${rows.length > MAX ? `<p class="pl-all"><button class="btn ghost sm" type="button" data-all="${k}">${FL.lang === "fr" ? "Voir tous les pays" : "See all countries"} (${rows.length})</button></p>` : ""}</details>`; }).join("");
-    } else {
-      const first = visible.slice(0, FREE_SHOWN);
-      body = `<ul class="pl-list">${first.map(row).join("")}</ul><div class="pl-more"><ul class="pl-list pl-blur" aria-hidden="true">${visible.slice(FREE_SHOWN, FREE_SHOWN + 4).map(row).join("")}</ul>
-        ${FL.premium.lock(t("plLockT"), t("plLockTxt"))}</div>`;
-    }
-    out.innerHTML = `<div class="pl-sum">${ORDER.filter(k => k !== "stop" || showStop).map(k => `<div class="st-${k}"><strong>${counts[k]}</strong><span>${t(LEG[k])}</span></div>`).join("")}</div>${body}`;
+    const d = FL.droneOf(pick.value(), me.mine); if (!d) { state = {}; res.innerHTML = `<p class="trip-none">${T("Choose the weight of your drone: the ranking depends on it.", "Choisis le poids de ton drone : le classement en dépend.")}</p>`; G && G.draw(); return; }
+    const rows = rank(d), n = {}; ORDER.forEach(k => n[k] = rows.filter(r => r.st === k).length); const keys = ORDER.filter(k => n[k]);
+    if (!keys.some(k => open.has(k))) open.add(keys[0]);
+    res.innerHTML = `<div class="share" aria-hidden="true">${keys.map(k => `<i class="st-${k}" style="flex-grow:${n[k]}"></i>`).join("")}</div>
+      <div class="pl-sum">${ORDER.map(k => `<a href="#g-${k}" data-go="${k}"><i class="sw st-${k}" aria-hidden="true"></i><strong>${n[k]}</strong><span>${t(LEG[k])}</span></a>`).join("")}</div>` +
+      keys.filter(k => showStop || k !== "stop").map(k => { const l = rows.filter(r => r.st === k), all = whole.has(k) || l.length <= MAX + 3;
+        return `<details class="pl-det" id="g-${k}" data-k="${k}"${open.has(k) ? " open" : ""}><summary><i class="sw st-${k}" aria-hidden="true"></i><span>${t(LEG[k])}</span> <span class="muted">${n[k]}</span>${FL.icon("chevron-down")}</summary>
+          <ul class="pl-list">${(all ? l : l.slice(0, MAX)).map(row).join("")}</ul>${all ? "" : `<p class="pl-all"><button class="btn" type="button" data-all="${k}"><span>${T("See all countries", "Voir tous les pays")}</span> <span translate="no">(${l.length})</span></button></p>`}</details>`; }).join("");
+    G && G.draw();
   }
-
-  let out;
-  (async function init() {
-    const st = FL.store; await st.ready; user = st.user();
-    if (user) {
-      let certs = [], prof = null;
-      try { [certs, myDrones, prof] = await Promise.all([st.listCerts(), st.listDrones(), st.getProfile().catch(() => null)]); } catch (e) {}
-      own = FL.ownCerts(certs); resIso = (prof && prof.residence) || "";
-    }
-    if (!resIso) resIso = document.documentElement.lang === "pt-BR" ? "BR" : { fr: "FR", es: "ES", de: "DE", it: "IT", pt: "PT" }[FL.lang] || "GB";
-    if (!user || !resIso) { try { const r = localStorage.getItem("cid_res"); if (r && FL.countryIndex.some(c => c.iso2 === r)) resIso = r; } catch (e) {} }
-    pro = FL.premium.free("planner") ? { active: true } : await FL.premium.get();
-    let saved = ""; try { saved = localStorage.getItem("cid_map_drone") || ""; } catch (e) {}
-    droneVal = (saved && (saved.startsWith("m:") ? FL.drones.some(m => "m:" + m.id === saved) : myDrones.some(d => "u:" + d.id === saved))) ? saved : myDrones.length ? "u:" + myDrones[0].id : "m:dji-mini-4-pro";
-    const sorted = FL.countryIndex.slice().sort((a, b) => L(a.name).localeCompare(L(b.name), FL.lang));
-    root.innerHTML = `<form class="checker-form pl-form" onsubmit="return false">
-        <label>${t("plDrone")}<select name="drone">${myDrones.length ? `<optgroup label="${esc(t("myDrones"))}">${myDrones.map(d => `<option value="u:${esc(d.id)}">${esc(d.name)}</option>`).join("")}</optgroup>` : ""}
-          <optgroup label="${esc(t("models"))}">${FL.drones.map(m => `<option value="m:${esc(m.id)}">${esc(m.brand + " " + m.model)}</option>`).join("")}</optgroup></select></label>
-        <label>${t("residence")}<select name="res">${sorted.map(c => `<option value="${c.iso2}">${esc(L(c.name))}</option>`).join("")}</select></label>
-      </form>
-      <div class="pl-regions" role="group" aria-label="${esc(t("plRegion"))}">${["all", "eu", "me", "as", "af", "na", "sa", "oc"].map(k => `<button type="button" class="chip${k === reg ? " on" : ""}" data-reg="${k}" aria-pressed="${k === reg}">${t("rg_" + k)}</button>`).join("")}</div>
-      <p class="muted pl-hint">${user && Object.keys(own).length ? t("plCerts") : t("plNoCerts")}</p>
-      <label class="pl-stop"><input type="checkbox" name="stop"> ${t("plShowStop")}</label>
-      <div class="pl-out" aria-live="polite"></div>`;
-    out = root.querySelector(".pl-out");
-    const f = root.querySelector("form"); f.drone.value = droneVal; f.res.value = resIso;
-    f.addEventListener("change", () => { droneVal = f.drone.value; resIso = f.res.value; try { localStorage.setItem("cid_map_drone", droneVal); localStorage.setItem("cid_res", resIso); } catch (e) {} draw(); });
-    root.querySelector("[name=stop]").addEventListener("change", e => { showStop = e.target.checked; draw(); });
-    root.querySelector(".pl-regions").addEventListener("click", e => { const b = e.target.closest("[data-reg]"); if (!b) return; reg = b.dataset.reg;
-      root.querySelectorAll("[data-reg]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); draw(); });
-    out.addEventListener("click", e => { const b = e.target.closest("[data-all]"); if (!b) return;
-      const ul = b.closest("details").querySelector("ul"); ul.innerHTML = rank().filter(r => r.st === b.dataset.all).map(row).join(""); b.parentElement.remove(); });
-    draw();
-  })();
+  out.addEventListener("toggle", e => { const k = e.target.dataset && e.target.dataset.k; if (k) e.target.open ? open.add(k) : open.delete(k); }, true);
+  out.addEventListener("click", e => {
+    const r = e.target.closest("[data-reg]"), a = e.target.closest("[data-all]"), g = e.target.closest("[data-go]");
+    if (r) { reg = r.dataset.reg; const u = new URL(location.href); if (reg === "all") u.searchParams.delete("r"); else u.searchParams.set("r", reg); history.replaceState(null, "", u); out.querySelectorAll("[data-reg]").forEach(x => x.setAttribute("aria-pressed", String(x === r))); draw(); }
+    if (a) { const k = a.dataset.all; whole.add(k); draw(); const li = res.querySelectorAll(`#g-${k} .pl-row a`)[MAX]; li && li.focus({ preventScroll: true }); }
+    if (g) { e.preventDefault(); const k = g.dataset.go; if (k === "stop" && !showStop) { showStop = true; out.querySelector("[name=stop]").checked = true; } open.add(k); draw(); const d = document.getElementById("g-" + k); d && d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); }
+  });
+  out.querySelector("[name=stop]").onchange = e => { showStop = e.target.checked; draw(); };
+  f.onchange = e => { pick.changed(e); draw(); };
+  fields(); draw();
+  if (FL.store.maybeUser()) FL.me().then(m => { me = m; fields(); draw(); });
+  FL.globe(document.getElementById("planner-globe"), {
+    label: T("Globe coloured for your drone. The same countries are listed below.", "Globe coloré pour ton drone. Les mêmes pays sont dans la liste plus bas."), fill: i => TOK[state[i]] || "unk", dim: i => reg !== "all" && region[i] !== reg,
+    name: FL.cname, pick: i => { if (i) location.href = `${FL.langRoot}countries/${FL.byIso[i].slug}.html`; }, place: (w, h) => ({ x: w * (innerWidth <= 900 ? .5 : .56), y: h / 2, r: Math.min(w * .5, h / 2) - 14 }), at: { fr: [6, 40], pt: FL.lk === "br" ? [-48, -8] : [-6, 38] }[FL.lang] || [10, 36]
+  }).then(g => { G = g; }).catch(() => {});
 })();
