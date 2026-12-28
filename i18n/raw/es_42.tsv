@@ -1,0 +1,64 @@
+u0	Un guion en la columna de altura: no pudimos confirmar una cifra, o no se puede volar sin autorización.
+u1	Un dron aceptado a bordo puede ser confiscado igualmente en la aduana. Consulta también las normas del país.
+u2	Aerolínea
+u3	Aerolíneas
+u4	Todos los países en una tabla
+u5	Además
+u6	Según consejos a los viajeros: la autoridad de aviación civil no nos lo ha confirmado.
+u7	Mejor dejarlo en casa ({N})
+u8	¿Puedo llevar mi dron en el avión para ir a {C}?
+u9	¿Puede volar un visitante?
+u10	¿Se puede llevar un dron en el avión?
+u11	¿Se puede llevar un dron en el avión? Normas de baterías de {N} aerolíneas
+u12	CanIDrone: ¿puedo volar mi dron allí? Normativa de drones por país
+u13	Mira esta lista antes de hacer la maleta: en algunos de estos países, la aduana se queda con el dron en el aeropuerto. Abre un país para ver sus fuentes y la fecha de la comprobación.
+u14	Elegir mi destino
+u15	Compararlos en una tabla
+u16	Países donde los drones están prohibidos
+u17	Países donde los drones están prohibidos para turistas: la lista completa
+u18	¿Tengo que registrar mi dron en {C} y cuánto cuesta?
+u19	Normativa de drones por país
+u20	Normativa de drones por país: {N} países comparados para turistas
+u21	Normativa de drones en {C} para turistas: ¿se puede volar?
+u22	Los drones están prohibidos en los vuelos a {C}.
+u23	Volar está prohibido, suspendido o cerrado a los visitantes, o la aduana confisca el dron.
+u24	Para un dron de menos de {N} g con cámara:
+u25	Guías
+u26	¿A qué altura puedo volar un dron en {C}?
+u27	Validez:
+u28	¿Es obligatorio el seguro de dron en {C}?
+u29	Déjalo en casa ({N})
+u30	Mapa:
+u31	Altura máxima
+u32	Países cercanos
+u33	Ningún trámite antes de salir
+u34	No: un visitante pide en su lugar la autorización para pilotos extranjeros.
+u35	Sitio oficial:
+u36	En el mapa oficial, que hay que mirar el día del vuelo.
+u37	Solo con autorización ({N})
+u38	Precio:
+u39	Leídas en sus propias páginas. El enlace abre la página oficial de cada aerolínea: vuelve a comprobarlo antes de volar. Comprobado el
+u40	Ver las fuentes
+u41	Llevar un dron en el avión
+u42	La respuesta para un visitante cuyo dron pesa menos de {N} g y tiene cámara (un DJI Mini, por ejemplo), en {N} países y territorios. Abre un país para ver los trámites, los precios y las fuentes oficiales para tu propio dron.
+u43	El avión es solo la mitad
+u44	Las normas de cada aerolínea
+u45	Las normas de {N} aerolíneas
+u46	Existe una vía legal, pero está fuera del alcance de la mayoría de los turistas.
+u47	Tiempo necesario:
+u48	Mapa no oficial, solo para hacerse una idea:
+u49	No encontramos ningún mapa oficial de este país.
+u50	¿Qué pasa en la aduana con un dron en {C}?
+u51	Cuándo empezar
+u52	¿Dónde puede un turista volar un dron? {N} países no piden ningún trámite, {N} piden uno o varios, {N} es mejor evitarlos. La respuesta de cada uno, con su fecha y sus fuentes.
+u53	¿Dónde está el mapa de zonas prohibidas para drones en {C}?
+u54	Sí.
+u55	Sí. Lleva todas las baterías contigo en cabina, nunca en la bodega, con los bornes tapados. Casi todos los drones de ocio están por debajo del límite de {N} Wh y no necesitan autorización.
+u56	Sí: las baterías en cabina, nunca en la bodega, con los bornes protegidos. Los límites en vatios-hora y las normas de {N} aerolíneas, con sus páginas oficiales.
+u57	Primero necesitas una autorización por escrito. Sin ella, considéralo prohibido.
+u58	no piden ningún trámite antes de salir
+u59	deja el dron en casa
+u60	piden uno o varios trámites
+u61	solo con autorización
+u62	no está claro: pregunta antes de llevarlo
+u63	{N} países y territorios donde un turista debe dejar el dron en casa, {N} donde es lo más prudente y {N} que piden antes una autorización. El motivo de cada uno.

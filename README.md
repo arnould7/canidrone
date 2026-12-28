@@ -34,6 +34,15 @@ In `extras`, `early` marks a rule to settle before leaving: give it a `title`, a
 **Weight of the pages**: each country page carries only its own rules; `assets/data/core-<lang>.js` (index, names, drones) is on every page,
 `rules-<lang>.js` only on the planner and the trip. The Supabase library is downloaded only when it is needed.
 
+## Being found (search engines and AI assistants)
+
+- Each country page answers in whole sentences that can be quoted alone (`faq_items`), says when it was checked, and links its neighbours (`near_block`). Its search description is the answer itself.
+- `glue()` puts several sentences in one string (descriptions, questions); each one is translated on its own.
+- Three lists made from the data: `drone-laws-by-country.html`, `countries-where-drones-are-banned.html`, `drone-on-a-plane.html` (linked from the footer, not from the menu).
+- `llms.txt`: the answer for each country in one line, for AI assistants. Google does not use it. `robots.txt` lets every robot in.
+- `tools/make_share.py` → `data/og/`: the picture shown when a country is shared. Run it when an answer changes.
+- `.github/workflows/indexnow.yml` tells Bing which pages changed after each publication. `TEXT_DATE` in `build.py` is the date of the last change to all the texts.
+
 Hosting: GitHub Pages, branch `main`, folder `/docs`. Without Supabase config the site runs in demo mode.
 
 - `tools/make_travel.py` → `data/travel.json`: customs warnings and temporary restrictions (hand-checked against France Diplomatie and GOV.UK), emergency numbers (libphonenumber) and UK travel-advice links.
