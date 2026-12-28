@@ -194,6 +194,8 @@ US maui|oahu|kauai`.split("\n").forEach(l => l.slice(3).split("|").forEach(a => 
     return out.sort((a, b) => a.score - b.score || (b.c.tier === "verified") - (a.c.tier === "verified") || FL.cname(a.c.iso2).localeCompare(FL.cname(b.c.iso2), FL.lang)).slice(0, 7);
   }
   const form = document.getElementById("home-search"), q = form.q, sugg = document.getElementById("ms-sugg"); let res = [], act = -1;
+  // "Choose your destination" further down the page: back up to the search, ready to type
+  document.querySelectorAll('a[href="#home-search"]').forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); q.focus({ preventScroll: true }); form.scrollIntoView({ block: "center" }); }));
     const go = c => { q.value = FL.cname(c.iso2); shut(); location.href = `${FL.langRoot}countries/${c.slug}.html`; };
   const mark = () => { sugg.querySelectorAll("[role=option]").forEach((li, i) => li.setAttribute("aria-selected", String(i === act))); if (act >= 0) { q.setAttribute("aria-activedescendant", "opt" + act); const li = sugg.children[act]; li && li.scrollIntoView({ block: "nearest" }); } else q.removeAttribute("aria-activedescendant"); };
   const shut = () => { sugg.hidden = true; q.setAttribute("aria-expanded", "false"); q.removeAttribute("aria-activedescendant"); };
