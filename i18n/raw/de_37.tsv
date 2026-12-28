@@ -1,0 +1,127 @@
+z0	Ein Blatt, das der Zoll lesen kann
+z1	Alle Länder und Gebiete ({N})
+z2	Erlaubt, alles online
+z3	Erlaubt, mit Zusatzschritten
+z4	Frag nach, bevor du sie einpackst.
+z5	Frag zuerst nach einer schriftlichen Erlaubnis
+z6	Akkus gehören in die Kabine, nie in den Frachtraum.
+z7	Lass sie lieber zu Hause.
+z8	Sieh am Flugtag auf der Zonenkarte nach
+z9	Geprüft auf den Seiten der Behörden selbst
+z10	Wähl deine Drohne und sieh, welche Länder nichts verlangen, wo ein paar Online-Schritte nötig sind und welche du meiden solltest.
+z11	Alles online erledigen, bevor du losfährst
+z12	Jede Länderseite nennt ihre Quellen und sagt, wenn die Luftfahrtbehörde des Landes die Regeln nicht bestätigt hat. Die letzten Prüfungen:
+z13	Jede Länderseite druckt ein Blatt in der Landessprache: Du bist Tourist, das ist deine Drohne, hier sind deine Papiere. Dieses hier gilt für {C}.
+z14	Jede Länderseite folgt deiner Reise, vom Packen bis zur Landung
+z15	Liste filtern
+z16	Fußzeile
+z17	Wie hoch du fliegen darfst
+z18	Wie hoch, wie weit und von wem du Abstand hältst.
+z19	Versicherung, Dreherlaubnis oder Genehmigung vor Ort
+z20	Hauptmenü
+z21	Kartenlegende
+z22	Meine Reise
+z23	Nein. Lass sie zu Hause.
+z24	Nicht mit dieser Drohne.
+z25	Nur mit Genehmigung.
+z26	Oder dreh den Globus und wähl ein Land.
+z27	Aus der Checkliste drucken
+z28	Pack sie in eine einzige Checkliste.
+z29	Eingeschränkt oder verboten
+z30	Regeln, die nur hier gelten
+z31	Regeln unklar
+z32	Landebahn
+z33	Seite {C} ansehen
+z34	Zeig mir, wohin ich kann
+z35	Quellen und Kontakte
+z36	Die Karte der Verbotszonen und die örtlichen Grenzen.
+z37	Die Papiere zum Mitnehmen, mit einem Zollblatt in der Landessprache.
+z38	Der Turm zeigt den Maßstab: etwa {N} Stockwerke.
+z39	Grenzen oder Verbot für Touristen
+z40	Was der Zoll zu deiner Drohne fragen kann.
+z41	Wo du dich anmeldest und ob deine Versicherung Drohnen abdeckt.
+z42	Ja, nach {N} Schritt.
+z43	Ja, nach {N} Schritten.
+z44	Ja, du darfst fliegen.
+z45	{N} Länder
+z46	{N} g
+z47	Mehrere Länder auf einer Reise?
+z48	Eine Checkliste erstellen
+z49	Fehler melden
+z50	Partnerschaft
+z51	Nachricht schreiben
+z52	Nutzungsbedingungen
+z53	Die Drohnenregeln jedes Landes und eine Checkliste für deine Drohne.
+z54	Drohnen unter {N} g fallen nicht unter die Drohnenregeln von {C} (Resolution {N}/{N}, geändert durch {N}/{N}). Schwerere Drohnen in der offenen Kategorie (unter {N} kg) brauchen nur eine kostenlose eidesstattliche Online-Erklärung, ohne Pilotenlizenz.
+z55	Über {N} m ({N} Fuß) im Nahverkehrsbereich eines Flughafens (TMA) oder überall in einer Flugplatzverkehrszone (ATZ) brauchst du eine Genehmigung der Flugsicherung.
+z56	Halte mindestens {N} km ({N} Seemeile) Abstand zu Heliports und bleib unter {N} m bis {N} km Entfernung.
+z57	Betreiber in der offenen Kategorie geben eine digitale eidesstattliche Erklärung beim nationalen Luftfahrzeugregister ab: deine Daten und die der Drohne. Sie ist kostenlos, mehr wird nicht verlangt. Die Regeln sagen nicht, wie Ausländer das tun: Frag bei der ANAC nach.
+z58	ANAC – Resolution {N}/{N}, Änderung von Teil {N} (PDF, Spanisch)
+z59	Schon erledigt:
+z60	Du hast es in deinem Konto gespeichert. Es gilt hier.
+z61	Du hast es in deinem Konto gespeichert (gültig bis {N}-{N}-{N}). Es gilt hier.
+z62	Kein britischer Test und keine Nummer nötig
+z63	Unter {N} g keine britische Registrierung, aber die Grundregeln gelten.
+z64	Gilt als Flugmodell.
+z65	Keine Anmeldung nötig
+z66	Deine Drohne wiegt unter {N} g und hat keine Kamera.
+z67	Länderdetails noch nicht geprüft
+z68	Es gelten die europäischen Regeln. Kläre Versicherung und Flugverbotszonen mit der Luftfahrtbehörde des Landes.
+z69	Flughäfen, Militärgelände, Nationalparks und viele Innenstädte sind tabu.
+z70	Flughäfen, Militärgelände, Nationalparks und viele Innenstädte sind tabu. Für dieses Land haben wir keine offizielle öffentliche Karte gefunden: Diese hier stammt von DJI und ist nur ein Anhaltspunkt.
+z71	Flughäfen, Militärgelände, Nationalparks und viele Innenstädte sind tabu. Jedes Land hat seine eigene Karte.
+z72	Welche Drohne hast du?
+z73	In welchem Land wohnst du?
+z74	Speichere deine Drohne in einem kostenlosen Konto, dann musst du nicht noch einmal antworten.
+z75	etwa {N} g
+z76	, {N} g
+z77	, etwa {N} g
+z78	Ihr Gewicht liegt nahe {N} g: Filter und Zubehör können sie darüber bringen.
+z79	Regeln und Checkliste ansehen
+z80	Globus, auf dem jedes Land nach seinen Drohnenregeln eingefärbt ist. Die vollständige Länderliste steht weiter unten.
+z81	Vergrößern
+z82	Verkleinern
+z83	Ganze Liste zeigen
+z84	Kein Land gefunden. Prüf die Schreibweise oder nutze die Liste unten auf der Seite.
+z85	Auswählen
+z86	ohne Kamera
+z87	{N} g · Kamera
+z88	{N} g · ohne Kamera
+z89	läuft bald ab
+z90	abgelaufen
+z91	Admin: Konten, Inhalte, Meldungen, Statistik
+z92	Alle Länder ansehen
+z93	Globus, eingefärbt für deine Drohne. Dieselben Länder stehen in der Liste darunter.
+z94	Füg die Länder deiner Reise hinzu
+z95	Noch kein Land: Füg oben das erste hinzu oder tipp es auf dem Globus an.
+z96	Globus mit den Ländern deiner Reise
+z97	{C} entfernen
+z98	Örtliche Regel, die du vor der Abreise klärst
+z99	Zeig deine Genehmigung beim Zoll
+z100	Hab sie auf dem Handy und auf Papier dabei.
+z101	Für
+z102	deine Drohne
+z103	Mit dieser Drohne reist du am sichersten ohne sie. Lies zuerst die roten Schritte unten.
+z104	Die Listen „Griffbereit haben“ sind praktische Tipps, keine amtlichen Listen. Was du abhakst, wird auf diesem Gerät gespeichert.
+z105	Vom Piloten geteiltes Foto
+z106	Das lässt sich nicht rückgängig machen.
+z107	Diesen Beitrag melden
+z108	Was stimmt damit nicht? (Spam, Beleidigung, falsche oder gefährliche Infos…)
+z109	Die Nachrichten konnten nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.
+z110	Noch einmal versuchen
+z111	Regeln
+z112	Wir nutzen Cookies für Werbung und Statistik. Du kannst ablehnen: Die Seite funktioniert genauso.
+z113	Ablehnen
+z114	Annehmen
+z115	Abbrechen
+z116	Weltkarte der Drohnenregeln
+z117	Regeln ansehen
+z118	Länder
+z119	Alle
+z120	Finde die Länder, in denen du deine Drohne ohne Papierkram fliegen darfst, sortiert nach deiner Drohne und deinen Zertifikaten.
+z121	frag vor der Reise nach einer schriftlichen Erlaubnis
+z122	Erstell dein Konto
+z123	Dein Konto löschen?
+z124	Ja, alles löschen
+z125	Dein Konto, deine Drohnen, Zertifikate und Nachrichten werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.
+z126	Unter {N} g: keine Registrierung

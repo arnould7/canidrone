@@ -113,6 +113,12 @@
           "text": {
             "en": "Drones of 800 g or more must also be registered on the French website AlphaTango, and send a French electronic signal in flight (often a setting in the drone, sometimes a small box to fix on it). Flying without registration: €750 fine.",
             "fr": "Les drones de 800 g ou plus doivent aussi être enregistrés sur le site français AlphaTango, et émettre un signal électronique français en vol (souvent un réglage du drone, parfois un petit boîtier à fixer dessus). Voler sans enregistrement : 750 € d'amende."
+          },
+          "early": true,
+          "need": true,
+          "title": {
+            "en": "Register the drone itself in France, and turn on its French signal",
+            "fr": "Enregistrer aussi le drone en France, et activer son signal français"
           }
         },
         {
@@ -321,6 +327,9 @@
           "text": {
             "en": "Visitors registered in another EU country use their home registration, but must respect Italian zones and insurance rules.",
             "fr": "Les visiteurs enregistrés dans un autre pays de l'UE utilisent leur enregistrement, mais doivent respecter les zones et l'obligation d'assurance italiennes."
+          },
+          "if": {
+            "eu_res": true
           }
         },
         {
@@ -416,7 +425,12 @@
           "text": {
             "en": "Taking photos or video from the air needs a separate authorisation from the National Aeronautical Authority (AAN), even for holiday footage. It is free but must be requested in advance on e-AAN.",
             "fr": "Prendre des photos ou vidéos aériennes demande une autorisation séparée de l'Autorité aéronautique nationale (AAN), même pour des images de vacances. Elle est gratuite mais doit être demandée à l'avance sur e-AAN."
-          }
+          },
+          "title": {
+            "en": "Ask the military aviation authority (AAN) for permission to film",
+            "fr": "Demander à l'aviation militaire (AAN) l'autorisation de filmer"
+          },
+          "need": true
         }
       ],
       "sources": [
@@ -508,6 +522,10 @@
           "text": {
             "en": "Filming or photographing archaeological sites, museums, monuments, military and port facilities needs a special permit.",
             "fr": "Filmer ou photographier les sites archéologiques, musées, monuments, installations militaires et portuaires demande une autorisation spéciale."
+          },
+          "title": {
+            "en": "If you film ancient sites, museums or ports: ask for a permit",
+            "fr": "Si tu filmes des sites antiques, musées ou ports : demande un permis"
           }
         },
         {
@@ -601,6 +619,10 @@
           "text": {
             "en": "Recording aerial images has historically required a permit from the State Geodetic Administration (DGU). Sources disagree on the current rule: confirm with the CCAA before filming.",
             "fr": "Enregistrer des images aériennes demandait historiquement une autorisation de l'Administration géodésique (DGU). Les sources divergent sur la règle actuelle : confirme auprès de la CCAA avant de filmer."
+          },
+          "title": {
+            "en": "Filming permit: ask before you leave",
+            "fr": "Permis de filmer : demande avant de partir"
           }
         }
       ],
@@ -956,7 +978,6 @@
       },
       "extras": [
         {
-          "early": true,
           "text": {
             "en": "EU registrations do not apply in the UK. Visitors must get UK IDs from the CAA before flying.",
             "fr": "Les enregistrements UE ne valent pas au Royaume-Uni. Les visiteurs doivent obtenir les identifiants britanniques auprès de la CAA avant de voler."
@@ -1173,7 +1194,12 @@
           "text": {
             "en": "Apply at least 30 working days before your trip: that is Transport Canada's processing time for the foreign pilot permission.",
             "fr": "Fais la demande au moins 30 jours ouvrables avant le voyage : c'est le délai de traitement de Transports Canada pour l'autorisation des pilotes étrangers."
-          }
+          },
+          "title": {
+            "en": "Allow enough time",
+            "fr": "Prévois assez de temps"
+          },
+          "lead": 49
         },
         {
           "text": {
@@ -1266,8 +1292,8 @@
         "fr": "Japon"
       },
       "summary": {
-        "en": "Registration from 100 g with Remote ID; many flights need MLIT permission weeks ahead.",
-        "fr": "Enregistrement dès 100 g avec Remote ID ; beaucoup de vols demandent une autorisation du MLIT des semaines avant."
+        "en": "Register your drone online from 100 g. Flying over towns, at night or near people also needs a government permission, to ask for weeks ahead.",
+        "fr": "Enregistre ton drone en ligne dès 100 g. Voler au-dessus des villes, de nuit ou près des gens demande aussi une autorisation du gouvernement, à demander des semaines avant."
       },
       "authority": "MLIT / JCAB",
       "register_portal": {
@@ -1288,17 +1314,30 @@
       "extras": [
         {
           "early": true,
-          "lead": 21,
+          "lead": 28,
           "text": {
             "en": "Many flights need advance permission from the Japanese government: for example over towns and cities, at night, out of sight, or near people. Apply online on DIPS 2.0 at least 10 working days before (3–4 weeks recommended).",
             "fr": "Beaucoup de vols demandent une autorisation préalable du gouvernement japonais : par exemple au-dessus des villes, de nuit, hors de vue ou près des gens. Demande en ligne sur DIPS 2.0 au moins 10 jours ouvrés avant (3 à 4 semaines conseillées)."
+          },
+          "title": {
+            "en": "Over towns, at night or near people: ask for permission first",
+            "fr": "Au-dessus des villes, de nuit ou près des gens : demande une autorisation"
+          },
+          "if": {
+            "min_weight": 100
           }
         },
         {
+          "early": true,
+          "title": {
+            "en": "Check that your drone has the Japanese radio mark (giteki)",
+            "fr": "Vérifie que ton drone porte le marquage radio japonais (giteki)"
+          },
           "text": {
-            "en": "DIPS 2.0 is open to foreign visitors; identity is checked with your passport.",
-            "fr": "DIPS 2.0 est ouvert aux visiteurs étrangers ; l'identité est vérifiée avec le passeport."
-          }
+            "en": "Japan's radio law: drones and controllers without the Japanese 'giteki' mark generally cannot be used. Check with the manufacturer.",
+            "fr": "Loi radio japonaise : les drones et radiocommandes sans le marquage japonais « giteki » ne peuvent en général pas être utilisés. Vérifie auprès du fabricant."
+          },
+          "need": true
         }
       ],
       "sources": [
@@ -1324,8 +1363,8 @@
             "fr": "1 450 ¥ en ligne avec un passeport"
           },
           "time": {
-            "en": "Allow several days",
-            "fr": "Prévoir plusieurs jours"
+            "en": "Up to 10 working days",
+            "fr": "Jusqu'à 10 jours ouvrés"
           },
           "note": {
             "en": "Open to foreign visitors, in English. Pay by card once the application is checked.",
@@ -1374,15 +1413,12 @@
         {
           "early": true,
           "text": {
-            "en": "You must also register yourself and the drone with the CAAT (Thai civil aviation), then ask for a flight approval on their website before flying.",
-            "fr": "Il faut aussi t'enregistrer, toi et le drone, auprès de la CAAT (aviation civile thaïlandaise), puis demander une autorisation de vol sur leur site avant de voler."
-          }
-        },
-        {
-          "early": true,
-          "text": {
             "en": "Since 26 June 2026 (CAAT notice no. 16): submit each flight on the UAS Portal at least 3 days ahead, then email the police Anti-Drone Centre (antidrone.police@gmail.com) before the approved flight. Flights stay banned in some districts of 7 border provinces (Ubon Ratchathani, Si Sa Ket, Surin, Buri Ram, Sa Kaeo, Chanthaburi, Trat).",
             "fr": "Depuis le 26 juin 2026 (avis CAAT n° 16) : déclare chaque vol sur l'UAS Portal au moins 3 jours avant, puis envoie un e-mail au centre anti-drone de la police (antidrone.police@gmail.com) avant le vol autorisé. Les vols restent interdits dans certains districts de 7 provinces frontalières (Ubon Ratchathani, Si Sa Ket, Surin, Buri Ram, Sa Kaeo, Chanthaburi, Trat)."
+          },
+          "title": {
+            "en": "Ask for approval at least 3 days before each flight",
+            "fr": "Demande l'accord au moins 3 jours avant chaque vol"
           }
         }
       ],
@@ -1465,6 +1501,10 @@
           "text": {
             "en": "Our advice: travel without your drone unless you already hold an authorisation.",
             "fr": "Notre conseil : voyage sans ton drone, sauf si tu as déjà une autorisation."
+          },
+          "title": {
+            "en": "Our advice",
+            "fr": "Notre conseil"
           }
         }
       ],
@@ -3328,8 +3368,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -3398,8 +3438,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -3533,8 +3573,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -3644,8 +3684,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -3710,8 +3750,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -3775,8 +3815,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -3840,8 +3880,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -3911,8 +3951,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -3975,8 +4015,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -4057,8 +4097,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -4127,8 +4167,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -4213,8 +4253,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -4223,6 +4263,10 @@
           "text": {
             "en": "Resorts and inhabited islands often have their own rules: get written permission from the resort or island council.",
             "fr": "Les hôtels et îles habitées ont souvent leurs propres règles : demande une autorisation écrite à l'hôtel ou au conseil de l'île."
+          },
+          "title": {
+            "en": "Ask your resort or island council in writing",
+            "fr": "Demande un accord écrit à ton hôtel ou au conseil de l'île"
           }
         },
         {
@@ -4248,7 +4292,8 @@
           "body": {
             "en": "Apply online (oneGov) with your drone details, flight places and dates. Allow 3 to 4 weeks.",
             "fr": "Demande en ligne (oneGov) avec les infos du drone, les lieux et les dates des vols. Prévois 3 à 4 semaines."
-          }
+          },
+          "lead": 35
         },
         {
           "state": "todo",
@@ -4304,8 +4349,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -4366,8 +4411,8 @@
       "regime": "gen",
       "verdict": "paperwork",
       "summary": {
-        "en": "Since Resolution 550/2025, drones under 250 g are free to fly. Heavier drones in the open category (under 25 kg) only need a free online sworn declaration, with no pilot licence.",
-        "fr": "Depuis la résolution 550/2025, les drones de moins de 250 g sont libres. Les plus lourds en catégorie ouverte (moins de 25 kg) demandent seulement une déclaration sur l'honneur gratuite en ligne, sans licence de pilote."
+        "en": "Under 250 g, Argentina's drone rules do not apply to your drone. From 250 g to 25 kg, you only fill in a free online declaration, with no pilot licence.",
+        "fr": "Sous 250 g, les règles drone argentines ne s'appliquent pas à ton drone. De 250 g à 25 kg, tu remplis seulement une déclaration en ligne gratuite, sans licence de pilote."
       },
       "authority": "ANAC Argentina (Administración Nacional de Aviación Civil)",
       "register_portal": {
@@ -4381,8 +4426,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -4390,6 +4435,24 @@
           "text": {
             "en": "Within 5 km of a runway, stay below 43 m without authorisation, and never fly in control zones (CTR).",
             "fr": "À moins de 5 km d'une piste, reste sous 43 m sans autorisation, et jamais dans les zones de contrôle (CTR)."
+          }
+        },
+        {
+          "if": {
+            "min_weight": 250
+          },
+          "text": {
+            "en": "Above 30 m (100 ft) inside an airport's terminal control area (TMA), or anywhere inside an aerodrome traffic zone (ATZ), you need an authorisation from air traffic services.",
+            "fr": "Au-dessus de 30 m (100 pieds) dans la région de contrôle terminale d'un aéroport (TMA), ou n'importe où dans une zone de trafic d'aérodrome (ATZ), il faut une autorisation des services de navigation aérienne."
+          }
+        },
+        {
+          "if": {
+            "min_weight": 250
+          },
+          "text": {
+            "en": "Stay at least 1.9 km (1 nautical mile) from heliports, and below 45 m up to 3.7 km from them.",
+            "fr": "Reste à au moins 1,9 km (1 mille nautique) des héliports, et sous 45 m jusqu'à 3,7 km de ceux-ci."
           }
         },
         {
@@ -4403,6 +4466,10 @@
         {
           "title": "ANAC – New regulatory framework for drone operations (Resolution 550/2025)",
           "url": "https://www.argentina.gob.ar/anac/nuevo-marco-normativo-para-la-operacion-de-drones"
+        },
+        {
+          "title": "ANAC – Resolution 312/2026, amendment to Part 100 (PDF, Spanish)",
+          "url": "https://www.argentina.gob.ar/normativa/426040_res312_pdf/archivo"
         }
       ],
       "todo": [
@@ -4426,8 +4493,8 @@
             "fr": "Faire la déclaration sur l'honneur gratuite en ligne"
           },
           "body": {
-            "en": "Open category operators file a digital sworn declaration with the national aircraft register and must know the basic rules (free ANAC material online). The page does not say how foreigners file it: check with ANAC.",
-            "fr": "Les exploitants en catégorie ouverte font une déclaration sur l'honneur numérique auprès du registre national des aéronefs et doivent connaître les règles de base (supports gratuits de l'ANAC en ligne). La page ne précise pas la démarche pour les étrangers : vérifie auprès de l'ANAC."
+            "en": "Open category operators file a digital sworn declaration with the national aircraft register: your details and the drone's. It is free and there is no other requirement. The rules do not say how foreigners file it: check with ANAC.",
+            "fr": "Les exploitants en catégorie ouverte font une déclaration sur l'honneur numérique auprès du registre national des aéronefs : tes informations et celles du drone. C'est gratuit et rien d'autre n'est demandé. Les règles ne précisent pas la démarche pour les étrangers : vérifie auprès de l'ANAC."
           },
           "step": "anacar"
         }
@@ -4442,7 +4509,7 @@
           }
         }
       },
-      "checked": "2026-12-25"
+      "checked": "2026-12-28"
     },
     {
       "slug": "chile",
@@ -4469,8 +4536,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -4539,8 +4606,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -4633,8 +4700,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -4732,8 +4799,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -4791,8 +4858,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -4877,8 +4944,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -4889,7 +4956,6 @@
           }
         },
         {
-          "early": true,
           "text": {
             "en": "Security zones, nature reserves and many religious or historical sites are closed to drones. Check the current security situation before travelling.",
             "fr": "Les zones de sécurité, les réserves naturelles et beaucoup de sites religieux ou historiques sont fermés aux drones. Vérifie la situation sécuritaire avant de partir."
@@ -4953,8 +5019,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -5005,8 +5071,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -5085,8 +5151,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -5141,8 +5207,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -5156,12 +5222,12 @@
         {
           "state": "stop",
           "title": {
-            "en": "Do not bring your drone",
-            "fr": "N'emporte pas ton drone"
+            "en": "Tourists do not get the permit",
+            "fr": "Les touristes n'obtiennent pas l'autorisation"
           },
           "body": {
-            "en": "Without a Ministry of Defence permit, the drone is confiscated and not returned. Permits are in practice reserved for approved professional projects.",
-            "fr": "Sans autorisation du ministère de la Défense, le drone est confisqué et non rendu. Les autorisations sont en pratique réservées à des projets professionnels agréés."
+            "en": "Permits are in practice reserved for approved professional projects. Without one, the drone is confiscated and not returned.",
+            "fr": "En pratique, les autorisations sont réservées aux projets professionnels agréés. Sans elle, le drone est confisqué et pas rendu."
           }
         }
       ],
@@ -5194,8 +5260,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -5250,8 +5316,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -5313,8 +5379,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -5366,8 +5432,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -5425,8 +5491,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -5638,8 +5704,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -5694,8 +5760,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -5759,8 +5825,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -5835,8 +5901,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -5994,8 +6060,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -6053,11 +6119,16 @@
       "extras": [
         {
           "early": true,
-          "lead": 7,
+          "lead": 14,
           "text": {
             "en": "Foreign pilots must notify the civil aviation authority in writing at least 7 days before flying.",
             "fr": "Les pilotes étrangers doivent prévenir l'aviation civile par écrit au moins 7 jours avant de voler."
-          }
+          },
+          "title": {
+            "en": "Tell the civil aviation authority in writing, 7 days before flying",
+            "fr": "Prévenir l'aviation civile par écrit, 7 jours avant de voler"
+          },
+          "need": true
         },
         {
           "text": {
@@ -6117,8 +6188,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -6169,8 +6240,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -6225,8 +6296,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -6283,8 +6354,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -6371,8 +6442,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -6422,8 +6493,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -6481,8 +6552,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -6536,8 +6607,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -6552,6 +6623,10 @@
           "text": {
             "en": "Drones are banned in the Galápagos without a national park permit.",
             "fr": "Les drones sont interdits aux Galápagos sans permis du parc national."
+          },
+          "title": {
+            "en": "If you go to the Galápagos: ask for a national park permit",
+            "fr": "Si tu vas aux Galápagos : demande un permis du parc national"
           }
         },
         {
@@ -6636,8 +6711,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -6700,8 +6775,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -6775,8 +6850,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -6827,8 +6902,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -7054,10 +7129,14 @@
         },
         {
           "early": true,
-          "lead": 30,
+          "lead": 44,
           "text": {
             "en": "The security check takes at least 29 days: send your letter early.",
             "fr": "Le contrôle de sécurité prend au moins 29 jours : envoie ta lettre tôt."
+          },
+          "title": {
+            "en": "Allow enough time",
+            "fr": "Prévois assez de temps"
           }
         }
       ],
@@ -7123,8 +7202,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -7183,8 +7262,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -7263,8 +7342,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -7332,8 +7411,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -7392,8 +7471,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -7453,8 +7532,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -7526,8 +7605,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -7666,8 +7745,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -7740,8 +7819,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -7806,8 +7885,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -7892,7 +7971,7 @@
       ],
       "todo": [
         {
-          "state": "todo",
+          "lead": 60, "state": "todo",
           "title": {
             "en": "Register your drone with the civil aviation authority",
             "fr": "Enregistrer ton drone auprès de l'aviation civile"
@@ -7931,8 +8010,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -8005,8 +8084,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -8078,6 +8157,10 @@
           "text": {
             "en": "Mountain areas, national parks and Kathmandu valley heritage sites often need extra local permits.",
             "fr": "Les zones de montagne, les parcs nationaux et les sites du patrimoine de la vallée de Katmandou demandent souvent d'autres autorisations locales."
+          },
+          "title": {
+            "en": "In the mountains, national parks or Kathmandu: ask for the local permits",
+            "fr": "En montagne, dans les parcs ou à Katmandou : demande les permis locaux"
           }
         }
       ],
@@ -8132,8 +8215,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -8269,8 +8352,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -8327,8 +8410,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -8391,8 +8474,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -8509,8 +8592,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -8572,8 +8655,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -8632,8 +8715,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -8705,8 +8788,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -8777,8 +8860,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -8867,8 +8950,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -8939,8 +9022,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -8992,8 +9075,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -9056,8 +9139,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -9121,8 +9204,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -9211,18 +9294,11 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
-        {
-          "early": true,
-          "text": {
-            "en": "Without a permit, customs may hold the drone at the airport.",
-            "fr": "Sans autorisation, la douane peut retenir le drone à l'aéroport."
-          }
-        },
         {
           "text": {
             "en": "National parks and nature reserves often forbid drones: ask before flying.",
@@ -9299,8 +9375,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -9363,8 +9439,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -9421,8 +9497,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -9480,8 +9556,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -9531,8 +9607,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -9607,8 +9683,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -9685,8 +9761,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -9825,8 +9901,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -9965,8 +10041,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -10025,8 +10101,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -10081,8 +10157,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -10162,8 +10238,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -10281,8 +10357,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -10357,8 +10433,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -10421,8 +10497,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -10491,8 +10567,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -10561,8 +10637,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -10621,8 +10697,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -10681,8 +10757,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -10692,6 +10768,10 @@
           "text": {
             "en": "Send the identification file at least three months before the planned flight.",
             "fr": "Envoie le dossier d'identification au moins trois mois avant le vol prévu."
+          },
+          "title": {
+            "en": "Allow enough time",
+            "fr": "Prévois assez de temps"
           }
         },
         {
@@ -10755,8 +10835,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -10824,8 +10904,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -10875,8 +10955,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -10935,8 +11015,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -10987,8 +11067,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -11046,8 +11126,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -11099,8 +11179,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -11158,8 +11238,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -11218,8 +11298,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -11275,8 +11355,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -11334,8 +11414,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -11398,8 +11478,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -11464,8 +11544,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -11528,8 +11608,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -11580,8 +11660,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -11636,8 +11716,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -11701,8 +11781,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -11783,8 +11863,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -11835,8 +11915,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -11887,8 +11967,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -12032,8 +12112,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -12096,8 +12176,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -12165,8 +12245,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -12234,8 +12314,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -12291,8 +12371,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -12371,8 +12451,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -12441,8 +12521,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -12501,8 +12581,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -12575,8 +12655,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -12639,8 +12719,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -12696,8 +12776,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -12760,8 +12840,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -12819,8 +12899,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -12871,8 +12951,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -12935,8 +13015,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -13060,8 +13140,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -13111,8 +13191,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -13175,8 +13255,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -13238,8 +13318,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -13296,8 +13376,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -13347,8 +13427,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -13411,8 +13491,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -13466,8 +13546,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -13532,8 +13612,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -13587,8 +13667,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -13640,8 +13720,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -13704,8 +13784,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -13756,8 +13836,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -13823,8 +13903,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -13875,8 +13955,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -14507,7 +14587,7 @@
         "en": "Åland Islands",
         "fr": "Åland"
       },
-      "regime": "gen",
+      "regime": "eu",
       "verdict": "easy",
       "summary": {
         "en": "Åland is part of Finland and of the EU. European (EASA) drone rules apply: an EU operator registration and A1/A3 certificate are recognised.",
@@ -14525,8 +14605,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -14543,20 +14623,33 @@
           "url": "https://www.traficom.fi/en/unmanned-aviation/registration-and-theoretical-examination"
         }
       ],
-      "todo": [
-        {
-          "state": "todo",
-          "title": {
-            "en": "Register as a drone operator (European rules)",
-            "fr": "T'enregistrer comme exploitant de drone (règles européennes)"
+      "steps": {
+        "register": {
+          "url": "https://www.traficom.fi/en/unmanned-aviation/registration-and-theoretical-examination",
+          "name": "Traficom – registration",
+          "cost": {
+            "en": "€40/year, €95/3 years or €125/5 years",
+            "fr": "40 €/an, 95 €/3 ans ou 125 €/5 ans"
           },
-          "body": {
-            "en": "An EU operator number and A1/A3 certificate are accepted. Without them, register with the national authority. Required from 250 g, or with a camera.",
-            "fr": "Un numéro d'exploitant et un certificat A1/A3 de l'UE sont acceptés. Sinon, enregistre-toi auprès de l'autorité nationale. Obligatoire dès 250 g, ou avec une caméra."
+          "src": "guide"
+        },
+        "a1a3": {
+          "url": "https://www.traficom.fi/en/unmanned-aviation/registration-and-theoretical-examination",
+          "name": "Traficom – A1/A3 exam",
+          "cost": {
+            "en": "€35, free with online registration",
+            "fr": "35 €, gratuit avec l'inscription en ligne"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Private persons get the online exam free of charge when they register as operators online. In Finnish, Swedish or English.",
+            "fr": "Les particuliers passent l'examen en ligne gratuitement s'ils s'inscrivent comme exploitant en ligne. En finnois, suédois ou anglais."
           }
         }
-      ],
-      "steps": {}
+      }
     },
     {
       "slug": "saint-martin-french-part",
@@ -14565,7 +14658,7 @@
         "en": "Saint Martin (French part)",
         "fr": "Saint-Martin (partie française)"
       },
-      "regime": "gen",
+      "regime": "eu",
       "verdict": "easy",
       "summary": {
         "en": "Saint-Martin is part of France and of the EU. European (EASA) drone rules apply: an EU operator registration and A1/A3 certificate are recognised.",
@@ -14583,8 +14676,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -14605,31 +14698,48 @@
           "url": "https://www.saint-barth-saint-martin.gouv.fr/demarches/survol-de-drone"
         }
       ],
-      "todo": [
-        {
-          "state": "todo",
-          "title": {
-            "en": "Register as a drone operator (European rules)",
-            "fr": "T'enregistrer comme exploitant de drone (règles européennes)"
+      "steps": {
+        "register": {
+          "url": "https://www.ecologie.gouv.fr/politiques-publiques/alphatango",
+          "name": "AlphaTango (DGAC)",
+          "time": {
+            "en": "About 15 min",
+            "fr": "Environ 15 min"
           },
-          "body": {
-            "en": "An EU operator number and A1/A3 certificate are accepted. Without them, register with the national authority. Required from 250 g, or with a camera.",
-            "fr": "Un numéro d'exploitant et un certificat A1/A3 de l'UE sont acceptés. Sinon, enregistre-toi auprès de l'autorité nationale. Obligatoire dès 250 g, ou avec une caméra."
+          "note": {
+            "en": "Create an account on AlphaTango, then 'register as a UAS operator'. Your number appears right away.",
+            "fr": "Crée un compte sur AlphaTango, puis « s'enregistrer comme exploitant d'UAS ». Le numéro s'affiche tout de suite."
+          },
+          "ease": {
+            "en": "Easy",
+            "fr": "Facile"
           }
         },
-        {
-          "state": "warn",
-          "title": {
-            "en": "Flight approval in restricted areas",
-            "fr": "Autorisation de vol en zone réglementée"
+        "a1a3": {
+          "url": "https://www.ecologie.gouv.fr/politiques-publiques/formation-categorie-ouverte-uas",
+          "name": "DGAC – Formation catégorie Ouverte",
+          "cost": {
+            "en": "Free",
+            "fr": "Gratuit"
           },
-          "body": {
-            "en": "Near airports, in cities, above 120 m and in no-fly zones you need an approval before flying.",
-            "fr": "Près des aéroports, en ville, au-dessus de 120 m et dans les zones interdites, il faut une autorisation avant de voler."
+          "time": {
+            "en": "1–2 h",
+            "fr": "1 à 2 h"
+          },
+          "valid": {
+            "en": "Valid 5 years",
+            "fr": "Valable 5 ans"
+          },
+          "note": {
+            "en": "Free course, then a free 30-question quiz with no time limit and unlimited attempts. In French.",
+            "fr": "Formation gratuite, puis un QCM gratuit de 30 questions, sans limite de temps et avec tentatives illimitées. En français."
+          },
+          "ease": {
+            "en": "Easy",
+            "fr": "Facile"
           }
         }
-      ],
-      "steps": {},
+      },
       "checked": "2026-12-25"
     },
     {
@@ -14657,8 +14767,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -14727,8 +14837,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -14779,8 +14889,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -14861,8 +14971,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -14920,8 +15030,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -14989,8 +15099,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -15045,8 +15155,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -15166,8 +15276,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -15229,8 +15339,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -15292,8 +15402,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -15344,8 +15454,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -15403,8 +15513,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -15465,8 +15575,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -15534,8 +15644,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -15596,8 +15706,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -15665,8 +15775,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -15727,8 +15837,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -15789,8 +15899,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -15858,8 +15968,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -15917,8 +16027,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -15968,8 +16078,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -16021,8 +16131,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [
@@ -16081,8 +16191,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -16134,8 +16244,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -16187,8 +16297,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -16239,8 +16349,8 @@
       "insurance": {
         "rule": "check",
         "text": {
-          "en": "No insurance obligation for leisure flights was confirmed. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
+          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
         }
       },
       "extras": [],
@@ -16326,6 +16436,46 @@
       "def": {
         "en": "Insurance that pays if your drone hurts someone or damages something. Your home insurance may already cover it: ask your insurer.",
         "fr": "L'assurance qui paie si ton drone blesse quelqu'un ou abîme quelque chose. Ton assurance habitation la couvre peut-être déjà : demande à ton assureur."
+      }
+    },
+    {
+      "term": {
+        "en": "CTR, TMA, ATZ",
+        "fr": "CTR, TMA, ATZ"
+      },
+      "def": {
+        "en": "Three names for the controlled airspace around an airport. A zone map shows them; to fly there you need an authorisation.",
+        "fr": "Trois noms de l'espace aérien contrôlé autour d'un aéroport. Une carte des zones les montre ; pour y voler, il faut une autorisation."
+      }
+    },
+    {
+      "term": {
+        "en": "DIPS 2.0",
+        "fr": "DIPS 2.0"
+      },
+      "def": {
+        "en": "The Japanese government's website for drones: registration and flight permissions, in English.",
+        "fr": "Le site du gouvernement japonais pour les drones : enregistrement et autorisations de vol, en anglais."
+      }
+    },
+    {
+      "term": {
+        "en": "Giteki mark",
+        "fr": "Marquage giteki"
+      },
+      "def": {
+        "en": "The small Japanese logo on radio devices approved in Japan. Look on the drone, the controller or in the menu of the app.",
+        "fr": "Le petit logo japonais sur les appareils radio homologués au Japon. Regarde sur le drone, la radiocommande ou dans le menu de l'appli."
+      }
+    },
+    {
+      "term": {
+        "en": "Open category",
+        "fr": "Catégorie ouverte"
+      },
+      "def": {
+        "en": "The simplest class of drone flights: low risk, under 120 m, drone in sight, no authorisation for each flight.",
+        "fr": "La classe la plus simple des vols de drone : risque faible, sous 120 m, drone en vue, pas d’autorisation pour chaque vol."
       }
     }
   ],

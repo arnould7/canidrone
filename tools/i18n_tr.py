@@ -16,6 +16,8 @@ ATTRS = re.compile(r'\b(title|placeholder|aria-label|alt)="([^"]*)"')
 META_ATTR = re.compile(r'<meta (?:name|property)="(description|og:title|og:description|twitter:title|twitter:description)" content="([^"]*)"')
 MARK = re.compile(r"<(/?)(\d+)(/?)>")
 LETTER = re.compile(r"[A-Za-z]")
+GLUE = "\u2063"  # invisible: <sentence>GLUE<space or punctuation>GLUE<sentence>, removed from the finished page
+GLUED = re.compile(f"({GLUE}[^{GLUE}]*{GLUE})")
 SEP = re.compile(r"( – | · | › | ↗$| →$|^📍 )")
 
 
@@ -82,6 +84,9 @@ class Translator:
         tr = self.table.get(tpl)
         if tr is not None:
             return tr
+        if GLUE in tpl:  # several sentences put together by build.py (see glue()): each one is translated on its own
+            segs = GLUED.split(tpl)
+            return "".join(sg if i % 2 else (self._lookup(sg) if LETTER.search(sg) else None) or sg for i, sg in enumerate(segs))
         if "{C}" in tpl and not LETTER.search(tpl.replace("{C}", "")):
             return tpl
         if not SEP.search(tpl):

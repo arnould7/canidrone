@@ -18,15 +18,6 @@ create function storage.foldername(n text) returns text[] language sql immutable
 grant select, insert, delete on storage.objects to authenticated;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role; alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 S
-$P -f /home/claude/canidrone/supabase/schema.sql
-S=$(printf 'x%.0s' {1..40})
-cat > pgrst.conf <<C
-db-uri = "postgres://authenticator@127.0.0.1:5544/postgres"
-db-schemas = "public"
-db-anon-role = "anon"
-jwt-secret = "$S"
-server-port = 5545
-server-host = "127.0.0.1"
-C
-(setsid ./postgrest pgrst.conf >/tmp/pgrst.log 2>&1 &)
-sleep 3; curl -s 127.0.0.1:5545/spot_list; echo; tail -2 /tmp/pgrst.log
+$P -f "$(dirname "$0")/../../supabase/schema.sql"
+(setsid python3 "$(dirname "$0")/rest.py" 5545 >/tmp/rest.log 2>&1 &)
+sleep 1; curl -s 127.0.0.1:5545/post_list; echo

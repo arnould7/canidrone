@@ -1,0 +1,32 @@
+# Tells Bing and the other IndexNow search engines (ChatGPT uses Bing's results) which pages are new, each time the site is published.
+# Google does not take part: it reads sitemap.xml by itself.
+name: Tell search engines
+on:
+  push:
+    branches: [main]
+    paths: ["docs/sitemap.xml"]
+permissions:
+  contents: read
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait until the new version is online, then send the addresses
+        run: |
+          for i in $(seq 1 60); do
+            curl -fsS "https://canidrone.com/sitemap.xml?t=$i" -o live.xml && cmp -s live.xml docs/sitemap.xml && break
+            sleep 15
+          done
+          cmp live.xml docs/sitemap.xml
+          python3 - <<'PY'
+          import json, re, urllib.request
+          pages = re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", open("docs/sitemap.xml", encoding="utf-8").read())
+          last = max(d for _, d in pages)  # the pages of the latest change only
+          urls = [u for u, d in pages if d == last]
+          key = "0b7c84a6e20c905469e14df20e4d16bf"
+          body = json.dumps({"host": "canidrone.com", "key": key, "keyLocation": f"https://canidrone.com/{key}.txt", "urlList": urls[:10000]}).encode()
+          r = urllib.request.urlopen(urllib.request.Request("https://api.indexnow.org/indexnow", body, {"Content-Type": "application/json; charset=utf-8"}))
+          print(r.status, len(urls), "pages sent")
+          PY

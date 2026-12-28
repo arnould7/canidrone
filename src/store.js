@@ -40,7 +40,7 @@ window.FL = window.FL || {};
     ["rreports", "alog"].forEach(k => { if (!db[k]) db[k] = []; });
     const persist = () => { try { localStorage.setItem(K, JSON.stringify(db)); } catch (e) { alert("Demo storage is full – remove some photos."); } };
     const id = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-    const me = () => db.session && db.users[db.session] ? { id: db.users[db.session].id, email: db.session, name: db.users[db.session].name } : null;
+    const me = () => db.session && db.users[db.session] ? { id: db.users[db.session].id, email: db.session, name: db.users[db.session].name, nick: db.users[db.session].nick || "" } : null;
     const need = () => { const u = me(); if (!u) throw new Error("login"); return u; };
     const pub = () => { const u = need(); if (db.bans[u.id]) throw new Error("banned"); return u; }; // signed in and allowed to publish
     const adm = () => { const u = me(); if (!u || !ADMINS.includes(u.email)) throw new Error("admin"); return u; };
@@ -51,7 +51,7 @@ window.FL = window.FL || {};
     return {
       mode: "demo",
       user: () => me(),
-      async signUp(email, pw, name) { email = email.toLowerCase(); if (db.users[email]) throw new Error("exists"); const now = new Date().toISOString(); db.users[email] = { id: id(), pw, name: name || email.split("@")[0], created_at: now, last_in: now }; db.session = email; persist(); emit(me()); },
+      async signUp(email, pw, name) { email = email.toLowerCase(); if (db.users[email]) throw new Error("exists"); const now = new Date().toISOString(); db.users[email] = { id: id(), pw, name: name || email.split("@")[0], nick: name || "", created_at: now, last_in: now }; db.session = email; persist(); emit(me()); },
       async signIn(email, pw) { email = email.toLowerCase(); const u = db.users[email]; if (!u || u.pw !== pw) throw new Error("login"); u.last_in = new Date().toISOString(); db.session = email; persist(); emit(me()); },
       async signInGoogle() { throw new Error("google-demo"); },
       async signOut() { db.session = null; persist(); emit(null); },
@@ -248,7 +248,7 @@ window.FL = window.FL || {};
   function supa() {
     const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { detectSessionInUrl: true, persistSession: true } });
     let current = null; const state = { recovery: false };
-    const toUser = s => s && s.user ? { id: s.user.id, email: s.user.email, newEmail: s.user.new_email || "", name: (s.user.user_metadata && (s.user.user_metadata.full_name || s.user.user_metadata.name)) || s.user.email.split("@")[0],
+    const toUser = s => s && s.user ? { id: s.user.id, email: s.user.email, nick: (s.user.user_metadata && s.user.user_metadata.nick) || "", newEmail: s.user.new_email || "", name: (s.user.user_metadata && (s.user.user_metadata.full_name || s.user.user_metadata.name)) || s.user.email.split("@")[0],
       providers: (s.user.app_metadata && s.user.app_metadata.providers) || [] } : null;
     // Links in emails (confirm account, reset password, confirm new email) come back to the account page of the visitor's language
     const back = q => new URL(FL.langRoot + "account.html" + (q || ""), location.href).href;
@@ -279,7 +279,7 @@ window.FL = window.FL || {};
       get recovery() { return state.recovery; },
       // Returns { confirm: true } when the visitor must click the link in the email before signing in
       async signUp(email, password, name) {
-        const r = await sb.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: back("?confirmed=1") } });
+        const r = await sb.auth.signUp({ email, password, options: { data: { full_name: name, nick: name }, emailRedirectTo: back("?confirmed=1") } });
         if (r.error) fail(r.error);
         // An existing address comes back with no identity (Supabase hides it on purpose): say so instead of waiting for an email that never comes
         if (r.data.user && Array.isArray(r.data.user.identities) && r.data.user.identities.length === 0) throw new Error("exists");
@@ -430,10 +430,29 @@ window.FL = window.FL || {};
     return api;
   }
 
-  FL.store = live && window.supabase ? supa() : demo();
+  // ---------- The Supabase library is large: it is only downloaded when it is needed ----------
+  // = someone is signed in on this device, comes back from an email link, opens the account or admin page, reads or writes messages.
+  function lazy() {
+    const ref = (cfg.supabaseUrl.match(/^https?:\/\/([^./:]+)/) || [])[1];
+    let signed = false; try { signed = Object.keys(localStorage).some(k => k === `sb-${ref}-auth-token` || /^sb-.*-auth-token$/.test(k)); } catch (e) {}
+    const back = /[?#&](code|access_token|token_hash|error_description|type)=/.test(location.search + location.hash), page = /\/(account|admin|moderation)\.html$/.test(location.pathname);
+    let api = null, loading = null;
+    const load = () => loading || (loading = (window.supabase ? Promise.resolve() : FL.script("vendor/supabase.js")).then(async () => { api = supa(); await api.ready; return api; }).catch(e => { loading = null; throw e; }));
+    const now = signed || back || page;
+    const own = {
+      mode: "supabase", ready: now ? load().then(() => {}, () => {}) : Promise.resolve(), user: () => (api ? api.user() : null), get recovery() { return !!(api && api.recovery); },
+      maybeUser: () => (api ? !!api.user() : signed || back),
+      // read on every page: one small request, without the library
+      async getBanner() { const r = await fetch(`${cfg.supabaseUrl}/rest/v1/site_settings?select=value&key=eq.banner`, { headers: { apikey: cfg.supabaseAnonKey } }); if (!r.ok) return null; const x = await r.json(); return x[0] ? x[0].value : null; }
+    };
+    return new Proxy(own, { get: (o, k) => k in o ? o[k] : typeof k !== "string" || k === "then" ? undefined : (...a) => load().then(x => x[k](...a)) });
+  }
+
+  FL.store = live ? lazy() : demo();
   if (!FL.store.ready) FL.store.ready = Promise.resolve();
+  if (!FL.store.maybeUser) FL.store.maybeUser = () => !!FL.store.user();
   FL.store.onChange = f => listeners.push(f);
-  FL.store.live = live && !!window.supabase;
+  FL.store.live = live;
 
   // ---------- Premium status ----------
   // Real status comes from the "premium" table (written by the payment webhook). In demo mode (no database yet)
@@ -459,7 +478,7 @@ window.FL = window.FL || {};
     // Card shown in place of a Premium tool for visitors without Premium
     lock(title, text) {
       const t = FL.t || (k => k), esc = FL.esc || (s => s);
-      return `<div class="pro-lock"><p class="pro-badge"><span aria-hidden="true">★</span> Premium</p><h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ""}
+      return `<div class="pro-lock"><p class="pro-badge">Premium</p><h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ""}
         <div class="row-actions"><a class="btn" href="${FL.langRoot || ""}premium.html">${t("proUnlock")}</a>${FL.premium.canPreview() ? `<button class="btn ghost" type="button" data-pro-preview>${t("proPreview")}</button>` : ""}</div></div>`;
     }
   };

@@ -1,0 +1,96 @@
+y0	Escolha o seu
+y1	Mudar
+y2	Exemplo com
+y3	morando em:
+y4	Peso:
+y5	Nada a fazer antes de viajar.
+y6	Comece cerca de uma semana antes de viajar.
+y7	Comece pelo menos {N} semanas antes de viajar.
+y8	Comece pelo menos {N} meses antes de viajar.
+y9	Quanto pesa o seu drone?
+y10	Menos de {N} g
+y11	De {N} a {N} g
+y12	De {N} g a {N} kg
+y13	Mais de {N} kg
+y14	Escolha o peso…
+y15	O peso está na caixa ou embaixo da bateria. Uma balança de cozinha também serve, com a bateria incluída.
+y16	Escolha acima o peso do seu drone: a checklist depende disso.
+y17	Escolha o peso do seu drone: a classificação depende disso.
+y18	Você mora fora da Europa: pode fazê-lo no país europeu que quiser. O de {C} é gratuito, on-line e em inglês, francês ou alemão.
+y19	Um curso on-line curto com um teste de múltipla escolha. O certificado vale em toda a Europa: guarde-o no celular. Você mora fora da Europa: pode fazê-lo no país europeu que quiser. O de {C} é gratuito, on-line e em inglês, francês ou alemão.
+y20	Número de registro (opcional)
+y21	Número da apólice de seguro (opcional)
+y22	Número da autorização (opcional)
+y23	preenchido com a bateria padrão. Confira a etiqueta da sua.
+y24	Digite um número maior que zero.
+y25	Não aceita por esta companhia aérea
+y26	Ela recusa baterias de mais de {N} Wh, mesmo com pedido. Viaje com outra companhia ou alugue no local.
+y27	Baterias demais: no máximo {N} de reserva.
+y28	Sem contar a que está no drone.
+y29	Digite primeiro um país, uma cidade ou uma ilha.
+y30	Mostrar todos os países
+y31	Subir
+y32	Descer
+y33	Viaje sem o seu drone ou mude o roteiro
+y34	Um drone que você leva por estes países pode dar problema mesmo que só voe em outros:
+y35	Atenção:
+y36	Proibido:
+y37	Por que viajar sem ele
+y38	Se o drone já estiver na sua bagagem
+y39	Declare-o você mesmo na alfândega em vez de escondê-lo, peça um recibo se ficarem com ele e não o tire para voar.
+y40	Veja onde você pode voar com ele
+y41	Você tem uma autorização ou quer pedir uma
+y42	Escrever o pedido
+y43	Conselhos de viagem
+y44	Ela diz no idioma local que você é turista com um drone de lazer, com os dados do drone e dos seus documentos.
+y45	Alfândega: mostre a autorização escrita
+y46	Este país tem uma regra sobre a entrada de drones: veja “Antes de viajar”. Tenha a autorização no celular e no papel.
+y47	Alfândega: pergunte antes de viajar
+y48	Não encontramos nenhuma regra oficial sobre a entrada de drones. Pergunte à autoridade ou à embaixada e leve a resposta por escrito.
+y49	Mantenha o drone à vista, nunca sobre multidões, longe de aeroportos, áreas militares e pessoas que não concordaram.
+y50	Altura máxima aqui: {N} m.
+y51	Não conseguimos confirmar a altura máxima aqui: {N} m é o limite habitual em outros países.
+y52	Com este drone, o mais seguro é viajar sem ele. O motivo está em “Antes de viajar”.
+y53	Está tudo pronto. Imprima a lista ou guarde esta página: ela também abre sem internet.
+y54	A sua papelada está pronta.
+y55	Ler em português
+y56	Qual drone você levou? (opcional)
+y57	Escolha…
+y58	O que aconteceu com pilotos lá: alfândega, polícia, papelada e dicas.
+y59	Publicado. Obrigado, isso ajuda os próximos pilotos.
+y60	A sua pergunta foi publicada.
+y61	Modelo
+y62	Cada mensagem é lida e verificada nas fontes oficiais antes de mudar a página.
+y63	Reserve tempo suficiente
+y64	O nosso conselho
+y65	Peça a aprovação pelo menos {N} dias antes de cada voo
+y66	Peça à autoridade aeronáutica militar (AAN) autorização para filmar
+y67	Pergunte por escrito ao seu resort ou ao conselho da ilha
+y68	Confira se o seu drone tem a marca de rádio japonesa (giteki)
+y69	Autorização para filmar: pergunte antes de viajar
+y70	Se filmar sítios antigos, museus ou portos: peça uma autorização
+y71	Se for às Galápagos: peça uma autorização do parque nacional
+y72	Nas montanhas, parques nacionais ou Katmandu: peça as autorizações locais
+y73	Sobre cidades, à noite ou perto de pessoas: peça antes uma autorização
+y74	Avise a aviação civil por escrito, {N} dias antes de voar
+y75	Registre o seu drone on-line a partir de {N} g. Voar sobre cidades, à noite ou perto de pessoas também exige uma autorização do governo, a pedir com semanas de antecedência.
+y76	Abaixo de {N} g, as regras de drones de {C} não se aplicam ao seu drone. De {N} g a {N} kg, basta preencher uma declaração on-line gratuita, sem licença de piloto.
+y77	Até {N} dias úteis
+y78	Não conseguimos confirmar se o seguro é obrigatório para voos de lazer. Você é responsável pelos danos: confira se o seu seguro cobre drones no exterior.
+y79	a autoridade de aviação civil
+y80	o regulador de telecomunicações
+y81	o departamento de controle do espaço aéreo
+y82	as forças armadas
+y83	o site oficial para drones
+y84	um teste de segurança gratuito on-line
+y85	CTR, TMA, ATZ
+y86	Três nomes do espaço aéreo controlado ao redor de um aeroporto. Um mapa de zonas os mostra; para voar ali é preciso uma autorização.
+y87	O site do governo japonês para drones: registro e autorizações de voo, em inglês.
+y88	Marca giteki
+y89	O pequeno logotipo japonês nos aparelhos de rádio aprovados no {C}. Olhe no drone, no controle ou no menu do aplicativo.
+y90	Categoria aberta
+y91	A classe mais simples de voos de drone: baixo risco, abaixo de {N} m, drone à vista, sem autorização para cada voo.
+y92	Não encontramos nenhum mapa oficial deste país. Apenas a título indicativo
+y93	Cada página de país imprime uma folha no idioma local: você é turista, este é o seu drone, estes são os números dos seus documentos. Esta é para o {C}.
+y94	As regras vêm das páginas oficiais das autoridades de aviação (a EASA na Europa e a autoridade de cada país), com link em cada página de país. Quando não encontramos um texto oficial, a página diz isso nas primeiras linhas. Cada página mostra a data da última verificação, e um assistente automático as verifica regularmente.
+y95	O site é publicado por Arnould Mesnard, na {C}. Você pode escrever para ele pela página de contato.

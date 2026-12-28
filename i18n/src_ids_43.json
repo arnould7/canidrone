@@ -1,0 +1,10 @@
+{
+"u0": "IATA (airline association) rules for passengers: <1>IATA – Passengers travelling with lithium batteries</1>",
+"u1": "Batteries go in the cabin, never in the hold, with terminals protected. Up to {N} Wh (almost all hobby drones): no approval needed; {N} to {N} Wh: airline approval and max {N} spares; above that: not allowed.",
+"u2": "{C}:",
+"u3": "Yes, from {N} g.",
+"u4": "Under {N} g and flying for fun: no.",
+"u5": "Yes, if it weighs {N} g or more, or has a camera.",
+"u6": "No: from {N} g, a visitor asks for the foreign pilot permission instead.",
+"u7": "This answer is for a drone of {N} g with a camera."
+}

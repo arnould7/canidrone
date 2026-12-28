@@ -1,0 +1,127 @@
+z0	Uma folha que a alfândega consegue ler
+z1	Todos os países e territórios ({N})
+z2	Permitido, tudo online
+z3	Permitido, com etapas extras
+z4	Pergunte antes de levar.
+z5	Peça antes uma autorização por escrito
+z6	As baterias vão na cabine, nunca no porão.
+z7	Melhor deixar em casa.
+z8	Consulte o mapa de zonas no dia do voo
+z9	Verificado nas páginas das próprias autoridades
+z10	Escolha o seu drone e veja quais países não pedem nada, quais pedem algumas etapas online e quais evitar.
+z11	Tudo se faz online antes de viajar
+z12	Cada página de país lista as suas fontes e avisa quando a aviação civil do país não confirmou as regras. As últimas verificações:
+z13	Cada página de país imprime uma folha no idioma local: você é turista, este é o seu drone, aqui estão os seus documentos. Esta é para {C}.
+z14	Cada página de país acompanha a sua viagem, da mala ao pouso
+z15	Filtrar a lista
+z16	Rodapé
+z17	Até que altura você pode voar
+z18	Que altura, que distância e de quem ficar longe.
+z19	Seguro, licença de filmagem ou autorização local
+z20	Menu principal
+z21	Legenda do mapa
+z22	Minha viagem
+z23	Não. Deixe em casa.
+z24	Não com este drone.
+z25	Só com autorização.
+z26	Ou gire o globo e escolha um país.
+z27	Imprimir a partir da checklist
+z28	Coloque todos em uma só checklist.
+z29	Restrito ou proibido
+z30	Regras específicas deste país
+z31	Regras pouco claras
+z32	Pista
+z33	Ver a página de {C}
+z34	Ver para onde posso ir
+z35	Fontes e contatos
+z36	O mapa de zonas proibidas e os limites locais.
+z37	Os documentos para levar, com uma folha para a alfândega no idioma local.
+z38	A torre dá a escala: cerca de {N} andares.
+z39	Limites ou proibição para turistas
+z40	O que a alfândega pode perguntar sobre o seu drone.
+z41	Onde se cadastrar e se o seu seguro cobre drones.
+z42	Sim, após {N} etapa.
+z43	Sim, após {N} etapas.
+z44	Sim, você pode voar.
+z45	{N} países
+z46	{N} g
+z47	Vários países na mesma viagem?
+z48	Fazer uma só checklist
+z49	Informar um erro
+z50	Parceria
+z51	Escrever uma mensagem
+z52	Termos
+z53	As regras de drones de cada país e uma checklist para o seu drone.
+z54	Drones com menos de {N} g ficam fora das regras de drones de {C} (Resolução {N}/{N}, alterada pela {N}/{N}). Os mais pesados na categoria aberta (menos de {N} kg) só precisam de uma declaração juramentada online gratuita, sem licença de piloto.
+z55	Acima de {N} m ({N} pés) dentro da área de controle terminal de um aeroporto (TMA), ou em qualquer ponto de uma zona de tráfego de aeródromo (ATZ), é preciso uma autorização dos serviços de tráfego aéreo.
+z56	Fique a pelo menos {N} km ({N} milha náutica) dos heliportos, e abaixo de {N} m até {N} km deles.
+z57	Os operadores na categoria aberta apresentam uma declaração juramentada digital ao registro nacional de aeronaves: os seus dados e os do drone. É gratuita e nada mais é exigido. As regras não dizem como os estrangeiros fazem isso: consulte a ANAC.
+z58	ANAC – Resolução {N}/{N}, alteração da Parte {N} (PDF, espanhol)
+z59	Já feito:
+z60	Você salvou na sua conta. É válido aqui.
+z61	Você salvou na sua conta (válido até {N}-{N}-{N}). É válido aqui.
+z62	Sem teste nem número britânico
+z63	Abaixo de {N} g não há registro britânico, mas as regras básicas valem.
+z64	É considerado um aeromodelo.
+z65	Não é preciso cadastro
+z66	O seu drone pesa menos de {N} g e não tem câmera.
+z67	Detalhes do país ainda não verificados
+z68	Valem as regras europeias. Verifique seguro e zonas proibidas com a autoridade de aviação do país.
+z69	Aeroportos, áreas militares, parques nacionais e muitos centros urbanos são proibidos.
+z70	Aeroportos, áreas militares, parques nacionais e muitos centros urbanos são proibidos. Não encontramos um mapa oficial público deste país: este é feito pela DJI e é apenas indicativo.
+z71	Aeroportos, áreas militares, parques nacionais e muitos centros urbanos são proibidos. Cada país tem o seu próprio mapa.
+z72	Qual drone você tem?
+z73	Em que país você mora?
+z74	Salve o seu drone em uma conta gratuita e não precisará responder de novo.
+z75	cerca de {N} g
+z76	, {N} g
+z77	, cerca de {N} g
+z78	O peso está perto de {N} g: filtros e acessórios podem fazer passar disso.
+z79	Ver as regras e a checklist
+z80	Globo com cada país colorido segundo as suas regras de drones. A lista completa de países está mais abaixo.
+z81	Aproximar
+z82	Afastar
+z83	Ver a lista completa
+z84	Nenhum país encontrado. Confira a grafia ou use a lista no fim da página.
+z85	Escolher
+z86	sem câmera
+z87	{N} g · câmera
+z88	{N} g · sem câmera
+z89	vence em breve
+z90	vencido
+z91	Admin: contas, conteúdo, denúncias, estatísticas
+z92	Ver todos os países
+z93	Globo colorido para o seu drone. Os mesmos países estão na lista abaixo.
+z94	Adicione os países da sua viagem
+z95	Nenhum país ainda: adicione o primeiro acima ou toque nele no globo.
+z96	Globo com os países da sua viagem
+z97	Remover {C}
+z98	Regra local para resolver antes de viajar
+z99	Mostre a sua autorização na alfândega
+z100	Tenha no celular e em papel.
+z101	Para
+z102	o seu drone
+z103	Com este drone, o mais seguro é viajar sem ele. Leia primeiro as etapas em vermelho abaixo.
+z104	As listas «tenha à mão» são dicas práticas, não listas oficiais. O que você marca fica salvo neste aparelho.
+z105	Foto compartilhada pelo piloto
+z106	Não dá para desfazer.
+z107	Denunciar esta publicação
+z108	O que há de errado? (spam, insulto, informação falsa ou perigosa…)
+z109	Não foi possível carregar as mensagens. Verifique a conexão e tente de novo.
+z110	Tentar de novo
+z111	Regras
+z112	Usamos cookies para anúncios e estatísticas. Você pode recusar: o site funciona igual.
+z113	Recusar
+z114	Aceitar
+z115	Cancelar
+z116	Mapa-múndi das regras de drones
+z117	Ver as regras
+z118	Países
+z119	Todos
+z120	Encontre os países onde você pode voar com o seu drone sem burocracia, ordenados pelo seu drone e pelos seus certificados.
+z121	peça uma autorização por escrito antes de viajar
+z122	Crie a sua conta
+z123	Excluir a sua conta?
+z124	Sim, excluir tudo
+z125	A sua conta, os drones, certificados e mensagens serão excluídos para sempre. Não dá para desfazer.
+z126	Menos de {N} g: sem registro
