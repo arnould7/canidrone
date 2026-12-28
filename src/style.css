@@ -207,6 +207,7 @@ input[readonly], textarea[readonly] { background: transparent; }
 }
 .hand { background: var(--sea); }
 .hand .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: 40px 72px; align-items: center; } .hand p { margin: 16px 0 26px; max-width: 34em; }
+.hand .eg { margin: 0 0 10px; font-weight: 700; }
 .papers { position: relative; padding: clamp(22px, 3.4vw, 42px); background: #fff; color: #1c1330; border: 2px solid #1c1330; }
 .papers h3 { font-size: clamp(19px, 2vw, 25px); line-height: 1.4; } .papers p { margin: 12px 0 0; max-width: none; line-height: 1.75; } .papers dl { display: grid; gap: 0; margin: 18px 0 0; } .papers dl div { display: grid; grid-template-columns: 9em 1fr; gap: 14px; padding: 9px 0; border-top: 1px solid #1c133044; } .papers dt { font-weight: 700; } .papers dd { margin: 0; }
 .papers .by { margin-top: 18px; font-size: 14px; }
