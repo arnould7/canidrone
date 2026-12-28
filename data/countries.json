@@ -3936,8 +3936,8 @@
       "regime": "gen",
       "verdict": "restricted",
       "summary": {
-        "en": "Since the new SHT-İHA directive (30 July 2026), almost every drone must be registered with the SHGM, and registration asks for a Turkish ID number: in practice tourists cannot fly legally.",
-        "fr": "Depuis la nouvelle directive SHT-İHA (30 juillet 2026), presque tous les drones doivent être enregistrés auprès de la SHGM, et l'enregistrement demande un numéro d'identité turc : en pratique, les touristes ne peuvent pas voler légalement."
+        "en": "A new directive replaced the old rules on 30 July 2026: drones under 500 g are no longer exempt, only toys are. Drones already in use on that date have until 31 July 2027 to be registered, and the text does not say how a visitor can do it.",
+        "fr": "Une nouvelle directive a remplacé les anciennes règles le 30 juillet 2026 : les drones de moins de 500 g ne sont plus dispensés, seuls les jouets le sont. Les drones déjà utilisés à cette date ont jusqu'au 31 juillet 2027 pour être enregistrés, et le texte ne dit pas comment un visiteur peut le faire."
       },
       "authority": "SHGM (Directorate General of Civil Aviation)",
       "register_portal": {
@@ -3972,19 +3972,23 @@
       "sources": [
         {
           "title": "SHGM – SHT-İHA directive (official text, Turkish)",
-          "url": "https://web.shgm.gov.tr/documents/sivilhavacilik/files/mevzuat/SHT-IHA_Rev-05.pdf"
+          "url": "https://web.shgm.gov.tr/documents/sivilhavacilik/files/SHT-IHA2026.pdf"
+        },
+        {
+          "title": "splawistanbul.com (law firm) – Drone laws in Turkey for foreigners",
+          "url": "https://splawistanbul.com/blog/drone-laws-turkey-foreigners/"
         }
       ],
       "todo": [
         {
           "state": "stop",
           "title": {
-            "en": "Registration needs a Turkish ID number",
-            "fr": "L'enregistrement demande un numéro d'identité turc"
+            "en": "No clear way for a visitor to register",
+            "fr": "Pas de démarche claire pour un visiteur"
           },
           "body": {
-            "en": "The SHGM system is built around Turkish ID numbers. Foreigners must ask the SHGM for permission before any flight, and guides report that tourist applications are rarely accepted.",
-            "fr": "Le système de la SHGM est prévu pour les numéros d'identité turcs. Les étrangers doivent demander l'autorisation de la SHGM avant tout vol, et les guides indiquent que les demandes de touristes sont rarement acceptées."
+            "en": "The online system asks for a Turkish ID number. A drone brought in by a traveller must also have the compliance software that the directive asks for, or it can be neither registered nor flown. Ask the SHGM in writing before the trip and keep the answer.",
+            "fr": "Le système en ligne demande un numéro d'identité turc. Un drone apporté par un voyageur doit aussi avoir le logiciel de conformité demandé par la directive, sinon il ne peut être ni enregistré ni utilisé. Écris à la SHGM avant le voyage et garde la réponse."
           }
         }
       ],

@@ -63,7 +63,7 @@ CUSTOMS = {
            "fr": "Drone de 500 g ou plus : la douane peut le saisir et exiger un formulaire de conformité technique (FR.03) de l'aviation civile turque. Plus léger : la dispense d'enregistrement a pris fin le 30 juillet 2026.",
            "en": "Drones of 500 g or more: customs can seize them and ask for a technical conformity form (FR.03) from the Turkish civil aviation authority. Lighter ones: the exemption from registration ended on 30 July 2026.",
            "src": [fd("turquie", "informations-utiles", "Turquie"),
-                   {"name": "SHGM – SHT-İHA", "url": "https://web.shgm.gov.tr/documents/sivilhavacilik/files/mevzuat/SHT-IHA_Rev-05.pdf"}]},
+                   {"name": "SHGM – SHT-İHA", "url": "https://web.shgm.gov.tr/documents/sivilhavacilik/files/SHT-IHA2026.pdf"}]},
     "KG": {"lvl": "check",
            "fr": "Interdit de photographier ou de faire voler un drone près de tout site militaire ou de sécurité (frontières, police). Vérifiez auprès de l'ambassade que votre modèle peut être importé.",
            "en": "It is illegal to take photos or fly drones near anything military or security-related (borders, police). Check with the embassy that your model may be imported.",
