@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib.parse import urlparse, unquote
 D = Path(__file__).resolve().parent.parent / "docs"
 BASE_URL = json.loads((D.parent / "data" / "countries.json").read_text(encoding="utf-8"))["site"]["base_url"]
-pages = sorted(D.rglob("*.html"))
+pages = sorted(p for p in D.rglob("*.html") if not re.fullmatch(r"google[0-9a-f]{16}\.html", p.name))  # not the Search Console proof
 issues = collections.defaultdict(list)
 HREF = re.compile(r'(?:href|src)="([^"]+)"')
 for p in pages:

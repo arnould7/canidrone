@@ -53,3 +53,7 @@ Tout est prêt dans le site, mais éteint (`ads: false` dans `src/config.js`). D
 5. Dans `src/config.js` : mettre le numéro dans `adSlot`, passer `ads` à `true`, puis lancer `python3 build.py` et publier.
 
 Ne jamais cliquer sur ses propres pubs, même pour tester : Google ferme les comptes pour ça.
+
+## 6. Google Search Console
+
+Compte canidrone@gmail.com, propriété `https://canidrone.com/`. La preuve est le fichier `google22a15457240a5521.html`, écrit par `build.py` : ne jamais l'enlever, sinon Google retire l'accès. Plan du site à envoyer : `sitemap.xml`.

@@ -66,6 +66,7 @@ ADSENSE = _cfg("adsenseId")  # AdSense publisher number (public): proves to Goog
 ADS_ON = _cfg("ads") == "true"
 if not re.fullmatch(r"pub-\d{16}", ADSENSE) or ADS_ON and not re.fullmatch(r"\d{10}", _cfg("adSlot")):
     sys.exit("src/config.js: adsenseId must look like pub-1234567890123456 and, with ads on, adSlot needs its 10 digits")
+GSC_FILE = "google22a15457240a5521.html"  # Google Search Console: proves the site is ours; must stay online for good
 INDEXNOW = "0b7c84a6e20c905469e14df20e4d16bf"  # public key: proves to Bing and the others that .github/workflows/indexnow.yml speaks for the site
 TEXT_DATE = "2026-12-28"  # last time the texts of all the pages changed (sitemap): change it with them
 CHECKED = SITE["checked"]  # default; a country can carry its own "checked" date
@@ -1487,6 +1488,7 @@ def main():
     (OUT / "robots.txt").write_text("User-agent: *\nAllow: /\n\n" + "".join(f"User-agent: {a}\n" for a in ai) + f"Allow: /\n\nSitemap: {SITE['base_url']}sitemap.xml\n", encoding="utf-8")
     (OUT / "llms.txt").write_text(llms_txt(), encoding="utf-8")
     (OUT / f"{INDEXNOW}.txt").write_text(INDEXNOW, encoding="utf-8")
+    (OUT / GSC_FILE).write_text(f"google-site-verification: {GSC_FILE}", encoding="utf-8")
     (OUT / "ads.txt").write_text(f"google.com, {ADSENSE}, DIRECT, f08c47fec0942fa0\n", encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     host = urlparse(SITE["base_url"]).hostname
