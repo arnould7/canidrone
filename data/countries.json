@@ -1530,8 +1530,8 @@
         "fr": "Émirats arabes unis"
       },
       "summary": {
-        "en": "Since 28 February 2026, the aviation authority (GCAA) has suspended all drone flights, leisure included. Before that, only residents could fly for fun.",
-        "fr": "Depuis le 28 février 2026, l'aviation civile (GCAA) a suspendu tous les vols de drone, loisir compris. Avant, seuls les résidents pouvaient voler pour le loisir."
+        "en": "The aviation authority (GCAA) suspended all drone flights on 28 February 2026, and has not announced that leisure flights may start again. Before that, only residents could fly for fun.",
+        "fr": "L'aviation civile (GCAA) a suspendu tous les vols de drone le 28 février 2026, et n'a pas annoncé la reprise des vols de loisir. Avant, seuls les résidents pouvaient voler pour le loisir."
       },
       "authority": "GCAA / DCAA",
       "register_portal": {
@@ -1552,8 +1552,8 @@
       "extras": [
         {
           "text": {
-            "en": "The suspension was still in force at the end of November 2026. Only a written GCAA exemption allows a flight.",
-            "fr": "La suspension était toujours en vigueur fin novembre 2026. Seule une dérogation écrite de la GCAA permet de voler."
+            "en": "Professional flights with a permit are reported to have started again on 30 June 2026. Dubai bans leisure flights from 31 December 2026 to 2 January 2027.",
+            "fr": "Les vols professionnels avec autorisation auraient repris le 30 juin 2026. Dubaï interdit les vols de loisir du 31 décembre 2026 au 2 janvier 2027."
           }
         }
       ],
@@ -1563,8 +1563,12 @@
           "url": "https://www.gcaa.gov.ae/en/epublication/EPublications/Safety%20Decisions/2026/SAFETY%20DECISION%202026-03%20-%20TEMPORARY%20SUSPENSION%20OF%20OPERATION%20OF%20UNMANNED%20AIRCRAFT%20SYSTEMS%20(DRONES),%20AND%20LIGHT%20SPORT%20AIRCRAFT%20WITHIN%20UAE%20AIRSPACE%20-%20ISSUE%2001.pdf"
         },
         {
-          "title": "UAE Current – Drone registration rules and suspension (27 November 2026)",
-          "url": "https://uaecurrent.ae/uae-drone-registration-rules/"
+          "title": "The National – Dubai bans leisure drone flights for New Year (28 December 2026)",
+          "url": "https://www.thenationalnews.com/news/uae/2026/12/28/dubai-bans-recreational-drone-flights-during-new-year-celebrations/"
+        },
+        {
+          "title": "UAE Drones – State of the suspension (21 November 2026)",
+          "url": "https://dronesuae.com/en/uae-regulations/"
         }
       ],
       "checked": "2026-12-25"
@@ -7594,8 +7598,8 @@
       "regime": "gen",
       "verdict": "restricted",
       "summary": {
-        "en": "Every flight needs a permit from the army. Since 1 March 2026 permits are suspended, except for events (weddings, cultural and sports events).",
-        "fr": "Chaque vol demande une autorisation de l'armée. Depuis le 1er mars 2026, les autorisations sont suspendues, sauf pour des événements (mariages, événements culturels et sportifs)."
+        "en": "Every flight needs a permit from the army. Since 1 March 2026 all permits are suspended until further notice.",
+        "fr": "Chaque vol demande une autorisation de l'armée. Depuis le 1er mars 2026, toutes les autorisations sont suspendues jusqu'à nouvel ordre."
       },
       "authority": "Lebanese Army Command",
       "register_portal": {
@@ -7625,6 +7629,10 @@
         {
           "title": "Lebanese Army – Request a filming permit with a flying camera",
           "url": "https://www.lebarmy.gov.lb/en/administrative_transactiont/request-filming-permit-using-flying-camera"
+        },
+        {
+          "title": "LBCI – Lebanese army suspends drone permits (1 March 2026)",
+          "url": "https://www.lbcgroup.tv/news/lebanon-news/908645/lebanese-army-suspends-drone-permits-nationwide-amid-regional-tensions/en"
         }
       ],
       "todo": [
@@ -8399,8 +8407,8 @@
       "regime": "gen",
       "verdict": "restricted",
       "summary": {
-        "en": "Since February 2026, outdoor drone flights are banned in most of Pakistan for security reasons, and every drone must be registered with the PCAA.",
-        "fr": "Depuis février 2026, les vols de drone en extérieur sont interdits dans la majeure partie du Pakistan pour raisons de sécurité, et chaque drone doit être enregistré auprès de la PCAA."
+        "en": "Since February 2026, Punjab, the most populated province, has banned outdoor drone flights by orders of 30 days, renewed again on 28 November 2026. Every drone must also be registered with the PCAA.",
+        "fr": "Depuis février 2026, le Pendjab, la province la plus peuplée, interdit les vols de drone en extérieur par des arrêtés de 30 jours, renouvelés encore le 28 novembre 2026. Chaque drone doit aussi être enregistré auprès de la PCAA."
       },
       "authority": "Pakistan Civil Aviation Authority (PCAA) / Ministry of Interior",
       "register_portal": {
