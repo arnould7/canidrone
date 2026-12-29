@@ -15,3 +15,5 @@ Every post has a short description and at most 5 hashtags in total (none in the 
 
 Publishing: Instagram (6b33cd3eff36e1dda22affed) and TikTok (6b33cdb3ff36e1dda22b0a19) through Buffer, organisation 6b33cbbe6477ba668b486548, at most 10 posts waiting per account. Buffer's free plan refuses automatic YouTube posts, so YouTube goes through Zernio (free for 2 accounts).
 In `captions.json`, `due` is the date, `file` the video address, `youtube` is "to do" or "done".
+
+YouTube through Zernio: account 6b33d5e0a65310f51c20dfa6. Do not use `posts_create` (it refuses the Buffer file address, which has no .mp4). Use `call_tool` with name `posts_create_post` and arguments: content (description), media_items [{"type":"video","url":<file>}], platforms [{"platform":"youtube","accountId":"6b33d5e0a65310f51c20dfa6","platformSpecificData":{"title":<yt>,"visibility":"public","madeForKids":false,"categoryId":"19"}}], scheduled_for "2027-01-06T18:00:00+01:00", timezone "Europe/Paris", external_id <id>, idempotency_key "canidrone-yt-<id>". `done` means scheduled.
