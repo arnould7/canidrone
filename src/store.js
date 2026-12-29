@@ -8,6 +8,7 @@ window.FL = window.FL || {};
   const listeners = [];
   const emit = u => listeners.forEach(f => { try { f(u); } catch (e) { console.error(e); } });
   const BAD = /\b(fuck|shit|cunt|nigg|fdp|connard|salope|pute|encul)\w*/i;
+  const alertLang = () => document.documentElement.lang === "pt-BR" ? "br" : FL.lang || "en"; // language of the emails
   const ADMINS = ["canidrone@gmail.com"]; // demo mode only; on the real site the admins table decides
 
   // ---------- image helpers ----------
@@ -37,7 +38,7 @@ window.FL = window.FL || {};
     ["posts", "reactions", "follows", "stamps", "preports"].forEach(k => { if (!db[k]) db[k] = []; });
     if (!db.pilots) db.pilots = {};
     ["bans", "settings", "premium"].forEach(k => { if (!db[k]) db[k] = {}; });
-    ["rreports", "alog"].forEach(k => { if (!db[k]) db[k] = []; });
+    ["rreports", "alog", "alerts"].forEach(k => { if (!db[k]) db[k] = []; });
     const persist = () => { try { localStorage.setItem(K, JSON.stringify(db)); } catch (e) { alert("Demo storage is full – remove some photos."); } };
     const id = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
     const me = () => db.session && db.users[db.session] ? { id: db.users[db.session].id, email: db.session, name: db.users[db.session].name, nick: db.users[db.session].nick || "" } : null;
@@ -74,6 +75,11 @@ window.FL = window.FL || {};
       async addFlight(f) { const u = need(); db.flights.push({ ...f, id: id(), user_id: u.id }); persist(); },
       async delFlight(fid) { db.flights = db.flights.filter(f => f.id !== fid); persist(); },
       async getPremium() { const u = me(); return u && db.premium[u.id] ? db.premium[u.id] : null; },
+      // ----- email when a rule changes -----
+      async listAlerts() { const u = me(); return u ? db.alerts.filter(a => a.user_id === u.id).map(a => ({ iso: a.iso })) : []; },
+      async addAlert(iso) { const u = need(); if (!db.alerts.some(a => a.user_id === u.id && a.iso === iso)) db.alerts.push({ user_id: u.id, iso, lang: alertLang(), token: id() }); persist(); },
+      async delAlert(iso) { const u = need(); db.alerts = db.alerts.filter(a => !(a.user_id === u.id && a.iso === iso)); persist(); },
+      async stopAlert(token) { const a = db.alerts.find(x => x.token === token); db.alerts = db.alerts.filter(x => x !== a); persist(); return a ? a.iso : null; },
       // ----- pilots' messages -----
       async myPilot() { const u = me(); return u ? db.pilots[u.id] || null : null; },
       async savePilot(p) {
@@ -164,7 +170,16 @@ window.FL = window.FL || {};
         persist();
       },
       // ----- admin console (demo: the data of this browser only) -----
-      async admVisits(days = 30) { adm(); return { days: [...Array(days)].map((_, i) => ({ day: new Date(Date.now() - (days - 1 - i) * 864e5).toISOString().slice(0, 10), n: 0, p: 0 })), top: {} }; },
+      // no visit is counted without the database: example figures, and the page says so
+      async admVisits(days = 30) {
+        adm(); const at = i => { const w = [5, 6, 0].includes(new Date(Date.now() - i * 864e5).getUTCDay()) ? 1.35 : 1, x = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1; return Math.round((14 + 90 * Math.exp(-i / 45)) * w * (0.75 + x * 0.5)); };
+        const row = i => { const u = at(i); return { day: new Date(Date.now() - i * 864e5).toISOString().slice(0, 10), u, n: Math.round(u * 1.2), p: Math.round(u * 2.6), a: Math.round(u / 28 + (i * 7 % 3 ? 0 : 1)) }; };
+        const l = [...Array(days)].map((_, i) => row(days - 1 - i)), b = [...Array(days)].map((_, i) => row(days + i)), sum = (x, k) => x.reduce((s, y) => s + y[k], 0), u = sum(l, "u"), a = sum(l, "a"), part = o => Object.entries(o).map(([key, x]) => ({ key, n: Math.round(u * x) }));
+        return { sample: true, start: l[0].day, days: l, before: { n: sum(b, "n"), u: sum(b, "u"), a: sum(b, "a") }, accounts: { all: a + sum(b, "a"), new: a, counted: a, confirmed: Math.round(a * 0.8) }, alerts: Math.round(a * 0.6),
+          top: { step: part({ country: 0.71, checklist: 0.24, account: 0.12, alert: 0.02 }), from: part({ direct: 0.38, "www.google.com": 0.27, instagram: 0.17, youtube: 0.11, tiktok: 0.05, "map-on-other-sites": 0.02 }),
+            signup_from: [{ key: "www.google.com", n: Math.round(a * 0.5) }, { key: "youtube", n: Math.round(a * 0.3) }, { key: "instagram", n: Math.round(a * 0.2) }], device: part({ phone: 0.72, computer: 0.25, tablet: 0.03 }),
+            country: part({ US: 0.31, FR: 0.2, GB: 0.12, DE: 0.09, CA: 0.06, ES: 0.05 }), rules: part({ japan: 0.12, morocco: 0.09, "united-arab-emirates": 0.08, italy: 0.07, turkiye: 0.05 }), page: part({ "/": 0.44, "/fr/": 0.18, "/countries/japan.html": 0.09, "/fr/countries/morocco.html": 0.06, "/planner.html": 0.05 }), lang: part({ en: 0.62, fr: 0.22, de: 0.08, es: 0.08 }) } };
+      },
       async admStats() {
         adm(); const users = Object.entries(db.users), day = d => (d || "").slice(0, 10), today = new Date();
         const signups = [...Array(30)].map((_, i) => { const d = new Date(today - (29 - i) * 864e5).toISOString().slice(0, 10); return { day: d, n: users.filter(([, v]) => day(v.created_at) === d).length }; });
@@ -190,7 +205,7 @@ window.FL = window.FL || {};
       async admUnban(uid) { adm(); alog("unban", uid, uidMail(uid)); delete db.bans[uid]; persist(); },
       async admDeleteUser(uid) {
         adm(); const email = uidMail(uid); if (!email || ADMINS.includes(email)) throw new Error("self"); alog("delete_user", uid, email);
-        ["drones", "certs", "trips", "favs", "likes", "comments", "reports", "flights", "posts", "reactions", "stamps", "preports"].forEach(k => db[k] = (db[k] || []).filter(x => x.user_id !== uid));
+        ["drones", "certs", "trips", "favs", "likes", "comments", "reports", "flights", "posts", "reactions", "stamps", "preports", "alerts"].forEach(k => db[k] = (db[k] || []).filter(x => x.user_id !== uid));
         db.follows = db.follows.filter(f => f.follower !== uid && f.followee !== uid); delete db.pilots[uid]; delete db.bans[uid]; delete db.premium[uid];
         db.posts = db.posts.filter(x => !x.parent_id || db.posts.some(y => y.id === x.parent_id));
         const mine = db.spots.filter(s => s.user_id === uid).map(s => s.id);
@@ -235,7 +250,7 @@ window.FL = window.FL || {};
       async delStamp(country) { const u = need(); db.stamps = db.stamps.filter(x => !(x.user_id === u.id && x.country === country)); persist(); },
       async deleteAccount() {
         const u = need();
-        ["drones", "certs", "trips", "favs", "likes", "comments", "reports", "flights", "posts", "reactions", "stamps", "preports"].forEach(k => db[k] = (db[k] || []).filter(x => x.user_id !== u.id));
+        ["drones", "certs", "trips", "favs", "likes", "comments", "reports", "flights", "posts", "reactions", "stamps", "preports", "alerts"].forEach(k => db[k] = (db[k] || []).filter(x => x.user_id !== u.id));
         db.follows = db.follows.filter(f => f.follower !== u.id && f.followee !== u.id); delete db.pilots[u.id];
         db.posts = db.posts.filter(x => !x.parent_id || db.posts.some(y => y.id === x.parent_id));
         const mine = db.spots.filter(s => s.user_id === u.id).map(s => s.id);
@@ -279,8 +294,8 @@ window.FL = window.FL || {};
       user: () => current,
       get recovery() { return state.recovery; },
       // Returns { confirm: true } when the visitor must click the link in the email before signing in
-      async signUp(email, password, name) {
-        const r = await sb.auth.signUp({ email, password, options: { data: { full_name: name, nick: name }, emailRedirectTo: back("?confirmed=1") } });
+      async signUp(email, password, name, next) {
+        const r = await sb.auth.signUp({ email, password, options: { data: { full_name: name, nick: name }, emailRedirectTo: back("?confirmed=1" + (next ? "&next=" + encodeURIComponent(next) : "")) } });
         if (r.error) fail(r.error);
         // An existing address comes back with no identity (Supabase hides it on purpose): say so instead of waiting for an email that never comes
         if (r.data.user && Array.isArray(r.data.user.identities) && r.data.user.identities.length === 0) throw new Error("exists");
@@ -309,6 +324,11 @@ window.FL = window.FL || {};
       async addFlight(f) { const u = need(); ok(await sb.from("flights").insert({ ...f, drone_id: f.drone_id || null, minutes: f.minutes || null, user_id: u.id })); },
       async delFlight(id) { ok(await sb.from("flights").delete().eq("id", id)); },
       async getPremium() { if (!current) return null; return ok(await sb.from("premium").select("*").eq("user_id", current.id).maybeSingle()); },
+      // ----- email when a rule changes (sent by supabase/functions/rule-alerts) -----
+      async listAlerts() { if (!current) return []; return ok(await sb.from("rule_alerts").select("iso").eq("user_id", current.id).order("created_at")); },
+      async addAlert(iso) { need(); const r = await sb.from("rule_alerts").insert({ iso, lang: alertLang() }); if (r.error && r.error.code !== "23505") fail(r.error); },
+      async delAlert(iso) { const u = need(); ok(await sb.from("rule_alerts").delete().eq("user_id", u.id).eq("iso", iso)); },
+      async stopAlert(token) { return rpc("stop_alert", { t: token }); },
       // ----- pilots' messages -----
       async myPilot() { if (!current) return null; return ok(await sb.from("pilots").select("*").eq("user_id", current.id).maybeSingle()); },
       async savePilot(p) {

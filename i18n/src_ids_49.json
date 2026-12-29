@@ -1,0 +1,21 @@
+{
+"aa0": "Email alerts.",
+"aa1": "Email me if the rules change",
+"aa2": "If you ask for an email when the rules of a country change, we keep the country and the language of the email with your account. Every email has a link to stop, and you can remove the alert in your account.",
+"aa3": "To count each person once a day, our server makes a code from your IP address, your browser and a secret that changes every day. The code and the secret are deleted the next day: only totals remain, and your IP address is not kept.",
+"aa4": "We count how many people come, which pages they open, from which site and from which country they arrive, and how many create an account. No cookie, and no other site or company takes part.",
+"aa5": "Stop these emails?",
+"aa6": "You will no longer get an email when the rules of this country change.",
+"aa7": "Stop",
+"aa8": "Stopped",
+"aa9": "This link no longer works",
+"aa10": "no more emails.",
+"aa11": "This alert has already been stopped.",
+"aa12": "My email alerts",
+"aa13": "One email when the drone rules of one of these countries change, and nothing else.",
+"aa14": "Add the alert",
+"aa15": "We will email you if the rules change.",
+"aa16": "Alert added. You can remove it in your account.",
+"aa17": "Get an email if the rules change",
+"aa18": "You need a free account, so that we know where to write. One email per change, nothing else, and you can stop at any time."
+}

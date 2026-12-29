@@ -225,7 +225,7 @@ window.FL = window.FL || {};
         }
         document.dispatchEvent(new CustomEvent("fl:check", { detail: { iso, c, d, res, own, items, a, user: !!user, chosen: pick.chosen() } }));
       };
-      f.onchange = e => { pick.changed(e); update(); };
+      f.onchange = e => { pick.changed(e); update(); FL.step("checklist"); };
       update();
     }
     if (sec) sec.addEventListener("click", e => { if (!e.target.closest('[href="#drone"]')) return; e.preventDefault(); const s = root.querySelector("[name=drone]"); s.scrollIntoView({ block: "center" }); s.focus(); });

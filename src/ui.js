@@ -9,7 +9,7 @@ window.FL = window.FL || {};
   FL.script = f => new Promise((ok, ko) => { const s = document.createElement("script"); s.src = FL.asset(f); s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
   FL.icon = n => `<svg class="ic" aria-hidden="true"><use href="${FL.asset("icons.svg")}#${n}"></use></svg>`;
   FL.shape = iso => `<svg class="shape" aria-hidden="true"><use href="${FL.asset("shapes.svg")}#${iso}"></use></svg>`;
-  FL.WP = `<svg class="wp" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 1.5 22.5 20.5H1.5Z"></path></svg>`;
+  FL.WP = `<svg class="wp" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.5 1.5 1.5H22.5Z"></path></svg>`;
 
   // A country page carries its own rules (build.py: country_data)
   const own = document.getElementById("cdata");

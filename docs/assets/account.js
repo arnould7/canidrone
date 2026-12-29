@@ -10,6 +10,7 @@
   const certLabel = x => (fr && CERT_FR[x]) || x;
   const daysTo = d => d ? Math.round((new Date(d + "T12:00:00") - new Date()) / 864e5) : null;
 
+  const ALERTS = !!(window.FLYLEGAL_CONFIG || {}).alerts;
   const GOOGLE = !!(window.FLYLEGAL_CONFIG || {}).google;
   const ERR = { exists: "errExists", login: "errLogin", unconfirmed: "errUnconfirmed", weak: "errWeak", rate: "errRate", bademail: "errBadEmail", same: "errSame", demo: "errDemo", match: "errMatch" };
   const errText = er => { const m = (er && er.message) || String(er || ""); if (!ERR[m]) console.warn("account:", m); return ERR[m] ? t(ERR[m]) : t("errGeneric"); };
@@ -54,7 +55,7 @@
       const sub = form.querySelector("[type=submit]"); sub.disabled = true;
       const email = form.email.value.trim(), up = form.dataset.mode === "up";
       try {
-        if (up) { const r = await st.signUp(email, form.pw.value, form.name.value.trim()); if (r && r.confirm) { try { const n = goodNext(params.get("next")); if (n) localStorage.setItem("cid_next", JSON.stringify([n, Date.now()])); } catch (x) {} return checkMailView(email); } }
+        if (up) { const n = goodNext(params.get("next")), r = await st.signUp(email, form.pw.value, form.name.value.trim(), n); FL.step("signup"); if (r && r.confirm) { try { if (n) localStorage.setItem("cid_next", JSON.stringify([n, Date.now()])); } catch (x) {} return checkMailView(email); } }
         else await st.signIn(email, form.pw.value);
         afterLogin();
       } catch (er) { loginView(errText(er), "", up ? "up" : "in"); const f2 = root.querySelector("form"); if (f2) { f2.email.value = email; if (up) f2.name.value = form.name.value; } }
@@ -118,9 +119,9 @@
 
   async function exportData(u) {
     const [profile, drones, certs, trips, flights] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), st.listTrips(), st.listFlights().catch(() => [])]);
-    const pilot = await st.myPilot().catch(() => null);
+    const pilot = await st.myPilot().catch(() => null), alerts = ALERTS ? await st.listAlerts().catch(() => []) : [];
     const community = pilot ? { pilot_profile: pilot, posts: await st.listPosts({ user_id: u.id, limit: 1000 }).catch(() => []), stamps: await st.listStamps(u.id).catch(() => []), following: await st.listFollowing().catch(() => []) } : null;
-    const data = { exported_at: new Date().toISOString(), site: "CanIDrone", account: { email: u.email, name: u.name }, profile, drones, certificates: certs, trips, flights, community };
+    const data = { exported_at: new Date().toISOString(), site: "CanIDrone", account: { email: u.email, name: u.name }, profile, drones, certificates: certs, trips, flights, email_alerts: alerts, community };
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     a.download = "canidrone-mes-donnees.json"; document.body.appendChild(a); a.click(); a.remove();
   }
@@ -164,16 +165,30 @@
     a.download = "canidrone-carnet-de-vol.csv"; document.body.appendChild(a); a.click(); a.remove();
   }
 
+  // "Stop" link of an email about a rule: works without signing in, and asks first (mail programs open links by themselves)
+  function stopView(done) {
+    root.innerHTML = `<div class="auth card">${done === undefined ? `<h1>${fr ? "Arrêter ces e-mails ?" : "Stop these emails?"}</h1>
+      <p>${fr ? "Tu ne recevras plus d'e-mail quand les règles de ce pays changent." : "You will no longer get an email when the rules of this country change."}</p>
+      <div class="row-actions"><button class="btn" type="button" data-act="stop">${fr ? "Arrêter" : "Stop"}</button></div>`
+      : `<h1>${done ? (fr ? "C'est arrêté" : "Stopped") : (fr ? "Ce lien ne marche plus" : "This link no longer works")}</h1>
+      <p>${done ? `${esc(FL.cname(done))}${FL.colon} <span>${fr ? "tu ne recevras plus d'e-mail." : "no more emails."}</span>` : (fr ? "Cette alerte est déjà arrêtée." : "This alert has already been stopped.")}</p>
+      <div class="row-actions"><a class="btn ghost" href="${FL.langRoot}account.html">${t("nav_account")}</a></div>`}</div>`;
+    const b = root.querySelector("[data-act=stop]");
+    if (b) b.onclick = async () => { b.disabled = true; let iso = null; try { iso = await st.stopAlert(params.get("stop")); } catch (e) {} stopView(iso); };
+  }
+
   // at = section that was just changed: the message is shown there and the page stays on it
   async function render(info, at) {
+    if (params.get("stop")) return stopView();
     await st.ready; const u = st.user();
     if (!u) return loginView("", params.get("confirmed") ? t("confirmedOk") : "", params.get("signup") ? "up" : "in");
     if (st.recovery || params.get("reset")) return newPasswordView();
-    if (params.get("confirmed")) { const n = keptNext(); if (n) return location.replace(n); } // the email is confirmed: back to what the visitor was doing
+    if (params.get("confirmed")) { const k = keptNext(), n = goodNext(params.get("next")) || k; if (n) return location.replace(n); } // the email is confirmed: back to what the visitor was doing
     if (!info && params.get("confirmed")) info = t("confirmedOk");
     if (!info && params.get("email")) info = u.newEmail ? t("emailSentNew") : t("emailChanged");
     if (params.get("confirmed") || params.get("email")) history.replaceState(null, "", location.pathname);
-    const [p, drones, certs, pro, flights, pilot, admin, ban] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), FL.premium.get(), st.listFlights().catch(() => []), st.myPilot().catch(() => null), st.isAdmin().catch(() => false), st.myBan ? st.myBan().catch(() => null) : null]);
+    const [p, drones, certs, pro, flights, pilot, admin, ban] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), FL.premium.get(), st.listFlights().catch(() => []), st.myPilot().catch(() => null), st.isAdmin().catch(() => false), st.myBan ? st.myBan().catch(() => null) : null]), alerts = ALERTS ? await st.listAlerts().catch(() => []) : [];
+    if (admin) try { localStorage.setItem("cid_me", "1"); } catch (e) {} // see visit.js
     const soon = certs.filter(c => { const d = daysTo(c.expires); return d !== null && d <= 60; });
     const brands = [...new Set(FL.drones.map(d => d.brand))];
     root.innerHTML = `
@@ -210,6 +225,13 @@
           <label>${t("expires")}<input name="expires" type="date"></label>
           <button class="btn" type="submit">${t("addCert")}</button>
         </form></section>
+      ${!ALERTS ? "" : `<section class="card" id="alerts"><h2>${fr ? "Mes alertes par e-mail" : "My email alerts"}</h2>
+        <p class="muted">${fr ? "Un e-mail quand les règles drone d'un de ces pays changent, et rien d'autre." : "One email when the drone rules of one of these countries change, and nothing else."}</p>
+        <ul class="items">${alerts.map(a => `<li><span><strong translate="no">${esc(FL.cname(a.iso))}</strong></span><button class="x" type="button" data-del-alert="${a.iso}" aria-label="${t("delete")}">${FL.icon("x")}</button></li>`).join("") || `<li class="muted">${t("none")}</li>`}</ul>
+        <form class="inline" data-form="alert">
+          <label>${fr ? "Pays" : "Country"}<select name="iso" required>${ctyOpts("")}</select></label>
+          <button class="btn" type="submit">${fr ? "Ajouter l'alerte" : "Add the alert"}</button>
+        </form></section>`}
       ${logbookSection(pro, flights, drones)}
       <section class="card"><h2>${t("security")}</h2>
         <p><span>${t("email")}</span>${FL.colon} <strong translate="no">${esc(u.email)}</strong></p>
@@ -257,6 +279,7 @@
         if (f.model.value === "manual") await st.addDrone({ name: f.name.value, model_id: null, weight_g: +f.w.value, cls: null, camera: f.cam.value === "1" });
         else { const m = FL.drones.find(d => d.id === f.model.value); await st.addDrone({ name: m.brand + " " + m.model, model_id: m.id, weight_g: m.w, cls: m.cls, camera: true }); }
       }
+      if (k === "alert") { await st.addAlert(f.iso.value); FL.step("alert"); }
       if (k === "cert") await st.addCert({ type: f.type.value, number: f.number.value, expires: f.expires.value });
       if (k === "flight") await st.addFlight({ flown_on: f.date.value, country_iso2: f.country.value || null, place: f.place.value.trim(), drone_id: f.drone.value || null, minutes: f.minutes.value ? +f.minutes.value : null, notes: f.notes.value.trim() });
     } catch (er) { btn.disabled = false; btn.insertAdjacentHTML("beforebegin", `<p class="err" role="alert">${esc(errText(er))}</p>`); return; }
@@ -277,6 +300,7 @@
     if (b.dataset.act === "cancel-delete") { zone.innerHTML = `<button class="btn danger" type="button" data-act="delete">${t("deleteAccount")}</button>`; }
     if (b.dataset.act === "confirm-delete") { b.disabled = true; await st.deleteAccount(); loginView(); }
     if (b.dataset.delDrone) { b.disabled = true; try { await st.delDrone(b.dataset.delDrone); } catch (er) { errText(er); } render("", "drone"); }
+    if (b.dataset.delAlert) { b.disabled = true; try { await st.delAlert(b.dataset.delAlert); } catch (er) { errText(er); } render("", "alert"); }
     if (b.dataset.delCert) { b.disabled = true; try { await st.delCert(b.dataset.delCert); } catch (er) { errText(er); } render("", "cert"); }
     if (b.dataset.delFlight) { b.disabled = true; try { await st.delFlight(b.dataset.delFlight); } catch (er) { errText(er); } render("", "flight"); }
     if (b.dataset.act === "lbexport") { const [fl, dr] = await Promise.all([st.listFlights(), st.listDrones()]); exportFlights(fl, dr); }

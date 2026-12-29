@@ -8,7 +8,7 @@ DEMO='window.FLYLEGAL_CONFIG={supabaseUrl:"",supabaseAnonKey:"",google:false,pre
 U='http://127.0.0.1:8090/'+('' if lang=='en' else lang+'/')
 col=set(); errs=[]
 with sync_playwright() as p:
-    b=p.chromium.launch(channel='chrome'); c=b.new_context(viewport={'width':1300,'height':900},service_workers='block',reduced_motion='reduce')
+    b=p.chromium.launch(); c=b.new_context(viewport={'width':1300,'height':900},service_workers='block',reduced_motion='reduce')
     c.route('**/assets/config.js*',lambda r:r.fulfill(content_type='text/javascript',body=DEMO))
     c.add_init_script('window.FL_COLLECT=new Set()')
     g=c.new_page(); g.on('pageerror',lambda e:errs.append((g.url,str(e)[:300]))); g.on('console',lambda m:errs.append((g.url,m.text[:200])) if m.type in('error','warning') else None)

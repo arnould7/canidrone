@@ -47,6 +47,12 @@ Hosting: GitHub Pages, branch `main`, folder `/docs`. Without Supabase config th
 
 - `tools/make_travel.py` → `data/travel.json`: customs warnings and temporary restrictions (hand-checked against France Diplomatie and GOV.UK), emergency numbers (libphonenumber) and UK travel-advice links.
 
+## Visitors and email alerts
+
+- **Visitors** (`src/visit.js`, end of `supabase/schema.sql`): people per day, how far they go (country page, account page, account), where they come from. No cookie: a code that changes every day, deleted the next day. Shown in the admin page, first tab. A device where the admin page was opened is not counted.
+- **Email alerts** (`src/alert.js`, `supabase/functions/rule-alerts/`): "Email me if the rules change" on each country page. Once a day the function reads `changes.xml` and writes to the accounts that asked for that country, in their language. So **an entry added to `data/changes.json` is an email sent**: one entry per real change, never two entries for the same country with the same date, and correcting the text of an entry sends nothing.
+- Tests: `tools/e2e/audience.py` (database) and `node --experimental-strip-types tools/e2e/alerts.mjs` (emails, with a fake mail service).
+
 ## Languages (en, fr + es, de, it, pt)
 
 English and French are written directly in `build.py` / `src/*.js`. Spanish, German, Italian and Portuguese pages are rendered in English and then translated sentence by sentence with `i18n/<lang>.json` (country names become `{C}`, numbers `{N}`, drone names `{D}`). The same templates are used in the browser for content built by JavaScript (`src/i18n.js`, packs in `assets/lang/`).

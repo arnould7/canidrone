@@ -51,6 +51,7 @@ window.FL = window.FL || {};
     await st().ready;
     if (!st().user()) { root.innerHTML = `<section class="card"><h1>Admin</h1><p>${T("Sign in with the admin account.", "Connecte-toi avec le compte admin.")}</p><p><a class="btn" href="${FL.langRoot}account.html?next=admin.html">${T("Sign in", "Se connecter")}</a></p></section>`; return; }
     if (!(await st().isAdmin())) { root.innerHTML = `<section class="card"><h1>Admin</h1><p>${T("This page is for the site's administrator only.", "Cette page est réservée à l'administrateur du site.")}</p></section>`; return; }
+    try { localStorage.setItem("cid_me", "1"); } catch (e) {} // the administrator's own visits are not counted on this device (visit.js)
     root.innerHTML = `<section class="adm-head"><h1>Admin</h1>
       ${st().live ? "" : `<p class="banner warn">${T("Demo mode: you only see the data saved in this browser. The real accounts and posts will appear here once the database is connected (with the canidrone.com domain).", "Mode démo : tu vois seulement les données enregistrées dans ce navigateur. Les vrais comptes et posts apparaîtront ici dès que la base sera branchée (avec le domaine canidrone.com).")}</p>`}</section>
       <nav class="adm-tabs" role="tablist">${TABS.map(([k, i, n]) => `<button type="button" role="tab" data-tab="${k}">${FL.icon(i)}<span>${esc(n)}</span><b class="adm-badge" data-badge="${k}" hidden></b></button>`).join("")}</nav>
@@ -73,7 +74,7 @@ window.FL = window.FL || {};
   // ----- dashboard -----
   async function stats(body) {
     const s = await st().admStats(), sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
-    const posts = sum(s.posts), pro = sum(s.premium), max = Math.max(1, ...s.signups.map(x => x.n));
+    const posts = sum(s.posts), pro = sum(s.premium);
     const card = (n, label, sub, href) => `<${href ? `a href="${href}"` : "div"} class="adm-stat"><b>${n}</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ""}</${href ? "a" : "div"}>`;
     body.innerHTML = `<div class="adm-stats">
         ${card(s.users, T("accounts", "comptes"), `${s.confirmed} ${T("confirmed", "confirmés")} · ${s.active7} ${T("active this week", "actifs cette semaine")}`, "#users")}
@@ -85,27 +86,49 @@ window.FL = window.FL || {};
         ${!FL.premium.on ? "" : card(Math.max(0, 100 - s.founders), T("founder places left", "places fondateur restantes"), `${s.founders}/100 ${T("taken", "prises")}`, "#premium")}
         ${card(s.bans, T("accounts blocked from publishing", "comptes bloqués (publication)"), "", "#users")}
       </div>
-      <section class="card"><h2>${T("Sign-ups, last 30 days", "Inscriptions, 30 derniers jours")}</h2>
-        <div class="adm-bars" role="img" aria-label="${T("Sign-ups per day", "Inscriptions par jour")}">${s.signups.map(x => `<span style="height:${Math.round(x.n / max * 100)}%" title="${esc(day(x.day))} : ${x.n}"><i>${x.n || ""}</i></span>`).join("")}</div>
-        <p class="muted small">${esc(day(s.signups[0].day))} → ${esc(day(s.signups[s.signups.length - 1].day))} · ${sum(Object.fromEntries(s.signups.map((x, i) => [i, x.n])))} ${T("sign-ups", "inscriptions")}</p></section>
 `;
     visits(body, card).catch(() => {});
   }
 
-  // ----- visits: totals only, see src/visit.js -----
-  async function visits(body, card) {
-    const v = await st().admVisits(30), sum = (l, k) => l.reduce((a, x) => a + x[k], 0), wk = v.days.slice(-7), before = sum(v.days.slice(-14, -7), "n"), now = sum(wk, "n"), max = Math.max(1, ...v.days.map(x => x.n));
-    const region = new Intl.DisplayNames([FL.lang], { type: "region" });
-    const country = k => { try { return /^[A-Z]{2}$/.test(k) ? region.of(k) : "?"; } catch (e) { return k; } };
-    const NAMES = { direct: T("typed or unknown", "adresse tapée ou inconnu"), "map-on-other-sites": T("your map on other sites", "ta carte sur d'autres sites") };
-    const top = (k, title, f = x => x) => `<div><h3>${title}</h3><ol>${((v.top || {})[k] || []).map(x => `<li><span translate="no">${esc(f(x.key))}</span><b>${x.n}</b></li>`).join("") || `<li>${T("Nothing yet", "Rien pour l'instant")}</li>`}</ol></div>`;
-    const box = document.createElement("section"); box.className = "card";
-    box.innerHTML = `<h2>${T("Visits, last 30 days", "Visites, 30 derniers jours")}</h2>
-      <div class="adm-stats">${card(v.days[v.days.length - 1].n, T("today", "aujourd'hui"))}${card(now, T("last 7 days", "7 derniers jours"), before ? `${T("the week before:", "la semaine d'avant :")} ${before}` : "")}${card(sum(v.days, "n"), T("last 30 days", "30 derniers jours"), `${sum(v.days, "p")} ${T("pages opened", "pages ouvertes")}`)}</div>
-      <div class="adm-bars" role="img" aria-label="${T("Visits per day", "Visites par jour")}">${v.days.map(x => `<span style="height:${Math.round(x.n / max * 100)}%" title="${esc(day(x.day))} : ${x.n}"><i>${x.n || ""}</i></span>`).join("")}</div>
-      <div class="adm-tops">${top("from", T("Where they come from", "D'où ils viennent"), k => NAMES[k] || k)}${top("page", T("Most opened pages", "Pages les plus ouvertes"))}${top("country", T("Countries", "Pays"), country)}</div>
-      <p class="muted small">${T("Totals only, without cookies. Your own visits are counted too.", "Des totaux seulement, sans cookie. Tes propres visites comptent aussi.")}</p>`;
-    if (body.isConnected && body.querySelector(".adm-stats")) body.prepend(box);
+  // ----- does the site grow? Totals only, see src/visit.js and "Visitors, steps and origins" in supabase/schema.sql -----
+  let period = 30;
+  async function visits(body, card, v0) {
+    const v = v0 || await st().admVisits(period), sum = (l, k) => l.reduce((a, x) => a + (x[k] || 0), 0), num = n => Number(n || 0).toLocaleString(FL.lang), days = v.days;
+    const region = new Intl.DisplayNames([FL.lang], { type: "region" }), bySlug = {}; FL.countryIndex.forEach(c => bySlug[c.slug] = c.iso2);
+    const country = k => { try { return /^[A-Z]{2}$/.test(k) ? region.of(k) : T("unknown", "inconnu"); } catch (e) { return k; } };
+    const NAMES = { direct: T("typed or unknown", "adresse tapée ou inconnu"), "map-on-other-sites": T("your map on other sites", "ta carte sur d'autres sites"), "www.google.com": "Google", instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok", "email-alert": T("your alert emails", "tes e-mails d'alerte"), phone: T("phone", "téléphone"), computer: T("computer", "ordinateur"), tablet: T("tablet", "tablette") }, name = k => NAMES[k] || k.replace(/^www\./, "");
+    const list = k => (v.top || {})[k] || [], step = k => (list("step").find(x => x.key === k) || { n: 0 }).n;
+    const top = (k, title, f = name) => { const l = list(k).slice(0, 8), all = list(k).reduce((a, x) => a + x.n, 0); return `<div><h3>${title}</h3><ol>${l.map(x => `<li><span translate="no">${esc(f(x.key))}</span><b>${num(x.n)}${all ? ` <small class="muted">${Math.round(x.n / all * 100)} %</small>` : ""}</b></li>`).join("") || `<li>${T("Nothing yet", "Rien pour l'instant")}</li>`}</ol></div>`; };
+    const u = sum(days, "u"), ac = v.accounts || { all: 0, new: 0, counted: 0, confirmed: 0 }, b4 = v.before || {}, P = { 7: T("7 days", "7 jours"), 30: T("30 days", "30 jours"), 90: T("90 days", "90 jours") };
+    const versus = (now, was) => was == null || (!was && !now) ? T("no comparison yet", "pas encore de comparaison") : !was ? T("none before", "aucun avant") : `${now >= was ? "+" : "−"}${num(Math.abs(Math.round((now - was) / was * 100)))} % ${T("compared with the", "par rapport aux")} ${P[period]} ${T("before", "d'avant")} (${num(was)})`;
+    const pct = (n, of) => of ? (n / of * 100).toLocaleString(FL.lang, { maximumFractionDigits: n / of < 0.1 ? 1 : 0 }) + " %" : "–";
+    const kpi = (n, label, sub) => `<div><strong>${n}</strong><span>${label}</span><small>${sub}</small></div>`;
+    // 90 days are shown week by week
+    const rows = period > 31 ? days.reduce((r, x, i) => { const w = Math.floor((i + (7 - days.length % 7) % 7) / 7); (r[w] = r[w] || { day: x.day, u: null, n: 0, a: 0 }); if (x.u != null) r[w].u = (r[w].u || 0) + x.u; r[w].n += x.n; r[w].a += x.a || 0; return r; }, []).filter(Boolean) : days;
+    const when = d => (period > 31 ? T("week of", "semaine du") + " " : "") + day(d);
+    const chart = (k, small, unit) => { const max = Math.max(1, ...rows.map(x => x[k] || 0));
+      return `<div class="adm-chart${small ? " small" : ""}"><span class="max">${num(max)}</span><div class="cols">${rows.map(x => { const n = x[k], say = `${when(x.day)}${FL.colon} ${n == null ? T("not counted yet", "pas encore compté") : num(n) + " " + unit(n)}`; return `<button type="button" aria-label="${esc(say)}" data-say="${esc(say)}"><i style="height:${n ? Math.max(2, Math.round(n / max * 100)) : 0}%"></i></button>`; }).join("")}</div>
+        <div class="ends"><span>${esc(day(rows[0].day))}</span><span>${T("today", "aujourd'hui")}</span></div></div>`; };
+    const FUN = [[u, T("Visitors", "Visiteurs")], [step("country"), T("Opened the page of a country", "Ont ouvert la fiche d'un pays")], [step("account"), T("Opened the account page", "Ont ouvert la page Compte")], [ac.counted, T("Created an account", "Ont créé un compte")], [ac.confirmed, T("Confirmed their email", "Ont confirmé leur e-mail")]];
+    const box = document.createElement("section"); box.className = "card"; box.id = "growth";
+    box.innerHTML = `<div class="adm-top"><h2>${T("Is the site growing?", "Ton site grandit-il ?")}</h2><div class="adm-seg" role="group" aria-label="${T("Period", "Période")}">${[7, 30, 90].map(n => `<button type="button" class="btn ${n === period ? "" : "ghost"} sm" aria-pressed="${n === period}" data-days="${n}">${P[n]}</button>`).join("")}</div></div>
+      ${v.sample ? `<p class="banner warn">${T("Example figures: the test site does not count real visits. The real ones will be here on canidrone.com.", "Chiffres d'exemple : le site test ne compte pas les vraies visites. Les vrais seront ici sur canidrone.com.")}</p>` : ""}
+      <div class="adm-kpi">${kpi(num(u), T("visitors", "visiteurs"), versus(u, b4.u))}${kpi(num(ac.new), T("accounts created", "comptes créés"), versus(ac.new, b4.a))}${kpi(pct(ac.counted, u), T("of visitors create an account", "des visiteurs créent un compte"), u ? `${num(ac.counted)} ${T("out of", "sur")} ${num(u)}` : "")}${kpi(num(ac.all), T("accounts in all", "comptes au total"), (window.FLYLEGAL_CONFIG || {}).alerts ? `${num(v.alerts)} ${T("email alerts asked for", "alertes par e-mail demandées")}` : T("since the opening", "depuis l'ouverture"))}</div>
+      <h3 class="adm-h3">${period > 31 ? T("Visitors per week", "Visiteurs par semaine") : T("Visitors per day", "Visiteurs par jour")}</h3>${chart("u", false, n => n > 1 ? T("visitors", "visiteurs") : T("visitor", "visiteur"))}
+      <h3 class="adm-h3">${period > 31 ? T("Accounts created per week", "Comptes créés par semaine") : T("Accounts created per day", "Comptes créés par jour")}</h3>${chart("a", true, n => n > 1 ? T("accounts", "comptes") : T("account", "compte"))}
+      <details class="adm-more"><summary>${T("See the figures in a table", "Voir les chiffres en tableau")}</summary><div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>${period > 31 ? T("Week of", "Semaine du") : T("Day", "Jour")}</th><th>${T("Visitors", "Visiteurs")}</th><th>${T("Visits", "Visites")}</th><th>${T("Accounts", "Comptes")}</th></tr></thead><tbody>${rows.slice().reverse().map(x => `<tr><td>${esc(day(x.day))}</td><td>${x.u == null ? "–" : num(x.u)}</td><td>${num(x.n)}</td><td>${num(x.a)}</td></tr>`).join("")}</tbody></table></div></details>
+      <h3 class="adm-h3">${T("From visitor to account", "Du visiteur au compte")}</h3>
+      <ol class="adm-funnel">${FUN.map(([n, label]) => `<li><span>${label}</span><span class="bar" aria-hidden="true"><i style="width:${u ? Math.min(100, n / u * 100) : 0}%"></i></span><span><b>${num(n)}</b> <small>${pct(n, u)}</small></span></li>`).join("")}</ol>
+      <div class="adm-tops">${top("from", T("Where visits come from", "D'où viennent les visites"))}${top("signup_from", T("Where new accounts come from", "D'où viennent les nouveaux comptes"))}${top("rules", T("Rules read the most", "Règles les plus lues"), k => bySlug[k] ? FL.cname(bySlug[k]) : k)}${top("country", T("Where visitors live", "Où sont les visiteurs"), country)}${top("device", T("Phone or computer", "Téléphone ou ordinateur"))}${top("page", T("Most opened pages", "Pages les plus ouvertes"))}</div>
+      <p class="muted small">${v.start ? `${T("Visitors counted since", "Visiteurs comptés depuis le")} ${esc(day(v.start))}. ` : ""}${T("One person counts once a day: someone who comes back the next day counts again. No cookie. Your own visits are no longer counted on this device.", "Une personne compte une fois par jour : si elle revient le lendemain, elle compte à nouveau. Sans cookie. Tes propres visites ne comptent plus sur cet appareil.")}</p>`;
+    const old = document.getElementById("growth");
+    if (old) old.replaceWith(box); else if (body.isConnected && body.querySelector(".adm-stats")) body.prepend(box);
+    box.querySelectorAll("[data-days]").forEach(b => b.onclick = async () => { period = +b.dataset.days; try { await visits(body, card, await st().admVisits(period)); const x = document.querySelector(`#growth [data-days="${period}"]`); if (x) x.focus(); } catch (e) { fail(body, e); } });
+    box.querySelectorAll(".adm-chart").forEach(c => { // the figure under the finger, the mouse or the keyboard
+      let tip = null; const hide = () => { if (tip) tip.remove(); tip = null; };
+      const show = b => { hide(); if (!b) return; tip = document.createElement("span"); tip.className = "adm-tip"; tip.setAttribute("aria-hidden", "true"); tip.textContent = b.dataset.say; c.appendChild(tip); const r = c.getBoundingClientRect(), x = b.getBoundingClientRect(), w = tip.offsetWidth / 2; tip.style.left = Math.min(r.width - w, Math.max(w, x.left + x.width / 2 - r.left)) + "px"; };
+      c.addEventListener("pointerover", e => show(e.target.closest("[data-say]"))); c.addEventListener("pointerleave", hide); c.addEventListener("focusin", e => show(e.target.closest("[data-say]"))); c.addEventListener("focusout", hide);
+    });
   }
 
   // ----- accounts -----
