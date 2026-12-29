@@ -17,7 +17,7 @@ W = [  # Brazil -> Portugal (whole words, case kept)
     ("Mais de", "Mais de"), ("dá para", "é possível"), ("Dá para", "É possível"), ("dá para voar", "é possível voar"),
     ("Formação", "Formação"), ("Entre em contato", "Contacte"), ("Fale com o", "Contactar o"), ("de graça", "gratuitamente"),
     ("Grátis", "Grátis"), ("Teste", "Teste"), ("Turim", "Turim"), ("Medalhas", "Medalhas"), ("Minhas medalhas", "As minhas medalhas"),
-    ("Meus drones", "Os meus drones"), ("Minhas viagens", "As minhas viagens"), ("Meus dados", "Os meus dados"), ("Minha conta", "A minha conta"),
+    ("Meus drones", "Os meus drones"), ("Meus alertas", "Os meus alertas"), ("nosso servidor", "o nosso servidor"), ("Minhas viagens", "As minhas viagens"), ("Meus dados", "Os meus dados"), ("Minha conta", "A minha conta"),
     ("meus dados", "os meus dados"), ("minha conta", "a minha conta"), ("meu drone", "o meu drone"), ("seu drone", "o seu drone"),
     ("Sua checklist", "A sua checklist"), ("Sua viagem", "A sua viagem"), ("Seus direitos", "Os seus direitos"), ("Ainda não verificamos", "Ainda não verificámos"),
     ("Moçambique", "Moçambique"), ("Vietnã", "Vietname"), ("Cingapura", "Singapura"), ("Madagascar", "Madagáscar"),

@@ -885,3 +885,205 @@ begin
 end $$;
 revoke all on function public.admin_visits(int) from public, anon;
 grant execute on function public.admin_visits(int) to authenticated;
+
+-- ---------- Email when a rule changes (migration "rule_alerts") ----------
+-- A visitor asks for it on the page of a country. supabase/functions/rule-alerts reads the public feed of changes once a day and writes to them.
+create table if not exists rule_alerts (
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  iso text not null check (iso ~ '^[A-Z]{2}$'),
+  lang text not null default 'en' check (lang in ('en', 'fr', 'es', 'de', 'it', 'pt', 'br')),
+  token uuid not null default gen_random_uuid() unique, -- in the "stop" link of the emails
+  created_at timestamptz not null default now(),
+  primary key (user_id, iso)
+);
+alter table rule_alerts enable row level security;
+revoke all on rule_alerts from anon, authenticated;
+grant select (user_id, iso, lang, created_at), delete on rule_alerts to authenticated;
+grant insert (iso, lang) on rule_alerts to authenticated;
+drop policy if exists "see own alerts" on rule_alerts;
+create policy "see own alerts" on rule_alerts for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "add own alerts" on rule_alerts;
+create policy "add own alerts" on rule_alerts for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists "remove own alerts" on rule_alerts;
+create policy "remove own alerts" on rule_alerts for delete to authenticated using (user_id = (select auth.uid()));
+
+create or replace function private.rule_alerts_guard() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from rule_alerts where user_id = new.user_id) >= 60 then raise exception 'rate' using errcode = 'P0001'; end if;
+  return new;
+end $$;
+drop trigger if exists trg_rule_alerts_guard on rule_alerts;
+create trigger trg_rule_alerts_guard before insert on rule_alerts for each row execute function private.rule_alerts_guard();
+
+-- the changes already seen in the feed, and who was written to: nobody gets the same change twice, nor a change older than the request
+create table if not exists private.rule_changes (id text primary key, iso text not null, seen_at timestamptz not null default now());
+create table if not exists private.alert_sent (user_id uuid not null references auth.users on delete cascade, change_id text not null, sent_at timestamptz not null default now(), primary key (user_id, change_id));
+create table if not exists private.alert_runs (at timestamptz primary key default now(), sent int not null default 0);
+revoke all on private.rule_changes, private.alert_sent, private.alert_runs from public, anon, authenticated;
+
+-- changes: [{"id": "...", "iso": "JP"}]. Returns the emails to send, at most "most", and books them. The very first call only takes note of the feed.
+create or replace function public.alerts_take(changes jsonb, most int default 80) returns jsonb language plpgsql security definer set search_path = public as $$
+declare first boolean; r jsonb;
+begin
+  if not pg_try_advisory_xact_lock(7319001) then return '[]'::jsonb; end if;
+  if exists (select 1 from private.alert_runs where at > now() - interval '10 minutes') then return '[]'::jsonb; end if;
+  insert into private.alert_runs default values;
+  delete from private.alert_runs where at < now() - interval '90 days';
+  first := not exists (select 1 from private.rule_changes);
+  insert into private.rule_changes (id, iso, seen_at) select x ->> 'id', x ->> 'iso', case when first then 'epoch'::timestamptz else now() end from jsonb_array_elements(changes) x
+    where x ->> 'iso' ~ '^[A-Z]{2}$' and char_length(x ->> 'id') between 5 and 200 on conflict (id) do nothing;
+  if first then return '[]'::jsonb; end if;
+  with due as (
+    select a.user_id, u.email, a.iso, a.lang, a.token, c.id
+    from rule_alerts a join auth.users u on u.id = a.user_id and u.email_confirmed_at is not null
+      join private.rule_changes c on c.iso = a.iso and c.seen_at > a.created_at and c.seen_at > now() - interval '14 days'
+    where not exists (select 1 from private.alert_sent s where s.user_id = a.user_id and s.change_id = c.id)
+      and c.id in (select x ->> 'id' from jsonb_array_elements(changes) x) -- a change taken off the site since is not announced
+    order by c.seen_at, a.created_at limit least(greatest(coalesce(most, 80), 0), 100)),
+  booked as (insert into private.alert_sent (user_id, change_id) select user_id, id from due on conflict do nothing returning user_id, change_id)
+  select coalesce(jsonb_agg(jsonb_build_object('user', d.user_id, 'email', d.email, 'iso', d.iso, 'lang', d.lang, 'token', d.token, 'change', d.id)), '[]'::jsonb) into r
+    from due d join booked b on b.user_id = d.user_id and b.change_id = d.id;
+  return r;
+end $$;
+-- an email that could not be sent goes back in the list for the next day
+create or replace function public.alerts_failed(rows jsonb) returns void language sql security definer set search_path = public as $$
+  delete from private.alert_sent s using jsonb_array_elements(rows) x where s.user_id = (x ->> 'user')::uuid and s.change_id = x ->> 'change'; $$;
+revoke all on function public.alerts_take(jsonb, int), public.alerts_failed(jsonb) from public, anon, authenticated;
+grant execute on function public.alerts_take(jsonb, int), public.alerts_failed(jsonb) to service_role;
+
+-- the "stop" link of an email works without signing in; it can only remove that one alert
+create or replace function public.stop_alert(t uuid) returns text language plpgsql security definer set search_path = public as $$
+declare i text;
+begin
+  delete from rule_alerts where token = t returning iso into i;
+  return i;
+end $$;
+revoke all on function public.stop_alert(uuid) from public;
+grant execute on function public.stop_alert(uuid) to anon, authenticated;
+
+-- ---------- Visitors, steps and origins (migration "audience") ----------
+-- How many people come, and how many go as far as an account. Still no cookie and nothing written on the visitor's device.
+-- During the day a visitor is one line of private.visit_today: a code made from the address, the browser and a secret drawn at random that day.
+-- The code cannot be turned back into an address, and both the lines and the secret are deleted the next day: only the totals of "visits" stay.
+-- The same person on two days counts as two visitors; two people behind the same box with the same browser count as one.
+alter table visits drop constraint if exists visits_kind_check;
+alter table visits add constraint visits_kind_check check (kind in ('visit', 'page', 'from', 'country', 'lang', 'visitor', 'device', 'step', 'signup_from'));
+
+create table if not exists private.visit_salt (day date primary key, salt bytea not null);
+create table if not exists private.visit_today (h bytea primary key, day date not null default current_date, src text not null, steps text[] not null default '{}');
+revoke all on private.visit_salt, private.visit_today from public, anon, authenticated;
+
+create or replace function private.is_robot(ua text) returns boolean language sql immutable set search_path = '' as $$
+  select coalesce(ua, '') = '' or ua ~* '(bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|curl|wget|python|monitor|scan)'; $$;
+
+-- the line of today's visitor, created the first time; null when the browser says nothing about itself
+create or replace function private.visitor(p_from text) returns bytea language plpgsql security definer set search_path = public, extensions as $$
+declare q json; ip text; ua text; s bytea; code bytea; o text;
+begin
+  begin q := current_setting('request.headers', true)::json; exception when others then return null; end;
+  ip := coalesce(q ->> 'cf-connecting-ip', nullif(split_part(coalesce(q ->> 'x-forwarded-for', ''), ',', 1), ''));
+  ua := q ->> 'user-agent';
+  if ip is null or ua is null then return null; end if;
+  select salt into s from private.visit_salt where day = current_date;
+  if s is null then
+    delete from private.visit_salt where day < current_date;
+    delete from private.visit_today where day < current_date;
+    insert into private.visit_salt values (current_date, gen_random_bytes(32)) on conflict (day) do nothing;
+    select salt into s from private.visit_salt where day = current_date;
+  end if;
+  code := digest(s || convert_to(ip || '|' || ua, 'UTF8'), 'sha256');
+  if exists (select 1 from private.visit_today where h = code) then return code; end if;
+  if (select count(*) from private.visit_today) >= 50000 then return null; end if;
+  o := lower(coalesce(p_from, '')); if o !~ '^[a-z0-9.-]{3,80}$' then o := 'direct'; end if;
+  insert into private.visit_today (h, src) values (code, o) on conflict (h) do nothing;
+  if found then
+    perform private.add_visit('visitor', 'all');
+    perform private.add_visit('device', case when ua ~* '(ipad|tablet)' then 'tablet' when ua ~* '(mobi|iphone|android)' then 'phone' else 'computer' end);
+  end if;
+  return code;
+end $$;
+
+-- one visitor counts once per step and per day
+create or replace function private.add_step(code bytea, step text) returns void language plpgsql security definer set search_path = public as $$
+declare o text;
+begin
+  if code is null then return; end if;
+  update private.visit_today set steps = steps || step where h = code and not (step = any (steps)) returning src into o;
+  if o is null then return; end if;
+  perform private.add_visit('step', step);
+  if step = 'signup' then perform private.add_visit('signup_from', o); end if;
+end $$;
+
+create or replace function public.count_visit(p_path text, p_from text default null, p_new boolean default false) returns void language plpgsql security definer set search_path = public as $$
+declare
+  c text; h text; l text; ua text; code bytea;
+begin
+  if p_path is null or p_path !~ '^/[a-z0-9/_.-]{0,110}$' then return; end if;
+  begin ua := current_setting('request.headers', true)::json ->> 'user-agent'; exception when others then ua := null; end;
+  if ua is not null and private.is_robot(ua) then return; end if;
+  l := coalesce(substring(p_path from '^/(fr|es|de|it|pt|br)/'), 'en');
+  perform private.add_visit('page', p_path);
+  if p_path !~ '/embed[.]html$' then -- the map shown on another site is not a visitor of ours
+    code := private.visitor(p_from);
+    if p_path ~ '/countries/' then perform private.add_step(code, 'country'); end if;
+    if p_path ~ '/account[.]html$' then perform private.add_step(code, 'account'); end if;
+  end if;
+  if not coalesce(p_new, false) then return; end if;
+  perform private.add_visit('visit', 'all');
+  perform private.add_visit('lang', l);
+  h := lower(coalesce(p_from, ''));
+  perform private.add_visit('from', case when h ~ '^[a-z0-9.-]{3,80}$' then h else 'direct' end);
+  begin c := upper(current_setting('request.headers', true)::json ->> 'cf-ipcountry'); exception when others then c := null; end;
+  perform private.add_visit('country', case when c ~ '^[A-Z]{2}$' then c else '??' end);
+end $$;
+
+-- called by the page when the visitor does one of these
+create or replace function public.count_step(p_step text) returns void language plpgsql security definer set search_path = public as $$
+declare ua text;
+begin
+  if p_step is null or p_step not in ('checklist', 'signup', 'alert') then return; end if;
+  begin ua := current_setting('request.headers', true)::json ->> 'user-agent'; exception when others then ua := null; end;
+  if private.is_robot(ua) then return; end if;
+  perform private.add_step(private.visitor(null), p_step);
+end $$;
+
+revoke all on function private.is_robot(text), private.visitor(text), private.add_step(bytea, text) from public, anon, authenticated;
+revoke all on function public.count_step(text) from public;
+grant execute on function public.count_step(text) to anon, authenticated;
+
+-- "before" = the same number of days just before, to see whether the site grows
+create or replace function public.admin_visits(days int default 30) returns jsonb language plpgsql security definer set search_path = public as $$
+declare k int := least(greatest(coalesce(days, 30), 1), 365); since date := current_date - (k - 1); prev date := since - k; start date;
+begin
+  if not private.is_admin() then raise exception 'not admin' using errcode = '42501'; end if;
+  select min(day) into start from visits where kind = 'visitor';
+  return jsonb_build_object(
+    'start', start, -- first day with visitors; earlier days only have visits
+    'days', (select coalesce(jsonb_agg(jsonb_build_object('day', d::date,
+               'n', (select coalesce(sum(n), 0) from visits where day = d::date and kind = 'visit'),
+               'p', (select coalesce(sum(n), 0) from visits where day = d::date and kind = 'page'),
+               'u', case when d::date >= start then (select coalesce(sum(n), 0) from visits where day = d::date and kind = 'visitor') end,
+               'a', (select count(*) from auth.users u where u.created_at::date = d::date)) order by d), '[]'::jsonb)
+             from generate_series(since, current_date, interval '1 day') d),
+    'before', jsonb_build_object(
+      'n', (select coalesce(sum(n), 0) from visits where day >= prev and day < since and kind = 'visit'),
+      'u', case when prev >= start then (select coalesce(sum(n), 0) from visits where day >= prev and day < since and kind = 'visitor') end,
+      'a', (select count(*) from auth.users where created_at::date >= prev and created_at::date < since)),
+    'accounts', (select jsonb_build_object('all', count(*), 'new', count(*) filter (where created_at::date >= since), 'counted', count(*) filter (where created_at::date >= greatest(since, start)), 'confirmed', count(*) filter (where created_at::date >= greatest(since, start) and email_confirmed_at is not null)) from auth.users),
+    'alerts', (select count(*) from rule_alerts),
+    'top', (select coalesce(jsonb_object_agg(kind, l), '{}'::jsonb) from (
+              select kind, jsonb_agg(jsonb_build_object('key', key, 'n', n) order by n desc, key) l from (
+                select kind, key, sum(n) n, row_number() over (partition by kind order by sum(n) desc, key) r from (
+                  select kind, key, n from visits where day >= since and kind not in ('visit', 'visitor')
+                  union all -- the page of a country in every language, together
+                  select 'rules', substring(key from '/countries/([a-z0-9-]+)[.]html$'), n from visits where day >= since and kind = 'page' and key ~ '/countries/[a-z0-9-]+[.]html$') v
+                group by kind, key) a
+              where r <= 15 group by kind) b));
+end $$;
+revoke all on function public.admin_visits(int) from public, anon;
+grant execute on function public.admin_visits(int) to authenticated;
+
+-- ---------- Every day (migration "daily_jobs", only on Supabase: needs pg_cron and pg_net) ----------
+-- create extension if not exists pg_cron; create extension if not exists pg_net;
+-- select cron.schedule('forget-visitors', '5 0 * * *', $$delete from private.visit_today where day < current_date; delete from private.visit_salt where day < current_date$$);
+-- select cron.schedule('rule-alerts', '40 8 * * *', $$select net.http_post(url := 'https://<project>.supabase.co/functions/v1/rule-alerts', body := '{}'::jsonb)$$);

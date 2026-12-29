@@ -59,6 +59,7 @@ for _c in DATA["countries"]:
     if _c["verdict"] in ("restricted", "unclear") or any(IMPORTS.search(x) for x in _all):
         _c["imports"] = "ask" if _c["verdict"] == "unclear" and not any(IMPORTS.search(x) for x in _all) else "rule"
 PREMIUM_ON = not re.search(r"^\s*premium:\s*false", (ROOT / "src" / "config.js").read_text(encoding="utf-8"), re.M)  # False = no subscription: no Premium page or menu link, the holiday planner is free
+ALERTS_ON = bool(re.search(r"^\s*alerts:\s*true", (ROOT / "src" / "config.js").read_text(encoding="utf-8"), re.M))  # False = no email alert anywhere: no button, nothing in the account, nothing in the privacy page
 GLOSS = DATA.get("glossary", [])
 EU_MEMBERS = set(DATA["eu_members"])
 _cfg = lambda k: re.search(rf'^\s*{k}:\s*"?([\w-]*)', (ROOT / "src" / "config.js").read_text(encoding="utf-8"), re.M).group(1)  # noqa: E731
@@ -82,7 +83,7 @@ def ic(name):
     return f'<svg class="ic" aria-hidden="true"><use href="%R%assets/icons.svg?v=%B%#{name}"></use></svg>'
 
 
-WP = '<svg class="wp" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 1.5 22.5 20.5H1.5Z"></path></svg>'  # waypoint of a flight plan
+WP = '<svg class="wp" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.5 1.5 1.5H22.5Z"></path></svg>'  # waypoint of a flight plan: it points to the next step (down; to the right in .legs on a wide screen)
 MARK = '<svg viewBox="0 0 64 64" aria-hidden="true"><path class="mk-g" d="M10.8 53.2A30 30 0 0 1 53.2 10.8Z"></path><path class="mk-r" d="M53.2 10.8A30 30 0 0 1 10.8 53.2Z"></path><path class="mk-h" d="M47.6 16.4 57.9 26.7M40 24l17.4 17.4M32 32l18.6 18.6M24 40l14.6 14.6M16.4 47.6l6 6"></path><circle class="mk-o" cx="32" cy="32" r="28.5"></circle><path class="mk-o" d="M11.9 52.1 52.1 11.9"></path></svg>'
 
 
@@ -828,7 +829,7 @@ def country_page(ci, lang):
     srcs = [x["url"] for x in (c["sources"] if c else [])]
     ld = [{"@type": "WebPage", "name": title, "inLanguage": HTML_LANG.get(lang, lang), "dateModified": max(seen, TEXT_DATE), "lastReviewed": seen, "about": {"@type": "Country", "name": name, "identifier": iso}, **({"citation": srcs} if srcs else {})},
           crumbs_ld(lang, (TX[lang]["map"], ""), (name, rel)), faq_ld(items)]
-    chk = f'<p class="chk">{ic("calendar-check")}<span>{T("Checked on", "Vérifié le")} <time datetime="{seen}">{seen}</time></span><a href="#contacts">{T("See the sources", "Voir les sources")}</a><button type="button" class="send no-print" data-send hidden>{T("Share", "Partager")}</button></p>' if c else ""
+    chk = (f'<p class="chk">{ic("calendar-check")}<span>{T("Checked on", "Vérifié le")} <time datetime="{seen}">{seen}</time></span><a href="#contacts">{T("See the sources", "Voir les sources")}</a><button type="button" class="send no-print" data-send hidden>{T("Share", "Partager")}</button></p>' + (f'<div class="alert no-print" data-alert="{iso}"><button type="button" class="btn ghost">{ic("mail")}{T("Email me if the rules change", "Préviens-moi si les règles changent")}</button></div>' if ALERTS_ON else "")) if c else ""
     said = json.dumps([c, CUSTOMS.get(iso), EU if c and c["regime"] == "eu" else ""], ensure_ascii=False) + (" operator number Remote ID A1/A3 A2 open category" if c and c["regime"] == "eu" else "")
     words = [g for g in GLOSS if re.search(WORDS[g["term"]["en"]], said)]
     gloss = acc("words", T("Words explained", "Les mots expliqués"), '<dl class="gloss">' + "".join(f"<dt>{e(L(g['term'], lang))}</dt><dd>{e(L(g['def'], lang))}</dd>" for g in words) + "</dl>") if words else ""
@@ -849,7 +850,7 @@ def country_page(ci, lang):
 {community_block(ci, lang)}
 <section class="facts" id="more"><div class="wrap"><div class="accs"><h2>{T("Learn more", "En savoir plus")}</h2>{ins}{plane_block(lang)}{temp_block(iso, lang)}{eu_block}{faq}{gloss}</div>{facts_block(ci, lang, rel)}</div></section>
 {ad_block(lang) if c else ""}"""
-    return page(lang, rel, title, desc, body, ld=ld, share=share_pic(iso, fld), scripts=("checker.js", "guide.js", "social.js"))
+    return page(lang, rel, title, desc, body, ld=ld, share=share_pic(iso, fld), scripts=("checker.js", "guide.js", "social.js", "alert.js"))
 
 
 def trip_page(lang):
@@ -1230,7 +1231,7 @@ def changes_feed(lang):
     tr = lambda en, frs: frs if lang == "fr" else en if lang == "en" else TR[lang].tr_plain(en) or en  # noqa: E731
     name = lambda c: L(c["name"], lang) if lang in ("en", "fr") else NAMES_I18N[c["iso2"]][lang]  # noqa: E731
     full = lambda d: d + "-01-01"[len(d) - 4:] if len(d) < 10 else d  # noqa: E731
-    rows = "".join(f'<entry><title>{e(name(c))}{" : " if lang == "fr" else ": "}{e(tr(x["en"], x["fr"]))}</title><link href="{base}countries/{c["slug"]}.html"/><id>{SITE["base_url"]}countries/{c["slug"]}.html#{x["date"]}</id>'
+    rows = "".join(f'<entry><title>{e(name(c))}{" : " if lang == "fr" else ": "}{e(tr(x["en"], x["fr"]))}</title><link href="{base}countries/{c["slug"]}.html"/><id>{SITE["base_url"]}countries/{c["slug"]}.html#{x["date"]}</id><category term="{x["iso"]}"/>'
                    f'<published>{full(x["date"])}T00:00:00Z</published><updated>{c.get("checked", CHECKED)}T00:00:00Z</updated><summary>{e(tr(change_text(x)["en"], change_text(x)["fr"]))}</summary></entry>\n'
                    for x in CHANGES for c in [BY_ISO_V[x["iso"]]])
     return (f'<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="{HTML_LANG.get(lang, lang)}">\n<title>CanIDrone – {e(tr("Drone rules that just changed", "Les règles drone qui viennent de changer"))}</title>\n'
@@ -1405,7 +1406,9 @@ PRIVACY = {
            "<strong>Why.</strong> Only to provide the service: personalised checklists and pilots' experiences. No sale of data, no advertising profile.",
            "<strong>Where.</strong> Data is stored with our database provider (Supabase). What you publish is public, with the name you chose: experiences, photos, questions, answers and comments.",
            "<strong>Only on your device.</strong> The boxes you tick, your drone and country of residence without an account, the numbers you type for the customs sheet and the pages saved for offline use stay in your browser. We never receive them.",
-           "<strong>Visits.</strong> We count how many times each page is opened, from which site and from which country visitors arrive. These are totals: no cookie, no IP address and nothing about you is kept.",
+           "<strong>Visits.</strong> We count how many people come, which pages they open, from which site and from which country they arrive, and how many create an account. No cookie, and no other site or company takes part.",
+           "To count each person once a day, our server makes a code from your IP address, your browser and a secret that changes every day. The code and the secret are deleted the next day: only totals remain, and your IP address is not kept.",
+           "<strong>Email alerts.</strong> If you ask for an email when the rules of a country change, we keep the country and the language of the email with your account. Every email has a link to stop, and you can remove the alert in your account.",
            "<strong>Error reports.</strong> If you report an error on a page: your message, the link you give and your email if you leave it, kept while we handle the message. To limit spam, we keep an encoded fingerprint (hash) of your connection, not your IP address itself.",
            "<strong>Your rights (GDPR).</strong> You can see and edit your data in your account, download all of it as one file (\"Download my data\"), and delete your account and all your data at any time with the button at the bottom of the account page. For any request: canidrone@gmail.com.",
            "<strong>Cookies.</strong> Only what is needed to keep you signed in and remember your choices. If ads or cookie-based statistics are added, a banner will ask for your consent first."],
@@ -1413,10 +1416,14 @@ PRIVACY = {
            "<strong>Pourquoi.</strong> Uniquement pour fournir le service : checklists personnalisées et retours de pilotes. Aucune revente de données, aucun profil publicitaire.",
            "<strong>Où.</strong> Les données sont stockées chez notre hébergeur de base de données (Supabase). Ce que tu publies est public, avec le pseudo que tu as choisi : retours, photos, questions, réponses et commentaires.",
            "<strong>Seulement sur ton appareil.</strong> Les cases que tu coches, ton drone et ton pays de résidence sans compte, les numéros que tu tapes pour la fiche douane et les pages gardées pour le hors-ligne restent dans ton navigateur. Nous ne les recevons jamais.",
-           "<strong>Visites.</strong> Nous comptons combien de fois chaque page est ouverte, depuis quel site et depuis quel pays arrivent les visiteurs. Ce sont des totaux : aucun cookie, aucune adresse IP et rien sur toi n'est gardé.",
+           "<strong>Visites.</strong> Nous comptons combien de personnes viennent, quelles pages elles ouvrent, depuis quel site et quel pays elles arrivent, et combien créent un compte. Aucun cookie, et aucun autre site ni aucune entreprise n'y participe.",
+           "Pour compter chaque personne une seule fois par jour, notre serveur fabrique un code avec ton adresse IP, ton navigateur et un secret qui change chaque jour. Le code et le secret sont effacés le lendemain : il ne reste que des totaux, et ton adresse IP n'est pas gardée.",
+           "<strong>Alertes par e-mail.</strong> Si tu demandes un e-mail quand les règles d'un pays changent, nous gardons le pays et la langue de l'e-mail avec ton compte. Chaque e-mail a un lien pour arrêter, et tu peux retirer l'alerte dans ton compte.",
            "<strong>Signalements d'erreur.</strong> Si tu signales une erreur sur une page : ton message, le lien que tu donnes et ton e-mail si tu le laisses, conservés le temps de traiter le message. Pour limiter le spam, nous gardons une empreinte codée (hash) de ta connexion, pas ton adresse IP elle-même.",
            "<strong>Tes droits (RGPD).</strong> Tu peux consulter et modifier tes données dans ton compte, toutes les télécharger dans un fichier (« Télécharger mes données »), et supprimer ton compte et toutes tes données à tout moment avec le bouton en bas de la page compte. Pour toute demande : canidrone@gmail.com.",
            "<strong>Cookies.</strong> Seulement ce qui est nécessaire pour rester connecté et retenir tes choix. Si de la publicité ou des statistiques avec cookies sont ajoutées, une bannière te demandera d'abord ton accord."]}
+if not ALERTS_ON:
+    PRIVACY = {k: [x for x in v if not x.startswith(("<strong>Email alerts.", "<strong>Alertes par e-mail."))] for k, v in PRIVACY.items()}
 if ADS_ON:  # what Google asks a site with AdSense to tell its visitors (support.google.com/adsense/answer/1348695)
     _choice = lambda a, b: f' <button type="button" class="btn ghost sm" data-ad-choices>{a}</button> <span role="status"><span data-ad-nochoice hidden>{b}</span></span>'  # noqa: E731
     PRIVACY["en"][1] = "<strong>Why.</strong> Only to provide the service: personalised checklists and pilots' experiences. We do not sell your data. Your account, your drones and your papers are never given to Google for ads."
@@ -1573,7 +1580,7 @@ def main():
     (A / "vendor").mkdir(parents=True)
     for d in ("data", "lang"):
         (A / d).mkdir()
-    for f in ("style.css", "i18n.js", "ui.js", "config.js", "visit.js", "store.js", "checker.js", "globe.js", "worldmap.js", "account.js", "app.js", "planner.js", "trip.js", "guide.js", "social.js", "admin.js", *(("ads.js",) if ADS_ON else ()), *(("premium.js", "here.js", "sun.js") if PREMIUM_ON else ())):
+    for f in ("style.css", "i18n.js", "ui.js", "config.js", "visit.js", "store.js", "checker.js", "globe.js", "worldmap.js", "account.js", "app.js", "planner.js", "trip.js", "guide.js", "social.js", "alert.js", "admin.js", *(("ads.js",) if ADS_ON else ()), *(("premium.js", "here.js", "sun.js") if PREMIUM_ON else ())):
         shutil.copy(ROOT / "src" / f, A / f)
     # the agent's journal, shown in the admin page (the repository is public anyway)
     shutil.copy(ROOT / "agent" / "journal.json", A / "agent_journal.json")
@@ -1623,7 +1630,7 @@ def main():
             urls.append(f"{pre}countries/{ci['slug']}.html")
     # What scripts write on the page is translated in the browser with this dictionary: only the sentences of the scripts
     # (the rules themselves reach the page already translated, see localise)
-    code = "".join((ROOT / "src" / f).read_text(encoding="utf-8") for f in ("i18n.js", "ui.js", "checker.js", "globe.js", "worldmap.js", "account.js", "app.js", "planner.js", "trip.js", "guide.js", "social.js"))
+    code = "".join((ROOT / "src" / f).read_text(encoding="utf-8") for f in ("i18n.js", "ui.js", "checker.js", "globe.js", "worldmap.js", "account.js", "app.js", "planner.js", "trip.js", "guide.js", "social.js", "alert.js"))
     code = {TR["es"]._tpl(re.sub(r'\\(["\'])', r"\1", m[1:-1]).strip(), []) for m in re.findall(r'"(?:[^"\\\n]|\\.)*"|`[^`$]*`', code)}  # every sentence written in the scripts
     dyn = set(json.loads((I18N_DIR / "dynamic.json").read_text(encoding="utf-8")))
     rules = rule_sentences()
@@ -1652,7 +1659,7 @@ def main():
         shutil.copy(f, OUT / "assets" / f.name)
     v = f"?v={BUILD}"
     core = ["index.html", "offline.html", "assets/globe.json", "assets/fonts/b612-latin-400-normal.woff2", "assets/fonts/b612-latin-700-normal.woff2", "assets/icon.svg",
-            *(f"assets/{f}{v}" for f in ("style.css", "icons.svg", "config.js", "i18n.js", "ui.js", "store.js", "checker.js", "guide.js", "social.js", "app.js", "globe.js", "worldmap.js", "data/core-en.js", "vendor/d3-geo.min.js"))]
+            *(f"assets/{f}{v}" for f in ("style.css", "icons.svg", "config.js", "i18n.js", "ui.js", "store.js", "checker.js", "guide.js", "social.js", "alert.js", "app.js", "globe.js", "worldmap.js", "data/core-en.js", "vendor/d3-geo.min.js"))]
     (OUT / "sw.js").write_text((ROOT / "src" / "sw.js").read_text(encoding="utf-8").replace("cid-__BUILD__", "cid-" + BUILD).replace("= __CORE__;", "= " + dumps(core) + ";"), encoding="utf-8")
     # every robot is welcome; the search robots of the AI assistants are named because some of them ask for it (OAI-SearchBot = ChatGPT)
     ai = ("OAI-SearchBot", "ChatGPT-User", "GPTBot", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "MistralAI-User", "Bingbot")

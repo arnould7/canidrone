@@ -111,6 +111,7 @@ window.FL = window.FL || {};
       if (when.textContent !== txt) when.textContent = txt; when.hidden = !txt; when.classList.toggle("ok", k === b.length);
     };
     root.querySelectorAll("[data-id]").forEach(x => x.onchange = () => {
+      FL.step("checklist");
       if (x.checked) done[x.dataset.id] = true; else delete done[x.dataset.id];
       try { localStorage.setItem(o.key, JSON.stringify(done)); } catch (e) {}
       x.closest(".gd-step").classList.toggle("gd-ok", x.checked); count();
