@@ -12,3 +12,6 @@ Rule-change posts: `posts.json`, then `python3 tools/reels/post.py posts.json ou
 Rules: say only what the page of the country says and what its official source says, re-read the same day. 20 to 35 seconds. The hook never says more than the rule. An item without `iso` shows the drawing instead of the map. Drawings: suitcase, scale, calendar, nofly, ok, card, battery.
 `captions.json` is the log of what was posted: never repeat a subject within 60 days.
 Every post has a short description and at most 5 hashtags in total (none in the YouTube title).
+
+Publishing: Instagram (6b33cd3eff36e1dda22affed) and TikTok (6b33cdb3ff36e1dda22b0a19) through Buffer, organisation 6b33cbbe6477ba668b486548, at most 10 posts waiting per account. Buffer's free plan refuses automatic YouTube posts, so YouTube goes through Zernio (free for 2 accounts).
+In `captions.json`, `due` is the date, `file` the video address, `youtube` is "to do" or "done".
