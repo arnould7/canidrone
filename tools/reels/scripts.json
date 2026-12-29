@@ -1,0 +1,235 @@
+[
+ {
+  "id": "dubai-new-year",
+  "hook": "Dubai for\nNew Year?",
+  "band": "leave the drone at home",
+  "art": "calendar",
+  "art_text": [
+   "DUBAI",
+   "31 DEC",
+   "to 2 January"
+  ],
+  "hook_say": [
+   "Going to Dubai for New Year? Leave the drone at home."
+  ],
+  "items": [
+   {
+    "iso": "AE",
+    "name": "UAE",
+    "sub": "Leisure drone flights: not allowed",
+    "status": "ban",
+    "stamp": "3-DAY BAN",
+    "stamp_at": 0,
+    "stamp_off": 2.2,
+    "src": "DCAA, GCAA",
+    "say": [
+     "Dubai is banning leisure drone flights from *December 31 to January 2.*",
+     "And that's on top of a bigger one. The UAE *suspended all drone flights* on February 28.",
+     "For leisure, *no restart* has been announced.",
+     "Even before that, *only residents* could fly for fun."
+    ]
+   }
+  ],
+  "end_say": [
+   "Check your country before you fly."
+  ]
+ },
+ {
+  "id": "turkiye-500g",
+  "hook": "Türkiye changed\nits drone rules",
+  "band": "even for a DJI Mini",
+  "art": "scale",
+  "art_text": "249 g",
+  "hook_say": [
+   "Turkey changed its drone rules. Even for a DJI Mini."
+  ],
+  "items": [
+   {
+    "iso": "TR",
+    "name": "Türkiye",
+    "sub": "Under 500 g: no longer exempt",
+    "status": "ban",
+    "stamp": "EXEMPTION ENDED",
+    "stamp_at": 1,
+    "stamp_off": 0.6,
+    "src": "SHGM, SHT-İHA 2026",
+    "say": [
+     "Drones *under 500 grams* used to be exempt.",
+     "That ended on *July 30, 2026.* Now, only toys are.",
+     "The catch? The online system asks for a *Turkish ID number,* and the rules don't say how a visitor can register.",
+     "So ask the aviation authority *in writing* before you pack it."
+    ]
+   }
+  ],
+  "end_say": [
+   "Check your country before you fly."
+  ]
+ },
+ {
+  "id": "no-paperwork",
+  "hook": "No paperwork\nfor your drone",
+  "band": "in these 3 countries",
+  "art": "ok",
+  "hook_say": [
+   "Three countries where a drone under 250 grams needs no paperwork."
+  ],
+  "items": [
+   {
+    "iso": "NZ",
+    "name": "New Zealand",
+    "sub": "No registration, no licence for fun",
+    "status": "go",
+    "stamp": "NO REGISTRATION",
+    "src": "AirShare, Part 101",
+    "say": [
+     "Number one: *New Zealand.* No registration, no licence.",
+     "Just stay *under 120 meters,* and ask before you fly over private land."
+    ]
+   },
+   {
+    "iso": "CR",
+    "name": "Costa Rica",
+    "sub": "No registration for flying for fun",
+    "status": "go",
+    "stamp": "NO REGISTRATION",
+    "src": "DGAC Costa Rica",
+    "say": [
+     "Number two: *Costa Rica.* No registration for flying for fun.",
+     "But never over *people, cities or towns.*"
+    ]
+   },
+   {
+    "iso": "AU",
+    "name": "Australia",
+    "sub": "No registration, no licence for fun",
+    "status": "go",
+    "stamp": "NO REGISTRATION",
+    "src": "CASA",
+    "say": [
+     "Number three: *Australia.* No registration for fun either.",
+     "Keep *30 meters* away from people, and fly in daylight."
+    ]
+   }
+  ],
+  "end_say": [
+   "Going somewhere else? Check it before you fly."
+  ],
+  "band_status": "go"
+ },
+ {
+  "id": "japan-100g",
+  "hook": "In Japan, this\nis over the limit",
+  "band": "the limit is 100 grams",
+  "art": "scale",
+  "art_text": "249 g",
+  "hook_say": [
+   "In Japan, even a DJI Mini is over the limit."
+  ],
+  "items": [
+   {
+    "iso": "JP",
+    "name": "Japan",
+    "sub": "Registration from 100 g",
+    "status": "step",
+    "stamp": "REGISTER FIRST",
+    "src": "MLIT, DIPS 2.0",
+    "say": [
+     "From *100 grams,* you must register your drone *before you fly.*",
+     "It's online, in English, and open to *foreign visitors.*",
+     "Flying over towns or *at night?* That needs a separate permission.",
+     "So start *weeks* before your trip."
+    ]
+   }
+  ],
+  "end_say": [
+   "Check your country before you fly."
+  ]
+ },
+ {
+  "id": "vatican",
+  "hook": "The smallest\ncountry on Earth",
+  "band": "is a no-fly zone",
+  "art": "nofly",
+  "hook_say": [
+   "The smallest country on Earth is a no-fly zone for drones."
+  ],
+  "items": [
+   {
+    "iso": "VA",
+    "name": "Vatican City",
+    "sub": "Permanent no-fly zone",
+    "status": "ban",
+    "stamp": "NO DRONES",
+    "src": "d-flight (Italy)",
+    "say": [
+     "*Vatican City* is closed to drones, all year round.",
+     "And so is the *center of Rome* around it.",
+     "So that sunrise shot of *Saint Peter's?* Not with your drone.",
+     "Anywhere else in Italy, check the official map, *d-flight,* before take-off."
+    ]
+   }
+  ],
+  "end_say": [
+   "Check your country before you fly."
+  ]
+ },
+ {
+  "id": "sweden-card",
+  "hook": "Flying without\nthis card?",
+  "band": "in Sweden, it's now a crime",
+  "art": "card",
+  "art_text": "DRONE CARD",
+  "hook_say": [
+   "Flying without this card? In Sweden, it's now a crime."
+  ],
+  "items": [
+   {
+    "iso": "SE",
+    "name": "Sweden",
+    "sub": "Drone card needed from 250 g",
+    "status": "step",
+    "stamp": "CRIMINAL OFFENCE",
+    "stamp_at": 1,
+    "src": "Transportstyrelsen",
+    "say": [
+     "Since *January 1, 2026,* the rules are stricter.",
+     "Flying a drone of *250 grams or more* without a drone card is a *criminal offence.*",
+     "In the worst cases, up to *six months in prison.*",
+     "The good news? The test is *online,* and the card is valid for *five years.*"
+    ],
+    "stamp_status": "ban"
+   }
+  ],
+  "end_say": [
+   "Check your country before you fly."
+  ]
+ },
+ {
+  "id": "batteries",
+  "hook": "Never put these\nin the hold",
+  "band": "your drone batteries",
+  "art": "battery",
+  "hook_say": [
+   "Flying with your drone? Never put these in the hold."
+  ],
+  "items": [
+   {
+    "name": "On the plane",
+    "sub": "Batteries: always in the cabin",
+    "status": "step",
+    "stamp": "CABIN ONLY",
+    "src": "IATA",
+    "say": [
+     "Drone batteries go *in the cabin,* with you. *Never* in checked bags.",
+     "Cover the *terminals,* with tape or a battery bag.",
+     "Up to *100 watt hours,* you don't need the airline's approval. Almost every hobby drone is under that.",
+     "But some airlines are *stricter,* so check yours before you go."
+    ],
+    "art": "battery"
+   }
+  ],
+  "end_say": [
+   "And check the drone rules where you land."
+  ]
+ }
+]

@@ -1,0 +1,14 @@
+# Reels and rule-change posts
+Style approved by Arnould on 29 December 2026. English only.
+
+Setup (about 2 minutes, set REELS_LIB to the folder used, default /home/claude/work):
+- `pip install --break-system-packages kokoro-onnx soundfile` (playwright and ffmpeg are already there)
+- `npm i d3-geo topojson-client`
+- `kokoro-v1.0.onnx` and `voices-v1.0.bin` from github.com/thewh1teagle/kokoro-onnx, release `model-files-v1.0`
+
+Videos: write `scripts.json` (see the examples), check with `python3 tools/reels/reel.py scripts.json out --stills`, look at the pictures, then run without `--stills` (about 2 minutes each, two in parallel).
+Rule-change posts: `posts.json`, then `python3 tools/reels/post.py posts.json out` (3 pictures, Instagram and TikTok only).
+
+Rules: say only what the page of the country says and what its official source says, re-read the same day. 20 to 35 seconds. The hook never says more than the rule. An item without `iso` shows the drawing instead of the map. Drawings: suitcase, scale, calendar, nofly, ok, card, battery.
+`captions.json` is the log of what was posted: never repeat a subject within 60 days.
+Every post has a short description and at most 5 hashtags in total (none in the YouTube title).
