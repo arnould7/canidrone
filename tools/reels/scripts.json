@@ -231,5 +231,37 @@
   "end_say": [
    "And check the drone rules where you land."
   ]
+ },
+ {
+  "id": "swiss-million",
+  "hook": "1 million francs\nof insurance",
+  "band": "for a drone over 250 g",
+  "art": "card",
+  "art_text": "CHF 1 MILLION",
+  "hook_say": [
+   "One million francs of insurance. For a drone."
+  ],
+  "items": [
+   {
+    "iso": "CH",
+    "name": "Switzerland",
+    "sub": "Insurance needed over 250 g",
+    "status": "step",
+    "stamp": "INSURANCE REQUIRED",
+    "stamp_at": 1,
+    "stamp_off": 0.4,
+    "src": "FOCA (bazl.admin.ch)",
+    "say": [
+     "That's the rule in *Switzerland.*",
+     "Over *250 grams,* you need liability insurance of at least *one million francs.*",
+     "Not insured? You *could be fined.*",
+     "For a lighter drone, it's not required, but still *recommended.*",
+     "So before you pack, ask your insurer if it covers *drones, abroad.*"
+    ]
+   }
+  ],
+  "end_say": [
+   "Check your country before you fly."
+  ]
  }
 ]

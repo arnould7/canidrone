@@ -24,3 +24,5 @@ Used tracks: Sunset Lover, Petit Biscuit (news-serbia).
 Picture posts on Instagram: no music, and never turned into a video.
 
 TikTok by hand (asked by Arnould on 30 December 2026): automatic posts stayed at 0 views on the new account, so for now he posts himself from the TikTok app. Every day, send him ONE file and its caption, never two. `tiktok` in `captions.json` says what happened: "auto <date>" (sent by the tools), "given <date>" (sent to him), "posted <date>" (seen on the account). No `tiktok` field means it is still to be given. To make the file again: `reel.py` with a scripts file that holds only that id, then `tiktok_cut.py`.
+
+Not scheduled yet: an entry of `captions.json` with `instagram` or `youtube` starting with "to do" is ready but was NOT sent. Make the files again from `scripts.json` or `posts.json`, read the official source again, choose a free date, schedule, then write `file` and remove `instagram`. On 30 December 2026 the session's network settings refused `uploads.buffer.com` (PUT of Buffer's `upload_asset`, the way to use when `upload_client_file` is refused).
