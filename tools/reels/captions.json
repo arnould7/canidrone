@@ -79,5 +79,36 @@
   "youtube": "done",
   "file": "https://buffer-media-uploads.s3.amazonaws.com/6b33cbbe6477ba668b486548/6b35632bd4a4df948b04a0b0",
   "tiktok": "given 2026-12-31"
+ },
+ "philippines-7kg": {
+  "due": "2026-12-31T14:00:00+01:00",
+  "yt": "Philippines: the drone limit is 7 kilos, not 250 g",
+  "text": "In the Philippines, the drone limit isn't 250 grams. It's 7 kilos. 🇵🇭\n\nUnder that, no registration to fly for fun. But you need a special permit at night, over populated areas, above 400 feet or within 10 km of an airport.\n\nFree rules for 235 countries and territories: canidrone.com\n\n#drone #philippines #dji #dronetravel #traveltips",
+  "file": "https://buffer-media-uploads.s3.amazonaws.com/6b33cbbe6477ba668b486548/6b3630d5e91b07b2f6318d2e",
+  "youtube": "done"
+ },
+ "barbados-pmo": {
+  "due": "2026-12-31T22:00:00+01:00",
+  "yt": "Barbados: ask the Prime Minister's Office to fly a drone",
+  "text": "To fly a drone in Barbados, you ask the Prime Minister's Office. 🇧🇧\n\nYou need its authorisation before any flight, and the form is online. Send it before you pack.\n\nFree rules for 235 countries and territories: canidrone.com\n\n#drone #barbados #caribbean #dronelaw #dronetravel",
+  "file": "https://buffer-media-uploads.s3.amazonaws.com/6b33cbbe6477ba668b486548/6b3630d5b7bc0dfc3107101c",
+  "youtube": "done"
+ },
+ "canada-visitors": {
+  "due": "2027-01-01T14:00:00+01:00",
+  "yt": "Canada: your drone licence from home isn't enough",
+  "text": "Your drone licence from home isn't enough in Canada. 🇨🇦\n\nFrom 250 g, visitors need a Canadian pilot certificate, plus a special permission to fly their own drone. Count about 30 working days.\n\nFree rules for 235 countries and territories: canidrone.com\n\n#drone #canada #dji #dronelaw #dronetravel",
+  "file": "https://buffer-media-uploads.s3.amazonaws.com/6b33cbbe6477ba668b486548/6b3630e7d4a4df948b05f281",
+  "youtube": "done",
+  "instagram": "to do: 9 posts were waiting on 31 December. Buffer asset 6b3630e7d4a4df948b05f281 is ready, schedule it on 1 January at 14:00"
+ },
+ "news-estonia": {
+  "due": "2027-01-01T12:30:00+01:00",
+  "text": "DRONE NEWS 🇪🇪 Estonia now has 220 drone restriction zones, up from 140.\n\nThe new order starts on 1 January 2027. In a zone, you need permission from the authority in charge. Check the official map before you fly.\n\nSource: Estonian government order (via ERR and Postimees).\nAll the rules: canidrone.com\n\n#drone #estonia #tallinn #dronenews #dronetravel"
+ },
+ "news-california": {
+  "due": "2027-01-01T20:00:00+01:00",
+  "text": "DRONE NEWS 🇺🇸 California: from 1 January 2027, keep your drone 400 feet away from amusement parks.\n\nSame for big outdoor ticketed shows and matches. Each violation: a $500 fine, unless you have the venue's consent or another legal exception.\n\nSource: AB 2113, Chapter 383 (2026).\nAll the rules: canidrone.com\n\n#drone #california #dronenews #dronelaw #dronetravel",
+  "instagram": "to do: 9 posts were waiting on 31 December. Make the pictures with post.py and schedule them on 1 January at 20:00"
  }
 }

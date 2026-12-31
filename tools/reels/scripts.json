@@ -263,5 +263,105 @@
   "end_say": [
    "Check your country before you fly."
   ]
+ },
+ {
+  "id": "philippines-7kg",
+  "hook": "Not 250 grams.\nSeven kilos",
+  "band": "the limit in the Philippines",
+  "band_status": "go",
+  "art": "scale",
+  "art_text": "7 kg",
+  "hook_say": [
+   "The limit here isn't 250 grams. It's seven kilos."
+  ],
+  "items": [
+   {
+    "iso": "PH",
+    "name": "Philippines",
+    "sub": "Under 7 kg for fun: no registration",
+    "status": "go",
+    "stamp": "NO REGISTRATION",
+    "stamp_at": 0,
+    "stamp_off": 2.4,
+    "src": "CAAP",
+    "say": [
+     "In the *Philippines,* a drone under *seven kilos* needs no registration and no certificate, if you fly for fun.",
+     "But some flights need a *special permit:* at night, over populated areas, or above *400 feet.*",
+     "Same thing within *10 kilometers* of an airport.",
+     "So keep it simple. *Daylight,* in sight, and far from towns."
+    ]
+   }
+  ],
+  "end_say": [
+   "Check your country before you fly."
+  ]
+ },
+ {
+  "id": "barbados-pmo",
+  "hook": "Ask the Prime\nMinister's Office",
+  "band": "before you fly a drone here",
+  "art": "card",
+  "art_text": "FLIGHT PERMIT",
+  "hook_say": [
+   "To fly a drone here, you ask the Prime Minister's Office."
+  ],
+  "items": [
+   {
+    "iso": "BB",
+    "name": "Barbados",
+    "sub": "Authorisation needed before any flight",
+    "status": "step",
+    "stamp": "PERMIT FIRST",
+    "stamp_at": 1,
+    "stamp_off": 0.8,
+    "src": "Barbados Government (gisbarbados.gov.bb)",
+    "say": [
+     "That's the rule in *Barbados.*",
+     "Before *any flight,* you need prior authorisation from that office.",
+     "You apply *online,* and the guidelines are on the *same page.*",
+     "The official notice gives *no minimum weight.* So don't assume your mini drone is exempt.",
+     "Send the form *before* you pack."
+    ]
+   }
+  ],
+  "end_say": [
+   "Check your country before you fly."
+  ]
+ },
+ {
+  "id": "canada-visitors",
+  "hook": "Your drone licence\nfrom home?",
+  "band": "in Canada, it's not enough",
+  "art": "calendar",
+  "art_text": [
+   "CANADA",
+   "30 DAYS",
+   "working days"
+  ],
+  "hook_say": [
+   "Your drone licence from home? In Canada, it's not enough."
+  ],
+  "items": [
+   {
+    "iso": "CA",
+    "name": "Canada",
+    "sub": "Visitors: extra steps from 250 g",
+    "status": "step",
+    "stamp": "CANADIAN CERTIFICATE",
+    "stamp_at": 0,
+    "stamp_off": 1.4,
+    "src": "Transport Canada",
+    "say": [
+     "From *250 grams,* visitors need a *Canadian* pilot certificate. Even if you're licensed at home.",
+     "And foreigners *can't register* their drone there. So you ask for a *special permission.*",
+     "Count about *30 working days.*",
+     "*Under 250 grams?* You need neither, except at advertised events.",
+     "But careful: a camera or a guard you add *counts* in the weight."
+    ]
+   }
+  ],
+  "end_say": [
+   "Check your country before you fly."
+  ]
  }
 ]
