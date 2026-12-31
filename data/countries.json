@@ -988,6 +988,12 @@
             "en": "New drones sold in the UK since 1 January 2026 carry a UK label, and some of them must broadcast an electronic ID in flight.",
             "fr": "Les drones neufs vendus au Royaume-Uni depuis le 1er janvier 2026 portent une étiquette britannique, et certains doivent diffuser une identité électronique en vol."
           }
+        },
+        {
+          "text": {
+            "en": "Since 24 December 2026, drones are banned over 198 protected areas, mostly military sites (44 before), whatever their weight, unless the site agrees. The areas are listed in the official text.",
+            "fr": "Depuis le 24 décembre 2026, les drones sont interdits au-dessus de 198 zones protégées, surtout des sites militaires (44 avant), quel que soit leur poids, sauf accord du site. Les zones sont dans le texte officiel."
+          }
         }
       ],
       "sources": [
@@ -998,6 +1004,14 @@
         {
           "title": "CAA – Registering to fly drones",
           "url": "https://www.caa.co.uk/drones/open-category/getting-started-with-drones-and-model-aircraft/registering-to-fly-drones-and-model-aircraft/"
+        },
+        {
+          "title": "CAA – Restricted areas over protected sites (SI 2026/1362)",
+          "url": "https://skywise.caa.co.uk/alerts/drone-only-additional-restricted-airspace-national-security-act-prohibited-places-effective-from-24-december-2026/"
+        },
+        {
+          "title": "UK SI 2026/1362 (official text)",
+          "url": "https://www.legislation.gov.uk/uksi/2026/1362/contents/made"
         }
       ],
       "steps": {
@@ -1046,7 +1060,7 @@
           }
         }
       },
-      "checked": "2026-12-25"
+      "checked": "2026-12-31"
     },
     {
       "slug": "united-states",
@@ -1092,6 +1106,12 @@
             "en": "Drones of 250 g or more must show their registration number on the outside and broadcast an electronic ID in flight (built into most recent drones, or an add-on module).",
             "fr": "Les drones de 250 g ou plus doivent afficher leur numéro d'enregistrement à l'extérieur et diffuser une identité électronique en vol (intégrée à la plupart des drones récents, sinon un petit module à ajouter)."
           }
+        },
+        {
+          "text": {
+            "en": "Some states add their own limits. From 1 January 2027, stay at least 400 feet (120 m) from amusement parks and large outdoor ticketed events in California, and 1500 feet (460 m) from prisons and military sites in South Carolina, unless you have their agreement.",
+            "fr": "Certains États ajoutent leurs propres limites. À partir du 1er janvier 2027, reste à au moins 120 m des parcs d'attractions et des grands événements payants en plein air en Californie, et à 460 m des prisons et des sites militaires en Caroline du Sud, sauf accord de leur part."
+          }
         }
       ],
       "sources": [
@@ -1110,6 +1130,14 @@
         {
           "title": "FAA – International UAS operators in the United States",
           "url": "https://www.faa.gov/uas/resources/foreign_operators"
+        },
+        {
+          "title": "South Carolina – Act 150, H. 4679",
+          "url": "https://www.scstatehouse.gov/sess126_2025-2026/bills/4679.htm"
+        },
+        {
+          "title": "California – AB 2113, Chapter 383",
+          "url": "https://calmatters.digitaldemocracy.org/bills/ca_202520260ab2113"
         }
       ],
       "steps": {
@@ -1154,7 +1182,7 @@
           }
         }
       },
-      "checked": "2026-12-25"
+      "checked": "2026-12-31"
     },
     {
       "slug": "canada",
@@ -2113,25 +2141,44 @@
         "url": "https://transpordiamet.ee/lennundus-ja-lennuohutus/droonidmehitamata-ohusoidukid-mos/kaitajaks-registreerimine"
       },
       "map": {
-        "name": "Transpordiamet – geographical zones",
-        "url": "https://transpordiamet.ee/lennundus-ja-lennuohutus/droonidmehitamata-ohusoidukid-mos/geograafilised-alad"
+        "name": "Estonian Air Navigation Services – drone map",
+        "url": "https://utm.eans.ee/avm/"
       },
       "insurance": {
-        "rule": "check",
+        "rule": "none_specific",
         "text": {
-          "en": "No insurance obligation confirmed for flying for fun. You are still liable for any damage: check that your liability insurance covers drones.",
-          "fr": "Pas d'obligation d'assurance confirmée pour le loisir. Tu restes responsable des dégâts : vérifie que ta responsabilité civile couvre les drones."
+          "en": "Liability insurance is compulsory only above 20 kg for this kind of flight. You are still liable for any damage: check that your insurance covers drones.",
+          "fr": "L'assurance responsabilité civile n'est obligatoire qu'au-dessus de 20 kg pour ce type de vol. Tu restes responsable des dégâts : vérifie que ton assurance couvre les drones."
         }
       },
-      "extras": [],
+      "extras": [
+        {
+          "text": {
+            "en": "From 1 January 2027, 220 areas are restricted for drones (140 before). Around defence sites, prisons and key infrastructure, you may fly only with the permission of the authority in charge. Check the official map before each flight.",
+            "fr": "À partir du 1er janvier 2027, 220 zones sont limitées pour les drones (140 avant). Autour des sites de défense, des prisons et des infrastructures importantes, tu ne peux voler qu'avec l'accord de l'autorité responsable. Regarde la carte officielle avant chaque vol."
+          }
+        }
+      ],
       "sources": [
+        {
+          "title": "Transpordiamet – Flying drones in Estonia",
+          "url": "https://transpordiamet.ee/en/drones"
+        },
+        {
+          "title": "Ministry of Climate – new flight restrictions (17 December 2026, Estonian)",
+          "url": "https://www.kliimaministeerium.ee/uudised/riik-ajakohastab-lennupiiranguid-olulise-taristu-kaitseks"
+        },
+        {
+          "title": "Transpordiamet – Operator registration",
+          "url": "https://www.transpordiamet.ee/en/aviation-and-aviation-safety/flying-drones-estonia/operator-registration"
+        },
+        {
+          "title": "Transpordiamet – Remote pilot certificates",
+          "url": "https://www.transpordiamet.ee/en/aviation-and-aviation-safety/flying-drones-estonia/remote-pilot-certificates"
+        },
         {
           "title": "EASA – Estonia drone pages",
           "url": "https://www.easa.europa.eu/drones/naa/estonia/fly"
-        },
-        {
-          "title": "droneruleseurope.com – registration cost per country",
-          "url": "https://droneruleseurope.com/drone-registration-europe/"
         }
       ],
       "steps": {
@@ -2141,15 +2188,14 @@
           "cost": {
             "en": "€10 per year",
             "fr": "10 € par an"
-          },
-          "src": "guide"
+          }
         },
         "a1a3": {
           "url": "https://lois.transpordiamet.ee/",
           "name": "Transpordiamet – LOIS platform",
           "cost": {
-            "en": "Free",
-            "fr": "Gratuit"
+            "en": "€10",
+            "fr": "10 €"
           },
           "valid": {
             "en": "Valid 5 years",
@@ -2159,14 +2205,13 @@
             "en": "Online course and 40-question exam, 75 % to pass. In Estonian.",
             "fr": "Formation et examen en ligne de 40 questions, 75 % pour réussir. En estonien."
           },
-          "src": "guide",
           "time": {
             "en": "1–2 h",
             "fr": "1 à 2 h"
           }
         }
       },
-      "checked": "2026-12-25"
+      "checked": "2026-12-31"
     },
     {
       "slug": "finland",
@@ -7984,7 +8029,8 @@
       ],
       "todo": [
         {
-          "lead": 60, "state": "todo",
+          "lead": 60,
+          "state": "todo",
           "title": {
             "en": "Register your drone with the civil aviation authority",
             "fr": "Enregistrer ton drone auprès de l'aviation civile"
