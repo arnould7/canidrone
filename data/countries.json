@@ -1182,7 +1182,7 @@
           }
         }
       },
-      "checked": "2026-12-31"
+      "checked": "2027-01-01"
     },
     {
       "slug": "canada",
@@ -2211,7 +2211,7 @@
           }
         }
       },
-      "checked": "2026-12-31"
+      "checked": "2027-01-01"
     },
     {
       "slug": "finland",
@@ -8454,8 +8454,8 @@
       "regime": "gen",
       "verdict": "restricted",
       "summary": {
-        "en": "Since February 2026, Punjab, the most populated province, has banned outdoor drone flights by orders of 30 days, renewed again on 28 November 2026. Every drone must also be registered with the PCAA.",
-        "fr": "Depuis février 2026, le Pendjab, la province la plus peuplée, interdit les vols de drone en extérieur par des arrêtés de 30 jours, renouvelés encore le 28 novembre 2026. Chaque drone doit aussi être enregistré auprès de la PCAA."
+        "en": "Since February 2026, Punjab, the most populated province, has banned outdoor drone flights by orders of 30 days, renewed again in late December 2026, until 25 January 2027. Everywhere in Pakistan, every drone must be registered with the PCAA, and its pilot needs a licence from it.",
+        "fr": "Depuis février 2026, le Pendjab, la province la plus peuplée, interdit les vols de drone en extérieur par des arrêtés de 30 jours, renouvelés encore fin décembre 2026, jusqu'au 25 janvier 2027. Partout au Pakistan, chaque drone doit être enregistré auprès de la PCAA, et son pilote doit avoir une licence de la PCAA."
       },
       "authority": "Pakistan Civil Aviation Authority (PCAA) / Ministry of Interior",
       "register_portal": {
@@ -8483,12 +8483,16 @@
       ],
       "sources": [
         {
-          "title": "Dawn – Outdoor drone ban in Punjab extended (29 November 2026)",
-          "url": "https://www.dawn.com/news/2047752"
+          "title": "Dawn – Outdoor drone ban in Punjab extended (28 December 2026)",
+          "url": "https://www.dawn.com/news/2054248/ban-on-flying-drones-extended-for-10th-time"
+        },
+        {
+          "title": "Radio Pakistan – PCAA: no unregistered drones, licence required (30 December 2026)",
+          "url": "https://www.radio.gov.pk/30-12-2026/pcaa-bans-unregistered-drones-to-ensure-airspace-safety-regulatory-compliance"
         },
         {
           "title": "Unmanned Airspace – Drone registration rules in Pakistan",
-          "url": "https://www.unmannedairspace.info/uncategorized/pakistan-issues-new-rules-on-uas-registration/"
+          "url": "https://www.unmannedairspace.info/latest-news-and-information/pakistan-issues-new-rules-on-uas-registration/"
         }
       ],
       "todo": [
@@ -8506,7 +8510,7 @@
       ],
       "steps": {},
       "unconfirmed": true,
-      "checked": "2026-12-28"
+      "checked": "2027-01-01"
     },
     {
       "slug": "paraguay",
