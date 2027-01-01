@@ -363,5 +363,114 @@
   "end_say": [
    "Check your country before you fly."
   ]
+ },
+ {
+  "id": "too-heavy-200g",
+  "hook": "249 grams is\nnot light enough",
+  "band": "in these 3 countries",
+  "art": "scale",
+  "art_text": "249 g",
+  "hook_say": [
+   "249 grams? In these three countries, that's not light enough."
+  ],
+  "items": [
+   {
+    "iso": "CO",
+    "name": "Colombia",
+    "sub": "Registration from 200 g, even for fun",
+    "status": "step",
+    "stamp": "FROM 200 G",
+    "src": "Aerocivil",
+    "say": [
+     "Number one: *Colombia.* From *200 grams,* you must register your drone. Even for fun."
+    ]
+   },
+   {
+    "iso": "BO",
+    "name": "Bolivia",
+    "sub": "Registration from 200 g",
+    "status": "step",
+    "stamp": "FROM 200 G",
+    "src": "DGAC Bolivia",
+    "say": [
+     "Number two: *Bolivia.* Same limit, *200 grams.* And the rules apply to *foreigners* too."
+    ]
+   },
+   {
+    "iso": "SC",
+    "name": "Seychelles",
+    "sub": "Registration from 200 g",
+    "status": "step",
+    "stamp": "FROM 200 G",
+    "src": "SCAA",
+    "say": [
+     "Number three: *the Seychelles.* 200 grams again. Register *before* your first flight, with your *passport.*"
+    ]
+   }
+  ],
+  "end_say": [
+   "So weigh your drone, and check your country before you fly."
+  ]
+ },
+ {
+  "id": "nepal-in-person",
+  "hook": "They want to see\nyour drone",
+  "band": "before you fly in Nepal",
+  "art": "suitcase",
+  "hook_say": [
+   "Before you fly here, you have to show them your drone. In person."
+  ],
+  "items": [
+   {
+    "iso": "NP",
+    "name": "Nepal",
+    "sub": "Registration in person, in Kathmandu",
+    "status": "step",
+    "stamp": "REGISTER FIRST",
+    "stamp_at": 1,
+    "stamp_off": 0.6,
+    "src": "CAAN (caanepal.gov.np)",
+    "say": [
+     "That's the rule for foreigners in *Nepal.*",
+     "You bring the drone to the *civil aviation office* in *Kathmandu,* and they inspect it.",
+     "The fee is *50 dollars,* plus tax.",
+     "You also need the *customs declaration* of your drone. So declare it when you land.",
+     "And some places, like *national parks,* can ask for extra permits."
+    ]
+   }
+  ],
+  "end_say": [
+   "Check your country before you fly."
+  ]
+ },
+ {
+  "id": "argentina-250g",
+  "hook": "The drone rules?\nNot for this one",
+  "band": "Argentina, under 250 g",
+  "band_status": "go",
+  "art": "ok",
+  "hook_say": [
+   "In Argentina, the drone rules don't apply to this one."
+  ],
+  "items": [
+   {
+    "iso": "AR",
+    "name": "Argentina",
+    "sub": "Under 250 g: outside the drone rules",
+    "status": "go",
+    "stamp": "NO REGISTRATION",
+    "stamp_at": 0,
+    "stamp_off": 1.6,
+    "src": "ANAC, Resolution 312/2026",
+    "say": [
+     "A drone *under 250 grams* is outside the national drone rules.",
+     "Heavier, up to *25 kilos?* You fill in a *free* declaration online. And *no pilot licence.*",
+     "But stay smart, even with a mini. Keep away from *airports* and *people.*"
+    ]
+   }
+  ],
+  "end_say": [
+   "Going somewhere else? Check it before you fly."
+  ]
  }
 ]
