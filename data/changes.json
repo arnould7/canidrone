@@ -1,6 +1,6 @@
 [
  {"iso": "RS", "date": "2027-03-01", "at": "summary", "en": "European-style drone rules start", "fr": "Des règles de type européen commencent"},
- {"iso": "US", "date": "2027-01-01", "at": "extras/2/text", "en": "New limits in California and South Carolina", "fr": "Nouvelles limites en Californie et en Caroline du Sud", "src": 4},
+ {"iso": "US", "date": "2027-01-01", "at": "extras/2/text", "en": "New limits in California, South Carolina and Alabama", "fr": "Nouvelles limites en Californie, en Caroline du Sud et en Alabama", "src": 4},
  {"iso": "EE", "date": "2027-01-01", "at": "extras/0/text", "en": "220 areas restricted for drones, up from 140", "fr": "220 zones limitées pour les drones, contre 140 avant", "src": 1},
  {"iso": "GB", "date": "2026-12-24", "at": "extras/2/text", "en": "198 protected areas closed to drones", "fr": "198 zones protégées fermées aux drones", "src": 2},
  {"iso": "VE", "date": "2026-10", "at": "summary", "en": "The drone ban was not renewed", "fr": "L'interdiction des drones n'a pas été renouvelée"},

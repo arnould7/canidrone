@@ -1109,8 +1109,8 @@
         },
         {
           "text": {
-            "en": "Some states add their own limits. From 1 January 2027, stay at least 400 feet (120 m) from amusement parks and large outdoor ticketed events in California, and 1500 feet (460 m) from prisons and military sites in South Carolina, unless you have their agreement.",
-            "fr": "Certains États ajoutent leurs propres limites. À partir du 1er janvier 2027, reste à au moins 120 m des parcs d'attractions et des grands événements payants en plein air en Californie, et à 460 m des prisons et des sites militaires en Caroline du Sud, sauf accord de leur part."
+            "en": "Some states add their own limits. From 1 January 2027, stay at least 400 feet (120 m) from amusement parks and large outdoor ticketed events in California, 1500 feet (460 m) from prisons and military sites in South Carolina, and 500 feet (150 m) from the Capitol area and the Governor's Mansion in Alabama, unless you have their agreement.",
+            "fr": "Certains États ajoutent leurs propres limites. À partir du 1er janvier 2027, reste à au moins 120 m des parcs d'attractions et des grands événements payants en plein air en Californie, à 460 m des prisons et des sites militaires en Caroline du Sud, et à 150 m du quartier du Capitole et de la résidence du gouverneur en Alabama, sauf accord de leur part."
           }
         }
       ],
@@ -1138,6 +1138,10 @@
         {
           "title": "California – AB 2113, Chapter 383",
           "url": "https://calmatters.digitaldemocracy.org/bills/ca_202520260ab2113"
+        },
+        {
+          "title": "Alabama – SB 231, Act 2026-270 (PDF)",
+          "url": "https://alaleg.gov/files/pdf/SearchableInstruments/2026RS/SB231-enr.pdf"
         }
       ],
       "steps": {
@@ -1182,7 +1186,7 @@
           }
         }
       },
-      "checked": "2027-01-01"
+      "checked": "2027-01-02"
     },
     {
       "slug": "canada",
@@ -6121,6 +6125,10 @@
       "extras": [],
       "sources": [
         {
+          "title": "BCAA – Drone FAQ",
+          "url": "https://bcaa.gov.bt/faq-2/"
+        },
+        {
           "title": "BCAA – UAS (drone) regulation",
           "url": "https://bcaa.gov.bt/uas-drone-regulation/"
         }
@@ -6133,13 +6141,13 @@
             "fr": "Pas ouvert aux touristes étrangers"
           },
           "body": {
-            "en": "Only locally registered organisations can get permits. Hire a local operator if you need aerial footage.",
-            "fr": "Seuls des organismes enregistrés sur place peuvent obtenir une autorisation. Fais appel à un opérateur local si tu as besoin d'images aériennes."
+            "en": "Only government organisations may operate a drone in Bhutan. A drone brought in without prior approval is seized on arrival.",
+            "fr": "Seuls les organismes publics peuvent utiliser un drone au Bhoutan. Un drone apporté sans accord préalable est saisi à l'arrivée."
           }
         }
       ],
       "steps": {},
-      "checked": "2026-12-25"
+      "checked": "2027-01-02"
     },
     {
       "slug": "botswana",
@@ -8653,17 +8661,28 @@
         "url": "https://fly-safe.dji.com/nfz/nfz-query"
       },
       "insurance": {
-        "rule": "check",
+        "rule": "all",
         "text": {
-          "en": "We could not confirm whether insurance is compulsory for leisure flights. You are liable for any damage: check that your insurance covers drones abroad.",
-          "fr": "Nous n'avons pas pu confirmer si l'assurance est obligatoire pour le loisir. Tu es responsable des dégâts : vérifie que ton assurance couvre les drones à l'étranger."
+          "en": "Liability insurance valid in Serbia is mandatory, whatever the weight of the drone.",
+          "fr": "Une assurance responsabilité civile valable en Serbie est obligatoire, quel que soit le poids du drone."
         }
       },
-      "extras": [],
+      "extras": [
+        {
+          "text": {
+            "en": "European A1/A3 and A2 certificates are not recognised in Serbia for now: the CAD may ask you to take an exam.",
+            "fr": "Les certificats européens A1/A3 et A2 ne sont pas reconnus en Serbie pour l'instant : la CAD peut te demander de passer un examen."
+          }
+        }
+      ],
       "sources": [
         {
           "title": "CAD – FAQ on foreign drone operations in Serbia",
           "url": "https://cad.gov.rs/strana/36291/Frequently-Asked-Questions-FAQ-Regarding-Foreign-Drone-Operations-in-the-Republic-of-Serbia?lang=en"
+        },
+        {
+          "title": "CAD – Unmanned aircraft (new regulations from 1 March 2027)",
+          "url": "https://cad.gov.rs/strana/23311/unmanned-aircraft?lang=en"
         }
       ],
       "todo": [
@@ -8674,8 +8693,8 @@
             "fr": "Demander une autorisation de vol à la CAD"
           },
           "body": {
-            "en": "Send the CAD flight approval form to uas@cad.gov.rs before flying.",
-            "fr": "Envoie le formulaire de demande de vol de la CAD à uas@cad.gov.rs avant de voler."
+            "en": "Send the CAD flight approval form to uas@cad.gov.rs at least 25 days before flying.",
+            "fr": "Envoie le formulaire de demande de vol de la CAD à uas@cad.gov.rs au moins 25 jours avant de voler."
           }
         },
         {
@@ -8685,13 +8704,13 @@
             "fr": "Permis de filmer du ministère de la Défense"
           },
           "body": {
-            "en": "Taking aerial photos or videos needs a separate permit.",
-            "fr": "Prendre des photos ou vidéos aériennes demande un permis à part."
+            "en": "Taking aerial photos or videos needs a separate permit. Only a company registered in Serbia can send the request.",
+            "fr": "Prendre des photos ou vidéos aériennes demande un permis à part. Seule une entreprise enregistrée en Serbie peut envoyer la demande."
           }
         }
       ],
       "steps": {},
-      "checked": "2026-12-25"
+      "checked": "2027-01-02"
     },
     {
       "slug": "russia",
