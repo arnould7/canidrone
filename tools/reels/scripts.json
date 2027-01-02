@@ -472,5 +472,118 @@
   "end_say": [
    "Going somewhere else? Check it before you fly."
   ]
+ },
+ {
+  "id": "no-tourist-drones",
+  "hook": "Tourists can't\nfly a drone here",
+  "band": "in these 3 countries",
+  "art": "nofly",
+  "hook_say": [
+   "Three countries where tourists can't fly a drone."
+  ],
+  "items": [
+   {
+    "iso": "BT",
+    "name": "Bhutan",
+    "sub": "Private drones: not allowed",
+    "status": "ban",
+    "stamp": "GOVERNMENT ONLY",
+    "src": "BCAA Bhutan",
+    "say": [
+     "Number one: *Bhutan.* Only *government organizations* can operate one. Bring yours without approval, and it's *seized* when you arrive."
+    ]
+   },
+   {
+    "iso": "IN",
+    "name": "India",
+    "sub": "Foreigners: no leisure drone flights",
+    "status": "ban",
+    "stamp": "NOT FOR FOREIGNERS",
+    "src": "France Diplomatie",
+    "say": [
+     "Number two: *India.* Foreigners *aren't allowed* to fly a drone for fun."
+    ]
+   },
+   {
+    "iso": "BZ",
+    "name": "Belize",
+    "sub": "Bringing a drone for fun: not allowed",
+    "status": "ban",
+    "stamp": "DON'T BRING IT",
+    "src": "Belize Tourism Board",
+    "say": [
+     "Number three: *Belize.* You can't even *bring one in* for personal use."
+    ]
+   }
+  ],
+  "end_say": [
+   "Going somewhere else? Check it before you fly."
+  ]
+ },
+ {
+  "id": "pitcairn-police",
+  "hook": "First stop:\nthe police station",
+  "band": "before you fly a drone here",
+  "art": "card",
+  "art_text": "DRONE FORM",
+  "hook_say": [
+   "Before you fly a drone here, you go to the police station."
+  ],
+  "items": [
+   {
+    "iso": "PN",
+    "name": "Pitcairn Islands",
+    "sub": "Register with the police first",
+    "status": "step",
+    "stamp": "POLICE FIRST",
+    "stamp_at": 1,
+    "stamp_off": 0.6,
+    "src": "Government of the Pitcairn Islands",
+    "say": [
+     "This is *Pitcairn,* a tiny British territory in the *South Pacific.*",
+     "You visit the *police station* and sign a form. Whatever the *weight* of your drone.",
+     "Then, keep your camera *50 meters* away from people, boats, buildings, and even *whales.*",
+     "And never over a *private home,* unless the owner agreed *in writing.*",
+     "Break the rules, and they can *take your equipment.*"
+    ]
+   }
+  ],
+  "end_say": [
+   "Check your country before you fly."
+  ]
+ },
+ {
+  "id": "eu-one-number",
+  "hook": "Register once.\nFly in 31 countries",
+  "band": "how it works in Europe",
+  "band_status": "go",
+  "art": "ok",
+  "hook_say": [
+   "Register once, and it counts in 31 countries."
+  ],
+  "items": [
+   {
+    "name": "Europe",
+    "sub": "One operator number for 31 countries",
+    "status": "go",
+    "stamp": "31 COUNTRIES",
+    "stamp_at": 0,
+    "stamp_off": 2.0,
+    "src": "EASA",
+    "art": "card",
+    "say": [
+     "It works in the whole *European Union,* plus *Switzerland, Norway, Iceland and Liechtenstein.*",
+     "Live there? Register in *your own country.*",
+     "Visiting? Register in the *first country* where you fly.",
+     "You need it from *250 grams,* or if your drone has a *camera.* And from 250 grams, there's an *online exam* too.",
+     "You get *one number* to put on your drone.",
+     "But each country keeps its own *no-fly zones.* So check the local map."
+    ]
+   }
+  ],
+  "end_say": [
+   "And check your country before you fly."
+  ],
+  "art_text": "OPERATOR ID"
  }
 ]

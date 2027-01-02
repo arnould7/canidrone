@@ -7,7 +7,7 @@ import numpy as np
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent.parent; sys.path.insert(0, str(ROOT))
 WORK = pathlib.Path(os.environ.get("REELS_LIB", "/home/claude/work")); SR = 24000; FPS = 30; GAP = .16
 VOICE, SPEED = "am_michael", 1.12
-CENTERS = {"VA": [12.4534, 41.9029, 9000, 1], "SC": [55.45, -4.68, 1500, 1]}  # too small for the map: a dot
+CENTERS = {"VA": [12.4534, 41.9029, 9000, 1], "SC": [55.45, -4.68, 1500, 1], "PN": [-130.1, -25.07, 900, 1]}  # too small for the map: a dot
 
 def lib(p): return (WORK / "node_modules" / p).read_text(encoding="utf-8")
 
